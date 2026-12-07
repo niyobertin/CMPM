@@ -1,0 +1,33 @@
+"use server";
+
+import type { DonationStatus } from "@cmp/shared/enums";
+import { redirect } from "next/navigation";
+import { api, ApiError, hasApi } from "@/lib/api";
+import { isBot, readLocale } from "@/lib/form-data";
+
+export type DonateState = { error?: string; fields?: Record<string, string> };
+type Created = { reference: string; token: string };
+
+/** Sends the donation to the API (which validates, records it and starts the payment), then opens its status page. */
+export async function donate(_state: DonateState, form: FormData): Promise<DonateState> {
+  if (isBot(form) || !hasApi()) return { error: "unavailable" };
+  const locale = readLocale(form);
+  let created: Created;
+  try {
+    created = await api<Created>("/donations", { method: "POST", body: { ...Object.fromEntries(form), locale } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) return { error: "generic", fields: error.fields };
+    throw error;
+  }
+  redirect(`/${locale}/donate/thank-you/${created.reference}?t=${created.token}`);
+}
+
+/** Polled by the status page while a mobile money payment waits for the donor's PIN. */
+export async function checkDonation(reference: string, token: string): Promise<DonationStatus | null> {
+  try {
+    const donation = await api<{ status: DonationStatus }>(`/donations/${encodeURIComponent(reference)}?t=${encodeURIComponent(token)}`);
+    return donation.status;
+  } catch {
+    return null;
+  }
+}

@@ -15,7 +15,7 @@ import { Logo } from "./logo";
 export async function SiteFooter() {
   const [t, contact, social] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social")]);
   return (
-    <footer className="relative bg-ink-900 text-ink-100">
+    <footer className="relative bg-ink-900 text-ink-100 print:hidden">
       <WaveEdge colorClass="text-ink-900" />
       <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">

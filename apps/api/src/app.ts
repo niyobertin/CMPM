@@ -8,6 +8,8 @@ import { authRoutes } from "./modules/auth/auth.routes";
 import { adminAuditRoutes } from "./modules/audit/audit.routes";
 import { adminContentRoutes, publicContentRoutes } from "./modules/content/content.routes";
 import { adminDashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { adminDonationRoutes, publicDonationRoutes } from "./modules/donations/donations.routes";
+import { adminGiftRoutes, publicGiftRoutes } from "./modules/gifts/gifts.routes";
 import { adminInboxRoutes, publicInboxRoutes } from "./modules/inbox/inbox.routes";
 import { adminMediaRoutes, localMediaRoutes } from "./modules/media/media.routes";
 import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
@@ -19,7 +21,7 @@ import { dataSource } from "./data-source";
 function adminRouter() {
   const router = express.Router();
   router.use(requireAuth);
-  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes]) {
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes]) {
     router.use(routes);
   }
   return router;
@@ -32,6 +34,7 @@ export function createApp() {
   app.use(helmet());
   app.use(cors({ origin: config.corsOrigins }));
   app.use(express.json({ limit: "1mb" }));
+  app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 
   app.get("/health", async (_request, response) => {
     await dataSource.query("select 1");
@@ -39,7 +42,7 @@ export function createApp() {
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);
-  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes);
+  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes);
   app.use("/api/v1/admin", adminRouter());
   app.use((_request, response) => {
     response.status(404).json({ error: "Not found" });

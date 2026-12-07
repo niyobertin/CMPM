@@ -25,10 +25,7 @@ export function DetailsStep({ t, donorType, setDonorType, errors }: DetailsStepP
       </fieldset>
       {donorType === "organization" && <TextField name="organization" label={t.organizationName} error={errors.organization} autoComplete="organization" />}
       <TextField name="name" label={t.name} error={errors.name} autoComplete="name" />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <TextField name="email" type="email" label={t.email} error={errors.email} autoComplete="email" />
-        <TextField name="phone" type="tel" label={t.phone} error={errors.phone} autoComplete="tel" />
-      </div>
+      <TextField name="email" type="email" label={t.email} error={errors.email} autoComplete="email" />
       <label className="block">
         <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.message}</span>
         <textarea name="message" rows={3} maxLength={500} className={inputStyles} />

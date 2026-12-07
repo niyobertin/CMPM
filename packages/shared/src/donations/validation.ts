@@ -16,7 +16,7 @@ export const donationSchema = z
     donorType: z.enum(["individual", "organization"]),
     name: z.string().trim().min(2, "name").max(120),
     organization: optionalText(160),
-    email: z.union([z.email("email").trim().toLowerCase(), z.literal("")]).transform((value) => value || null),
+    email: z.union([z.email("email").trim().toLowerCase(), z.literal("")]).optional().transform((value) => value || null),
     phone: optionalText(30),
     anonymous: z.literal("on").optional().transform(Boolean),
     message: optionalText(500),

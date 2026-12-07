@@ -13,7 +13,7 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 transition-[background-color,box-shadow] duration-300",
+        "sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 print:hidden",
         isScrolled ? "bg-white/90 shadow-card backdrop-blur-md" : "bg-white",
       )}
     >

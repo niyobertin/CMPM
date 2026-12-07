@@ -1,0 +1,113 @@
+import { normalizeRwandaPhone, toMinor } from "@cmp/shared/donations/config";
+import type { DonationInput } from "@cmp/shared/donations/validation";
+import { dataSource } from "../../data-source";
+import { Donation, DonationEvent } from "../../entities";
+import { readSettings } from "../settings/settings.routes";
+import { findOrCreateDonor } from "./donors";
+import { changeDonationStatus } from "./lifecycle";
+import { providerByName, type PaymentProvider } from "./providers";
+import type { NextStep } from "./providers/types";
+import { newReference } from "./tokens";
+
+const donations = () => dataSource.getRepository(Donation);
+
+type Extras = { locale: string; studentId?: string | null };
+
+/** Records the donation as "pending" with a server-generated reference (retries on the rare collision). */
+export async function createDonation(input: DonationInput, extras: Extras, provider: PaymentProvider): Promise<Donation> {
+  const payerPhone = input.phone ? normalizeRwandaPhone(input.phone) : null;
+  return dataSource.transaction(async (manager) => {
+    const donor = await findOrCreateDonor(manager, {
+      type: input.donorType,
+      name: input.name,
+      organization: input.donorType === "organization" ? input.organization : null,
+      email: input.email,
+      phone: payerPhone ?? input.phone,
+      locale: extras.locale,
+    });
+    const donation = manager.create(Donation, {
+      reference: await uniqueReference(),
+      donorId: donor.id,
+      amountMinor: toMinor(input.amount, input.currency),
+      currency: input.currency,
+      purpose: input.purpose,
+      campaignSlug: input.purpose === "campaign" ? input.campaign : null,
+      studentId: extras.studentId ?? null,
+      frequency: input.frequency,
+      anonymous: input.anonymous,
+      method: input.method,
+      provider: provider.name,
+      payerPhone,
+      message: input.message,
+      locale: extras.locale,
+      isTest: provider.isTest,
+    });
+    await manager.save(donation);
+    await manager.insert(DonationEvent, { donationId: donation.id, status: "pending", source: "donor", note: "Donation form submitted" });
+    return donation;
+  });
+}
+
+async function uniqueReference(): Promise<string> {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const reference = newReference("CMP");
+    if (!(await donations().existsBy({ reference }))) return reference;
+  }
+  throw new Error("Could not generate a unique donation reference");
+}
+
+/** Asks the provider to start the payment. A provider error marks the donation failed. */
+export async function startPayment(donation: Donation, provider: PaymentProvider): Promise<NextStep | null> {
+  try {
+    const result = await provider.initiate({
+      reference: donation.reference,
+      amountMinor: donation.amountMinor,
+      currency: donation.currency,
+      phone: donation.payerPhone ?? undefined,
+      description: "Donation to Comfort My People Ministries",
+    });
+    await donations().update(donation.id, { providerReference: result.providerReference });
+    return result.next;
+  } catch (error) {
+    console.error(`Payment start failed for ${donation.reference}`, error);
+    await changeDonationStatus(donation.id, { status: "failed", source: "provider", note: "The payment provider could not start the payment." });
+    return null;
+  }
+}
+
+export function findByReference(reference: string): Promise<Donation | null> {
+  return donations().findOne({ where: { reference }, relations: { donor: true } });
+}
+
+/** Re-checks a pending donation with its provider (never trusting callback bodies) and records the outcome. */
+export async function refreshDonation(donation: Donation, source: "provider" | "callback" = "provider"): Promise<Donation> {
+  if (donation.status !== "pending" || !donation.providerReference) return donation;
+  const { giving } = await readSettings();
+  const provider = providerByName(donation.provider, giving.cardDonationUrl);
+  if (!provider) return donation;
+
+  const status = await provider.checkStatus(donation.providerReference).catch(() => "pending" as const);
+  if (status === "pending") return donation;
+  const note = status === "succeeded" ? "Confirmed by the payment provider" : "Declined or cancelled at the payment provider";
+  await changeDonationStatus(donation.id, { status, source, note });
+  return (await findByReference(donation.reference)) ?? donation;
+}
+
+/** What the donor's own status/receipt page may show (they hold the signed link). */
+export function donorView(donation: Donation) {
+  return {
+    reference: donation.reference,
+    status: donation.status,
+    amountMinor: donation.amountMinor,
+    currency: donation.currency,
+    method: donation.method,
+    frequency: donation.frequency,
+    purpose: donation.purpose,
+    isTest: donation.isTest,
+    payerPhone: donation.payerPhone ? `${donation.payerPhone.slice(0, 5)}•••${donation.payerPhone.slice(-3)}` : null,
+    receiptNumber: donation.receiptNumber,
+    confirmedAt: donation.confirmedAt,
+    createdAt: donation.createdAt,
+    donorName: donation.donor?.organization ?? donation.donor?.name ?? null,
+  };
+}

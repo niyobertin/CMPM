@@ -1,0 +1,107 @@
+import { donationSchema } from "@cmp/shared/donations/validation";
+import { isLocale } from "@cmp/shared/locales";
+import { Router } from "express";
+import { z } from "zod";
+import { audit } from "../../auth/audit";
+import { currentUser, requireInternalKey, requirePermission } from "../../auth/middleware";
+import { dataSource } from "../../data-source";
+import { Donation, DonationEvent, Notification } from "../../entities";
+import { toCsv } from "../../lib/csv";
+import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
+import { readSettings } from "../settings/settings.routes";
+import { canMove, changeDonationStatus } from "./lifecycle";
+import { enabledMethods, getProvider } from "./providers";
+import { createDonation, donorView, findByReference, refreshDonation, startPayment } from "./service";
+import { signReference, verifyReference } from "./tokens";
+import { donationFilters, listDonations } from "./queries";
+
+export const publicDonationRoutes = Router();
+
+publicDonationRoutes.get("/donations/methods", (_request, response) => {
+  response.json(enabledMethods());
+});
+
+const extrasSchema = z.object({ locale: z.string().transform((v) => (isLocale(v) ? v : "en")), studentId: z.uuid().optional() });
+
+/** Creates the donation, starts the payment and returns the signed link to its status page. */
+publicDonationRoutes.post("/donations", requireInternalKey, async (request, response) => {
+  const input = parse(donationSchema, request.body);
+  const extras = parse(extrasSchema, request.body);
+  const { giving } = await readSettings();
+  const provider = enabledMethods().includes(input.method) ? getProvider(input.method, giving.cardDonationUrl) : null;
+  if (!provider) throw new HttpError(400, "This payment method isn't available yet.", { method: "unavailable" });
+
+  const donation = await createDonation(input, extras, provider);
+  const next = await startPayment(donation, provider);
+  response.status(201).json({ reference: donation.reference, token: signReference(donation.reference), next });
+});
+
+/** The donor's status page polls this; it re-checks pending payments with the provider. */
+publicDonationRoutes.get("/donations/:reference", async (request, response) => {
+  const reference = param(request, "reference");
+  if (!verifyReference(reference, String(request.query.t ?? ""))) throw notFound();
+  const donation = await findByReference(reference);
+  if (!donation) throw notFound();
+  const { giving } = await readSettings();
+  response.json({ ...donorView(await refreshDonation(donation)), cardDonationUrl: giving.cardDonationUrl });
+});
+
+/** Provider callbacks: we only use them as a hint and confirm the real status with the provider. */
+publicDonationRoutes.all("/payments/:provider/callback", async (request, response) => {
+  const reference = String(request.body?.externalId ?? request.body?.transaction?.id ?? request.body?.referenceId ?? request.query.reference ?? "");
+  const donation = reference
+    ? await dataSource.getRepository(Donation).findOne({ where: [{ reference }, { providerReference: reference }], relations: { donor: true } })
+    : null;
+  if (donation) await refreshDonation(donation, "callback");
+  response.status(200).json({ received: true });
+});
+
+// ---------- Staff ----------
+
+export const adminDonationRoutes = Router();
+const read = requirePermission("donations:read");
+const write = requirePermission("donations:write");
+
+adminDonationRoutes.get("/donations", read, async (request, response) => {
+  response.json(await listDonations(donationFilters(request.query)));
+});
+
+adminDonationRoutes.get("/donations.csv", read, async (request, response) => {
+  const user = currentUser(request);
+  const rows = await listDonations(donationFilters(request.query), 10_000);
+  await audit({ userId: user.id, action: "export", entity: "donation", summary: `Exported ${rows.length} donations` });
+  const header = ["reference", "date", "status", "amount", "currency", "method", "purpose", "campaign", "frequency", "donor", "organization", "email", "anonymous", "receipt", "test"];
+  const lines = rows.map((d) => [d.reference, d.createdAt.toISOString(), d.status, d.amountMinor / (d.currency === "RWF" ? 1 : 100), d.currency, d.method, d.purpose, d.campaignSlug, d.frequency, d.donor?.name, d.donor?.organization, d.donor?.email, d.anonymous, d.receiptNumber, d.isTest]);
+  response.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="cmp-donations.csv"' }).send(toCsv([header, ...lines]));
+});
+
+adminDonationRoutes.get("/donations/:id", read, async (request, response) => {
+  const id = param(request, "id");
+  const donation = isUuid(id) ? await dataSource.getRepository(Donation).findOne({ where: { id }, relations: { donor: true } }) : null;
+  if (!donation) throw notFound();
+  const [events, notifications] = await Promise.all([
+    dataSource.getRepository(DonationEvent).find({ where: { donationId: id }, order: { createdAt: "ASC" } }),
+    dataSource.getRepository(Notification).find({ where: [{ dedupeKey: `donation:${id}:receipt:email` }, { dedupeKey: `donation:${id}:receipt:sms` }] }),
+  ]);
+  response.json({ ...donation, events, notifications, receiptToken: signReference(donation.reference) });
+});
+
+const manualSchema = z.object({
+  status: z.enum(["succeeded", "failed", "cancelled", "reversed"]),
+  note: z.string().trim().min(3, "Explain the change (for the audit trail).").max(500),
+  providerReference: z.string().trim().max(120).optional(),
+});
+
+/** Finance confirms card gifts from the PayPal statement, or records failures and refunds. */
+adminDonationRoutes.post("/donations/:id/status", write, async (request, response) => {
+  const user = currentUser(request);
+  const id = param(request, "id");
+  const change = parse(manualSchema, request.body);
+  const donation = isUuid(id) ? await dataSource.getRepository(Donation).findOneBy({ id }) : null;
+  if (!donation) throw notFound();
+  if (!canMove(donation.status, change.status)) throw new HttpError(400, `A ${donation.status} donation can't become ${change.status}.`);
+
+  await changeDonationStatus(id, { ...change, source: "staff", userId: user.id, providerReference: change.providerReference || undefined });
+  await audit({ userId: user.id, action: change.status === "reversed" ? "reverse" : "confirm", entity: "donation", entityId: id, summary: `Marked ${donation.reference} as ${change.status}: ${change.note}` });
+  response.status(204).end();
+});

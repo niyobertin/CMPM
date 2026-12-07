@@ -1,0 +1,98 @@
+"use client";
+
+import { ArrowLeft, ArrowRight, Heart, Loader2 } from "lucide-react";
+import { useParams, useSearchParams } from "next/navigation";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { donate } from "@/app/[lang]/donate/actions";
+import type { DonorType, PaymentMethod } from "@cmp/shared/enums";
+import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/donations/config";
+import { intlLocales, isLocale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { fill } from "@/lib/fill";
+import { Button } from "@/components/ui/button";
+import { FormExtras } from "@/components/forms/form-extras";
+import { AmountStep, type AmountState } from "./amount-step";
+import { DetailsStep } from "./details-step";
+import { isMethodUsable, PaymentStep } from "./payment-step";
+import { StepIndicator } from "./step-indicator";
+
+type WizardProps = { t: Dictionary["donation"]; methods: PaymentMethod[]; campaigns: { slug: string; title: string }[] };
+
+const fieldStep: Record<string, number> = { amount: 0, currency: 0, campaign: 0, purpose: 0, name: 1, email: 1, organization: 1, method: 2, phone: 2 };
+
+function initialAmount(lang: string, search: URLSearchParams): AmountState {
+  const requested = search.get("purpose");
+  const purpose = purposes.find((p) => p === requested) ?? "general";
+  const monthly = search.get("frequency") === "monthly";
+  const currency = monthly || lang !== "rw" ? "USD" : "RWF";
+  return { currency, frequency: monthly ? "monthly" : "once", preset: currencies[currency].presets[1], custom: "", purpose: purpose as Purpose, campaign: search.get("campaign") ?? "" };
+}
+
+/** Three steps (amount, details, payment) in one form; the API does the real validation. */
+export function DonationWizard({ t, methods, campaigns }: WizardProps) {
+  const { lang } = useParams<{ lang: string }>();
+  const search = useSearchParams();
+  const [amount, setAmount] = useState(() => initialAmount(lang, search));
+  const [donorType, setDonorType] = useState<DonorType>("individual");
+  const [method, setMethod] = useState<PaymentMethod | null>(null);
+  const [step, setStep] = useState(0);
+  const [state, formAction, pending] = useActionState(donate, {});
+
+  const value = amount.preset ?? Number(amount.custom);
+  const limits = currencies[amount.currency];
+  const amountValid = value >= limits.min && value <= limits.max && (amount.purpose !== "campaign" || Boolean(amount.campaign));
+  const methodValid = method !== null && isMethodUsable(method, methods, amount.currency, amount.frequency);
+  const format = (n: number, currency: keyof typeof currencies) => formatMoney(n * 10 ** currencies[currency].decimals, currency, intlLocales[isLocale(lang) ? lang : "en"]);
+  const errors = translateErrors(t, state.fields);
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (step < 2) return setStep(step + 1);
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  };
+
+  // When the API rejects a field, go back to the step that holds it (React's "adjust state on change" pattern).
+  const [handled, setHandled] = useState(state);
+  if (state !== handled) {
+    setHandled(state);
+    if (state.fields) setStep(Math.min(step, ...Object.keys(state.fields).map((field) => fieldStep[field] ?? 2)));
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="relative rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-8">
+      <FormExtras />
+      <input type="hidden" name="amount" value={Number.isFinite(value) ? value : ""} />
+      <StepIndicator labels={[t.steps.amount, t.steps.details, t.steps.payment]} current={step} />
+      <div hidden={step !== 0}>
+        <AmountStep t={t} state={amount} update={(patch) => setAmount({ ...amount, ...patch })} campaigns={campaigns} format={format} error={errors.amount ?? errors.campaign} />
+      </div>
+      <div hidden={step !== 1}>
+        <DetailsStep t={t} donorType={donorType} setDonorType={setDonorType} errors={errors} />
+      </div>
+      <div hidden={step !== 2}>
+        <PaymentStep t={t} enabled={methods} method={method} setMethod={setMethod} currency={amount.currency} frequency={amount.frequency} errors={state.fields ?? {}} />
+      </div>
+      {state.error && !state.fields && <p role="alert" className="mt-4 text-sm font-medium text-danger">{t.errors[state.error as keyof typeof t.errors] ?? t.errors.generic}</p>}
+      <div className="mt-8 flex items-center justify-between gap-3">
+        {step > 0 ? (
+          <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="size-4" aria-hidden /> {t.back}</Button>
+        ) : <span />}
+        {step < 2 ? (
+          <Button type="submit" disabled={step === 0 && !amountValid}>{t.next} <ArrowRight className="size-4" aria-hidden /></Button>
+        ) : (
+          <Button type="submit" variant="donate" size="lg" disabled={!methodValid || pending}>
+            {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Heart className="size-5" aria-hidden />}
+            {pending ? t.submitting : fill(t.submit, { amount: format(value, amount.currency) })}
+          </Button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+/** API field errors → donor-friendly text in their language. */
+function translateErrors(t: Dictionary["donation"], fields: Record<string, string> | undefined): Record<string, string> {
+  if (!fields) return {};
+  return Object.fromEntries(Object.entries(fields).map(([field, message]) => [field, t.errors[message as keyof typeof t.errors] ?? t.errors[field as keyof typeof t.errors] ?? t.errors.generic]));
+}
