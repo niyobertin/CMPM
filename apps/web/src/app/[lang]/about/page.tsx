@@ -1,6 +1,8 @@
 import { Ear, HandHeart, Handshake, Share2 } from "lucide-react";
 import Image from "next/image";
 import { photos } from "@/content/photos";
+import { getTeam } from "@/content/team";
+import { TeamCard } from "@/components/cards/team-card";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { CardGrid } from "@/components/ui/card-grid";
@@ -20,7 +22,7 @@ export async function generateMetadata() {
 }
 
 export default async function AboutPage() {
-  const t = await getDictionary();
+  const [t, team] = await Promise.all([getDictionary(), getTeam()]);
   const about = t.pages.about;
   return (
     <>
@@ -53,6 +55,14 @@ export default async function AboutPage() {
               <h3 className="mt-4 text-lg font-bold">{value.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-600">{value.text}</p>
             </div>
+          ))}
+        </CardGrid>
+      </Section>
+      <Section>
+        <SectionHeading title={about.teamTitle} intro={about.teamIntro} />
+        <CardGrid cols={4}>
+          {team.map((member) => (
+            <TeamCard key={member.slug} member={member} />
           ))}
         </CardGrid>
       </Section>

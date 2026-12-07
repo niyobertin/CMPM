@@ -53,7 +53,16 @@ export type GalleryTag = FocusArea | "community";
 
 export type GalleryPhoto = Photo & { tag: GalleryTag };
 
-export type Partner = { name: string; url: string; logo?: string };
+export type TeamMember = {
+  slug: string;
+  name: string;
+  role: string;
+  bio: string;
+  /** Omit until the ministry sends a photo; the card shows initials instead. */
+  photo?: Photo;
+};
+
+export type Partner ={ name: string; url: string; logo?: string };
 
 /** `value: null` = figure not yet provided by the ministry; shown as "[#]". */
 export type ImpactStat = { key: "students" | "families" | "projects" | "years"; value: number | null; suffix?: string };

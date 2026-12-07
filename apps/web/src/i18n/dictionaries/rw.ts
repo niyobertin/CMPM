@@ -115,6 +115,8 @@ export const rw: Dictionary = {
         { title: "Dukorana urukundo", text: "Duharanira impinduka mu rukundo, amaso yacu ari ku byiringiro." },
       ],
       partnersCta: "Fatanya natwe",
+      teamTitle: "Abayobozi bacu",
+      teamIntro: "Itsinda ryiyemeje ritanga icyerekezo, imicungire n'ubuyobozi mu bikorwa byacu mu Rwanda.",
     },
     work: {
       title: "Ibikorwa byacu",

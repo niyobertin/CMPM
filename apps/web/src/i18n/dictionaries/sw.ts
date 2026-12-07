@@ -115,6 +115,8 @@ export const sw: Dictionary = {
         { title: "Tunatenda kwa upendo", text: "Tunafanya kazi kwa upendo, macho yetu yakiwa kwenye matumaini." },
       ],
       partnersCta: "Shirikiana nasi",
+      teamTitle: "Uongozi wetu",
+      teamIntro: "Timu iliyojitolea inayotoa maono, usimamizi na mwongozo kwa kazi yetu nchini Rwanda.",
     },
     work: {
       title: "Kazi Yetu",

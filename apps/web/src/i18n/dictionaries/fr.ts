@@ -115,6 +115,8 @@ export const fr: Dictionary = {
         { title: "Nous agissons avec amour", text: "Nous œuvrons pour le changement avec amour, les yeux fixés sur l'espérance." },
       ],
       partnersCta: "Devenir partenaire",
+      teamTitle: "Notre équipe dirigeante",
+      teamIntro: "Une équipe engagée qui apporte vision, intendance et accompagnement à notre travail au Rwanda.",
     },
     work: {
       title: "Nos actions",

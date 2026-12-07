@@ -114,6 +114,8 @@ export const en = {
         { title: "We act in love", text: "We work for change with love, always keeping our eyes on hope." },
       ],
       partnersCta: "Partner with us",
+      teamTitle: "Our leadership",
+      teamIntro: "A dedicated team providing vision, stewardship and guidance for our work in Rwanda.",
     },
     work: {
       title: "Our Work",
