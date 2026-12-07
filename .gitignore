@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+.env*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Private business documents (contract value, client contacts) — repo is public
+docs/blueprint.md
+.claude/worktrees
+.claude/settings.local.json

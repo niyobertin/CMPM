@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* Design tokens — see .claude/skills/cmp-design-system */
+@theme {
+  /* Brand green, sampled from the CMP Ministries logo */
+  --color-brand-50: #eef7ef;
+  --color-brand-100: #d6ecd9;
+  --color-brand-200: #afd9b5;
+  --color-brand-300: #7fbf89;
+  --color-brand-400: #4fa25d;
+  --color-brand-500: #2e8b3e;
+  --color-brand-600: #267a34;
+  --color-brand-700: #1f6b2b;
+  --color-brand-800: #1a5524;
+  --color-brand-900: #15451e;
+
+  /* Warm orange — Donate. accent-600 is the AA-safe button colour. */
+  --color-accent-50: #fff4ec;
+  --color-accent-100: #ffe3cf;
+  --color-accent-400: #f7893a;
+  --color-accent-500: #f26b1d;
+  --color-accent-600: #c94f0a;
+  --color-accent-700: #a64009;
+
+  /* Deep navy — text, footer, hero overlays */
+  --color-ink-50: #f2f5f9;
+  --color-ink-100: #e2e8f0;
+  --color-ink-200: #cbd5e1;
+  --color-ink-400: #7a8aa3;
+  --color-ink-500: #5a6a82;
+  --color-ink-600: #42526b;
+  --color-ink-700: #2c3d57;
+  --color-ink-800: #18304f;
+  --color-ink-900: #0b2340;
+  --color-ink-950: #061629;
+
+  --color-sand-50: #faf8f3;
+  --color-sand-100: #f4f1e8;
+  --color-sky-50: #eef5fc;
+  --color-sky-100: #dcebf8;
+
+  --color-success: #2e8b57;
+  --color-warning: #b98500;
+  --color-danger: #c0392b;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(11 35 64 / 0.06), 0 4px 16px rgb(11 35 64 / 0.06);
+  --shadow-card-hover: 0 4px 8px rgb(11 35 64 / 0.08), 0 16px 40px rgb(11 35 64 / 0.12);
+
+  --animate-ken-burns: ken-burns 18s ease-out both;
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-white font-sans text-ink-700 antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink-900 tracking-tight text-balance;
+  }
+
+  ::selection {
+    @apply bg-brand-100 text-ink-900;
+  }
+}

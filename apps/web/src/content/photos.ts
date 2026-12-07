@@ -1,0 +1,41 @@
+import type { Photo } from "./types";
+
+const dir = "/images/ministry";
+
+/** Photos from the ministry's existing site (EXIF stripped). */
+export const photos = {
+  childrenGathering: { src: `${dir}/img_2412.jpg`, alt: "Children gathered outdoors in a Rwandan village" },
+  communityMeeting: { src: `${dir}/img_2414.jpg`, alt: "Community members standing together at a gathering" },
+  hillsAndBananas: { src: `${dir}/img_2473.jpg`, alt: "Green hills and banana trees in rural Rwanda" },
+  familyAtDoor: { src: `${dir}/img_1267.jpg`, alt: "A family standing at the door of their home" },
+  mothersAndChildren: { src: `${dir}/img_2411.jpg`, alt: "Mothers and children in bright clothing" },
+  crowdCelebrating: { src: `${dir}/group_1.jpg`, alt: "A large crowd celebrating together" },
+  crowdHills: { src: `${dir}/group_2.jpg`, alt: "Community gathering in front of the hills" },
+  oldHouse: { src: `${dir}/home_build_2019_1.jpg`, alt: "A damaged mud house before rebuilding" },
+  oldHouseFamily: { src: `${dir}/home_build_2019_2.jpg`, alt: "A family beside their old, crumbling house" },
+  houseFrame: { src: `${dir}/home_build_7.jpg`, alt: "The wooden frame of a new house under construction" },
+  plastering: { src: `${dir}/home_build_9.jpg`, alt: "Builders plastering the walls of a new home" },
+  plasteringClose: { src: `${dir}/home_build_4.jpg`, alt: "A builder finishing a wall while a neighbour watches" },
+  newHouse: { src: `${dir}/home_build_6.jpg`, alt: "A finished house with a metal roof" },
+  newHouseFamily: { src: `${dir}/home_build_8.jpg`, alt: "A family waving in front of their new home" },
+  dedication: { src: `${dir}/home_build_5.jpg`, alt: "Guests and family at a house dedication" },
+  familyOutside: { src: `${dir}/home_build_10.jpg`, alt: "A family standing outside their home" },
+  childrenOutside: { src: `${dir}/home_build_11.jpg`, alt: "Children standing in front of a house" },
+  waterInstall: { src: `${dir}/water_1.jpg`, alt: "Volunteers preparing a rainwater collection system" },
+  waterGutter: { src: `${dir}/water_2.jpg`, alt: "Fitting a gutter to collect rainwater" },
+  waterYard: { src: `${dir}/water_3.jpg`, alt: "A home ready for its new water tank" },
+  waterLadder: { src: `${dir}/water_4.jpg`, alt: "A volunteer on a ladder installing a gutter" },
+  waterTanks: { src: `${dir}/water_5.jpg`, alt: "Blue rainwater storage tanks beside a house" },
+  solarKitHome: { src: `${dir}/solar_1.jpg`, alt: "A family receiving a solar light kit at home" },
+  solarKitShow: { src: `${dir}/solar_2.jpg`, alt: "A man showing a solar kit inside a home" },
+  solarTraining: { src: `${dir}/solar_4.jpg`, alt: "Training families to use their solar kits" },
+  solarDistribution: { src: `${dir}/solar_5.jpg`, alt: "Families seated outdoors receiving solar kits" },
+  solarGroup: { src: `${dir}/solar_8.jpg`, alt: "Families holding their new solar kits" },
+  solarCrowd: { src: `${dir}/solar_7.jpg`, alt: "A community event for solar kit distribution" },
+  solarChairs: { src: `${dir}/solar_3.jpg`, alt: "Families gathered for a solar training session" },
+  solarBoxes: { src: `${dir}/solar_6.jpg`, alt: "Solar kits stacked ready for distribution" },
+  learningClass: { src: `${dir}/learning_2.jpg`, alt: "Children learning with notebooks outdoors" },
+  learningGroup: { src: `${dir}/learning_3.jpg`, alt: "Children studying together under the trees" },
+  kampire: { src: `${dir}/small_home_testimonial.png`, alt: "Kampire Thaciana with her family" },
+  maria: { src: `${dir}/small_maria_testimonial.png`, alt: "Maria Mukadepite with her children" },
+} satisfies Record<string, Photo>;
