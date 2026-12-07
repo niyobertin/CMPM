@@ -1,0 +1,64 @@
+import type { EntryStatus, MessageStatus } from "@cmp/shared/enums";
+import type { LocalizedText } from "@cmp/shared/localized";
+import { Column, Entity, Index, PrimaryColumn } from "typeorm";
+import { CreatedAt, UpdatedAt, UuidPk } from "./columns";
+
+/** Every editable content item (news, events, programmes…). `data` follows the type's definition in @cmp/shared/resources. */
+@Entity("content_entries")
+@Index(["type", "slug"], { unique: true })
+export class ContentEntry {
+  @UuidPk() id: string;
+  @Column({ type: "text" }) type: string;
+  @Column({ type: "text" }) slug: string;
+  @Column({ type: "text", default: "draft" }) status: EntryStatus;
+  @Column({ name: "sort_order", type: "integer", default: 0 }) sortOrder: number;
+  @Column({ type: "jsonb" }) data: Record<string, unknown>;
+  @Column({ name: "updated_by", type: "uuid", nullable: true }) updatedBy: string | null;
+  @CreatedAt() createdAt: Date;
+  @UpdatedAt() updatedAt: Date;
+}
+
+@Entity("media")
+export class Media {
+  @UuidPk() id: string;
+  @Index({ unique: true }) @Column({ type: "text" }) url: string;
+  /** Cloudinary public id (null for built-in images under /images). */
+  @Column({ name: "storage_key", type: "text", nullable: true }) storageKey: string | null;
+  @Column({ type: "jsonb" }) alt: LocalizedText;
+  @Column({ type: "integer", nullable: true }) width: number | null;
+  @Column({ type: "integer", nullable: true }) height: number | null;
+  @Column({ type: "integer", nullable: true }) size: number | null;
+  @Column({ name: "uploaded_by", type: "uuid", nullable: true }) uploadedBy: string | null;
+  @CreatedAt() createdAt: Date;
+}
+
+/** Site-wide editable values (impact figures, contact details, social links). */
+@Entity("settings")
+export class Setting {
+  @PrimaryColumn({ type: "text" }) key: string;
+  @Column({ type: "jsonb" }) value: Record<string, unknown>;
+  @Column({ name: "updated_by", type: "uuid", nullable: true }) updatedBy: string | null;
+  @UpdatedAt() updatedAt: Date;
+}
+
+@Entity("contact_messages")
+export class ContactMessage {
+  @UuidPk() id: string;
+  @Column({ type: "text" }) name: string;
+  @Column({ type: "text" }) email: string;
+  @Column({ type: "text", nullable: true }) phone: string | null;
+  @Column({ type: "text" }) subject: string;
+  @Column({ type: "text" }) message: string;
+  @Column({ type: "text" }) locale: string;
+  @Index() @Column({ type: "text", default: "new" }) status: MessageStatus;
+  @CreatedAt() createdAt: Date;
+}
+
+@Entity("newsletter_subscribers")
+export class NewsletterSubscriber {
+  @UuidPk() id: string;
+  @Index({ unique: true }) @Column({ type: "text" }) email: string;
+  @Column({ type: "text" }) locale: string;
+  @Column({ type: "boolean", default: true }) active: boolean;
+  @CreatedAt() createdAt: Date;
+}

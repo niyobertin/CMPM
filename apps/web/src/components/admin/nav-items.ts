@@ -1,8 +1,8 @@
-import type { Permission } from "@/auth/permissions";
-import { contentTypes, resources } from "@/cms/resources";
+import type { Permission } from "@cmp/shared/permissions";
+import { contentTypes, resources } from "@cmp/shared/resources";
 
 export type NavIcon =
-  | "dashboard" | "news" | "events" | "programmes" | "testimonials" | "team" | "gallery" | "partners"
+  | "dashboard" | "news" | "events" | "programmes" | "campaigns" | "testimonials" | "team" | "gallery" | "partners"
   | "media" | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
 
 export type NavItem = { href: string; label: string; icon: NavIcon; permission: Permission };

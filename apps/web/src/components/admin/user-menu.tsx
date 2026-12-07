@@ -43,9 +43,9 @@ export function UserMenu({ name, email, roleLabel }: UserMenuProps) {
         aria-haspopup="menu"
         className="flex items-center gap-3 rounded-full py-1 pr-2 pl-1 transition-colors hover:bg-ink-50 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
       >
-        <span className="grid size-9 place-items-center rounded-full bg-brand-700 text-sm font-bold text-white">{initials(name)}</span>
+        <span className="grid size-11 place-items-center rounded-full bg-brand-700 text-base font-bold text-white">{initials(name)}</span>
         <span className="hidden text-left leading-tight md:block">
-          <span className="block text-sm font-semibold text-ink-900">{name}</span>
+          <span className="block text-base font-bold text-ink-900">{name}</span>
           <span className="block text-xs text-ink-500">{roleLabel}</span>
         </span>
         <ChevronDown className={cn("size-4 text-ink-400 transition-transform", open && "rotate-180")} aria-hidden />

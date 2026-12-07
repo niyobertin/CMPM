@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Archive, MailOpen, Trash2 } from "lucide-react";
 import { requirePermission } from "@/auth/guard";
 import { listMessages, type ContactMessage } from "@/cms/inbox-store";
-import { messageStatuses, type MessageStatus } from "@/db/schema";
+import { messageStatuses, type MessageStatus } from "@cmp/shared/enums";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -57,7 +57,7 @@ function MessageCard({ message }: { message: ContactMessage }) {
           <StatusBadge tone={message.status}>{message.status}</StatusBadge>
           <span className="font-semibold">{message.name}</span>
           <span className="text-sm text-ink-500">· {message.subject}</span>
-          <span className="ml-auto text-xs text-ink-500">{timeFormat.format(message.createdAt)}</span>
+          <span className="ml-auto text-xs text-ink-500">{timeFormat.format(new Date(message.createdAt))}</span>
         </summary>
         <div className="mt-3 space-y-3 border-t border-ink-100 pt-3 text-sm">
           <p className="whitespace-pre-line text-ink-800">{message.message}</p>

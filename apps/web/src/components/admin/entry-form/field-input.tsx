@@ -1,8 +1,8 @@
 "use client";
 
 import { useId } from "react";
-import type { FieldDef } from "@/cms/fields";
-import type { LocalizedPhoto, LocalizedText } from "@/cms/localized";
+import type { FieldDef } from "@cmp/shared/fields";
+import type { LocalizedPhoto, LocalizedText } from "@cmp/shared/localized";
 import type { Locale } from "@/i18n/config";
 import { errorClass, helpClass, inputClass, labelClass } from "../controls";
 import { ImageInput } from "./image-input";

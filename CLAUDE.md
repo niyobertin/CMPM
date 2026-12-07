@@ -7,8 +7,9 @@ Comfort My People (CMP) Ministries, Rwanda. Full scope and deadlines live in
 ## Repo layout
 
 ```
-apps/web        Next.js 16 (App Router): public site /[lang] + staff dashboard /admin
-packages/*      shared code (types, ui) when a second app needs it
+apps/web        Next.js 16 frontend: public site /[lang] + staff dashboard /admin (no database access)
+apps/api        Express 5 + TypeORM + PostgreSQL REST API (all data, auth, uploads, payments)
+packages/shared TypeScript shared by both: content definitions, validation, enums, seed content
 .claude/skills  agent skills — read the matching one before you start a task
 ```
 
@@ -16,22 +17,16 @@ packages/*      shared code (types, ui) when a second app needs it
 
 Next.js 16 (Cache Components on) · React 19 · TypeScript (strict) ·
 Tailwind CSS v4 · `motion` for animation · `lucide-react` icons · pnpm workspaces ·
-PostgreSQL + Drizzle ORM · zod validation · sharp for uploads.
+API: Express 5 · TypeORM · PostgreSQL · zod · Cloudinary (uploads) · exceljs.
+Each app keeps its own dependencies; `@cmp/shared` is plain TypeScript (zod only).
 
-## Where things live (apps/web/src)
+## Where things live
 
-- `cms/` — content definitions (`resources.ts`), public reads (`store.ts`), admin reads/writes (`admin-store.ts`), seed content
-- `auth/` — staff sessions, password hashing, roles/permissions, audit log
-- `db/` — Drizzle schema and client; migrations in `apps/web/drizzle/`
-- `content/` — maps CMS entries to the typed objects public pages use
-- `app/admin/` — dashboard (English UI; content is edited in all four languages)
-
-## Commands (run from repo root)
-
-- `pnpm dev` — dev server on http://localhost:3000
-- `pnpm build` — production build (also runs type checks)
-- `pnpm lint` / `pnpm typecheck`
-- `pnpm db:migrate` / `pnpm db:seed` / `pnpm db:generate` — PostgreSQL via Drizzle (see `apps/web/README.md`)
+- `apps/api/src/modules/<area>/` — routes + service per feature; `entities/`, `migrations/`, `auth/`
+- `apps/web/src/lib/api.ts` — the only way the web app reaches data
+- `apps/web/src/cms/` — public reads (`store.ts`, cached) and dashboard reads (`admin-store.ts`)
+- `apps/web/src/app/admin/` — dashboard (English UI; content is edited in all four languages)
+- `packages/shared/src/` — `resources.ts` (content types), `validation.ts`, `enums.ts`, `permissions.ts`, `seed/`
 
 ## Skills — load before working in that area
 
@@ -45,8 +40,9 @@ PostgreSQL + Drizzle ORM · zod validation · sharp for uploads.
 
 ## Non-negotiables
 
-- New editable content type? Add it to `cms/resources.ts` — the dashboard builds itself from it.
-- Every admin page and server action checks permissions on the server (`requirePermission`).
+- New editable content type? Add it to `packages/shared/src/resources.ts` — dashboard and API build from it.
+- The web app never touches the database; every rule is enforced in the API (permissions, validation, audit).
+- Schema changes: edit an entity, generate a TypeORM migration, list it in `migrations/index.ts`.
 - Four locales on every public page: `en`, `fr`, `sw`, `rw`. No hard-coded UI text.
 - The amber/orange **Donate** call to action is visible on every screen, mobile included.
 - Mobile first: most donors use low-end Android phones on 3G.

@@ -1,5 +1,5 @@
 import { getPublishedEntries } from "@/cms/store";
-import { pick, type LocalizedPhoto, type LocalizedText } from "@/cms/localized";
+import { pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
 import { getLocale } from "@/i18n/dictionaries";
 import { toOptionalPhoto } from "./photo";
 import type { TeamMember } from "./types";

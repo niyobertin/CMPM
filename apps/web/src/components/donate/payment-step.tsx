@@ -1,0 +1,59 @@
+import { CreditCard, ShieldCheck, Smartphone } from "lucide-react";
+import type { Frequency, PaymentMethod } from "@cmp/shared/enums";
+import { methodCapabilities, type Currency } from "@cmp/shared/donations/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import { inputStyles } from "@/components/forms/field";
+import { Choice } from "./choice";
+
+type PaymentStepProps = {
+  t: Dictionary["donation"];
+  enabled: PaymentMethod[];
+  method: PaymentMethod | null;
+  setMethod: (method: PaymentMethod) => void;
+  currency: Currency;
+  frequency: Frequency;
+  errors: Record<string, string>;
+};
+
+const icons = { card: CreditCard, mtn_momo: Smartphone, airtel_money: Smartphone };
+const allMethods: PaymentMethod[] = ["mtn_momo", "airtel_money", "card"];
+
+export function isMethodUsable(method: PaymentMethod, enabled: PaymentMethod[], currency: Currency, frequency: Frequency): boolean {
+  const capability = methodCapabilities[method];
+  return enabled.includes(method) && capability.currencies.includes(currency) && capability.frequencies.includes(frequency);
+}
+
+export function PaymentStep({ t, enabled, method, setMethod, currency, frequency, errors }: PaymentStepProps) {
+  const needsPhone = method ? methodCapabilities[method].needsPhone : false;
+  return (
+    <div className="space-y-5">
+      <fieldset>
+        <legend className="mb-1.5 text-sm font-semibold text-ink-800">{t.method}</legend>
+        <div className="grid gap-3">
+          {allMethods.map((option) => {
+            const usable = isMethodUsable(option, enabled, currency, frequency);
+            const Icon = icons[option];
+            return (
+              <Choice key={option} name="method" value={option} checked={method === option} disabled={!usable} onChange={() => setMethod(option)}
+                hint={usable ? t.methodHints[option] : enabled.includes(option) ? t.unavailable : t.errors.unavailable}>
+                <span className="flex items-center gap-2"><Icon className="size-4" aria-hidden /> {t.methods[option]}</span>
+              </Choice>
+            );
+          })}
+        </div>
+        {errors.method && <p role="alert" className="mt-1 text-sm font-medium text-danger">{t.errors[errors.method as keyof typeof t.errors] ?? t.errors.method}</p>}
+      </fieldset>
+      {needsPhone && (
+        <label className="block">
+          <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.momoPhone}</span>
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t.momoPhoneHint} aria-invalid={Boolean(errors.phone) || undefined} className={inputStyles} />
+          {errors.phone && <span role="alert" className="mt-1 block text-sm font-medium text-danger">{t.errors.phone}</span>}
+        </label>
+      )}
+      {frequency === "monthly" && <p className="text-sm text-ink-600">{t.monthlyNote}</p>}
+      <p className="flex items-start gap-2 rounded-lg bg-sky-50 p-3 text-sm text-ink-700">
+        <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {t.secureNote}
+      </p>
+    </div>
+  );
+}

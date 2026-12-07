@@ -1,0 +1,49 @@
+import cors from "cors";
+import express from "express";
+import helmet from "helmet";
+import { requireAuth } from "./auth/middleware";
+import { config } from "./config";
+import { errorHandler } from "./lib/http";
+import { authRoutes } from "./modules/auth/auth.routes";
+import { adminAuditRoutes } from "./modules/audit/audit.routes";
+import { adminContentRoutes, publicContentRoutes } from "./modules/content/content.routes";
+import { adminDashboardRoutes } from "./modules/dashboard/dashboard.routes";
+import { adminInboxRoutes, publicInboxRoutes } from "./modules/inbox/inbox.routes";
+import { adminMediaRoutes, localMediaRoutes } from "./modules/media/media.routes";
+import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
+import { adminSearchRoutes } from "./modules/search/search.routes";
+import { adminUserRoutes } from "./modules/users/users.routes";
+import { dataSource } from "./data-source";
+
+/** Routes for staff: every one needs a signed-in user; each checks its own permission. */
+function adminRouter() {
+  const router = express.Router();
+  router.use(requireAuth);
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes]) {
+    router.use(routes);
+  }
+  return router;
+}
+
+export function createApp() {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", 1);
+  app.use(helmet());
+  app.use(cors({ origin: config.corsOrigins }));
+  app.use(express.json({ limit: "1mb" }));
+
+  app.get("/health", async (_request, response) => {
+    await dataSource.query("select 1");
+    response.json({ status: "ok", database: "up" });
+  });
+  app.use(localMediaRoutes);
+  app.use("/api/v1/auth", authRoutes);
+  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes);
+  app.use("/api/v1/admin", adminRouter());
+  app.use((_request, response) => {
+    response.status(404).json({ error: "Not found" });
+  });
+  app.use(errorHandler);
+  return app;
+}

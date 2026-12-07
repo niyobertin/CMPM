@@ -3,7 +3,7 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import type { LocalizedPhoto } from "@/cms/localized";
+import type { LocalizedPhoto } from "@cmp/shared/localized";
 import type { Locale } from "@/i18n/config";
 import { buttonStyles } from "@/components/ui/button";
 import { helpClass } from "../controls";

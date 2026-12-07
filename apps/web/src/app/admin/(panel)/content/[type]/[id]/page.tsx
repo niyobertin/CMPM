@@ -2,9 +2,9 @@ import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/auth/guard";
-import { can } from "@/auth/permissions";
+import { can } from "@cmp/shared/permissions";
 import { getEntry } from "@/cms/admin-store";
-import type { LocalizedText } from "@/cms/localized";
+import type { LocalizedText } from "@cmp/shared/localized";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { EntryForm } from "@/components/admin/entry-form/entry-form";
 import { PageHeader } from "@/components/admin/page-header";
@@ -32,7 +32,7 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
       <PageHeader
         eyebrow={<Link href={`/admin/content/${resource.type}`} className="hover:underline">← {resource.label}</Link>}
         title={title}
-        description={created ? `The ${resource.singular} was created. Add translations or publish it when it's ready.` : `Last saved ${entry.updatedAt.toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} (Kigali time)`}
+        description={created ? `The ${resource.singular} was created. Add translations or publish it when it's ready.` : `Last saved ${new Date(entry.updatedAt).toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} (Kigali time)`}
         actions={
           canWrite && (
             <form>

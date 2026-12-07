@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/auth/guard";
-import { roleDescriptions, roleLabels } from "@/auth/permissions";
+import { roleDescriptions, roleLabels } from "@cmp/shared/permissions";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
 import { PasswordForm } from "./password-form";

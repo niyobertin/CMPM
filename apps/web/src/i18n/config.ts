@@ -1,8 +1,6 @@
-export const locales = ["en", "fr", "sw", "rw"] as const;
+import type { Locale } from "@cmp/shared/locales";
 
-export type Locale = (typeof locales)[number];
-
-export const defaultLocale: Locale = "en";
+export { defaultLocale, isLocale, locales, type Locale } from "@cmp/shared/locales";
 
 /** Cookie that remembers the visitor's language choice. */
 export const localeCookie = "NEXT_LOCALE";
@@ -23,6 +21,3 @@ export const intlLocales: Record<Locale, string> = {
   rw: "rw-RW",
 };
 
-export function isLocale(value: string): value is Locale {
-  return (locales as readonly string[]).includes(value);
-}

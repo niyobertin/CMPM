@@ -45,7 +45,7 @@ export default async function SubscribersPage() {
               <tr key={subscriber.id}>
                 <td className="px-4 py-3 font-medium">{subscriber.email}</td>
                 <td className="px-4 py-3 uppercase">{subscriber.locale}</td>
-                <td className="px-4 py-3">{dateFormat.format(subscriber.createdAt)}</td>
+                <td className="px-4 py-3">{dateFormat.format(new Date(subscriber.createdAt))}</td>
                 <td className="px-4 py-3">
                   <StatusBadge tone={subscriber.active ? "active" : "inactive"}>{subscriber.active ? "Subscribed" : "Unsubscribed"}</StatusBadge>
                 </td>

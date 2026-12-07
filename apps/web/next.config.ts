@@ -1,14 +1,21 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["sharp"],
+  transpilePackages: ["@cmp/shared"],
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
-    // Uploads from the admin dashboard when Vercel Blob is used for storage.
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+    // Uploads from the dashboard live on Cloudinary; in development without Cloudinary the API serves them.
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      ...(isDev ? [{ protocol: "http" as const, hostname: "localhost", port: "4000" }] : []),
+    ],
+    // Only needed for the local API in development.
+    dangerouslyAllowLocalIP: isDev,
   },
   turbopack: {
     rules: {

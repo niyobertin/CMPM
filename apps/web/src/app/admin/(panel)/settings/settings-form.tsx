@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, type FormEvent } from "react";
 import type { ActionState } from "@/app/admin/action-state";
-import type { FieldDef } from "@/cms/fields";
+import type { FieldDef } from "@cmp/shared/fields";
 import { FieldInput } from "@/components/admin/entry-form/field-input";
 import { FormMessage } from "@/components/admin/form-message";
 import { Panel } from "@/components/admin/panel";

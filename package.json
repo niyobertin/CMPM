@@ -3,12 +3,13 @@
   "private": true,
   "packageManager": "pnpm@12.23.0",
   "scripts": {
-    "dev": "pnpm --filter web dev",
-    "build": "pnpm --filter web build",
+    "dev": "pnpm --filter web --filter api --parallel dev",
+    "build": "pnpm --filter api --filter web build",
     "lint": "pnpm --filter web lint",
-    "typecheck": "pnpm --filter web typecheck",
-    "db:generate": "pnpm --filter web db:generate",
-    "db:migrate": "pnpm --filter web db:migrate",
-    "db:seed": "pnpm --filter web db:seed"
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter api migration:run",
+    "db:seed": "pnpm --filter api seed",
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api dev"
   }
 }

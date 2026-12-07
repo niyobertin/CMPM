@@ -2,7 +2,7 @@ import { ArrowUp, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cacheLife } from "next/cache";
 import { getSettings } from "@/cms/store";
-import type { ContactSettings, SocialSettings } from "@/cms/settings-defs";
+import type { ContactSettings, SocialSettings } from "@cmp/shared/settings";
 import { footerExplore, footerInvolved, withLabels } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";

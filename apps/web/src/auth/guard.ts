@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { can, type Permission } from "./permissions";
+import { can, type Permission } from "@cmp/shared/permissions";
 import { getSessionUser, type StaffUser } from "./session";
 
 /** For admin pages and actions: the signed-in user, or a redirect to the login page. */

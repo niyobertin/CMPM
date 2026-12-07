@@ -1,4 +1,4 @@
-import { pick, type LocalizedPhoto } from "@/cms/localized";
+import { pick, type LocalizedPhoto } from "@cmp/shared/localized";
 import type { Locale } from "@/i18n/config";
 import type { Photo } from "./types";
 

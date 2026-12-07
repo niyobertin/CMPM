@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, ImagePlus, X } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import type { LocalizedPhoto } from "@/cms/localized";
+import type { LocalizedPhoto } from "@cmp/shared/localized";
 import { buttonStyles } from "@/components/ui/button";
 import { MediaPicker } from "../media-picker";
 

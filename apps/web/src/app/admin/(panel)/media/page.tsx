@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Trash2 } from "lucide-react";
 import { requirePermission } from "@/auth/guard";
-import { can } from "@/auth/permissions";
-import { countMediaUsage, listMedia, type MediaItem } from "@/cms/admin-store";
+import { can } from "@cmp/shared/permissions";
+import { listMedia, type MediaItem } from "@/cms/admin-store";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { inputClass } from "@/components/admin/controls";
 import { MediaProvider, UploadButton } from "@/components/admin/media-picker";
@@ -16,8 +16,7 @@ export const metadata: Metadata = { title: "Media library" };
 export default async function MediaPage() {
   const user = await requirePermission("content:read");
   const canWrite = can(user.role, "media:write");
-  const items = await listMedia();
-  const usage = await Promise.all(items.map((item) => countMediaUsage(item.url)));
+  const items = await listMedia(true);
 
   return (
     <MediaProvider initial={[]}>
@@ -27,8 +26,8 @@ export default async function MediaPage() {
         actions={canWrite && <UploadButton />}
       />
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, index) => (
-          <MediaCard key={item.id} item={item} usedBy={usage[index]} canWrite={canWrite} />
+        {items.map((item) => (
+          <MediaCard key={item.id} item={item} usedBy={item.usedBy ?? 0} canWrite={canWrite} />
         ))}
       </ul>
     </MediaProvider>

@@ -1,26 +1,12 @@
-import { audit } from "@/auth/audit";
-import { can } from "@/auth/permissions";
-import { getSessionUser } from "@/auth/session";
-import { listSubscribers } from "@/cms/inbox-store";
+import { adminApiResponse } from "@/auth/admin-api";
 
-/** Quotes a CSV cell and neutralises spreadsheet formulas. */
-function cell(value: string): string {
-  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
-
+/** Streams the CSV export from the API (which checks permission and audits the export). */
 export async function GET() {
-  const user = await getSessionUser();
-  if (!user || !can(user.role, "inbox:read")) return new Response("Forbidden", { status: 403 });
-
-  const subscribers = (await listSubscribers()).filter((s) => s.active);
-  const rows = [["email", "language", "joined"], ...subscribers.map((s) => [s.email, s.locale, s.createdAt.toISOString()])];
-  await audit({ userId: user.id, action: "export", entity: "subscriber", summary: `Exported ${subscribers.length} newsletter subscribers` });
-
-  return new Response(rows.map((row) => row.map(cell).join(",")).join("\r\n"), {
+  const response = await adminApiResponse("/subscribers.csv");
+  return new Response(response.body, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="cmp-newsletter-subscribers.csv"`,
+      "Content-Disposition": 'attachment; filename="cmp-newsletter-subscribers.csv"',
       "Cache-Control": "no-store",
     },
   });

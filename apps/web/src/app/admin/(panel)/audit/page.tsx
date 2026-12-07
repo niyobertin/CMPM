@@ -26,7 +26,7 @@ export default async function AuditPage() {
           <tbody className="divide-y divide-ink-100">
             {events.map((event) => (
               <tr key={event.id}>
-                <td className="px-4 py-2.5 whitespace-nowrap text-ink-500">{timeFormat.format(event.createdAt)}</td>
+                <td className="px-4 py-2.5 whitespace-nowrap text-ink-500">{timeFormat.format(new Date(event.createdAt))}</td>
                 <td className="px-4 py-2.5 whitespace-nowrap">{event.userName ?? "—"}</td>
                 <td className="px-4 py-2.5 whitespace-nowrap"><code className="rounded bg-ink-100 px-1.5 py-0.5 text-xs">{event.action}</code></td>
                 <td className="px-4 py-2.5">{event.summary}</td>

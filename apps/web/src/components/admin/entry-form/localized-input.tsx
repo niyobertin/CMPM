@@ -1,5 +1,5 @@
 import { locales, type Locale } from "@/i18n/config";
-import type { LocalizedText } from "@/cms/localized";
+import type { LocalizedText } from "@cmp/shared/localized";
 import { inputClass } from "../controls";
 
 type LocalizedInputProps = {

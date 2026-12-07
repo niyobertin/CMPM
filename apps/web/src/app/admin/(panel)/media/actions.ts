@@ -1,55 +1,41 @@
 "use server";
 
+import type { LocalizedText } from "@cmp/shared/localized";
+import { readFields } from "@cmp/shared/validation";
 import { revalidatePath } from "next/cache";
-import { audit } from "@/auth/audit";
-import { requirePermission } from "@/auth/guard";
-import * as store from "@/cms/admin-store";
-import { checkUpload, processImage } from "@/cms/images";
-import { removeFile, storeFile } from "@/cms/storage";
-import { localizedSchema, readFields } from "@/cms/validation";
-import type { LocalizedText } from "@/cms/localized";
+import { adminApi } from "@/auth/admin-api";
+import { ApiError } from "@/lib/api";
+import type { MediaItem } from "@/lib/api-types";
 
 export type PickerItem = { id: string; url: string; alt: LocalizedText };
 export type UploadResult = { ok: true; item: PickerItem } | { ok: false; message: string };
 
 const altField = [{ name: "alt", label: "Description", kind: "localized" as const }];
 
-/** Uploads one photo (EXIF stripped, resized to WebP) and adds it to the media library. */
+/** Uploads one photo through the API (Cloudinary: resized, EXIF/GPS removed) into the media library. */
 export async function uploadMedia(form: FormData): Promise<UploadResult> {
-  const user = await requirePermission("media:write");
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a photo to upload." };
-  const problem = checkUpload(file);
-  if (problem) return { ok: false, message: problem };
-
-  const alt = localizedSchema(false).parse(readFields(form, altField).alt) as LocalizedText;
-  alt.en ||= file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+  const body = new FormData();
+  body.set("file", file);
+  body.set("alt", JSON.stringify(readFields(form, altField).alt));
   try {
-    const image = await processImage(file);
-    const url = await storeFile(image.name, image.body, image.contentType);
-    const item = await store.addMedia({ url, alt, contentType: image.contentType, size: image.body.length, uploadedBy: user.id });
-    await audit({ userId: user.id, action: "upload", entity: "media", entityId: item.id, summary: `Uploaded “${alt.en}”` });
+    const item = await adminApi<MediaItem>("/media", { method: "POST", body });
     revalidatePath("/admin/media");
     return { ok: true, item: { id: item.id, url: item.url, alt: item.alt } };
   } catch (error) {
+    if (error instanceof ApiError && error.status < 500) return { ok: false, message: error.message };
     console.error("Upload failed", error);
-    return { ok: false, message: "We couldn't process that photo. Try a different file." };
+    return { ok: false, message: "We couldn't upload that photo. Try a different file." };
   }
 }
 
 export async function updateMediaAction(id: string, form: FormData): Promise<void> {
-  await requirePermission("media:write");
-  const alt = localizedSchema(true).safeParse(readFields(form, altField).alt);
-  if (!alt.success || !store.isUuid(id)) return;
-  await store.updateMediaAlt(id, alt.data as LocalizedText);
+  await adminApi(`/media/${id}`, { method: "PATCH", body: { alt: readFields(form, altField).alt } });
   revalidatePath("/admin/media");
 }
 
 export async function deleteMediaAction(id: string): Promise<void> {
-  const user = await requirePermission("media:write");
-  const item = await store.deleteMedia(id);
-  if (!item) return;
-  await removeFile(item.url);
-  await audit({ userId: user.id, action: "delete", entity: "media", entityId: id, summary: `Deleted image “${item.alt.en}”` });
+  await adminApi(`/media/${id}`, { method: "DELETE" });
   revalidatePath("/admin/media");
 }

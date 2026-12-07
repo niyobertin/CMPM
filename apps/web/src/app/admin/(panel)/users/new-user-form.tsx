@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { roles } from "@/db/schema";
-import { roleLabels } from "@/auth/permissions";
+import { roles } from "@cmp/shared/enums";
+import { roleLabels } from "@cmp/shared/permissions";
 import { inputClass, labelClass } from "@/components/admin/controls";
 import { FormMessage } from "@/components/admin/form-message";
 import { SubmitButton } from "@/components/admin/submit-button";

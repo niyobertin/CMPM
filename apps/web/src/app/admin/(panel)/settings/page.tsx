@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requirePermission } from "@/auth/guard";
-import { getStoredSettings } from "@/cms/admin-store";
-import { settingsGroups, settingsKeys } from "@/cms/settings-defs";
+import { getAllSettings } from "@/cms/admin-store";
+import { settingsGroups, settingsKeys } from "@cmp/shared/settings";
 import { PageHeader } from "@/components/admin/page-header";
 import { saveSettingsAction } from "./actions";
 import { SettingsForm } from "./settings-form";
@@ -10,7 +10,8 @@ export const metadata: Metadata = { title: "Site settings" };
 
 export default async function SettingsPage() {
   await requirePermission("settings:write");
-  const values = await Promise.all(settingsKeys.map((key) => getStoredSettings(key)));
+  const all = await getAllSettings();
+  const values = settingsKeys.map((key) => all[key]);
   return (
     <>
       <PageHeader title="Site settings" description="Organisation details used across the website." />

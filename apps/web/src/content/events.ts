@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { getPublishedEntries, type PublicEntry } from "@/cms/store";
-import { paragraphs, pick, type LocalizedPhoto, type LocalizedText } from "@/cms/localized";
+import { paragraphs, pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
 import { getLocale } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { toPhoto } from "./photo";

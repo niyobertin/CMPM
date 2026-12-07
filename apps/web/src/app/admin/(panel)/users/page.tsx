@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requirePermission } from "@/auth/guard";
-import { roleDescriptions, roleLabels } from "@/auth/permissions";
+import { roleDescriptions, roleLabels } from "@cmp/shared/permissions";
 import { listUsers, type StaffAccount } from "@/auth/users-store";
-import { roles } from "@/db/schema";
+import { roles } from "@cmp/shared/enums";
 import { inputClass } from "@/components/admin/controls";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
@@ -48,7 +48,7 @@ function UserRow({ user, isSelf }: { user: StaffAccount; isSelf: boolean }) {
     <li className="flex flex-wrap items-center gap-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{user.name} {isSelf && <span className="text-xs font-normal text-ink-500">(you)</span>}</p>
-        <p className="text-sm text-ink-500">{user.email} · last sign-in {user.lastLoginAt ? dateFormat.format(user.lastLoginAt) : "never"}</p>
+        <p className="text-sm text-ink-500">{user.email} · last sign-in {user.lastLoginAt ? dateFormat.format(new Date(user.lastLoginAt)) : "never"}</p>
       </div>
       <StatusBadge tone={user.active ? "active" : "inactive"}>{user.active ? "Active" : "Deactivated"}</StatusBadge>
       <form action={changeRoleAction.bind(null, user.id)} className="flex gap-2">

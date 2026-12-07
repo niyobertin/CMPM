@@ -1,4 +1,4 @@
-import type { ContentType } from "./resources";
+import type { ContentType } from "@cmp/shared/resources";
 
 /** Cache tags shared by public reads (`cacheTag`) and admin writes (`updateTag`). */
 export const contentTag = (type: ContentType) => `content:${type}`;

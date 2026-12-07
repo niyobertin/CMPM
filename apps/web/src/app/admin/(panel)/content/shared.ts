@@ -1,6 +1,6 @@
 import "server-only";
 import { notFound } from "next/navigation";
-import { isContentType, resources, type ResourceDef } from "@/cms/resources";
+import { isContentType, resources, type ResourceDef } from "@cmp/shared/resources";
 import { listMedia } from "@/cms/admin-store";
 import type { PickerItem } from "../media/actions";
 
