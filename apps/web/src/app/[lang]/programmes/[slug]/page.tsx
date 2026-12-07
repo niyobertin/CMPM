@@ -1,6 +1,6 @@
 import { Heart, MapPin } from "lucide-react";
 import { notFound } from "next/navigation";
-import { getProgramme, getProgrammes } from "@/content/programmes";
+import { getProgramme, getProgrammeSlugs, getProgrammes } from "@/content/programmes";
 import type { Programme } from "@/content/types";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
@@ -16,7 +16,7 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateStaticParams() {
-  return (await getProgrammes()).map(({ slug }) => ({ slug }));
+  return (await getProgrammeSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/programmes/[slug]">) {

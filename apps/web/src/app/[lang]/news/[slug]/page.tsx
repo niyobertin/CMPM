@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getNewsPost, getNewsPosts, getRelatedPosts } from "@/content/news";
+import { getNewsPost, getNewsSlugs, getRelatedPosts } from "@/content/news";
 import type { NewsPost } from "@/content/types";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { formatDate } from "@/lib/format";
@@ -12,7 +12,7 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateStaticParams() {
-  return (await getNewsPosts()).map(({ slug }) => ({ slug }));
+  return (await getNewsSlugs()).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/news/[slug]">) {

@@ -1,14 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE_NAME } from "@/auth/cookie";
 import { defaultLocale, isLocale, localeCookie, locales, type Locale } from "@/i18n/config";
 
-/** Sends bare paths like `/about` to `/<locale>/about`. */
+/** Sends bare paths like `/about` to `/<locale>/about`, and signed-out staff to the admin login. */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (isAdminPath(pathname)) return guardAdmin(request);
   if (hasLocalePrefix(pathname)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
   url.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
+}
+
+function isAdminPath(pathname: string): boolean {
+  return pathname === "/admin" || pathname.startsWith("/admin/");
+}
+
+/** Optimistic check only (cookie present). Every admin page and action verifies the session itself. */
+function guardAdmin(request: NextRequest) {
+  const isLogin = request.nextUrl.pathname === "/admin/login";
+  if (isLogin || request.cookies.has(SESSION_COOKIE_NAME)) return NextResponse.next();
+  return NextResponse.redirect(new URL("/admin/login", request.url));
 }
 
 function hasLocalePrefix(pathname: string): boolean {

@@ -1,5 +1,5 @@
 import { CreditCard, GraduationCap, HeartHandshake, LifeBuoy, Package, Smartphone, Sparkles } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { getSettings } from "@/cms/store";
 import { photos } from "@/content/photos";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
@@ -20,7 +20,7 @@ export async function generateMetadata() {
 
 // TODO(donations): replace the method cards with the 3-step donation wizard (blueprint D1–D3).
 export default async function DonatePage() {
-  const t = await getDictionary();
+  const [t, giving] = await Promise.all([getDictionary(), getSettings("giving")]);
   const donate = t.pages.donate;
   const purposes = Object.entries(donate.purposes) as [keyof typeof purposeIcons, { title: string; text: string }][];
 
@@ -43,7 +43,7 @@ export default async function DonatePage() {
         <SectionHeading title={donate.methodsTitle} align="center" />
         <CardGrid>
           <MethodCard icon={CreditCard} title={donate.card.title} text={donate.card.text}>
-            <ButtonLink href={siteConfig.cardDonationUrl} variant="donate" className="w-full">
+            <ButtonLink href={giving.cardDonationUrl} variant="donate" className="w-full">
               {donate.card.cta}
             </ButtonLink>
           </MethodCard>

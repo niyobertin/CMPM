@@ -13,7 +13,7 @@ const loaders: Record<Locale, () => Promise<Dictionary>> = {
 /** The current locale, read from the `[lang]` root segment. */
 export async function getLocale(): Promise<Locale> {
   const value = await lang();
-  if (!isLocale(value)) notFound();
+  if (!value || !isLocale(value)) notFound();
   return value;
 }
 

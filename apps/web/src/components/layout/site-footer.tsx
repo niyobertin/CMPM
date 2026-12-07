@@ -1,5 +1,8 @@
-import { ArrowUp, Mail, MapPin } from "lucide-react";
+import { ArrowUp, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { cacheLife } from "next/cache";
+import { getSettings } from "@/cms/store";
+import type { ContactSettings, SocialSettings } from "@/cms/settings-defs";
 import { footerExplore, footerInvolved, withLabels } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
@@ -10,7 +13,7 @@ import { WaveEdge } from "@/components/ui/wave-edge";
 import { Logo } from "./logo";
 
 export async function SiteFooter() {
-  const t = await getDictionary();
+  const [t, contact, social] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social")]);
   return (
     <footer className="relative bg-ink-900 text-ink-100">
       <WaveEdge colorClass="text-ink-900" />
@@ -22,7 +25,8 @@ export async function SiteFooter() {
         <FooterColumn title={t.footer.explore} links={withLabels(footerExplore, t.nav)} />
         <FooterColumn title={t.footer.involved} links={withLabels(footerInvolved, t.nav)} />
         <div className="space-y-6">
-          <ContactColumn title={t.footer.connect} contactLabel={t.nav.contact} />
+          <ContactColumn title={t.footer.connect} contactLabel={t.nav.contact} contact={contact} />
+          <SocialLinks title={t.footer.followUs} social={social} />
           <NewsletterBlock t={t.footer} />
         </div>
       </Container>
@@ -68,23 +72,76 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
   );
 }
 
-function ContactColumn({ title, contactLabel }: { title: string; contactLabel: string }) {
+type ContactColumnProps = { title: string; contactLabel: string; contact: ContactSettings };
+
+function ContactColumn({ title, contactLabel, contact }: ContactColumnProps) {
   return (
     <div>
       <h2 className="mb-4 text-base font-bold text-white">{title}</h2>
       <ul className="space-y-3 text-sm text-ink-200">
-        <li className="flex gap-2">
-          <MapPin className="mt-0.5 size-4 shrink-0 text-accent-400" aria-hidden />
-          {siteConfig.usOffice}
-        </li>
-        <li className="flex gap-2">
-          <Mail className="mt-0.5 size-4 shrink-0 text-accent-400" aria-hidden />
-          <LocalizedLink href="/contact" className="hover:text-white">
-            {contactLabel}
-          </LocalizedLink>
-        </li>
+        {contact.usOffice && <ContactItem icon={MapPin}>{contact.usOffice}</ContactItem>}
+        {contact.rwandaOffice && <ContactItem icon={MapPin}>{contact.rwandaOffice}</ContactItem>}
+        {contact.phone && (
+          <ContactItem icon={Phone}>
+            <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="hover:text-white">
+              {contact.phone}
+            </a>
+          </ContactItem>
+        )}
+        <ContactItem icon={Mail}>
+          {contact.email ? (
+            <a href={`mailto:${contact.email}`} className="break-all hover:text-white">
+              {contact.email}
+            </a>
+          ) : (
+            <LocalizedLink href="/contact" className="hover:text-white">
+              {contactLabel}
+            </LocalizedLink>
+          )}
+        </ContactItem>
       </ul>
     </div>
+  );
+}
+
+function ContactItem({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="flex gap-2">
+      <Icon className="mt-0.5 size-4 shrink-0 text-accent-400" aria-hidden />
+      <span>{children}</span>
+    </li>
+  );
+}
+
+const socialNames: Record<keyof SocialSettings, string> = {
+  facebook: "Facebook",
+  youtube: "YouTube",
+  instagram: "Instagram",
+  x: "X",
+};
+
+/** Links set in admin Settings; hidden when none are set. */
+function SocialLinks({ title, social }: { title: string; social: SocialSettings }) {
+  const links = (Object.keys(socialNames) as (keyof SocialSettings)[]).filter((key) => social[key]);
+  if (links.length === 0) return null;
+  return (
+    <nav aria-label={title}>
+      <h2 className="mb-2 text-base font-bold text-white">{title}</h2>
+      <ul className="flex flex-wrap gap-2 text-sm">
+        {links.map((key) => (
+          <li key={key}>
+            <a
+              href={social[key]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full border border-white/20 px-3 py-1 text-ink-100 transition-colors hover:border-white hover:text-white"
+            >
+              {socialNames[key]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

@@ -2,21 +2,30 @@
 
 import { CheckCircle2, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useActionState } from "react";
+import { startTransition, useActionState, type FormEvent } from "react";
 import { sendContactMessage, type ContactState } from "@/app/[lang]/contact/actions";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { Button } from "@/components/ui/button";
 import { Field, inputStyles } from "./field";
+import { FormExtras } from "./form-extras";
 
 const initialState: ContactState = { status: "idle" };
 
 export function ContactForm({ t }: { t: Dictionary["forms"] }) {
   const [state, formAction, isPending] = useActionState(sendContactMessage, initialState);
 
+  // Submit manually so React keeps what the visitor typed if validation fails.
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  };
+
   if (state.status === "success") return <SuccessMessage text={t.success} />;
 
   return (
-    <form action={formAction} className="grid gap-5 sm:grid-cols-2" noValidate>
+    <form onSubmit={submit} className="relative grid gap-5 sm:grid-cols-2" noValidate>
+      <FormExtras />
       <Field label={t.name} name="name" required autoComplete="name" />
       <Field label={t.email} name="email" type="email" required autoComplete="email" />
       <Field label={t.phone} name="phone" type="tel" autoComplete="tel" />

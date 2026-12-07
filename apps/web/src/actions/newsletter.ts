@@ -1,11 +1,23 @@
 "use server";
 
+import { getDb, hasDatabase } from "@/db/client";
+import { newsletterSubscribers } from "@/db/schema";
+import { emailPattern, isBot, readLocale, readText } from "@/lib/form-data";
+
 export type SubscribeState = { status: "idle" | "success" | "error" };
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/** Validates a newsletter sign-up. TODO(api): POST /api/v1/newsletter/subscribe with the locale. */
+/** Adds (or re-activates) a newsletter subscriber in the visitor's language. */
 export async function subscribeToNewsletter(_prev: SubscribeState, formData: FormData): Promise<SubscribeState> {
-  const email = String(formData.get("email") ?? "").trim();
-  return { status: emailPattern.test(email) ? "success" : "error" };
+  if (isBot(formData)) return { status: "success" };
+  const email = readText(formData, "email", 200).toLowerCase();
+  if (!emailPattern.test(email)) return { status: "error" };
+
+  if (hasDatabase()) {
+    const locale = readLocale(formData);
+    await getDb()
+      .insert(newsletterSubscribers)
+      .values({ email, locale })
+      .onConflictDoUpdate({ target: newsletterSubscribers.email, set: { active: true, locale } });
+  }
+  return { status: "success" };
 }

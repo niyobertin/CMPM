@@ -1,0 +1,5 @@
+import type { ContentType } from "./resources";
+
+/** Cache tags shared by public reads (`cacheTag`) and admin writes (`updateTag`). */
+export const contentTag = (type: ContentType) => `content:${type}`;
+export const settingsTag = "settings";

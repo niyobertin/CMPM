@@ -6,5 +6,6 @@ export function pageMetadata(title: string, description: string, image?: string)
     title,
     description,
     openGraph: { title, description, images: image ? [image] : undefined },
+    twitter: { card: "summary_large_image", title, description, images: image ? [image] : undefined },
   };
 }

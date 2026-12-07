@@ -11,3 +11,6 @@ next-env.d.ts
 docs/blueprint.md
 .claude/worktrees
 .claude/settings.local.json
+
+# Local image uploads
+.uploads

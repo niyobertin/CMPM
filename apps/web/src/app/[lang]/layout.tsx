@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
-import { locales } from "@/i18n/config";
+import { intlLocales, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MotionProvider } from "@/components/motion/motion-provider";
+import { inter, jakarta } from "../fonts";
 import "../globals.css";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -21,7 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteConfig.url),
     title: { default: t.meta.title, template: `%s · ${siteConfig.shortName}` },
     description: t.meta.description,
-    openGraph: { siteName: siteConfig.name, type: "website", images: ["/images/ministry/img_2412.jpg"] },
+    openGraph: { siteName: siteConfig.name, type: "website", locale: intlLocales[await getLocale()].replace("-", "_"), images: ["/images/ministry/img_2412.jpg"] },
+    twitter: { card: "summary_large_image" },
     alternates: { languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])) },
   };
 }

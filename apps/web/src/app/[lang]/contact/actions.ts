@@ -1,19 +1,28 @@
 "use server";
 
+import { getDb, hasDatabase } from "@/db/client";
+import { contactMessages } from "@/db/schema";
+import { emailPattern, isBot, readLocale, readText } from "@/lib/form-data";
+
 export type ContactState = { status: "idle" | "success" | "error" };
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const subjects = ["general", "donation", "sponsorship", "volunteer", "partnership"];
 
-function readField(formData: FormData, name: string): string {
-  return String(formData.get(name) ?? "").trim();
-}
-
-/** Validates the contact form. TODO(api): POST /api/v1/contact to save it to the admin inbox. */
+/** Validates the contact form and saves it to the admin inbox. */
 export async function sendContactMessage(_prev: ContactState, formData: FormData): Promise<ContactState> {
-  const name = readField(formData, "name");
-  const email = readField(formData, "email");
-  const message = readField(formData, "message");
+  if (isBot(formData)) return { status: "success" };
 
-  const isValid = name.length > 1 && emailPattern.test(email) && message.length > 4;
-  return { status: isValid ? "success" : "error" };
+  const message = {
+    name: readText(formData, "name", 120),
+    email: readText(formData, "email", 200).toLowerCase(),
+    phone: readText(formData, "phone", 40) || null,
+    subject: subjects.includes(readText(formData, "subject")) ? readText(formData, "subject") : "general",
+    message: readText(formData, "message", 5_000),
+    locale: readLocale(formData),
+  };
+  const isValid = message.name.length > 1 && emailPattern.test(message.email) && message.message.length > 4;
+  if (!isValid) return { status: "error" };
+
+  if (hasDatabase()) await getDb().insert(contactMessages).values(message);
+  return { status: "success" };
 }

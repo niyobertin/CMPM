@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useActionState } from "react";
 import { subscribeToNewsletter, type SubscribeState } from "@/actions/newsletter";
 import { Button } from "@/components/ui/button";
+import { FormExtras } from "./form-extras";
 
 export type NewsletterLabels = {
   emailPlaceholder: string;
@@ -28,7 +29,8 @@ export function NewsletterForm({ labels }: { labels: NewsletterLabels }) {
   }
 
   return (
-    <form action={formAction} className="w-full" noValidate>
+    <form action={formAction} className="relative w-full" noValidate>
+      <FormExtras />
       {/* Input and button share one rounded pill so the footer stays compact. */}
       <div className="flex rounded-lg border border-white/20 bg-white/10 p-1 focus-within:border-white focus-within:ring-2 focus-within:ring-white/30">
         <label className="relative min-w-0 flex-1">

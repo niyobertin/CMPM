@@ -1,0 +1,22 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
+
+type PanelProps = { title?: string; description?: string; children: ReactNode; className?: string; actions?: ReactNode };
+
+/** White card that groups related admin content. */
+export function Panel({ title, description, children, className, actions }: PanelProps) {
+  return (
+    <section className={cn("rounded-xl border border-ink-100 bg-white p-5 shadow-xs sm:p-6", className)}>
+      {(title || actions) && (
+        <div className="mb-4 flex items-start justify-between gap-4">
+          <div>
+            {title && <h2 className="text-base font-bold text-ink-900">{title}</h2>}
+            {description && <p className="mt-0.5 text-sm text-ink-500">{description}</p>}
+          </div>
+          {actions}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}

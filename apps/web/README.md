@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CMP Ministries — web app
 
-## Getting Started
+Public multilingual website (`/en`, `/fr`, `/sw`, `/rw`) and the staff dashboard (`/admin`).
 
-First, run the development server:
+## First-time setup
+
+Requirements: Node 22+, pnpm, PostgreSQL 14+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install                       # from the repo root
+createdb cmpm_dev                  # or any empty PostgreSQL database
+cp apps/web/.env.example apps/web/.env.local
+# edit .env.local: DATABASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD (10+ characters)
+pnpm db:migrate                    # creates the tables
+pnpm db:seed                       # loads the current content, photo library and first administrator
+pnpm dev                           # http://localhost:3000 and http://localhost:3000/admin
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without `DATABASE_URL` the public site still runs and serves the built-in sample
+content; the dashboard shows setup instructions instead of the login form.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands (repo root)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Development server |
+| `pnpm build` | Production build (type checks included) |
+| `pnpm lint` / `pnpm typecheck` | Code checks |
+| `pnpm db:generate` | Create a migration after changing `src/db/schema.ts` |
+| `pnpm db:migrate` | Apply migrations |
+| `pnpm db:seed` | Load built-in content (safe to re-run; never overwrites edits) |
 
-## Learn More
+## How content works
 
-To learn more about Next.js, take a look at the following resources:
+- Every editable item (news, events, programmes, testimonials, team, gallery, partners)
+  is a row in `content_entries`. Its fields are defined once in `src/cms/resources.ts`;
+  the admin form, validation and list are generated from that definition.
+- Text fields store all four languages. Empty translations fall back to English.
+- Public pages read published entries through `src/cms/store.ts` (`"use cache"` +
+  `cacheTag`). Saving in the dashboard calls `updateTag`, so changes appear immediately
+  while pages stay static and fast.
+- Site settings (impact figures, contact details, social links, card donation link)
+  live in the `settings` table, defined in `src/cms/settings-defs.ts`.
+- Uploads are resized to WebP (max 2000 px) and stripped of EXIF/GPS data. They go to
+  Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, otherwise to `UPLOAD_DIR` on disk.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Staff roles
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Role | Can |
+| --- | --- |
+| Administrator | Everything, including staff accounts, settings and the audit log |
+| Content editor | Content, media, contact messages and newsletter subscribers |
+| Finance | Read-only content (donation reports later) |
+| Read only | Read-only content |
 
-## Deploy on Vercel
+Sign-ins, failed sign-ins (5 failures lock an email for 15 minutes), content changes,
+uploads, deletions and exports are recorded in the audit log.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploying (Vercel)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Root directory `apps/web`, environment variables `DATABASE_URL` (e.g. Neon Postgres),
+`BLOB_READ_WRITE_TOKEN` (Vercel Blob) and `ENABLE_EXPERIMENTAL_COREPACK=1`. Run
+`pnpm db:migrate` and `pnpm db:seed` against the production database once.
+Note: Vercel limits request bodies to 4.5 MB, so very large photos should be resized before upload.

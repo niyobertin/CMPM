@@ -1,0 +1,57 @@
+import { Trash2 } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requirePermission } from "@/auth/guard";
+import { can } from "@/auth/permissions";
+import { getEntry } from "@/cms/admin-store";
+import type { LocalizedText } from "@/cms/localized";
+import { ConfirmButton } from "@/components/admin/confirm-button";
+import { EntryForm } from "@/components/admin/entry-form/entry-form";
+import { PageHeader } from "@/components/admin/page-header";
+import { deleteEntryAction, saveEntry } from "../../actions";
+import { pickerItems, publicUrl, resourceFor, slugPrefix } from "../../shared";
+
+type Props = { params: Promise<{ type: string; id: string }>; searchParams: Promise<{ created?: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  return { title: `Edit ${resourceFor((await params).type).singular}` };
+}
+
+export default async function EditEntryPage({ params, searchParams }: Props) {
+  const { type, id } = await params;
+  const resource = resourceFor(type);
+  const user = await requirePermission("content:read");
+  const [entry, media, { created }] = await Promise.all([getEntry(resource.type, id), pickerItems(), searchParams]);
+  if (!entry) notFound();
+
+  const canWrite = can(user.role, "content:write");
+  const title = (entry.data[resource.titleField] as LocalizedText | undefined)?.en || "Untitled";
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={<Link href={`/admin/content/${resource.type}`} className="hover:underline">← {resource.label}</Link>}
+        title={title}
+        description={created ? `The ${resource.singular} was created. Add translations or publish it when it's ready.` : `Last saved ${entry.updatedAt.toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} (Kigali time)`}
+        actions={
+          canWrite && (
+            <form>
+              <ConfirmButton message={`Delete this ${resource.singular}? This cannot be undone.`} formAction={deleteEntryAction.bind(null, resource.type, entry.id)} className="text-danger">
+                <Trash2 className="size-4" aria-hidden /> Delete
+              </ConfirmButton>
+            </form>
+          )
+        }
+      />
+      <EntryForm
+        fields={resource.fields}
+        initial={{ slug: entry.slug, status: entry.status, data: entry.data }}
+        media={media}
+        action={saveEntry.bind(null, resource.type, entry.id)}
+        publicUrl={publicUrl(resource, entry.slug)}
+        slugPrefix={slugPrefix(resource)}
+        readOnly={!canWrite}
+      />
+    </>
+  );
+}
