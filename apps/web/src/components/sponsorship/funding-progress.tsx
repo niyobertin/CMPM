@@ -3,7 +3,7 @@ import type { PublicStudent } from "@/content/students";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 
-type Props = { student: Pick<PublicStudent, "goalMinor" | "funding">; t: Dictionary["child"]; intlLocale: string };
+type Props = { student: { goalMinor: number; funding: Pick<PublicStudent["funding"], "received" | "status"> }; t: Dictionary["child"]; intlLocale: string };
 
 /** Progress bar with received / goal / still needed (RWF). */
 export function FundingProgress({ student, t, intlLocale }: Props) {

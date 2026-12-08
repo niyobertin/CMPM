@@ -70,7 +70,7 @@ const giving: SettingsGroup<"giving"> = {
   description: "Where the “Give by card” button sends donors (the existing authorised card gateway).",
   fields: [{ name: "cardDonationUrl", label: "Card / PayPal donation link", kind: "url", required: true }],
   /** Existing card gateway, kept unchanged per contract. */
-  defaults: { cardDonationUrl: "https://paypal.com/us/fundraiser/charity/3526118" },
+  defaults: { cardDonationUrl: "https://www.paypal.com/us/fundraiser/charity/3526118" },
 };
 
 export const settingsGroups = { impact, contact, social, giving } as const;

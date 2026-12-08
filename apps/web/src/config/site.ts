@@ -14,7 +14,7 @@ export const siteConfig = {
   email: "",
   phone: "",
   /** Existing card gateway — kept unchanged per contract. */
-  cardDonationUrl: "https://paypal.com/us/fundraiser/charity/3526118",
+  cardDonationUrl: "https://www.paypal.com/us/fundraiser/charity/3526118",
   // TODO(client): add the ministry's social page URLs; empty ones are hidden.
   socials: {
     facebook: "",

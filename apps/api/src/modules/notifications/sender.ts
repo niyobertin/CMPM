@@ -2,7 +2,9 @@ import { formatMoney } from "@cmp/shared/donations/config";
 import { config } from "../../config";
 import { dataSource } from "../../data-source";
 import { Notification } from "../../entities";
-import { senderId, smsProvider } from "./providers";
+import { receiptEmail } from "../email/templates";
+import { sendEmail } from "../email/mailer";
+import { senderId, smsProvider } from "../sms/providers";
 
 type ReceiptPayload = { reference: string; amountMinor: number; currency: string; locale: string; name: string; token: string };
 
@@ -19,13 +21,25 @@ function receiptText(payload: ReceiptPayload): string {
   return templates[locale](formatMoney(payload.amountMinor, payload.currency), payload.reference, link);
 }
 
-/** Sends queued SMS receipts (one per confirmed donation, see the notifications outbox). */
-export async function sendQueuedReceipts(): Promise<number> {
+type Result = { ok: true } | { ok: false; error: string };
+
+async function deliver(notification: Notification): Promise<Result | null> {
+  const payload = notification.payload as ReceiptPayload;
+  if (notification.channel === "email") {
+    const email = receiptEmail(payload);
+    return sendEmail({ to: notification.recipient, ...email });
+  }
   const provider = smsProvider();
-  if (!provider) return 0;
-  const queued = await dataSource.getRepository(Notification).find({ where: { channel: "sms", status: "queued" }, take: 50 });
+  if (!provider) return null; // SMS not configured: leave it queued
+  return provider.send(notification.recipient, receiptText(payload), senderId()).catch((error: Error) => ({ ok: false as const, error: error.message }));
+}
+
+/** Sends queued receipts (one email and/or SMS per confirmed donation, from the notifications outbox). */
+export async function sendQueuedReceipts(): Promise<number> {
+  const queued = await dataSource.getRepository(Notification).find({ where: { status: "queued" }, order: { createdAt: "ASC" }, take: 50 });
   for (const notification of queued) {
-    const result = await provider.send(notification.recipient, receiptText(notification.payload as ReceiptPayload), senderId()).catch((error: Error) => ({ ok: false as const, error: error.message }));
+    const result = await deliver(notification);
+    if (!result) continue;
     const attempts = notification.attempts + 1;
     await dataSource.getRepository(Notification).update(notification.id, result.ok
       ? { status: "sent", sentAt: new Date(), attempts }
@@ -34,7 +48,8 @@ export async function sendQueuedReceipts(): Promise<number> {
   return queued.length;
 }
 
-/** Checks the outbox every minute while the API runs. */
+/** Checks the outbox every minute while the API runs (and once at start-up). */
 export function startReceiptSender(): void {
-  setInterval(() => void sendQueuedReceipts().catch((error) => console.error("Receipt SMS sender failed", error)), 60_000).unref();
+  setTimeout(() => void sendQueuedReceipts().catch((error) => console.error("Receipt sender failed", error)), 5_000).unref();
+  setInterval(() => void sendQueuedReceipts().catch((error) => console.error("Receipt sender failed", error)), 60_000).unref();
 }

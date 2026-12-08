@@ -422,6 +422,31 @@ export const en = {
     generalFund: "Prefer to help several children? Give to the sponsorship fund.",
     privacy: "Shared with the guardian's consent.",
   },
+  newsletter: {
+    unsubscribeTitle: "Unsubscribe from our newsletter",
+    unsubscribeText: "You will no longer receive our email news at {email}.",
+    unsubscribeButton: "Unsubscribe",
+    unsubscribed: "Done. You have been unsubscribed. You can subscribe again at any time from the website footer.",
+    invalid: "This unsubscribe link is not valid or has expired.",
+  },
+  portal: {
+    title: "My sponsorship",
+    intro: "See the children you support, their progress and your gifts.",
+    emailLabel: "Your email address",
+    send: "Send me a sign-in link",
+    sent: "If this email has given before, a sign-in link is on its way. It works once, for 30 minutes.",
+    invalidEmail: "Please enter a valid email address.",
+    expired: "That sign-in link has expired or was already used. Ask for a new one below.",
+    hello: "Welcome, {name}",
+    children: "Children you support",
+    noChildren: "Your gifts support our work across Rwanda. Gifts made on a child's page will show that child here.",
+    gifts: "Your gifts",
+    receipt: "Receipt",
+    signOut: "Sign out",
+    forChild: "for {name}",
+    viewPage: "View page",
+    linkCta: "My sponsorship",
+  },
 };
 
 export type Dictionary = typeof en;

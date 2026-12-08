@@ -173,3 +173,5 @@ export type SettlementDetail = {
 };
 
 export type OutstandingRow = { id: string; reference: string; provider: string; provider_reference: string | null; amount_minor: number; currency: string; confirmed_at: string };
+
+export type NewsletterCampaignRow = { id: string; subject: string; locale: string; status: string; recipients: number; delivered: number; failed: number; createdAt: string; sentAt: string | null };

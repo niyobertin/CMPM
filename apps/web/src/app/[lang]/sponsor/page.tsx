@@ -39,8 +39,9 @@ export default async function SponsorPage() {
         ) : (
           <p className="rounded-2xl bg-white p-8 text-center text-ink-600">{t.child.empty}</p>
         )}
-        <div className="mt-10 text-center">
+        <div className="mt-10 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/donate?purpose=student#give" variant="outline">{t.child.fundCta}</ButtonLink>
+          <ButtonLink href="/sponsor/my" variant="ghost">{t.portal.linkCta}</ButtonLink>
         </div>
       </Section>
       <Section>

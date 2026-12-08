@@ -5,8 +5,10 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requireInternalKey, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { ContactMessage, NewsletterSubscriber } from "../../entities";
-import { param, parse } from "../../lib/http";
+import { ContactMessage, NewsletterCampaign, NewsletterSubscriber } from "../../entities";
+import { emailMode, sendEmail } from "../email/mailer";
+import { audience, newsletterEmail, sendCampaign, verifyUnsubscribe } from "../email/newsletter";
+import { HttpError, param, parse } from "../../lib/http";
 import { toCsv } from "../../lib/csv";
 
 const messages = () => dataSource.getRepository(ContactMessage);
@@ -82,4 +84,45 @@ adminInboxRoutes.get("/subscribers.csv", inboxRead, async (request, response) =>
   response
     .set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="cmp-newsletter-subscribers.csv"' })
     .send(toCsv([["email", "language", "joined"], ...list.map((s) => [s.email, s.locale, s.createdAt.toISOString()])]));
+});
+
+// ---------- Newsletter campaigns (CMPM-16) ----------
+
+/** One-click unsubscribe from the link in every newsletter (signed, so only the recipient can use it). */
+publicInboxRoutes.post("/newsletter/unsubscribe", async (request, response) => {
+  const { email, token } = parse(z.object({ email: z.email().trim().toLowerCase(), token: z.string().max(64) }), request.body);
+  if (!verifyUnsubscribe(email, token)) throw new HttpError(400, "This unsubscribe link is not valid.");
+  await subscribers().update({ email }, { active: false });
+  response.json({ ok: true });
+});
+
+adminInboxRoutes.get("/newsletters", inboxRead, async (_request, response) => {
+  const campaigns = await dataSource.getRepository(NewsletterCampaign).find({ order: { createdAt: "DESC" }, take: 50 });
+  response.json({ campaigns, emailMode: emailMode() });
+});
+
+const campaignSchema = z.object({
+  subject: z.string().trim().min(3, "Write a subject line.").max(150),
+  body: z.string().trim().min(10, "Write the newsletter (at least a sentence).").max(20_000),
+  locale: z.enum(["all", "en", "fr", "sw", "rw"]).default("all"),
+  test: z.union([z.literal("1"), z.literal("")]).optional(),
+});
+
+/** Sends the newsletter (or, with test=1, only to the signed-in staff member). */
+adminInboxRoutes.post("/newsletters", inboxWrite, async (request, response) => {
+  const user = currentUser(request);
+  const input = parse(campaignSchema, request.body);
+  if (emailMode() === "off") throw new HttpError(400, "Email is not configured yet (SMTP_URL).");
+  if (input.test === "1") {
+    const result = await sendEmail(newsletterEmail(input, { email: user.email, locale: input.locale === "all" ? "en" : input.locale }));
+    if (!result.ok) throw new HttpError(400, `Test email failed: ${result.error}`);
+    response.json({ test: true, to: user.email });
+    return;
+  }
+  const recipients = (await audience(input.locale)).length;
+  if (recipients === 0) throw new HttpError(400, "No active subscribers for this language.");
+  const campaign = await dataSource.getRepository(NewsletterCampaign).save(dataSource.getRepository(NewsletterCampaign).create({ ...input, recipients, createdBy: user.id }));
+  setImmediate(() => void sendCampaign(campaign.id).catch((error) => console.error("Newsletter send failed", error)));
+  await audit({ userId: user.id, action: "create", entity: "newsletter", entityId: campaign.id, summary: `Sent newsletter “${input.subject}” to ${recipients} subscribers (${input.locale})` });
+  response.status(201).json({ id: campaign.id, recipients });
 });

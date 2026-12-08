@@ -1,7 +1,7 @@
 import { config } from "./config";
 import { dataSource } from "./data-source";
 import { createApp } from "./app";
-import { startReceiptSender } from "./modules/sms/receipt-sender";
+import { startReceiptSender } from "./modules/notifications/sender";
 
 async function main() {
   await dataSource.initialize();

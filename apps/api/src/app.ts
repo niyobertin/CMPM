@@ -14,6 +14,7 @@ import { adminInboxRoutes, publicInboxRoutes } from "./modules/inbox/inbox.route
 import { adminMediaRoutes, localMediaRoutes } from "./modules/media/media.routes";
 import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
 import { adminReportRoutes } from "./modules/reports/reports.routes";
+import { sponsorPortalRoutes } from "./modules/sponsorship/portal.routes";
 import { adminRecordRoutes } from "./modules/sponsorship/records.routes";
 import { adminSponsorshipRoutes, publicSponsorshipRoutes } from "./modules/sponsorship/sponsorship.routes";
 import { adminSettlementRoutes } from "./modules/settlements/settlements.routes";
@@ -47,7 +48,7 @@ export function createApp() {
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);
-  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes);
+  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorPortalRoutes);
   app.use("/api/v1/admin", adminRouter());
   app.use((_request, response) => {
     response.status(404).json({ error: "Not found" });

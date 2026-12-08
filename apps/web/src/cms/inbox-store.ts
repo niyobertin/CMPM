@@ -1,7 +1,7 @@
 import "server-only";
 import type { MessageStatus } from "@cmp/shared/enums";
 import { adminApi } from "@/auth/admin-api";
-import type { AuditRow, ContactMessage, Subscriber } from "@/lib/api-types";
+import type { AuditRow, ContactMessage, NewsletterCampaignRow, Subscriber } from "@/lib/api-types";
 
 export type { ContactMessage, Subscriber };
 
@@ -15,4 +15,8 @@ export function listSubscribers(): Promise<Subscriber[]> {
 
 export function listAudit(limit = 100): Promise<AuditRow[]> {
   return adminApi(`/audit?limit=${limit}`);
+}
+
+export function listNewsletters(): Promise<{ campaigns: NewsletterCampaignRow[]; emailMode: "smtp" | "preview" | "off" }> {
+  return adminApi("/newsletters");
 }
