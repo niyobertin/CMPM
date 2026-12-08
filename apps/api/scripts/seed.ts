@@ -1,6 +1,7 @@
 /**
  * Loads the built-in content, the photo library and the first administrator.
  * Safe to run again: existing rows are left untouched.   pnpm --filter api seed
+ * In the production container: ADMIN_EMAIL=… ADMIN_PASSWORD=… node dist/seed.js
  */
 import { L } from "@cmp/shared/localized";
 import { contentTypes } from "@cmp/shared/resources";
