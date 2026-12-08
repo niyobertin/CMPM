@@ -28,6 +28,12 @@ Each app keeps its own dependencies; `@cmp/shared` is plain TypeScript (zod only
 - `apps/web/src/app/admin/` — dashboard (English UI; content is edited in all four languages)
 - `packages/shared/src/` — `resources.ts` (content types), `validation.ts`, `enums.ts`, `permissions.ts`, `seed/`
 
+## Docs
+
+- `docs/operations.md` — backups (`ops/backup.sh`), restore check (`ops/restore-check.sh`), deploys, secrets
+- `docs/payments-and-sms.md` — Paypack (MTN + Airtel), PayPal, Africa's Talking SMS, sender ID
+- `docs/handover/` — staff, finance and admin guides, verification checklist
+
 ## Skills — load before working in that area
 
 | Task | Skill |

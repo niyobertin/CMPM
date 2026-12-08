@@ -17,6 +17,7 @@ import { adminReportRoutes } from "./modules/reports/reports.routes";
 import { adminRecordRoutes } from "./modules/sponsorship/records.routes";
 import { adminSponsorshipRoutes, publicSponsorshipRoutes } from "./modules/sponsorship/sponsorship.routes";
 import { adminSettlementRoutes } from "./modules/settlements/settlements.routes";
+import { adminSmsRoutes, publicSmsRoutes } from "./modules/sms/sms.routes";
 import { adminSearchRoutes } from "./modules/search/search.routes";
 import { adminUserRoutes } from "./modules/users/users.routes";
 import { dataSource } from "./data-source";
@@ -25,7 +26,7 @@ import { dataSource } from "./data-source";
 function adminRouter() {
   const router = express.Router();
   router.use(requireAuth);
-  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminRecordRoutes, adminSettlementRoutes]) {
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminRecordRoutes, adminSettlementRoutes, adminSmsRoutes]) {
     router.use(routes);
   }
   return router;
@@ -37,7 +38,8 @@ export function createApp() {
   app.set("trust proxy", 1);
   app.use(helmet());
   app.use(cors({ origin: config.corsOrigins }));
-  app.use(express.json({ limit: "1mb" }));
+  // Keep the raw bytes: payment webhooks are verified against them.
+  app.use(express.json({ limit: "1mb", verify: (request, _response, buffer) => ((request as express.Request & { rawBody?: Buffer }).rawBody = buffer) }));
   app.use(express.urlencoded({ extended: false, limit: "100kb" }));
 
   app.get("/health", async (_request, response) => {
@@ -46,7 +48,7 @@ export function createApp() {
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);
-  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes);
+  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, publicSmsRoutes);
   app.use("/api/v1/admin", adminRouter());
   app.use((_request, response) => {
     response.status(404).json({ error: "Not found" });

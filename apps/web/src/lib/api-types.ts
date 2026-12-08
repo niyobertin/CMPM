@@ -173,3 +173,28 @@ export type SettlementDetail = {
 };
 
 export type OutstandingRow = { id: string; reference: string; provider: string; provider_reference: string | null; amount_minor: number; currency: string; confirmed_at: string };
+
+export type SmsOverview = {
+  contacts: number;
+  optedOut: number;
+  groups: { id: string; name: string; description: string; members: number }[];
+  templates: { id: string; name: string; body: string }[];
+  campaigns: { id: string; title: string; status: string; group_name: string | null; created_at: string; total: number; delivered: number; sent: number; failed: number; queued: number }[];
+  provider: { name: string; isTest: boolean } | null;
+  senderId: string | null;
+};
+
+export type SmsContactRow = { id: string; phone: string; name: string; locale: string; optedOut: boolean; createdAt: string };
+
+export type SmsCampaignDetail = {
+  id: string;
+  title: string;
+  body: string;
+  status: string;
+  senderId: string;
+  provider: string;
+  createdAt: string;
+  sentAt: string | null;
+  segments: number;
+  messages: { id: string; phone: string; body: string; status: string; error: string | null; updatedAt: string }[];
+};

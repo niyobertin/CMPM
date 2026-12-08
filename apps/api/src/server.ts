@@ -1,10 +1,12 @@
 import { config } from "./config";
 import { dataSource } from "./data-source";
 import { createApp } from "./app";
+import { startReceiptSender } from "./modules/sms/receipt-sender";
 
 async function main() {
   await dataSource.initialize();
   if (process.env.RUN_MIGRATIONS === "1") await dataSource.runMigrations();
+  startReceiptSender();
   createApp().listen(config.port, () => console.log(`CMP API listening on http://localhost:${config.port}`));
 }
 

@@ -11,6 +11,7 @@ import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
 import { readSettings } from "../settings/settings.routes";
 import { canMove, changeDonationStatus } from "./lifecycle";
 import { enabledMethods, getProvider } from "./providers";
+import { paypackConfigFromEnv, verifyPaypackSignature } from "./providers/paypack";
 import { createDonation, donorView, findByReference, refreshDonation, startPayment } from "./service";
 import { signReference, verifyReference } from "./tokens";
 import { donationFilters, listDonations } from "./queries";
@@ -51,6 +52,28 @@ publicDonationRoutes.get("/donations/:reference", async (request, response) => {
   if (!donation) throw notFound();
   const { giving } = await readSettings();
   response.json({ ...donorView(await refreshDonation(donation)), cardDonationUrl: giving.cardDonationUrl });
+});
+
+/** Paypack checks the URL with HEAD before sending webhooks. */
+publicDonationRoutes.head("/payments/paypack/webhook", (_request, response) => {
+  response.status(200).end();
+});
+
+/**
+ * Paypack webhook (transaction:processed). The signature is verified on the raw body; then the
+ * status is confirmed with Paypack itself before anything changes (refreshDonation).
+ */
+publicDonationRoutes.post("/payments/paypack/webhook", async (request, response) => {
+  const config = paypackConfigFromEnv();
+  const raw = (request as typeof request & { rawBody?: Buffer }).rawBody ?? Buffer.from("");
+  if (!config || !verifyPaypackSignature(raw, request.get("x-paypack-signature"), config.webhookSecret)) {
+    response.status(401).json({ error: "Invalid signature" });
+    return;
+  }
+  const ref = String(request.body?.data?.ref ?? "");
+  const donation = ref ? await dataSource.getRepository(Donation).findOne({ where: { provider: "paypack", providerReference: ref }, relations: { donor: true } }) : null;
+  if (donation) await refreshDonation(donation, "callback");
+  response.status(200).json({ received: true });
 });
 
 /** Provider callbacks: we only use them as a hint and confirm the real status with the provider. */
