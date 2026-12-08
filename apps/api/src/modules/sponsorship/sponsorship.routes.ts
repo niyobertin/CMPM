@@ -9,7 +9,7 @@ import { Donation, Student, StudentUpdate } from "../../entities";
 import { badRequest, isUuid, notFound, param, parse } from "../../lib/http";
 import { checkImage, imageUpload } from "../media/media.routes";
 import { removeImage, storeImage } from "../media/storage";
-import { generalFund } from "./funding";
+import { availableFundRwf, generalFund } from "./funding";
 import { readStudentWorkbook, templateWorkbook } from "./import";
 import { createStudent, findStudent, studentsWithFunding, updateStudent } from "./students.service";
 
@@ -73,6 +73,7 @@ adminSponsorshipRoutes.get("/students", read, async (_request, response) => {
       goalRwf: list.reduce((total, s) => total + s.goalMinor, 0),
     },
     generalFund: await generalFund(),
+    fundAvailableRwf: await availableFundRwf(),
   });
 });
 

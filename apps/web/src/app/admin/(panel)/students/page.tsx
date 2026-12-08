@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { FileSpreadsheet, GraduationCap, HandCoins, Plus, UserCheck, UserRoundSearch } from "lucide-react";
+import { GraduationCap, HandCoins, UserCheck, UserRoundSearch } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { can } from "@cmp/shared/permissions";
@@ -7,9 +7,9 @@ import { formatMoney } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
 import { listStudents } from "@/cms/sponsorship-store";
 import { PageHeader } from "@/components/admin/page-header";
-import { buttonStyles } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { StatCard } from "../dashboard/stat-card";
+import { StudentsHeaderActions } from "./students-header-actions";
 
 export const metadata: Metadata = { title: "Children" };
 
@@ -26,12 +26,7 @@ export default async function StudentsPage() {
       <PageHeader
         title="Children"
         description={`Sponsorship profiles. Received ${formatMoney(stats.receivedRwf, "RWF")} of ${formatMoney(stats.goalRwf, "RWF")}. General sponsorship fund: ${fund}.`}
-        actions={can(user.role, "sponsorship:write") && (
-          <>
-            <Link href="/admin/students/import" className={buttonStyles({ variant: "outline", size: "sm" })}><FileSpreadsheet className="size-4" aria-hidden /> Import from Excel</Link>
-            <Link href="/admin/students/new" className={buttonStyles({ size: "sm" })}><Plus className="size-4" aria-hidden /> Add child</Link>
-          </>
-        )}
+        actions={can(user.role, "sponsorship:write") && <StudentsHeaderActions />}
       />
       <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={GraduationCap} label="Registered children" value={stats.total} />

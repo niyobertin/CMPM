@@ -14,6 +14,7 @@ import { adminInboxRoutes, publicInboxRoutes } from "./modules/inbox/inbox.route
 import { adminMediaRoutes, localMediaRoutes } from "./modules/media/media.routes";
 import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
 import { adminReportRoutes } from "./modules/reports/reports.routes";
+import { adminRecordRoutes } from "./modules/sponsorship/records.routes";
 import { adminSponsorshipRoutes, publicSponsorshipRoutes } from "./modules/sponsorship/sponsorship.routes";
 import { adminSearchRoutes } from "./modules/search/search.routes";
 import { adminUserRoutes } from "./modules/users/users.routes";
@@ -23,7 +24,7 @@ import { dataSource } from "./data-source";
 function adminRouter() {
   const router = express.Router();
   router.use(requireAuth);
-  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes]) {
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminRecordRoutes]) {
     router.use(routes);
   }
   return router;

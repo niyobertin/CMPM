@@ -5,37 +5,33 @@ import { usePathname, useRouter } from "next/navigation";
 import { localeCookie, localeNames, locales, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
 import { switchLocaleInPath } from "@/lib/localize";
+import { Select } from "@/components/ui/select";
 
 type LanguageSwitcherProps = { current: Locale; label: string; className?: string };
 
 const oneYear = 60 * 60 * 24 * 365;
 
-/** Native select (accessible on every phone) that swaps the URL's locale. */
+/** Custom dropdown that swaps the URL's locale and remembers the choice. */
 export function LanguageSwitcher({ current, label, className }: LanguageSwitcherProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  function handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
-    const next = event.target.value;
+  function handleChange(next: string) {
     document.cookie = `${localeCookie}=${next}; path=/; max-age=${oneYear}; samesite=lax`;
     router.replace(switchLocaleInPath(pathname, next));
   }
 
   return (
-    <label className={cn("relative inline-flex items-center", className)}>
-      <span className="sr-only">{label}</span>
-      <Globe className="pointer-events-none absolute left-2.5 size-4 text-ink-500" aria-hidden />
-      <select
+    <div className={cn("relative inline-flex w-40 items-center", className)}>
+      <Globe className="pointer-events-none absolute left-2.5 z-10 size-4 text-ink-500" aria-hidden />
+      <Select
         value={current}
         onChange={handleChange}
-        className="h-9 cursor-pointer appearance-none rounded-lg border border-ink-100 bg-white pr-3 pl-8 text-sm font-medium text-ink-800 hover:border-brand-300 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
-      >
-        {locales.map((locale) => (
-          <option key={locale} value={locale}>
-            {localeNames[locale]}
-          </option>
-        ))}
-      </select>
-    </label>
+        aria-label={label}
+        options={locales.map((locale) => ({ value: locale, label: localeNames[locale] }))}
+        className="w-full"
+        triggerClassName="min-h-9 py-1.5 pl-8"
+      />
+    </div>
   );
 }

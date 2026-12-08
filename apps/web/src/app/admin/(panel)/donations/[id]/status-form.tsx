@@ -1,10 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { RefreshCw } from "lucide-react";
 import type { ActionState } from "@/app/admin/action-state";
-import { inputClass, labelClass } from "@/components/admin/controls";
-import { FormMessage } from "@/components/admin/form-message";
-import { SubmitButton } from "@/components/admin/submit-button";
+import { inputClass } from "@/components/admin/controls";
+import { fieldAria, FormField } from "@/components/admin/form-field";
+import { ModalForm } from "@/components/admin/modal-form";
+import { rules } from "@/components/forms/inline-validation";
+import { ModalButton } from "@/components/ui/modal-button";
+import { Select } from "@/components/ui/select";
 
 const choices: Record<string, { value: string; label: string }[]> = {
   pending: [
@@ -18,28 +21,23 @@ const choices: Record<string, { value: string; label: string }[]> = {
 
 type Props = { status: string; action: (state: ActionState, form: FormData) => Promise<ActionState> };
 
-/** Manual status change with a required note (kept in the history and audit log). */
+/** Manual status change in a modal, with a required note for the audit trail. */
 export function DonationStatusForm({ status, action }: Props) {
-  const [state, formAction] = useActionState(action, {});
   const options = choices[status] ?? [];
   if (options.length === 0) return <p className="text-sm text-ink-500">No further changes are possible for a {status} donation.</p>;
   return (
-    <form action={formAction} className="space-y-3">
-      <FormMessage state={state} />
-      <div>
-        <label htmlFor="status" className={labelClass}>New status</label>
-        <select id="status" name="status" className={inputClass}>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
-      </div>
-      <div>
-        <label htmlFor="providerReference" className={labelClass}>Provider reference (optional)</label>
-        <input id="providerReference" name="providerReference" placeholder="e.g. PayPal transaction ID" className={inputClass} />
-      </div>
-      <div>
-        <label htmlFor="note" className={labelClass}>Note</label>
-        <textarea id="note" name="note" rows={2} required placeholder="Why, and where you checked it" className={inputClass} />
-        {state.errors?.note && <p className="mt-1 text-xs font-semibold text-danger">{state.errors.note}</p>}
-      </div>
-      <SubmitButton pendingLabel="Saving…">Save status</SubmitButton>
-    </form>
+    <ModalButton label={<><RefreshCw className="size-4" aria-hidden /> Change status</>} title="Change donation status" description="Card gifts are confirmed here after checking the PayPal statement.">
+      {(close) => (
+        <ModalForm action={action} submitLabel="Save status" onDone={close} rules={{ note: rules.minLength(3, "Explain the change (for the audit trail).") }}>
+          {(errors) => (
+            <>
+              <FormField name="status" label="New status"><Select id="status" name="status" options={options} defaultValue={options[0].value} /></FormField>
+              <FormField name="providerReference" label="Provider reference" help="e.g. the PayPal transaction ID"><input id="providerReference" name="providerReference" className={inputClass} /></FormField>
+              <FormField name="note" label="Note" required error={errors.note}><textarea {...fieldAria("note", errors.note)} rows={3} placeholder="Why, and where you checked it" className={inputClass} /></FormField>
+            </>
+          )}
+        </ModalForm>
+      )}
+    </ModalButton>
   );
 }

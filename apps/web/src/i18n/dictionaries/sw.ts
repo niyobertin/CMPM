@@ -217,6 +217,11 @@ export const sw: Dictionary = {
     },
   },
   forms: {
+    fieldErrors: {
+      name: "Tafadhali andika jina lako.",
+      email: "Tafadhali weka barua pepe sahihi.",
+      message: "Tafadhali andika ujumbe (angalau herufi 5).",
+    },
     name: "Jina kamili",
     email: "Barua pepe",
     phone: "Simu (si lazima)",
@@ -349,6 +354,12 @@ export const sw: Dictionary = {
     },
   },
   gift: {
+    fieldErrors: {
+      description: "Tafadhali eleza vitu.",
+      quantity: "Weka idadi (1 au zaidi).",
+      unit: "Eleza vinavyohesabiwa, mf. maboksi.",
+      contact: "Weka barua pepe au namba ya simu ili tukufikie.",
+    },
     title: "Toa msaada wa vitu",
     intro: "Nguo, vifaa vya shule, vifaa vya ujenzi, vifaa vya matibabu na zaidi. Tuambie unachotaka kutoa nasi tutapanga usafirishaji.",
     category: "Ni msaada wa aina gani?",

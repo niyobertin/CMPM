@@ -216,6 +216,11 @@ export const en = {
     },
   },
   forms: {
+    fieldErrors: {
+      name: "Please enter your name.",
+      email: "Please enter a valid email address.",
+      message: "Please write a message (at least 5 characters).",
+    },
     name: "Full name",
     email: "Email",
     phone: "Phone (optional)",
@@ -348,6 +353,12 @@ export const en = {
     },
   },
   gift: {
+    fieldErrors: {
+      description: "Please describe the items.",
+      quantity: "Enter how many (1 or more).",
+      unit: "Say how they're counted, e.g. boxes.",
+      contact: "Give an email or a phone number so we can reach you.",
+    },
     title: "Offer an in-kind gift",
     intro: "Clothes, school supplies, building materials, medical supplies and more. Tell us what you'd like to give and we'll arrange delivery.",
     category: "What kind of gift?",

@@ -42,7 +42,7 @@ export default async function GiftPage({ params }: { params: Promise<{ id: strin
                 {g.distributions.map((d) => <li key={d.id} className="py-2"><strong>{d.quantity} {g.unit}</strong> to {d.recipient} · {shortDate(d.distributedOn)}{d.note && <span className="block text-ink-500">{d.note}</span>}</li>)}
               </ul>
             )}
-            {canWrite && g.status === "received" && g.remaining > 0 && <div className="mt-5 border-t border-ink-100 pt-5"><DistributionForm remaining={g.remaining} unit={g.unit} action={distributeGiftAction.bind(null, g.id)} /></div>}
+            {canWrite && g.status === "received" && g.remaining > 0 && <div className="mt-5"><DistributionForm remaining={g.remaining} unit={g.unit} action={distributeGiftAction.bind(null, g.id)} /></div>}
           </Panel>
           <Panel title="History">
             <ul className="space-y-2 text-sm">{g.events.map((e) => <li key={e.id}><StatusBadge tone={e.status as never}>{e.status}</StatusBadge> {e.note} <span className="text-xs text-ink-400">{longDate(e.createdAt)}</span></li>)}</ul>

@@ -1,15 +1,20 @@
 "use client";
 
 import { ExternalLink, Loader2, Save } from "lucide-react";
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import type { ActionState } from "@/app/admin/action-state";
 import type { PickerItem } from "@/app/admin/(panel)/media/actions";
 import type { FieldDef } from "@cmp/shared/fields";
 import type { LocalizedText } from "@cmp/shared/localized";
 import { locales, type Locale } from "@/i18n/config";
 import { buttonStyles } from "@/components/ui/button";
-import { errorClass, helpClass, inputClass, labelClass } from "../controls";
+import { helpClass, inputClass, labelClass } from "../controls";
 import { FormMessage } from "../form-message";
+import { errorFor, rulesFromFields } from "../field-rules";
+import { FieldError } from "@/components/forms/field-error";
+import { useInlineValidation } from "@/components/forms/inline-validation";
+import { Select } from "@/components/ui/select";
 import { MediaProvider } from "../media-picker";
 import { Panel } from "../panel";
 import { FieldInput } from "./field-input";
@@ -25,6 +30,8 @@ type EntryFormProps = {
   publicUrl?: string;
   slugPrefix?: string;
   readOnly?: boolean;
+  /** In a modal: called after a successful save (the modal closes and the list refreshes). */
+  onDone?: () => void;
 };
 
 type Missing = Record<Locale, number>;
@@ -54,8 +61,17 @@ function countMissingInForm(form: HTMLFormElement): Missing {
   return missing;
 }
 
-export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefix, readOnly }: EntryFormProps) {
+export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefix, readOnly, onDone }: EntryFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
+  const router = useRouter();
+  const inline = useInlineValidation(rulesFromFields(fields), state.errors);
+  const handled = useRef(state);
+  useEffect(() => {
+    if (!onDone || state === handled.current || !state.ok) return;
+    handled.current = state;
+    onDone();
+    router.refresh();
+  }, [state, onDone, router]);
   const [active, setActive] = useState<Locale>("en");
   const [missing, setMissing] = useState(() => countMissing(fields, initial?.data ?? {}));
   const data = initial?.data ?? {};
@@ -63,15 +79,20 @@ export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefi
   // Submit manually so React does not reset the inputs when validation fails.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!inline.validateAll(event.currentTarget)) {
+      setActive("en"); // required text is checked in English, the fallback language
+      return;
+    }
     const form = new FormData(event.currentTarget);
+    if (onDone) form.set("_modal", "1");
     startTransition(() => formAction(form));
   };
 
   return (
     <MediaProvider initial={media}>
-      <form onSubmit={submit} onInput={(e) => setMissing(countMissingInForm(e.currentTarget))} className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <form onSubmit={submit} onBlur={inline.formProps.onBlur} noValidate onInput={(e) => { setMissing(countMissingInForm(e.currentTarget)); inline.formProps.onInput(e); }} className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <fieldset disabled={readOnly} className="min-w-0 space-y-6">
-          <div className="sticky top-16 z-10 -mx-1 bg-ink-50/95 px-1 py-2 backdrop-blur">
+          <div className={onDone ? "sticky -top-5 z-10 -mx-1 bg-white/95 px-1 py-2 backdrop-blur" : "sticky top-20 z-10 -mx-1 bg-ink-50/95 px-1 py-2 backdrop-blur"}>
             <LocaleTabs active={active} onChange={setActive} missing={missing} />
           </div>
           {active !== "en" && (
@@ -81,11 +102,11 @@ export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefi
           )}
           <Panel className="space-y-5">
             {fields.map((field) => (
-              <FieldInput key={field.name} field={field} value={data[field.name]} active={active} error={state.errors?.[field.name]} />
+              <FieldInput key={field.name} field={field} value={data[field.name]} active={active} error={errorFor(field, inline.errors)} />
             ))}
           </Panel>
         </fieldset>
-        <PublishPanel initial={initial} state={state} pending={pending} publicUrl={publicUrl} slugPrefix={slugPrefix} readOnly={readOnly} />
+        <PublishPanel initial={initial} state={state} pending={pending} publicUrl={publicUrl} slugPrefix={slugPrefix} readOnly={readOnly} slugError={inline.errors.slug} />
       </form>
     </MediaProvider>
   );
@@ -98,25 +119,24 @@ type PublishPanelProps = {
   publicUrl?: string;
   slugPrefix?: string;
   readOnly?: boolean;
+  slugError?: string;
 };
 
-function PublishPanel({ initial, state, pending, publicUrl, slugPrefix, readOnly }: PublishPanelProps) {
+function PublishPanel({ initial, state, pending, publicUrl, slugPrefix, readOnly, slugError }: PublishPanelProps) {
   return (
     <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
       <Panel title="Publishing" className="space-y-4">
         <FormMessage state={state} />
         <div>
           <label htmlFor="status" className={labelClass}>Status</label>
-          <select id="status" name="status" defaultValue={initial?.status ?? "draft"} className={inputClass} disabled={readOnly}>
-            <option value="draft">Draft (hidden)</option>
-            <option value="published">Published (visible)</option>
-          </select>
+          <Select id="status" name="status" defaultValue={initial?.status ?? "draft"} disabled={readOnly}
+            options={[{ value: "draft", label: "Draft (hidden)" }, { value: "published", label: "Published (visible)" }]} />
         </div>
         <div>
           <label htmlFor="slug" className={labelClass}>Web address</label>
           <input id="slug" name="slug" defaultValue={initial?.slug ?? ""} placeholder="made from the title" className={inputClass} disabled={readOnly} />
           {slugPrefix && <p className={helpClass}>{slugPrefix}/<em>address</em></p>}
-          {state.errors?.slug && <p className={errorClass}>{state.errors.slug}</p>}
+          <FieldError name="slug" message={slugError} />
         </div>
         {!readOnly && (
           <button type="submit" disabled={pending} className={buttonStyles({ size: "md", className: "w-full" })}>

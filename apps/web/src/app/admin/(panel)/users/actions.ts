@@ -4,7 +4,7 @@ import { roles, type Role } from "@cmp/shared/enums";
 import { revalidatePath } from "next/cache";
 import { adminApi } from "@/auth/admin-api";
 import { success, type ActionState } from "../../action-state";
-import { fromApi, ignoreApiRefusal } from "../../from-api";
+import { fromApi } from "../../from-api";
 
 export async function createUserAction(_state: ActionState, form: FormData): Promise<ActionState> {
   return fromApi(async () => {
@@ -14,14 +14,13 @@ export async function createUserAction(_state: ActionState, form: FormData): Pro
   });
 }
 
-export async function changeRoleAction(id: string, form: FormData): Promise<void> {
+/** Role and active status in one save; the API keeps at least one active administrator. */
+export async function updateUserAction(id: string, _state: ActionState, form: FormData): Promise<ActionState> {
   const role = String(form.get("role")) as Role;
-  if (!roles.includes(role)) return;
-  await adminApi(`/users/${id}`, { method: "PATCH", body: { role } }).catch(ignoreApiRefusal);
-  revalidatePath("/admin/users");
-}
-
-export async function setUserActiveAction(id: string, active: boolean): Promise<void> {
-  await adminApi(`/users/${id}`, { method: "PATCH", body: { active } }).catch(ignoreApiRefusal);
-  revalidatePath("/admin/users");
+  if (!roles.includes(role)) return { ok: false, message: "Choose a role." };
+  return fromApi(async () => {
+    await adminApi(`/users/${id}`, { method: "PATCH", body: { role, active: form.get("active") === "true" } });
+    revalidatePath("/admin/users");
+    return success("Saved.");
+  });
 }

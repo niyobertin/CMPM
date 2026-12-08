@@ -217,6 +217,11 @@ export const rw: Dictionary = {
     },
   },
   forms: {
+    fieldErrors: {
+      name: "Andika izina ryawe.",
+      email: "Andika imeyili nyayo.",
+      message: "Andika ubutumwa (nibura inyuguti 5).",
+    },
     name: "Amazina yombi",
     email: "Imeyili",
     phone: "Telefoni (si ngombwa)",
@@ -349,6 +354,12 @@ export const rw: Dictionary = {
     },
   },
   gift: {
+    fieldErrors: {
+      description: "Sobanura ibintu.",
+      quantity: "Andika umubare (1 cyangwa urenga).",
+      unit: "Vuga uko bibarwa, urugero amakarito.",
+      contact: "Andika imeyili cyangwa telefoni kugira ngo tubabone.",
+    },
     title: "Tanga impano y'ibintu",
     intro: "Imyenda, ibikoresho by'ishuri, ibikoresho by'ubwubatsi, ibikoresho by'ubuvuzi n'ibindi. Tubwire icyo wifuza gutanga tuzategura uko kizagera.",
     category: "Ni impano y'ubuhe bwoko?",

@@ -11,13 +11,14 @@ type LocalizedInputProps = {
   rows?: number;
   required?: boolean;
   label?: string;
+  invalid?: boolean;
 };
 
 /**
  * One input per language; only the active language is visible but all are submitted.
  * Other languages show the English text as a placeholder (it is what visitors see until translated).
  */
-export function LocalizedInput({ id, name, value, active, multiline, rows = 3, required, label }: LocalizedInputProps) {
+export function LocalizedInput({ id, name, value, active, multiline, rows = 3, required, label, invalid }: LocalizedInputProps) {
   return locales.map((locale) => {
     const props = {
       id: locale === active ? id : undefined,
@@ -29,6 +30,8 @@ export function LocalizedInput({ id, name, value, active, multiline, rows = 3, r
       "aria-label": locale === active ? undefined : `${label ?? name} (${locale})`,
       "data-locale": locale,
       "data-translatable": "",
+      "aria-invalid": locale === "en" && invalid ? true : undefined,
+      "aria-describedby": locale === "en" && invalid ? `${name}-error` : undefined,
       className: inputClass,
     };
     return (

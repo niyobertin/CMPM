@@ -94,3 +94,39 @@ export async function importStudentsAction(_state: ImportState, form: FormData):
     throw error;
   }
 }
+
+/** Records (allocations, progress, documents): all return ActionState for the modal forms. */
+function recordAction(path: (id: string) => string, method: "POST" = "POST") {
+  return async (id: string, code: string, _state: ActionState, form: FormData): Promise<ActionState> =>
+    fromApi(async () => {
+      await adminApi(path(id), { method, body: Object.fromEntries(form) });
+      updateTag(studentTag(code));
+      updateTag(studentsTag);
+      return success("Saved.");
+    });
+}
+
+export async function allocateAction(id: string, code: string, state: ActionState, form: FormData) {
+  return recordAction((sid) => `/students/${sid}/allocations`)(id, code, state, form);
+}
+
+export async function addProgressAction(id: string, code: string, state: ActionState, form: FormData) {
+  return recordAction((sid) => `/students/${sid}/progress`)(id, code, state, form);
+}
+
+export async function uploadDocumentAction(id: string, _state: ActionState, form: FormData): Promise<ActionState> {
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a file.", errors: { file: "Choose a file." } };
+  const body = new FormData();
+  body.set("file", file);
+  body.set("kind", String(form.get("kind") ?? "other"));
+  return fromApi(async () => {
+    await adminApi(`/students/${id}/documents`, { method: "POST", body });
+    return success("Uploaded.");
+  });
+}
+
+export async function deleteRecordAction(id: string, kind: "progress" | "documents", recordId: string): Promise<void> {
+  await adminApi(`/students/${id}/${kind}/${recordId}`, { method: "DELETE" });
+  revalidatePath(`/admin/students/${id}`);
+}

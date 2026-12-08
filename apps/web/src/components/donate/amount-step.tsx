@@ -2,6 +2,7 @@ import type { Frequency } from "@cmp/shared/enums";
 import { currencies, currencyCodes, purposes, type Currency, type Purpose } from "@cmp/shared/donations/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { inputStyles } from "@/components/forms/field";
+import { Select } from "@/components/ui/select";
 import { Choice } from "./choice";
 
 export type AmountState = {
@@ -61,20 +62,19 @@ export function AmountStep({ t, state, update, campaigns, format, error, lockPur
           value={state.custom} onChange={(e) => update({ custom: e.target.value, preset: null })} aria-invalid={Boolean(error) || undefined} className={inputStyles} />
         {error && <span role="alert" className="mt-1 block text-sm font-medium text-danger">{error}</span>}
       </label>
-      {lockPurpose ? <input type="hidden" name="purpose" value="student" /> : <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.purpose}</span>
-        <select name="purpose" value={state.purpose} onChange={(e) => update({ purpose: e.target.value as Purpose })} className={inputStyles}>
-          {visiblePurposes.map((purpose) => <option key={purpose} value={purpose}>{t.purposes[purpose]}</option>)}
-        </select>
-      </label>}
+      {lockPurpose ? <input type="hidden" name="purpose" value="student" /> : (
+        <div>
+          <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.purpose}</span>
+          <Select tone="site" name="purpose" value={state.purpose} onChange={(value) => update({ purpose: value as Purpose })} aria-label={t.purpose}
+            options={visiblePurposes.map((purpose) => ({ value: purpose, label: t.purposes[purpose] }))} />
+        </div>
+      )}
       {state.purpose === "campaign" && (
-        <label className="block">
+        <div>
           <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.campaign}</span>
-          <select name="campaign" value={state.campaign} onChange={(e) => update({ campaign: e.target.value })} required className={inputStyles}>
-            <option value="">{t.chooseCampaign}</option>
-            {campaigns.map((campaign) => <option key={campaign.slug} value={campaign.slug}>{campaign.title}</option>)}
-          </select>
-        </label>
+          <Select tone="site" name="campaign" value={state.campaign} onChange={(value) => update({ campaign: value })} placeholder={t.chooseCampaign} aria-label={t.campaign}
+            invalid={!state.campaign && Boolean(error)} options={campaigns.map((campaign) => ({ value: campaign.slug, label: campaign.title }))} />
+        </div>
       )}
     </div>
   );

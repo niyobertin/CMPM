@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { adminApi } from "@/auth/admin-api";
 import { ApiError } from "@/lib/api";
 import type { MediaItem } from "@/lib/api-types";
+import { success, type ActionState } from "../../action-state";
+import { fromApi } from "../../from-api";
 
 export type PickerItem = { id: string; url: string; alt: LocalizedText };
 export type UploadResult = { ok: true; item: PickerItem } | { ok: false; message: string };
@@ -30,9 +32,12 @@ export async function uploadMedia(form: FormData): Promise<UploadResult> {
   }
 }
 
-export async function updateMediaAction(id: string, form: FormData): Promise<void> {
-  await adminApi(`/media/${id}`, { method: "PATCH", body: { alt: readFields(form, altField).alt } });
-  revalidatePath("/admin/media");
+export async function updateMediaAction(id: string, _state: ActionState, form: FormData): Promise<ActionState> {
+  return fromApi(async () => {
+    await adminApi(`/media/${id}`, { method: "PATCH", body: { alt: readFields(form, altField).alt } });
+    revalidatePath("/admin/media");
+    return success("Saved.");
+  });
 }
 
 export async function deleteMediaAction(id: string): Promise<void> {

@@ -217,6 +217,11 @@ export const fr: Dictionary = {
     },
   },
   forms: {
+    fieldErrors: {
+      name: "Veuillez indiquer votre nom.",
+      email: "Veuillez saisir une adresse e-mail valide.",
+      message: "Veuillez écrire un message (au moins 5 caractères).",
+    },
     name: "Nom complet",
     email: "E-mail",
     phone: "Téléphone (facultatif)",
@@ -349,6 +354,12 @@ export const fr: Dictionary = {
     },
   },
   gift: {
+    fieldErrors: {
+      description: "Veuillez décrire les articles.",
+      quantity: "Indiquez une quantité (1 ou plus).",
+      unit: "Précisez l'unité, ex. cartons.",
+      contact: "Indiquez un e-mail ou un téléphone pour vous joindre.",
+    },
     title: "Proposer un don en nature",
     intro: "Vêtements, fournitures scolaires, matériaux de construction, matériel médical et plus encore. Dites-nous ce que vous souhaitez donner et nous organiserons la livraison.",
     category: "Quel type de don ?",

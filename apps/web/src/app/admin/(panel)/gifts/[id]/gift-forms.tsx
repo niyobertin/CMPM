@@ -1,10 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { ArrowRight, PackageCheck } from "lucide-react";
 import type { ActionState } from "@/app/admin/action-state";
-import { inputClass, labelClass } from "@/components/admin/controls";
-import { FormMessage } from "@/components/admin/form-message";
-import { SubmitButton } from "@/components/admin/submit-button";
+import { inputClass } from "@/components/admin/controls";
+import { fieldAria, FormField } from "@/components/admin/form-field";
+import { ModalForm } from "@/components/admin/modal-form";
+import { rules } from "@/components/forms/inline-validation";
+import { ModalButton } from "@/components/ui/modal-button";
+import { Select } from "@/components/ui/select";
 
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
 
@@ -15,45 +18,47 @@ const next: Record<string, { value: string; label: string }[]> = {
 };
 
 export function GiftStatusForm({ status, quantity, action }: { status: string; quantity: number; action: Action }) {
-  const [state, formAction] = useActionState(action, {});
   const options = next[status] ?? [];
   if (options.length === 0) return <p className="text-sm text-ink-500">This gift is {status}.</p>;
   return (
-    <form action={formAction} className="space-y-3">
-      <FormMessage state={state} />
-      <select name="status" aria-label="New status" className={inputClass}>{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
-      {status === "approved" && (
-        <div>
-          <label htmlFor="receivedQuantity" className={labelClass}>Quantity received</label>
-          <input id="receivedQuantity" name="receivedQuantity" type="number" min={1} defaultValue={quantity} className={inputClass} />
-        </div>
+    <ModalButton label={<>Next step <ArrowRight className="size-4" aria-hidden /></>} title="Move the gift forward">
+      {(close) => (
+        <ModalForm action={action} submitLabel="Save" onDone={close}
+          rules={status === "approved" ? { receivedQuantity: (value, form) => (form.get("status") === "received" ? rules.number(1, 1_000_000, "Enter how many were received.")(value, form) : null) } : {}}>
+          {(errors) => (
+            <>
+              <FormField name="status" label="New status"><Select id="status" name="status" options={options} defaultValue={options[0].value} /></FormField>
+              {status === "approved" && (
+                <FormField name="receivedQuantity" label="Quantity received" error={errors.receivedQuantity}>
+                  <input {...fieldAria("receivedQuantity", errors.receivedQuantity)} inputMode="numeric" defaultValue={quantity} className={inputClass} />
+                </FormField>
+              )}
+              <FormField name="note" label="Note"><input id="note" name="note" className={inputClass} /></FormField>
+            </>
+          )}
+        </ModalForm>
       )}
-      <input name="note" placeholder="Note (optional)" aria-label="Note" className={inputClass} />
-      <SubmitButton>Save</SubmitButton>
-    </form>
+    </ModalButton>
   );
 }
 
 export function DistributionForm({ remaining, unit, action }: { remaining: number; unit: string; action: Action }) {
-  const [state, formAction] = useActionState(action, {});
   const today = new Date().toISOString().slice(0, 10);
   return (
-    <form action={formAction} className="grid gap-3 sm:grid-cols-2">
-      <div className="sm:col-span-2"><FormMessage state={state} /></div>
-      <div>
-        <label htmlFor="quantity" className={labelClass}>Quantity ({unit}, max {remaining})</label>
-        <input id="quantity" name="quantity" type="number" min={1} max={remaining} required className={inputClass} />
-      </div>
-      <div>
-        <label htmlFor="distributedOn" className={labelClass}>Date</label>
-        <input id="distributedOn" name="distributedOn" type="date" defaultValue={today} required className={inputClass} />
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor="recipient" className={labelClass}>Given to</label>
-        <input id="recipient" name="recipient" required placeholder="Family, school or programme" className={inputClass} />
-      </div>
-      <input name="note" placeholder="Note (optional)" aria-label="Note" className={`${inputClass} sm:col-span-2`} />
-      <div><SubmitButton>Record distribution</SubmitButton></div>
-    </form>
+    <ModalButton label={<><PackageCheck className="size-4" aria-hidden /> Record distribution</>} title="Record a distribution" description={`${remaining} ${unit} left to distribute.`}>
+      {(close) => (
+        <ModalForm action={action} submitLabel="Record" onDone={close}
+          rules={{ quantity: rules.number(1, remaining, `Between 1 and ${remaining}.`), recipient: rules.minLength(2, "Who received it?"), distributedOn: rules.required("Choose the date.") }}>
+          {(errors) => (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField name="quantity" label={`Quantity (${unit})`} required error={errors.quantity}><input {...fieldAria("quantity", errors.quantity)} inputMode="numeric" className={inputClass} /></FormField>
+              <FormField name="distributedOn" label="Date" required error={errors.distributedOn}><input {...fieldAria("distributedOn", errors.distributedOn)} type="date" defaultValue={today} className={inputClass} /></FormField>
+              <FormField name="recipient" label="Given to" required error={errors.recipient} className="sm:col-span-2"><input {...fieldAria("recipient", errors.recipient)} placeholder="Family, school or programme" className={inputClass} /></FormField>
+              <FormField name="note" label="Note" className="sm:col-span-2"><input id="note" name="note" className={inputClass} /></FormField>
+            </div>
+          )}
+        </ModalForm>
+      )}
+    </ModalButton>
   );
 }

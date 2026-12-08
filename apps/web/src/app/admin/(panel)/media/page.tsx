@@ -5,11 +5,10 @@ import { requirePermission } from "@/auth/guard";
 import { can } from "@cmp/shared/permissions";
 import { listMedia, type MediaItem } from "@/cms/admin-store";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { inputClass } from "@/components/admin/controls";
 import { MediaProvider, UploadButton } from "@/components/admin/media-picker";
 import { PageHeader } from "@/components/admin/page-header";
-import { SubmitButton } from "@/components/admin/submit-button";
 import { deleteMediaAction, updateMediaAction } from "./actions";
+import { AltModal } from "./alt-modal";
 
 export const metadata: Metadata = { title: "Media library" };
 
@@ -41,30 +40,28 @@ function MediaCard({ item, usedBy, canWrite }: { item: MediaItem; usedBy: number
       <div className="relative aspect-[4/3] bg-ink-100">
         <Image src={item.url} alt={item.alt.en} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
       </div>
-      <form action={updateMediaAction.bind(null, item.id)} className="space-y-2 p-3">
-        <label className="sr-only" htmlFor={`alt-${item.id}`}>Description</label>
-        <input id={`alt-${item.id}`} name="alt.en" defaultValue={item.alt.en} required disabled={!canWrite} className={inputClass} />
-        {(["fr", "sw", "rw"] as const).map((locale) => (
-          <input key={locale} type="hidden" name={`alt.${locale}`} value={item.alt[locale] ?? ""} />
-        ))}
+      <div className="space-y-2 p-3">
+        <p className="line-clamp-2 min-h-10 text-sm">{item.alt.en}</p>
         <div className="flex items-center justify-between gap-2 text-xs text-ink-500">
           <span>{usedBy > 0 ? `Used in ${usedBy} item${usedBy > 1 ? "s" : ""}` : "Not used yet"}</span>
           {canWrite && (
             <span className="flex gap-1">
-              <SubmitButton variant="ghost">Save</SubmitButton>
+              <AltModal alt={item.alt} action={updateMediaAction.bind(null, item.id)} />
               {!builtIn && (
-                <ConfirmButton
-                  message={usedBy > 0 ? `This image is used in ${usedBy} item(s). Delete it anyway? Those items will show a broken image.` : "Delete this image? This cannot be undone."}
-                  formAction={deleteMediaAction.bind(null, item.id)}
-                  className="text-danger"
-                >
-                  <Trash2 className="size-4" aria-label="Delete" />
-                </ConfirmButton>
+                <form>
+                  <ConfirmButton
+                    message={usedBy > 0 ? `This image is used in ${usedBy} item(s). Delete it anyway? Those items will show a broken image.` : "Delete this image? This cannot be undone."}
+                    formAction={deleteMediaAction.bind(null, item.id)}
+                    className="text-danger"
+                  >
+                    <Trash2 className="size-4" aria-label="Delete" />
+                  </ConfirmButton>
+                </form>
               )}
             </span>
           )}
         </div>
-      </form>
+      </div>
     </li>
   );
 }

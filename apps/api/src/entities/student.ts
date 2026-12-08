@@ -37,3 +37,45 @@ export class StudentUpdate {
   @Column({ name: "created_by", type: "uuid", nullable: true }) createdBy: string | null;
   @CreatedAt() createdAt: Date;
 }
+
+/** Money moved from the general sponsorship fund to one child (RWF). Counts toward their funding. */
+@Entity("allocations")
+export class Allocation {
+  @UuidPk() id: string;
+  @Index() @Column({ name: "student_id", type: "uuid" }) studentId: string;
+  @ManyToOne(() => Student, { onDelete: "CASCADE" }) @JoinColumn({ name: "student_id" }) student: Student;
+  @Column({ name: "amount_minor", type: "integer" }) amountMinor: number;
+  @Column({ type: "text" }) note: string;
+  @Column({ name: "created_by", type: "uuid", nullable: true }) createdBy: string | null;
+  @CreatedAt() createdAt: Date;
+}
+
+/** School progress for one term (staff only). */
+@Entity("progress_reports")
+export class ProgressReport {
+  @UuidPk() id: string;
+  @Index() @Column({ name: "student_id", type: "uuid" }) studentId: string;
+  @ManyToOne(() => Student, { onDelete: "CASCADE" }) @JoinColumn({ name: "student_id" }) student: Student;
+  @Column({ type: "text" }) term: string;
+  @Column({ type: "numeric", precision: 5, scale: 2, nullable: true }) average: string | null;
+  @Column({ type: "text", default: "" }) position: string;
+  @Column({ type: "text", default: "" }) attendance: string;
+  @Column({ type: "text", default: "" }) comment: string;
+  @Column({ name: "created_by", type: "uuid", nullable: true }) createdBy: string | null;
+  @CreatedAt() createdAt: Date;
+}
+
+/** Private files (report cards, consent forms). Kept in the database so they are never publicly reachable. */
+@Entity("student_documents")
+export class StudentDocument {
+  @UuidPk() id: string;
+  @Index() @Column({ name: "student_id", type: "uuid" }) studentId: string;
+  @ManyToOne(() => Student, { onDelete: "CASCADE" }) @JoinColumn({ name: "student_id" }) student: Student;
+  @Column({ type: "text" }) name: string;
+  @Column({ type: "text" }) kind: string;
+  @Column({ name: "content_type", type: "text" }) contentType: string;
+  @Column({ type: "integer" }) size: number;
+  @Column({ type: "bytea", select: false }) data: Buffer;
+  @Column({ name: "uploaded_by", type: "uuid", nullable: true }) uploadedBy: string | null;
+  @CreatedAt() createdAt: Date;
+}

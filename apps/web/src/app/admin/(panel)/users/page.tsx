@@ -3,13 +3,10 @@ import { requirePermission } from "@/auth/guard";
 import { roleDescriptions, roleLabels } from "@cmp/shared/permissions";
 import { listUsers, type StaffAccount } from "@/auth/users-store";
 import { roles } from "@cmp/shared/enums";
-import { inputClass } from "@/components/admin/controls";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { SubmitButton } from "@/components/admin/submit-button";
-import { changeRoleAction, setUserActiveAction } from "./actions";
-import { NewUserForm } from "./new-user-form";
+import { EditUserButton, NewUserButton } from "./new-user-form";
 
 export const metadata: Metadata = { title: "Staff accounts" };
 
@@ -20,14 +17,13 @@ export default async function UsersPage() {
   const users = await listUsers();
   return (
     <>
-      <PageHeader title="Staff accounts" description="Who can sign in to the dashboard and what each person may do." />
+      <PageHeader title="Staff accounts" description="Who can sign in to the dashboard and what each person may do." actions={<NewUserButton />} />
       <div className="space-y-6">
         <Panel>
           <ul className="divide-y divide-ink-100">
             {users.map((user) => <UserRow key={user.id} user={user} isSelf={user.id === admin.id} />)}
           </ul>
         </Panel>
-        <Panel title="Add a staff member"><NewUserForm /></Panel>
         <Panel title="Roles">
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             {roles.map((role) => (
@@ -51,18 +47,8 @@ function UserRow({ user, isSelf }: { user: StaffAccount; isSelf: boolean }) {
         <p className="text-sm text-ink-500">{user.email} · last sign-in {user.lastLoginAt ? dateFormat.format(new Date(user.lastLoginAt)) : "never"}</p>
       </div>
       <StatusBadge tone={user.active ? "active" : "inactive"}>{user.active ? "Active" : "Deactivated"}</StatusBadge>
-      <form action={changeRoleAction.bind(null, user.id)} className="flex gap-2">
-        <label htmlFor={`role-${user.id}`} className="sr-only">Role</label>
-        <select id={`role-${user.id}`} name="role" defaultValue={user.role} disabled={isSelf} className={`${inputClass} w-40`}>
-          {roles.map((role) => <option key={role} value={role}>{roleLabels[role]}</option>)}
-        </select>
-        {!isSelf && <SubmitButton variant="outline">Change</SubmitButton>}
-      </form>
-      {!isSelf && (
-        <form action={setUserActiveAction.bind(null, user.id, !user.active)}>
-          <SubmitButton variant="ghost" className={user.active ? "text-danger" : undefined}>{user.active ? "Deactivate" : "Reactivate"}</SubmitButton>
-        </form>
-      )}
+      <span className="text-sm font-semibold text-ink-700">{roleLabels[user.role]}</span>
+      {!isSelf && <EditUserButton id={user.id} name={user.name} role={user.role} active={user.active} />}
     </li>
   );
 }

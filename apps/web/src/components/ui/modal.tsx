@@ -1,0 +1,60 @@
+"use client";
+
+import { X } from "lucide-react";
+import { useEffect, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+
+const sizes = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" };
+
+type ModalProps = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  size?: keyof typeof sizes;
+  children: ReactNode;
+};
+
+/**
+ * Accessible dialog built on the native <dialog>: focus is trapped and returned,
+ * Esc closes, clicking the backdrop closes, and the page behind cannot scroll.
+ */
+export function Modal({ open, onClose, title, description, size = "md", children }: ModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (open && !element.open) element.showModal();
+    if (!open && element.open) element.close();
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [open]);
+
+  return (
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      onClick={(event) => event.target === dialog.current && onClose()}
+      aria-labelledby="modal-title"
+      className={cn("m-auto w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-0 text-ink-900 shadow-2xl backdrop:bg-ink-950/50 backdrop:backdrop-blur-sm", sizes[size])}
+    >
+      {open && (
+        <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+          <header className="flex items-start gap-4 border-b border-ink-100 px-6 py-4">
+            <div className="min-w-0 flex-1">
+              <h2 id="modal-title" className="text-lg font-bold">{title}</h2>
+              {description && <p className="mt-0.5 text-sm text-ink-500">{description}</p>}
+            </div>
+            <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 rounded-lg p-2 text-ink-500 hover:bg-ink-50 hover:text-ink-900">
+              <X className="size-5" />
+            </button>
+          </header>
+          <div className="overflow-y-auto px-6 py-5">{children}</div>
+        </div>
+      )}
+    </dialog>
+  );
+}

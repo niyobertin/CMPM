@@ -28,7 +28,8 @@ export async function saveEntry(type: string, id: string | null, _state: ActionS
   if (!result.ok) return result;
 
   updateTag(contentTag(type));
-  if (created) redirect(`${listPath(type)}/${created.id}?created=1`);
+  // From a modal the list refreshes in place; from the full page we open the new entry.
+  if (created && form.get("_modal") !== "1") redirect(`${listPath(type)}/${created.id}?created=1`);
   return result;
 }
 

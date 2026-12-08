@@ -126,3 +126,10 @@ export type StudentDetail = StudentRow & {
   updates: { id: string; title: string; body: string; createdAt: string }[];
   contributions: DonationRow[];
 };
+
+export type StudentRecords = {
+  allocations: { id: string; amountMinor: number; note: string; createdAt: string }[];
+  progress: { id: string; term: string; average: string | null; position: string; attendance: string; comment: string; createdAt: string }[];
+  documents: { id: string; name: string; kind: string; contentType: string; size: number; createdAt: string }[];
+  fundAvailableRwf: number;
+};

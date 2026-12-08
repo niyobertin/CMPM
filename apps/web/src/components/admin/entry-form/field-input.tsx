@@ -4,7 +4,9 @@ import { useId } from "react";
 import type { FieldDef } from "@cmp/shared/fields";
 import type { LocalizedPhoto, LocalizedText } from "@cmp/shared/localized";
 import type { Locale } from "@/i18n/config";
-import { errorClass, helpClass, inputClass, labelClass } from "../controls";
+import { FieldError } from "@/components/forms/field-error";
+import { helpClass, inputClass, labelClass } from "../controls";
+import { Select } from "@/components/ui/select";
 import { ImageInput } from "./image-input";
 import { ImagesInput } from "./images-input";
 import { LocalizedInput } from "./localized-input";
@@ -24,7 +26,7 @@ export function FieldInput({ field, value, active, error }: FieldInputProps) {
       </label>
       <Control id={id} field={field} value={value} active={active} invalid={Boolean(error)} />
       {field.help && <p className={helpClass}>{field.help}</p>}
-      {error && <p className={errorClass}>{error}</p>}
+      <FieldError name={field.name} message={error} />
     </div>
   );
 }
@@ -35,21 +37,20 @@ function Control({ id, field, value, active, invalid }: ControlProps) {
   const common = { id, name: field.name, "aria-invalid": invalid || undefined, className: inputClass };
   switch (field.kind) {
     case "localized":
-      return <LocalizedInput id={id} name={field.name} value={value as LocalizedText} active={active} multiline={field.multiline} rows={field.rows} required={field.required} label={field.label} />;
+      return <LocalizedInput id={id} name={field.name} value={value as LocalizedText} active={active} multiline={field.multiline} rows={field.rows} required={field.required} label={field.label} invalid={invalid} />;
     case "image":
       return <ImageInput id={id} name={field.name} value={(value as LocalizedPhoto | null) ?? null} active={active} />;
     case "images":
       return <ImagesInput id={id} name={field.name} value={(value as LocalizedPhoto[] | undefined) ?? []} />;
     case "select":
       return (
-        <select {...common} defaultValue={String(value ?? "")} required={field.required}>
-          {!field.required && <option value="">—</option>}
-          {field.options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <Select
+          id={id}
+          name={field.name}
+          invalid={invalid}
+          defaultValue={String(value ?? field.options[0]?.value ?? "")}
+          options={[...(field.required ? [] : [{ value: "", label: "—" }]), ...field.options]}
+        />
       );
     case "number":
       return <input {...common} type="number" inputMode="numeric" defaultValue={value == null ? "" : String(value)} required={field.required} />;

@@ -1,78 +1,146 @@
-import { Trash2 } from "lucide-react";
+import { Download, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
 import { isUuid } from "@/cms/admin-store";
-import { getStudent } from "@/cms/sponsorship-store";
+import { getStudent, getStudentRecords } from "@/cms/sponsorship-store";
 import { siteConfig } from "@/config/site";
+import type { StudentDetail, StudentRecords } from "@/lib/api-types";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { longDate, methodLabels } from "../../giving-labels";
-import { addUpdateAction, deleteStudentAction, saveStudentAction } from "../actions";
-import { StudentForm } from "../student-form";
+import { longDate, methodLabels, shortDate } from "../../giving-labels";
+import { addProgressAction, addUpdateAction, allocateAction, deleteRecordAction, deleteStudentAction, saveStudentAction, uploadDocumentAction } from "../actions";
 import { LinkBox } from "./link-box";
 import { PhotoUpload } from "./photo-upload";
-import { UpdateForm } from "./update-form";
+import { AllocateButton, DocumentButton, EditStudentButton, ProgressButton, UpdateButton } from "./record-modals";
 
 export const metadata = { title: "Child profile" };
 
 /** Public site address: the real domain in production, this server in development. */
 const siteBase = process.env.NODE_ENV === "production" ? siteConfig.url : "http://localhost:3000";
+const rwf = (amount: number) => formatMoney(amount, "RWF");
 
 export default async function StudentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   const user = await requirePermission("sponsorship:read");
   const [{ id }, { created }] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
-  const s = await getStudent(id);
+  const [s, records] = await Promise.all([getStudent(id), getStudentRecords(id)]);
   const canWrite = can(user.role, "sponsorship:write");
-  const percent = s.goalMinor > 0 ? Math.min(100, Math.round((s.funding.received / s.goalMinor) * 100)) : 0;
+  const canFund = can(user.role, "donations:write");
 
   return (
     <>
       <PageHeader
         eyebrow={<Link href="/admin/students" className="hover:underline">← Children</Link>}
         title={s.fullName}
-        description={created ? "Profile created. Add a photo, confirm consent, then publish to get a shareable link." : `${formatMoney(s.funding.received, "RWF")} of ${formatMoney(s.goalMinor, "RWF")} received (${percent}%) from ${s.funding.donations} gifts.`}
+        description={created ? "Profile created. Add a photo, confirm consent, then publish to get a shareable link." : [s.school, s.className, s.location].filter(Boolean).join(" · ")}
         actions={canWrite && (
           <form><ConfirmButton message={`Delete ${s.fullName}'s profile? This cannot be undone.`} formAction={deleteStudentAction.bind(null, s.id)} className="text-danger"><Trash2 className="size-4" aria-hidden /> Delete</ConfirmButton></form>
         )}
       />
+      <div className="mb-6 flex flex-wrap gap-2">
+        {canWrite && <EditStudentButton student={s} action={saveStudentAction.bind(null, s.id)} />}
+        {canFund && <AllocateButton action={allocateAction.bind(null, s.id, s.code)} available={records.fundAvailableRwf} />}
+        {canWrite && <ProgressButton action={addProgressAction.bind(null, s.id, s.code)} />}
+        {canWrite && <DocumentButton action={uploadDocumentAction.bind(null, s.id)} />}
+        {canWrite && <UpdateButton action={addUpdateAction.bind(null, s.id, s.code)} />}
+      </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-6">
-          <StudentForm student={s} action={saveStudentAction.bind(null, s.id)} readOnly={!canWrite} />
-          <Panel title="Contributions for this child">
-            {s.contributions.length === 0 ? <p className="text-sm text-ink-500">No gifts yet.</p> : (
-              <ul className="divide-y divide-ink-100 text-sm">
-                {s.contributions.map((d) => (
-                  <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <Link href={`/admin/donations/${d.id}`} className="font-mono text-brand-700 hover:underline">{d.reference}</Link>
-                    <span>{d.anonymous ? "Anonymous" : d.donor.organization ?? d.donor.name}</span>
-                    <span className="text-ink-500">{methodLabels[d.method]} · {longDate(d.createdAt)}</span>
-                    <span className="font-semibold tabular-nums">{formatMoney(d.amountMinor, d.currency)}</span>
-                    <StatusBadge tone={d.status}>{d.status}</StatusBadge>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <FundingPanel s={s} records={records} />
+          <ProgressPanel s={s} records={records} canWrite={canWrite} />
+          <DocumentsPanel s={s} records={records} canWrite={canWrite} />
+          <Panel title="Background">
+            <p className="whitespace-pre-line text-sm text-ink-700">{s.background || "—"}</p>
+            <p className="mt-3 text-xs text-ink-500">Consent: {s.consent ? "recorded" : "not recorded"} · {s.published ? "Public" : "Not public"}</p>
           </Panel>
         </div>
         <aside className="space-y-6">
           <Panel title="Photo">{canWrite ? <PhotoUpload id={s.id} code={s.code} photoUrl={s.photoUrl} name={s.fullName} /> : null}</Panel>
           <Panel title="Public link">
-            {s.published && s.consent ? <LinkBox url={`${siteBase}/en/sponsor/child/${s.code}`} name={s.fullName} /> : <p className="text-sm text-ink-500">Record guardian consent and publish the profile to get a shareable link.</p>}
+            {s.published && s.consent ? <LinkBox url={`${siteBase}/en/sponsor/child/${s.code}`} name={s.fullName} /> : <p className="text-sm text-ink-500">Record guardian consent and publish the profile (Edit profile) to get a shareable link.</p>}
           </Panel>
           <Panel title="Updates for sponsors">
-            {canWrite && <UpdateForm action={addUpdateAction.bind(null, s.id, s.code)} />}
-            <ul className="mt-4 space-y-3 text-sm">
-              {s.updates.map((u) => <li key={u.id}><p className="font-semibold">{u.title}</p><p className="text-ink-600">{u.body}</p><p className="text-xs text-ink-400">{longDate(u.createdAt)}</p></li>)}
-            </ul>
+            {s.updates.length === 0 && <p className="text-sm text-ink-500">No updates yet.</p>}
+            <ul className="space-y-3 text-sm">{s.updates.map((u) => <li key={u.id}><p className="font-semibold">{u.title}</p><p className="text-ink-600">{u.body}</p><p className="text-xs text-ink-400">{longDate(u.createdAt)}</p></li>)}</ul>
           </Panel>
         </aside>
       </div>
     </>
+  );
+}
+
+function FundingPanel({ s, records }: { s: StudentDetail; records: StudentRecords }) {
+  const percent = s.goalMinor > 0 ? Math.min(100, Math.round((s.funding.received / s.goalMinor) * 100)) : 0;
+  return (
+    <Panel title="Funding" description={`${rwf(s.funding.received)} of ${rwf(s.goalMinor)} (${percent}%)`}>
+      <div className="mb-4 h-3 overflow-hidden rounded-full bg-ink-100"><div className="h-full bg-brand-600" style={{ width: `${percent}%` }} /></div>
+      <ul className="mb-4 grid gap-1 text-sm sm:grid-cols-2">{s.needs.map((n) => <li key={n.category} className="flex justify-between rounded-lg bg-ink-50 px-3 py-1.5"><span>{n.label}</span><strong>{rwf(n.amount)}</strong></li>)}</ul>
+      <h3 className="mb-1 text-sm font-bold">Gifts and allocations</h3>
+      <ul className="divide-y divide-ink-100 text-sm">
+        {s.contributions.map((d) => (
+          <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <Link href={`/admin/donations/${d.id}`} className="font-mono text-brand-700 hover:underline">{d.reference}</Link>
+            <span>{d.anonymous ? "Anonymous" : d.donor.organization ?? d.donor.name}</span>
+            <span className="text-ink-500">{methodLabels[d.method]} · {shortDate(d.createdAt)}</span>
+            <span className="font-semibold tabular-nums">{formatMoney(d.amountMinor, d.currency)}</span>
+            <StatusBadge tone={d.status}>{d.status}</StatusBadge>
+          </li>
+        ))}
+        {records.allocations.map((a) => (
+          <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <span className="rounded bg-sky-100 px-1.5 text-xs font-semibold">From fund</span>
+            <span className="flex-1">{a.note}</span>
+            <span className="text-ink-500">{shortDate(a.createdAt)}</span>
+            <span className="font-semibold tabular-nums">{rwf(a.amountMinor)}</span>
+          </li>
+        ))}
+        {s.contributions.length + records.allocations.length === 0 && <li className="py-2 text-ink-500">Nothing yet.</li>}
+      </ul>
+    </Panel>
+  );
+}
+
+function ProgressPanel({ s, records, canWrite }: { s: StudentDetail; records: StudentRecords; canWrite: boolean }) {
+  return (
+    <Panel title="School progress">
+      {records.progress.length === 0 ? <p className="text-sm text-ink-500">No reports yet.</p> : (
+        <table className="w-full text-left text-sm">
+          <thead className="text-xs text-ink-500 uppercase"><tr><th className="py-1">Term</th><th>Average</th><th>Position</th><th>Attendance</th><th>Comment</th><th /></tr></thead>
+          <tbody className="divide-y divide-ink-100">
+            {records.progress.map((p) => (
+              <tr key={p.id}>
+                <td className="py-2 font-semibold">{p.term}</td><td>{p.average ? `${Number(p.average)}%` : "—"}</td><td>{p.position || "—"}</td><td>{p.attendance || "—"}</td><td className="text-ink-600">{p.comment}</td>
+                <td>{canWrite && <form><ConfirmButton message="Delete this report?" formAction={deleteRecordAction.bind(null, s.id, "progress", p.id)} className="text-danger"><Trash2 className="size-4" aria-label="Delete" /></ConfirmButton></form>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </Panel>
+  );
+}
+
+function DocumentsPanel({ s, records, canWrite }: { s: StudentDetail; records: StudentRecords; canWrite: boolean }) {
+  return (
+    <Panel title="Private documents" description="Visible to staff only. Downloads are recorded in the audit log.">
+      {records.documents.length === 0 ? <p className="text-sm text-ink-500">No documents yet.</p> : (
+        <ul className="divide-y divide-ink-100 text-sm">
+          {records.documents.map((d) => (
+            <li key={d.id} className="flex items-center justify-between gap-3 py-2">
+              <span className="min-w-0 truncate"><strong className="capitalize">{d.kind.replace("_", " ")}</strong> · {d.name} <span className="text-ink-400">({Math.ceil(d.size / 1024)} KB)</span></span>
+              <span className="flex shrink-0 gap-1">
+                <a href={`/admin/students/${s.id}/documents/${d.id}`} className="rounded-lg p-2 text-brand-700 hover:bg-brand-50" aria-label={`Download ${d.name}`}><Download className="size-4" /></a>
+                {canWrite && <form><ConfirmButton message="Delete this document?" formAction={deleteRecordAction.bind(null, s.id, "documents", d.id)} className="text-danger"><Trash2 className="size-4" aria-label="Delete" /></ConfirmButton></form>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }

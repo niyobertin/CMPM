@@ -9,6 +9,7 @@ import { inputClass } from "@/components/admin/controls";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { buttonStyles } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { methodLabels, purposeLabels, shortDate } from "../giving-labels";
 
 export const metadata: Metadata = { title: "Donations" };
@@ -64,14 +65,8 @@ function Filters({ params }: { params: Record<string, string | undefined> }) {
   return (
     <form className="mb-5 grid gap-3 rounded-2xl border border-ink-100 bg-white p-4 shadow-xs sm:grid-cols-3 lg:grid-cols-7">
       <input name="q" defaultValue={params.q} placeholder="Reference, name or email" aria-label="Search" className={`${inputClass} lg:col-span-2`} />
-      <select name="status" defaultValue={params.status ?? ""} aria-label="Status" className={inputClass}>
-        <option value="">All statuses</option>
-        {donationStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
-      </select>
-      <select name="method" defaultValue={params.method ?? ""} aria-label="Channel" className={inputClass}>
-        <option value="">All channels</option>
-        {paymentMethods.map((m) => <option key={m} value={m}>{methodLabels[m]}</option>)}
-      </select>
+      <Select name="status" defaultValue={params.status ?? ""} aria-label="Status" options={[{ value: "", label: "All statuses" }, ...donationStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))]} />
+      <Select name="method" defaultValue={params.method ?? ""} aria-label="Channel" options={[{ value: "", label: "All channels" }, ...paymentMethods.map((m) => ({ value: m, label: methodLabels[m] }))]} />
       <input type="date" name="from" defaultValue={params.from} aria-label="From" className={inputClass} />
       <input type="date" name="to" defaultValue={params.to} aria-label="To" className={inputClass} />
       <div className="flex items-center gap-3">

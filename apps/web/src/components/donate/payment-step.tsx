@@ -3,6 +3,7 @@ import type { Frequency, PaymentMethod } from "@cmp/shared/enums";
 import { methodCapabilities, type Currency } from "@cmp/shared/donations/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { inputStyles } from "@/components/forms/field";
+import { FieldError } from "@/components/forms/field-error";
 import { Choice } from "./choice";
 
 type PaymentStepProps = {
@@ -46,8 +47,8 @@ export function PaymentStep({ t, enabled, method, setMethod, currency, frequency
       {needsPhone && (
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.momoPhone}</span>
-          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t.momoPhoneHint} aria-invalid={Boolean(errors.phone) || undefined} className={inputStyles} />
-          {errors.phone && <span role="alert" className="mt-1 block text-sm font-medium text-danger">{t.errors.phone}</span>}
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t.momoPhoneHint} aria-invalid={Boolean(errors.phone) || undefined} aria-describedby={errors.phone ? "phone-error" : undefined} className={inputStyles} />
+          <FieldError name="phone" message={errors.phone ? t.errors.phone : undefined} />
         </label>
       )}
       {frequency === "monthly" && <p className="text-sm text-ink-600">{t.monthlyNote}</p>}

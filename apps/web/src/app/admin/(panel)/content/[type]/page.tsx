@@ -10,10 +10,11 @@ import { locales } from "@/i18n/config";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { buttonStyles } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { moveEntryAction, setEntryStatus } from "../actions";
-import { resourceFor } from "../shared";
+import { moveEntryAction, saveEntry, setEntryStatus } from "../actions";
+import { pickerItems, publicUrl, resourceFor, slugPrefix } from "../shared";
+import type { PickerItem } from "../../media/actions";
+import { EntryModalButton } from "@/components/admin/entry-form/entry-modal-button";
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
   return { title: resourceFor((await params).type).label };
@@ -22,8 +23,8 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
 export default async function ContentListPage({ params }: { params: Promise<{ type: string }> }) {
   const resource = resourceFor((await params).type);
   const user = await requirePermission("content:read");
-  const entries = await listEntries(resource.type);
   const canWrite = can(user.role, "content:write");
+  const [entries, media] = await Promise.all([listEntries(resource.type), canWrite ? pickerItems() : Promise.resolve([] as PickerItem[])]);
 
   return (
     <>
@@ -32,9 +33,15 @@ export default async function ContentListPage({ params }: { params: Promise<{ ty
         description={resource.description}
         actions={
           canWrite && (
-            <Link href={`/admin/content/${resource.type}/new`} className={buttonStyles({ size: "sm" })}>
-              <Plus className="size-4" aria-hidden /> New {resource.singular}
-            </Link>
+            <EntryModalButton
+              label={<><Plus className="size-4" aria-hidden /> New {resource.singular}</>}
+              title={`New ${resource.singular}`}
+              fields={resource.fields}
+              initial={null}
+              media={media}
+              action={saveEntry.bind(null, resource.type, null)}
+              slugPrefix={slugPrefix(resource)}
+            />
           )
         }
       />
@@ -43,7 +50,7 @@ export default async function ContentListPage({ params }: { params: Promise<{ ty
       ) : (
         <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
           {entries.map((entry, index) => (
-            <EntryRow key={entry.id} entry={entry} resource={resource} canWrite={canWrite} isFirst={index === 0} isLast={index === entries.length - 1} />
+            <EntryRow key={entry.id} entry={entry} resource={resource} canWrite={canWrite} media={media} isFirst={index === 0} isLast={index === entries.length - 1} />
           ))}
         </ul>
       )}
@@ -51,9 +58,9 @@ export default async function ContentListPage({ params }: { params: Promise<{ ty
   );
 }
 
-type EntryRowProps = { entry: AdminEntry; resource: ResourceDef; canWrite: boolean; isFirst: boolean; isLast: boolean };
+type EntryRowProps = { entry: AdminEntry; resource: ResourceDef; canWrite: boolean; media: PickerItem[]; isFirst: boolean; isLast: boolean };
 
-function EntryRow({ entry, resource, canWrite, isFirst, isLast }: EntryRowProps) {
+function EntryRow({ entry, resource, canWrite, media, isFirst, isLast }: EntryRowProps) {
   const title = (entry.data[resource.titleField] as LocalizedText | undefined)?.en || "Untitled";
   const date = resource.dateField ? String(entry.data[resource.dateField] ?? "") : "";
   const editHref = `/admin/content/${resource.type}/${entry.id}`;
@@ -85,9 +92,17 @@ function EntryRow({ entry, resource, canWrite, isFirst, isLast }: EntryRowProps)
               icon={published ? EyeOff : Eye}
             />
           </form>
-          <Link href={editHref} className={buttonStyles({ variant: "ghost", size: "sm" })}>
-            <Pencil className="size-4" aria-hidden /> Edit
-          </Link>
+          <EntryModalButton
+            label={<><Pencil className="size-4" aria-hidden /> Edit</>}
+            title={`Edit ${resource.singular}: ${title}`}
+            variant="ghost"
+            fields={resource.fields}
+            initial={{ slug: entry.slug, status: entry.status, data: entry.data }}
+            media={media}
+            action={saveEntry.bind(null, resource.type, entry.id)}
+            publicUrl={publicUrl(resource, entry.slug)}
+            slugPrefix={slugPrefix(resource)}
+          />
         </div>
       )}
     </li>

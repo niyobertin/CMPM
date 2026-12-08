@@ -1,6 +1,7 @@
 import type { DonorType } from "@cmp/shared/enums";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { inputStyles } from "@/components/forms/field";
+import { FieldError } from "@/components/forms/field-error";
 import { Choice } from "./choice";
 
 type DetailsStepProps = {
@@ -44,8 +45,8 @@ function TextField({ name, label, error, type = "text", autoComplete }: TextFiel
   return (
     <label className="block">
       <span className="mb-1.5 block text-sm font-semibold text-ink-800">{label}</span>
-      <input name={name} type={type} autoComplete={autoComplete} aria-invalid={Boolean(error) || undefined} className={inputStyles} />
-      {error && <span role="alert" className="mt-1 block text-sm font-medium text-danger">{error}</span>}
+      <input name={name} type={type} autoComplete={autoComplete} aria-invalid={Boolean(error) || undefined} aria-describedby={error ? `${name}-error` : undefined} className={inputStyles} />
+      <FieldError name={name} message={error} />
     </label>
   );
 }

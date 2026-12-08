@@ -11,6 +11,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { Button } from "@/components/ui/button";
 import { FormExtras } from "@/components/forms/form-extras";
+import { rules, useInlineValidation } from "@/components/forms/inline-validation";
 import { AmountStep, type AmountState } from "./amount-step";
 import { DetailsStep } from "./details-step";
 import { isMethodUsable, PaymentStep } from "./payment-step";
@@ -49,10 +50,21 @@ export function DonationWizard({ t, methods, campaigns, studentId }: WizardProps
   const amountValid = value >= limits.min && value <= limits.max && (amount.purpose !== "campaign" || Boolean(amount.campaign));
   const methodValid = method !== null && isMethodUsable(method, methods, amount.currency, amount.frequency);
   const format = (n: number, currency: keyof typeof currencies) => formatMoney(n * 10 ** currencies[currency].decimals, currency, intlLocales[isLocale(lang) ? lang : "en"]);
-  const errors = translateErrors(t, state.fields);
+  const inline = useInlineValidation(
+    {
+      name: rules.minLength(2, t.errors.name),
+      email: (value) => (!value && method !== "card" ? null : rules.email(t.errors.email)(value, new FormData())),
+      organization: (value) => (donorType === "organization" && !value ? t.errors.organization : null),
+      phone: (value, form) => (method && method !== "card" ? rules.rwandaPhone(t.errors.phone)(value, form) : null),
+    },
+    translateErrors(t, state.fields),
+  );
+  const errors = inline.errors;
+  const stepFields = [[], ["name", "email", "organization"], ["phone"]];
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!inline.validateFields(event.currentTarget, stepFields[step])) return;
     if (step < 2) return setStep(step + 1);
     const data = new FormData(event.currentTarget);
     startTransition(() => formAction(data));
@@ -66,7 +78,7 @@ export function DonationWizard({ t, methods, campaigns, studentId }: WizardProps
   }
 
   return (
-    <form onSubmit={submit} noValidate className="relative rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-8">
+    <form onSubmit={submit} {...inline.formProps} className="relative rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-8">
       <FormExtras />
       <input type="hidden" name="amount" value={Number.isFinite(value) ? value : ""} />
       {studentId && <input type="hidden" name="studentId" value={studentId} />}
@@ -78,7 +90,7 @@ export function DonationWizard({ t, methods, campaigns, studentId }: WizardProps
         <DetailsStep t={t} donorType={donorType} setDonorType={setDonorType} errors={errors} />
       </div>
       <div hidden={step !== 2}>
-        <PaymentStep t={t} enabled={methods} method={method} setMethod={setMethod} currency={amount.currency} frequency={amount.frequency} errors={state.fields ?? {}} />
+        <PaymentStep t={t} enabled={methods} method={method} setMethod={setMethod} currency={amount.currency} frequency={amount.frequency} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
       </div>
       {state.error && !state.fields && <p role="alert" className="mt-4 text-sm font-medium text-danger">{t.errors[state.error as keyof typeof t.errors] ?? t.errors.generic}</p>}
       <div className="mt-8 flex items-center justify-between gap-3">
