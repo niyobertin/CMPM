@@ -33,6 +33,8 @@ Each app keeps its own dependencies; `@cmp/shared` is plain TypeScript (zod only
 - `docs/operations.md` — backups (`ops/backup.sh`), restore check (`ops/restore-check.sh`), deploys, secrets
 - `docs/payments-and-sms.md` — Paypack (MTN + Airtel), PayPal, optional receipt SMS (bulk SMS is handled outside this platform)
 - `docs/handover/` — staff, finance and admin guides, verification checklist
+- `docs/deploy.md` — Vercel (web), Render (API + Postgres, `render.yaml`), domain, CI
+- `docs/donations.md` — donation settings, provider access, open decisions
 
 ## Skills — load before working in that area
 

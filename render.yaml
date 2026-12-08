@@ -1,0 +1,62 @@
+# Render blueprint for the API and its database (the website deploys to Vercel; see docs/deploy.md).
+# Fill the "sync: false" values in the Render dashboard; they are never stored in git.
+databases:
+  - name: cmp-db
+    plan: basic-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: cmp-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: cmp-db, property: connectionString }
+      - key: RUN_MIGRATIONS
+        value: "1"
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SITE_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: INTERNAL_API_KEY
+        generateValue: true
+      - key: DONATION_SECRET
+        generateValue: true
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: PAYPACK_CLIENT_ID
+        sync: false
+      - key: PAYPACK_CLIENT_SECRET
+        sync: false
+      - key: PAYPACK_WEBHOOK_SECRET
+        sync: false
+      - key: PAYPACK_MODE
+        value: development
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+  - type: cron
+    name: cmp-backup
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    schedule: "0 0 * * *" # 02:00 Kigali
+    dockerCommand: sh -c "pg_dump --format=custom --no-owner \"$DATABASE_URL\" > /tmp/cmp.dump && node -e \"console.log('backup bytes', require('fs').statSync('/tmp/cmp.dump').size)\""
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: cmp-db, property: connectionString }

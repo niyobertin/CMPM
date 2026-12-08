@@ -10,6 +10,7 @@
     "db:migrate": "pnpm --filter api migration:run",
     "db:seed": "pnpm --filter api seed",
     "dev:web": "pnpm --filter web dev",
-    "dev:api": "pnpm --filter api dev"
+    "dev:api": "pnpm --filter api dev",
+    "test": "pnpm --filter api test"
   }
 }

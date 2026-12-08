@@ -1,0 +1,44 @@
+# Deploying (CMPM-21)
+
+The website (`apps/web`) and the API (`apps/api`) deploy separately. Recommended:
+**Vercel** for the website, **Render** for the API + PostgreSQL (blueprint in `render.yaml`).
+Any Docker host works for the API (`apps/api/Dockerfile`).
+
+## 1. API and database (Render)
+
+1. Render → *New* → *Blueprint* → connect the GitHub repo. It reads `render.yaml` and creates
+   `cmp-db` (PostgreSQL 16), `cmp-api` (Docker) and `cmp-backup` (nightly dump).
+2. Fill the secret values in the dashboard: `CORS_ORIGINS` (the website URL), `SITE_URL`,
+   `API_PUBLIC_URL`, `CLOUDINARY_URL`, `SMTP_URL`, `MAIL_FROM`, `PAYPACK_*`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+   `INTERNAL_API_KEY` and `DONATION_SECRET` are generated — copy `INTERNAL_API_KEY` for step 2.
+3. First deploy runs the migrations (`RUN_MIGRATIONS=1`). Then load the content and first admin once:
+   Render → `cmp-api` → *Shell* → `node -e "import('./dist/server.js')"` is the server; for the seed run
+   locally against the production `DATABASE_URL`: `DATABASE_URL=... pnpm db:seed`.
+4. Check `https://<api>/health` → `{"status":"ok","database":"up"}`.
+
+## 2. Website (Vercel)
+
+1. Vercel → *Add New Project* → import the repo → **Root Directory `apps/web`**.
+2. Environment variables: `API_URL=https://<api>`, `INTERNAL_API_KEY=<same as the API>`,
+   `ENABLE_EXPERIMENTAL_COREPACK=1`.
+3. Deploy. Open `/en`, `/admin` (sign in with the admin account) and `/en/donate`.
+
+## 3. Domain and TLS
+
+- Website: add `comfortmypeopleglobal.com` and `www` in Vercel → follow its DNS records (A/CNAME).
+- API: add `api.comfortmypeopleglobal.com` in Render → CNAME to the Render host.
+- TLS certificates are issued automatically by both. Update `SITE_URL`, `API_PUBLIC_URL`,
+  `CORS_ORIGINS` and the Paypack webhook URL to the final domains.
+
+## 4. After go-live
+
+- Uptime monitoring on `https://<api>/health` and the home page (e.g. UptimeRobot, 5 minutes).
+- Backups: the `cmp-backup` cron proves a dump works nightly; also keep Render's database backups and
+  copy a dump off-site weekly (see `docs/operations.md`). Run `ops/restore-check.sh` monthly.
+- Switch `PAYPACK_MODE` to `production` and the Paypack webhook to Production mode once the Ministry
+  confirms live payments.
+
+## CI
+
+`.github/workflows/ci.yml` runs on every push: typecheck, lint, API tests (against a PostgreSQL service)
+and both production builds. Deploy only when it is green.
