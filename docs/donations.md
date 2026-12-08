@@ -23,7 +23,7 @@ Environment variable names only — values live in the hosting provider, never i
 | Paypack | MTN MoMo + Airtel Money | `PAYPACK_CLIENT_ID`, `PAYPACK_CLIENT_SECRET`, `PAYPACK_WEBHOOK_SECRET`, `PAYPACK_MODE` | Ministry finance | Pending account |
 | PayPal fundraiser | Card gifts (existing page, unchanged) | Dashboard → Site settings → Giving (`https://www.paypal.com/us/fundraiser/charity/3526118`) | Ministry | Live |
 | PayPal API (optional) | Automatic card confirmation | not implemented until access is granted | Ministry | Not requested |
-| SMTP | Receipt emails, newsletter, sponsor sign-in links | `SMTP_URL`, `MAIL_FROM` | Ministry IT (CMPM-17) | Pending |
+| SMTP | Receipt emails, newsletter, sponsor sign-in links | `SMTP_HOST`/`SMTP_PORT`/`SMTP_SECURE`/`SMTP_USER`/`SMTP_PASS` (or `SMTP_URL`), `MAIL_FROM` | Ministry IT (CMPM-17) | Pending |
 | SMS (optional) | Receipt text to mobile-money donors | `AT_USERNAME`, `AT_API_KEY`, `SMS_SENDER_ID` | Other team | Out of scope |
 | Bank settlement data | Reconciliation | Paypack/PayPal statement CSV + bank reference | Ministry finance | Process agreed in finance guide |
 

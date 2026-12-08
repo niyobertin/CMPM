@@ -4,10 +4,12 @@ import { createHmac } from "node:crypto";
 import { describe, test } from "node:test";
 import { normalizeRwandaPhone, toMinor } from "@cmp/shared/donations/config";
 import { fundingStatus } from "@cmp/shared/sponsorship";
+import { pick, primaryText } from "@cmp/shared/localized";
 import { slugify } from "@cmp/shared/validation";
+import { validateData } from "../src/modules/content/content.service";
 import { mapPaypackStatus, verifyPaypackSignature } from "../src/modules/donations/providers/paypack";
 import { signReference, verifyReference } from "../src/modules/donations/tokens";
-import { unsubscribeToken, verifyUnsubscribe } from "../src/modules/email/newsletter";
+import { newsletterEmail, unsubscribeToken, verifyUnsubscribe } from "../src/modules/email/newsletter";
 import { parseStatement } from "../src/modules/settlements/statement";
 
 describe("small rules", () => {
@@ -57,5 +59,51 @@ describe("small rules", () => {
       { reference: "CMP-1", amount: 10000, fee: 100 },
       { reference: "REF-2", amount: 5000, fee: 0 },
     ]);
+  });
+
+  test("articles can be written in any one language; editor HTML is cleaned", () => {
+    const article = {
+      title: { en: "", rw: "Amazi meza" },
+      excerpt: { en: "", rw: "Incamake" },
+      body: { en: "<p></p>", rw: '<h2>Umutwe</h2><p onclick="x()">Inkuru <script>alert(1)</script><a href="javascript:x()">link</a></p>' },
+      focus: "water",
+      image: { src: "/images/a.jpg", alt: { en: "" } },
+      featured: false,
+    };
+    const data = validateData("news", article) as { body: { en: string; rw: string }; title: { en: string; rw: string } };
+    assert.equal(data.body.en, "");
+    assert.equal(data.body.rw, "<h2>Umutwe</h2><p>Inkuru <a target=\"_blank\" rel=\"noopener noreferrer\">link</a></p>");
+    assert.equal(primaryText(data.title), "Amazi meza");
+    assert.equal(pick(data.title, "fr"), "Amazi meza");
+    assert.throws(() => validateData("news", { ...article, title: { en: " " } }));
+  });
+
+  test("event times come from the pickers as a start and optional end", () => {
+    const event = { title: { en: "E" }, summary: { en: "S" }, body: { en: "<p>B</p>" }, startsAt: "2026-12-20", location: { en: "L" }, image: { src: "/a.jpg", alt: { en: "" } } };
+    for (const time of ["09:00 – 14:00", "09:00", ""]) assert.equal((validateData("events", { ...event, time }) as { time: string }).time, time);
+    for (const time of ["14:00 – 09:00", "9am", "25:00"]) assert.throws(() => validateData("events", { ...event, time }));
+  });
+
+  test("team contacts: optional, but a real email and phone number when given", () => {
+    const member = { name: { en: "N" }, role: { en: "R" }, photo: null };
+    const ok = validateData("team", { ...member, email: "grace@cmp.org", phone: "+250 788 123 456" }) as { email: string; phone: string };
+    assert.deepEqual([ok.email, ok.phone], ["grace@cmp.org", "+250 788 123 456"]);
+    assert.doesNotThrow(() => validateData("team", { ...member, email: "", phone: "" }));
+    assert.throws(() => validateData("team", { ...member, email: "grace@", phone: "" }));
+    assert.throws(() => validateData("team", { ...member, email: "", phone: "call me" }));
+    assert.throws(() => validateData("team", { ...member, email: "", phone: "12" }));
+  });
+
+  test("formatted newsletters become safe, styled emails with a readable text copy", () => {
+    const body = '<h2>Christmas news</h2><p>We gave <strong>300</strong> families food.<script>alert(1)</script></p><ul><li><p>Flour</p></li><li><p>Rice</p></li></ul><p><a href="https://cmp.example/news">Read more</a></p>';
+    const email = newsletterEmail({ subject: "S", body }, { email: "r@test.local", locale: "en" });
+    assert.ok(email.html.includes('<h2 style="font-size:22px'));
+    assert.ok(email.html.includes("<strong>300</strong>"));
+    assert.ok(!email.html.includes("<script"));
+    assert.ok(email.text.includes("Christmas news\n"));
+    assert.ok(email.text.includes("• Flour"));
+    assert.ok(email.text.includes("Read more (https://cmp.example/news)"));
+    const plain = newsletterEmail({ subject: "S", body: "Hello\n\nSee https://cmp.example" }, { email: "r@test.local", locale: "en" });
+    assert.ok(plain.html.includes("<p>Hello</p>") && plain.text.startsWith("Hello"));
   });
 });

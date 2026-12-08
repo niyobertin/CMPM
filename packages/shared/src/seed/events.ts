@@ -1,8 +1,11 @@
 import { photos } from "./photos";
 import type { EventItem } from "../content-types";
 
+/** Built-in events: plain paragraphs; upcoming/past is worked out from the date. */
+type EventSeed = Omit<EventItem, "bodyHtml"> & { body: string[] };
+
 // Sample events, loaded into the CMS by `pnpm db:seed`.
-export const eventsSeed: EventItem[] = [
+export const eventsSeed: EventSeed[] = [
   {
     slug: "community-outreach-2027",
     title: "Community outreach",

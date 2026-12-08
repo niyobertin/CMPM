@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Mail, MailCheck, MailOpen, Send } from "lucide-react";
+import { ListControls } from "@/components/admin/list-controls";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { applyListView, readListView } from "@/lib/list-view";
 import { requirePermission } from "@/auth/guard";
 import { letterStatuses, listLetters, type Letter, type LetterStatus } from "@/cms/letters-store";
 import { PageHeader } from "@/components/admin/page-header";
@@ -9,40 +13,42 @@ import { cn } from "@/lib/cn";
 export const metadata: Metadata = { title: "Letters to children" };
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Kigali" });
-const filters: { label: string; status?: LetterStatus }[] = [{ label: "All" }, { label: "New", status: "new" }, { label: "Read", status: "read" }, { label: "Delivered", status: "delivered" }];
 
-export default async function LettersPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+export default async function LettersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requirePermission("sponsorship:read");
-  const { status } = await searchParams;
-  const current = letterStatuses.find((s) => s === status);
-  const letters = await listLetters(current);
+  const params = await searchParams;
+  const current = letterStatuses.find((s) => s === params.status);
+  const inPeriod = applyListView(await listLetters(), await readListView(params), (l) => l.createdAt);
+  const letters = current ? inPeriod.filter((l) => l.status === current) : inPeriod;
+  const count = (s: LetterStatus) => inPeriod.filter((l) => l.status === s).length;
   return (
     <>
       <PageHeader title="Letters to children" description="Letters sponsors write from their sponsor page. Read each one, give it to the child (printed or read aloud), then mark it delivered — the sponsor is told by email." />
-      <nav aria-label="Filter letters" className="mb-4 flex gap-2">
-        {filters.map((filter) => (
-          <Link key={filter.label} href={filter.status ? `/admin/letters?status=${filter.status}` : "/admin/letters"} className={cn("rounded-full px-3 py-1 text-sm font-semibold", filter.status === current ? "bg-ink-900 text-white" : "bg-white text-ink-600 hover:bg-ink-100")}>
-            {filter.label}
-          </Link>
-        ))}
-      </nav>
-      {letters.length === 0 ? <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">No letters.</p> : (
+      <StatGrid>
+        <StatCard icon={Mail} label="Letters" value={inPeriod.length} />
+        <StatCard icon={Send} label="New, not read yet" value={count("new")} tone={count("new") ? "accent" : "ink"} />
+        <StatCard icon={MailOpen} label="Read, to deliver" value={count("read")} tone="sky" />
+        <StatCard icon={MailCheck} label="Delivered" value={count("delivered")} />
+      </StatGrid>
+      <ListControls params={params} statuses={letterStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} shown={letters.length} total={inPeriod.length} dateLabel="written" />
+      {letters.length === 0 ? <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">No letters match.</p> : (
         <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
-          {letters.map((letter) => <LetterRow key={letter.id} letter={letter} />)}
+          {letters.map((letter, i) => <LetterRow key={letter.id} letter={letter} n={i + 1} />)}
         </ul>
       )}
     </>
   );
 }
 
-function LetterRow({ letter }: { letter: Letter }) {
+function LetterRow({ letter, n }: { letter: Letter; n: number }) {
   return (
     <li>
-      <Link href={`/admin/letters/${letter.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-ink-50 sm:px-5">
+      <Link href={`/admin/letters/${letter.id}`} className="flex items-center gap-3 px-4 py-3 whitespace-nowrap hover:bg-ink-50 sm:px-5">
+        <span className="w-6 text-caption font-semibold text-ink-400 tabular-nums">{n}</span>
         <StatusBadge tone={letter.status}>{letter.status}</StatusBadge>
-        <span className={cn("text-sm", letter.status === "new" && "font-semibold")}>To <strong>{letter.childName}</strong> from {letter.sponsorName}</span>
-        <span className="min-w-0 flex-1 truncate text-sm text-ink-500">· {letter.subject}</span>
-        <span className="text-xs text-ink-500">{timeFormat.format(new Date(letter.createdAt))}</span>
+        <span className={cn("truncate text-body", letter.status === "new" && "font-semibold")}>To <strong>{letter.childName}</strong> from {letter.sponsorName}</span>
+        <span className="min-w-0 flex-1 truncate text-body text-ink-500">· {letter.subject}</span>
+        <span className="shrink-0 text-caption text-ink-500">{timeFormat.format(new Date(letter.createdAt))}</span>
       </Link>
     </li>
   );

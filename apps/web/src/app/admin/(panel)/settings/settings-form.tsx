@@ -40,8 +40,8 @@ export function SettingsForm({ title, description, fields, values, action }: Set
       <dl className="grid gap-3 sm:grid-cols-2">
         {fields.map((field) => (
           <div key={field.name}>
-            <dt className="text-xs font-semibold text-ink-500 uppercase">{field.label}</dt>
-            <dd className="mt-0.5 truncate text-sm">{values[field.name] === null || values[field.name] === "" || values[field.name] === undefined ? <span className="text-ink-400">Not set</span> : String(values[field.name])}</dd>
+            <dt className="text-caption font-semibold text-ink-500 uppercase">{field.label}</dt>
+            <dd className="mt-0.5 truncate text-body">{values[field.name] === null || values[field.name] === "" || values[field.name] === undefined ? <span className="text-ink-400">Not set</span> : String(values[field.name])}</dd>
           </div>
         ))}
       </dl>

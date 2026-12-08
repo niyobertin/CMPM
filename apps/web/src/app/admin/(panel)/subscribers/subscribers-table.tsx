@@ -1,0 +1,59 @@
+import { Trash2 } from "lucide-react";
+import { ConfirmButton } from "@/components/admin/confirm-button";
+import { NumberHeader, RowNumber } from "@/components/admin/row-number";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { SubmitButton } from "@/components/admin/submit-button";
+import type { Subscriber } from "@/lib/api-types";
+import { deleteSubscriberAction, setSubscriberActiveAction } from "./actions";
+
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Africa/Kigali" });
+
+/** Everyone who signed up, with their language and whether they still get the newsletter. */
+export function SubscribersTable({ subscribers, filtered }: { subscribers: Subscriber[]; filtered?: boolean }) {
+  return (
+      <div className="overflow-x-auto rounded-xl border border-ink-100 bg-white shadow-xs">
+        <table className="w-full whitespace-nowrap text-left text-body">
+          <thead className="bg-ink-50 text-caption text-ink-500 uppercase">
+            <tr>
+              <NumberHeader />
+              <th className="px-4 py-3">Email</th>
+              <th className="px-4 py-3">Language</th>
+              <th className="px-4 py-3">Joined</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-ink-100">
+            {subscribers.map((subscriber, i) => (
+              <tr key={subscriber.id}>
+                <RowNumber n={i + 1} />
+                <td className="px-4 py-3 font-medium">{subscriber.email}</td>
+                <td className="px-4 py-3 uppercase">{subscriber.locale}</td>
+                <td className="px-4 py-3">{dateFormat.format(new Date(subscriber.createdAt))}</td>
+                <td className="px-4 py-3">
+                  <StatusBadge tone={subscriber.active ? "active" : "inactive"}>{subscriber.active ? "Subscribed" : "Unsubscribed"}</StatusBadge>
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex justify-end gap-1">
+                    <form action={setSubscriberActiveAction.bind(null, subscriber.id, !subscriber.active)}>
+                      <SubmitButton variant="ghost">{subscriber.active ? "Unsubscribe" : "Resubscribe"}</SubmitButton>
+                    </form>
+                    <form>
+                      <ConfirmButton message={`Delete ${subscriber.email}? This cannot be undone.`} formAction={deleteSubscriberAction.bind(null, subscriber.id)} label={`Delete ${subscriber.email}`} className="text-danger">
+                        <Trash2 className="size-4" aria-hidden />
+                      </ConfirmButton>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            ))}
+            {subscribers.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-10 text-center text-ink-500">{filtered ? "Nobody joined in this period." : "No subscribers yet."}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+  );
+}

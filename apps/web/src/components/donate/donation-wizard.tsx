@@ -8,6 +8,7 @@ import type { DonorType, PaymentMethod } from "@cmp/shared/enums";
 import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/donations/config";
 import { intlLocales, isLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import type { CampaignOption } from "@/content/donations";
 import { fill } from "@/lib/fill";
 import { Button } from "@/components/ui/button";
 import { FormExtras } from "@/components/forms/form-extras";
@@ -20,7 +21,7 @@ import { StepIndicator } from "./step-indicator";
 type WizardProps = {
   t: Dictionary["donation"];
   methods: PaymentMethod[];
-  campaigns: { slug: string; title: string }[];
+  campaigns: CampaignOption[];
   /** Set on a child's page: the gift goes to that child (purpose fixed to student sponsorship). */
   studentId?: string;
 };

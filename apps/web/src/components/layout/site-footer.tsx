@@ -20,7 +20,7 @@ export async function SiteFooter() {
       <WaveEdge colorClass="text-ink-900" />
       <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <Logo />
+          <Logo tone="light" />
           <p className="max-w-xs text-sm leading-relaxed text-ink-200">{t.footer.mission}</p>
         </div>
         <FooterColumn title={t.footer.explore} links={withLabels(footerExplore, t.nav)} />

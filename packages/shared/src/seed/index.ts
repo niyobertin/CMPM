@@ -7,7 +7,7 @@ import { newsSeed } from "./news";
 import { programmesSeed } from "./programmes";
 import { teamSeed } from "./team";
 
-export type SeedEntry = { slug: string; sortOrder: number; data: Record<string, unknown> };
+export type SeedEntry = { slug: string; sortOrder: number; data: Record<string, unknown>; createdAt?: string; updatedAt?: string };
 
 const photo = (image: Photo): LocalizedPhoto => ({ src: image.src, alt: L(image.alt) });
 const joined = (body: string[]) => L(body.join("\n\n"));
@@ -15,11 +15,12 @@ const joined = (body: string[]) => L(body.join("\n\n"));
 const news = newsSeed.map((post, index) => ({
   slug: post.slug,
   sortOrder: index,
+  createdAt: post.publishedAt,
+  updatedAt: post.publishedAt,
   data: {
     title: L(post.title),
     excerpt: L(post.excerpt),
     body: joined(post.body),
-    publishedAt: post.publishedAt,
     focus: post.focus,
     image: photo(post.image),
     featured: Boolean(post.featured),
@@ -71,7 +72,7 @@ const testimonials = testimonialsSeed.map((story, index) => ({
 const team = teamSeed.map((member, index) => ({
   slug: member.slug,
   sortOrder: index,
-  data: { name: L(member.name), role: L(member.role), bio: L(member.bio), photo: member.photo ? photo(member.photo) : null },
+  data: { name: L(member.name), role: L(member.role), email: member.email ?? "", phone: member.phone ?? "", photo: member.photo ? photo(member.photo) : null },
 }));
 
 const gallery = gallerySeed.map((item, index) => ({

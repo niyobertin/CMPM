@@ -32,6 +32,9 @@ Contrast rule: text must reach WCAG AA (4.5:1, or 3:1 for 24px+ text). White on
 - Headings: `font-display` (Plus Jakarta Sans, 700–800), tight tracking.
 - Body: `font-sans` (Inter), 16px base, `leading-relaxed` for long text.
 - Scale: hero `text-4xl sm:text-5xl lg:text-6xl`, section title `text-3xl sm:text-4xl`, card title `text-lg`.
+- Dashboard (`/admin`) uses only five fluid sizes from `globals.css`, never `text-xs`…`text-4xl`:
+  `text-caption` 12px (badges, meta) · `text-body` 14→15px (everything else) · `text-title` 16→18px (panel titles) ·
+  `text-heading` 22→28px (page title) · `text-metric` 24→32px (stat numbers). They grow with screen width on their own; no `sm:` size overrides.
 - Both fonts include full French accents. Keep headings short — Kinyarwanda and French run ~30% longer than English.
 
 ## Layout and spacing
@@ -72,6 +75,6 @@ that matches its role and keep it under ~80 lines.
 
 ## Logo
 
-`/public/brand/cmp-logo.png` (green tree, "CMP Ministries", transparent
-background; the original JPG is kept beside it). Render it through `<Logo />`,
+`/public/brand/comfort-my-people-logo.png` (and `-light` for dark backgrounds; transparent
+background). Render it through `<Logo />`,
 with no background or chip behind it. Never invert or recolour it.

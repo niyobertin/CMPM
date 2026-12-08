@@ -23,7 +23,7 @@ export default async function DonatePage() {
 
   return (
     <>
-      <PageHero title={donate.title} intro={donate.intro} image={photos.newHouseFamily} />
+      <PageHero title={donate.title} intro={donate.intro} image={photos.flourHandout2} />
       <Section id="give">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-3">

@@ -2,12 +2,14 @@ import { z } from "zod";
 
 /** Fixed website texts editors may change. `key` is the dictionary path (e.g. "home.heroTitle"). */
 export type EditableText = { key: string; label: string; multiline?: boolean };
-export type TextGroup = { id: string; label: string; texts: EditableText[] };
+/** `path` is the page these texts appear on (without the language), when it is a single page. */
+export type TextGroup = { id: string; label: string; path?: string; texts: EditableText[] };
 
 export const textGroups: TextGroup[] = [
   {
     id: "home",
     label: "Home page",
+    path: "/",
     texts: [
       { key: "home.heroEyebrow", label: "Hero: small heading" },
       { key: "home.heroTitle", label: "Hero: title" },
@@ -21,6 +23,7 @@ export const textGroups: TextGroup[] = [
   {
     id: "about",
     label: "About page",
+    path: "/about",
     texts: [
       { key: "pages.about.intro", label: "Intro", multiline: true },
       { key: "pages.about.missionText", label: "Mission", multiline: true },
@@ -31,6 +34,7 @@ export const textGroups: TextGroup[] = [
   {
     id: "giving",
     label: "Donate & sponsor",
+    path: "/donate",
     texts: [
       { key: "pages.donate.title", label: "Donate: title" },
       { key: "pages.donate.intro", label: "Donate: intro", multiline: true },

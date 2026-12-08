@@ -23,7 +23,7 @@ export default async function EventsPage() {
       <PageHero
         title={events.title}
         intro={events.intro}
-        image={photos.waterInstall}
+        image={photos.communityDance}
         actions={[
           { href: "/contact", label: events.getInvolved, variant: "donate" },
           { href: "/programmes", label: t.nav.work },

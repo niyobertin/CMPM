@@ -24,7 +24,7 @@ export default async function ImpactPage() {
       <PageHero
         title={impact.title}
         intro={impact.intro}
-        image={photos.crowdHills}
+        image={photos.flourBags}
         edgeColorClass="text-sand-100"
         actions={[
           { href: "/donate", label: t.nav.donate, variant: "donate" },

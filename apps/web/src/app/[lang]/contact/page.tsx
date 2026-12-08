@@ -17,7 +17,7 @@ export default async function ContactPage() {
   const contact = t.pages.contact;
   return (
     <>
-      <PageHero title={contact.title} intro={contact.intro} image={photos.communityMeeting} />
+      <PageHero title={contact.title} intro={contact.intro} image={photos.teamWithVillagers} />
       <Section>
         <div className="grid gap-10 lg:grid-cols-3">
           <Reveal>

@@ -23,13 +23,11 @@ const news: ResourceDef = {
   singular: "article",
   description: "Stories and updates shown on the News page and the home page.",
   titleField: "title",
-  dateField: "publishedAt",
   publicPath: (slug) => `/news/${slug}`,
   fields: [
     { name: "title", label: "Title", kind: "localized", required: true },
     { name: "excerpt", label: "Short summary", kind: "localized", multiline: true, rows: 2, required: true },
-    { name: "body", label: "Article", kind: "localized", multiline: true, rows: 12, required: true, help: "Leave a blank line between paragraphs." },
-    { name: "publishedAt", label: "Publication date", kind: "date", required: true },
+    { name: "body", label: "Article", kind: "localized", multiline: true, rich: true, required: true },
     { name: "focus", label: "Focus area", kind: "select", options: focusOptions, required: true },
     { name: "image", label: "Cover image", kind: "image", required: true },
     { name: "featured", label: "Feature at the top of the News page", kind: "boolean" },
@@ -47,9 +45,9 @@ const events: ResourceDef = {
   fields: [
     { name: "title", label: "Title", kind: "localized", required: true },
     { name: "summary", label: "Short summary", kind: "localized", multiline: true, rows: 2, required: true },
-    { name: "body", label: "Details", kind: "localized", multiline: true, rows: 8, required: true, help: "Leave a blank line between paragraphs." },
+    { name: "body", label: "Details", kind: "localized", multiline: true, rich: true, required: true },
     { name: "startsAt", label: "Date", kind: "date", required: true },
-    { name: "time", label: "Time", kind: "text", help: "For example 09:00 – 15:00" },
+    { name: "time", label: "Time", kind: "timeRange", help: "The end time is optional." },
     { name: "location", label: "Location", kind: "localized", required: true },
     { name: "image", label: "Image", kind: "image", required: true },
   ],
@@ -65,7 +63,7 @@ const programmes: ResourceDef = {
   fields: [
     { name: "title", label: "Title", kind: "localized", required: true },
     { name: "summary", label: "Short summary", kind: "localized", multiline: true, rows: 2, required: true },
-    { name: "body", label: "Description", kind: "localized", multiline: true, rows: 10, required: true, help: "Leave a blank line between paragraphs." },
+    { name: "body", label: "Description", kind: "localized", multiline: true, rich: true, required: true },
     { name: "focus", label: "Focus area", kind: "select", options: focusOptions, required: true },
     { name: "location", label: "Location", kind: "localized", required: true },
     {
@@ -134,7 +132,8 @@ const team: ResourceDef = {
   fields: [
     { name: "name", label: "Name", kind: "localized", required: true },
     { name: "role", label: "Title", kind: "localized", required: true },
-    { name: "bio", label: "Short bio", kind: "localized", multiline: true, rows: 4, required: true },
+    { name: "email", label: "Email", kind: "email", help: "Optional. Shown on the About page so people can write to them." },
+    { name: "phone", label: "Phone", kind: "phone", help: "Optional. Shown on the About page; tapping it calls on a phone." },
     { name: "photo", label: "Photo", kind: "image" },
   ],
 };

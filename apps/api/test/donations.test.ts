@@ -2,7 +2,7 @@ import "./setup";
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { dataSource } from "../src/data-source";
-import { Donation, DonationEvent, Notification } from "../src/entities";
+import { Donation, DonationEvent, Gift, Notification } from "../src/entities";
 import { changeDonationStatus } from "../src/modules/donations/lifecycle";
 import { call, INTERNAL, staff, startApi, stopApi, validDonation } from "./helpers";
 
@@ -63,6 +63,32 @@ describe("donations", () => {
     assert.equal(back.status, 400);
   });
 
+  test("campaign totals count only confirmed gifts, per currency, for the public bar and Reports", async () => {
+    const finance = await staff("finance", "finance-campaign@test.local");
+    const give = async (currency: string, amount: string) => {
+      const method = currency === "RWF" ? "mtn_momo" : "card";
+      const created = await call("/donations", { method: "POST", headers: INTERNAL, body: { ...validDonation, purpose: "campaign", campaign: "christmas-food", currency, amount, method } });
+      assert.equal(created.status, 201, JSON.stringify(created.body));
+      return dataSource.getRepository(Donation).findOneByOrFail({ reference: created.body.reference });
+    };
+    // Mobile money runs in sandbox here, which marks gifts as tests; treat these as real ones.
+    const real = async (donation: Donation) => (await dataSource.getRepository(Donation).update(donation.id, { isTest: false }), donation);
+    const confirm = (id: string) => changeDonationStatus(id, { status: "succeeded", source: "callback" });
+    await confirm((await real(await give("RWF", "20000"))).id);
+    await confirm((await real(await give("RWF", "5000"))).id);
+    await confirm((await give("USD", "40")).id);
+    await real(await give("RWF", "999000")); // still pending: never counted
+    await confirm((await give("RWF", "777000")).id); // a sandbox test payment: never counted
+
+    const totals = (await call("/donations/campaign-totals")).body as { slug: string; currency: string; totalMinor: number }[];
+    assert.deepEqual(totals.filter((t) => t.slug === "christmas-food"), [
+      { slug: "christmas-food", currency: "RWF", totalMinor: 25000 },
+      { slug: "christmas-food", currency: "USD", totalMinor: 4000 },
+    ]);
+    const report = (await call("/admin/reports", { token: finance })).body as { campaignTotals: { key: string; currency: string; total: string; count: string }[] };
+    assert.deepEqual(report.campaignTotals.find((t) => t.key === "christmas-food" && t.currency === "RWF"), { key: "christmas-food", currency: "RWF", total: "25000", count: "2" });
+  });
+
   test("in-kind gifts never distribute more than received", async () => {
     const offered = await call("/gifts", { method: "POST", headers: INTERNAL, body: { category: "school", description: "Exercise books", quantity: "100", unit: "books", delivery: "drop_off", name: "Giver", email: "giver@test.local", locale: "en" } });
     assert.equal(offered.status, 201);
@@ -76,5 +102,29 @@ describe("donations", () => {
     const tooMany = await call(`/admin/gifts/${id}/distributions`, { method: "POST", token: finance, body: { quantity: 31, recipient: "GS Other", distributedOn: "2026-12-08" } });
     assert.equal(tooMany.status, 400);
     assert.equal((await call(`/admin/gifts/${id}`, { token: finance })).body.remaining, 30);
+  });
+
+  test("in-kind givers get an email at each step, once, in their language, without staff notes", async () => {
+    const finance = await staff("finance", "finance-gift-mail@test.local");
+    const offer = async (email: string, locale: string) => {
+      const res = await call("/gifts", { method: "POST", headers: INTERNAL, body: { category: "clothing", description: "Jackets", quantity: "12", unit: "jackets", delivery: "drop_off", name: "Mail Giver", email, locale } });
+      assert.equal(res.status, 201);
+      return (await dataSource.getRepository(Gift).findOneByOrFail({ reference: res.body.reference })).id;
+    };
+    const mails = (email: string) => dataSource.getRepository(Notification).find({ where: { recipient: email }, order: { createdAt: "ASC" } });
+    const move = (id: string, body: Record<string, unknown>) => call(`/admin/gifts/${id}/status`, { method: "POST", token: finance, body });
+
+    const accepted = await offer("gift-fr@test.local", "fr");
+    await move(accepted, { status: "approved", note: "INTERNAL: keep in store room" });
+    await move(accepted, { status: "received", receivedQuantity: 10 });
+    await move(accepted, { status: "received", receivedQuantity: 10 }); // refused twice; still one email
+    const fr = await mails("gift-fr@test.local");
+    assert.deepEqual(fr.map((m) => m.payload.subject), ["Nous avons reçu votre proposition de don", "Nous acceptons volontiers votre don", "Merci : votre don est arrivé"]);
+    assert.ok(String(fr[2].payload.text).includes("10 jackets"));
+    assert.ok(fr.every((m) => !JSON.stringify(m.payload).includes("INTERNAL")));
+
+    const declined = await offer("gift-en@test.local", "en");
+    await move(declined, { status: "declined" });
+    assert.deepEqual((await mails("gift-en@test.local")).map((m) => m.payload.subject), ["We received your gift offer", "About your gift offer"]);
   });
 });

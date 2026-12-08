@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Trash2 } from "lucide-react";
+import { FileQuestion, ImageIcon, ImageOff, Link2, Trash2 } from "lucide-react";
+import { ListControls } from "@/components/admin/list-controls";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { applyListView, readListView } from "@/lib/list-view";
 import { requirePermission } from "@/auth/guard";
 import { can } from "@cmp/shared/permissions";
+import { primaryText } from "@cmp/shared/localized";
 import { listMedia, type MediaItem } from "@/cms/admin-store";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { MediaProvider, UploadButton } from "@/components/admin/media-picker";
@@ -12,10 +16,13 @@ import { AltModal } from "./alt-modal";
 
 export const metadata: Metadata = { title: "Media library" };
 
-export default async function MediaPage() {
+export default async function MediaPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requirePermission("content:read");
   const canWrite = can(user.role, "media:write");
-  const items = await listMedia(true);
+  const [all, params] = await Promise.all([listMedia(true), searchParams]);
+  const items = applyListView(all, await readListView(params), (item) => item.createdAt);
+  const used = items.filter((item) => (item.usedBy ?? 0) > 0).length;
+  const undescribed = items.filter((item) => !primaryText(item.alt)).length;
 
   return (
     <MediaProvider initial={[]}>
@@ -24,25 +31,34 @@ export default async function MediaPage() {
         description="Photos you can use anywhere on the website. Uploads are resized and location data is removed automatically."
         actions={canWrite && <UploadButton />}
       />
+      <StatGrid>
+        <StatCard icon={ImageIcon} label="Images" value={items.length} />
+        <StatCard icon={Link2} label="In use" value={used} tone="sky" />
+        <StatCard icon={ImageOff} label="Not used yet" value={items.length - used} tone="ink" />
+        <StatCard icon={FileQuestion} label="No description" value={undescribed} tone={undescribed ? "accent" : "ink"} />
+      </StatGrid>
+      <ListControls params={params} shown={items.length} total={all.length} dateLabel="uploaded" />
+      {items.length === 0 && <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">No images in this period.</p>}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <MediaCard key={item.id} item={item} usedBy={item.usedBy ?? 0} canWrite={canWrite} />
+        {items.map((item, i) => (
+          <MediaCard key={item.id} n={i + 1} item={item} usedBy={item.usedBy ?? 0} canWrite={canWrite} />
         ))}
       </ul>
     </MediaProvider>
   );
 }
 
-function MediaCard({ item, usedBy, canWrite }: { item: MediaItem; usedBy: number; canWrite: boolean }) {
+function MediaCard({ n, item, usedBy, canWrite }: { n: number; item: MediaItem; usedBy: number; canWrite: boolean }) {
   const builtIn = item.url.startsWith("/images/");
   return (
     <li className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
       <div className="relative aspect-[4/3] bg-ink-100">
-        <Image src={item.url} alt={item.alt.en} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
+        <Image src={item.url} alt={primaryText(item.alt)} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
+        <span className="absolute top-2 left-2 rounded-md bg-white/90 px-1.5 text-caption font-semibold text-ink-700 tabular-nums shadow-xs">{n}</span>
       </div>
       <div className="space-y-2 p-3">
-        <p className="line-clamp-2 min-h-10 text-sm">{item.alt.en}</p>
-        <div className="flex items-center justify-between gap-2 text-xs text-ink-500">
+        <p className="line-clamp-2 min-h-10 text-body">{primaryText(item.alt) || "No description yet"}</p>
+        <div className="flex items-center justify-between gap-2 text-caption text-ink-500">
           <span>{usedBy > 0 ? `Used in ${usedBy} item${usedBy > 1 ? "s" : ""}` : "Not used yet"}</span>
           {canWrite && (
             <span className="flex gap-1">
@@ -52,9 +68,10 @@ function MediaCard({ item, usedBy, canWrite }: { item: MediaItem; usedBy: number
                   <ConfirmButton
                     message={usedBy > 0 ? `This image is used in ${usedBy} item(s). Delete it anyway? Those items will show a broken image.` : "Delete this image? This cannot be undone."}
                     formAction={deleteMediaAction.bind(null, item.id)}
+                    label="Delete image"
                     className="text-danger"
                   >
-                    <Trash2 className="size-4" aria-label="Delete" />
+                    <Trash2 className="size-4" aria-hidden />
                   </ConfirmButton>
                 </form>
               )}

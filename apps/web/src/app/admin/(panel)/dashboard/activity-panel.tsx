@@ -22,7 +22,7 @@ export async function ActivityPanel() {
   return (
     <Panel>
       <PanelTitle title="Recent activity" href="/admin/audit" link="View audit log" />
-      {events.length === 0 && <p className="text-sm text-ink-500">No changes yet.</p>}
+      {events.length === 0 && <p className="text-body text-ink-500">No changes yet.</p>}
       <ul className="space-y-4">
         {events.map((event) => {
           const { icon: Icon, tone } = actionIcons[event.action] ?? actionIcons.update;
@@ -31,7 +31,7 @@ export async function ActivityPanel() {
               <Icon className={cn("mt-0.5 size-6 shrink-0", tone)} strokeWidth={1.75} aria-hidden />
               <div className="min-w-0">
                 <p className="font-semibold text-ink-900">{event.summary}</p>
-                <p className="text-sm text-ink-500">{event.userName ?? "System"} · {timeFormat.format(new Date(event.createdAt))}</p>
+                <p className="text-body text-ink-500">{event.userName ?? "System"} · {timeFormat.format(new Date(event.createdAt))}</p>
               </div>
             </li>
           );

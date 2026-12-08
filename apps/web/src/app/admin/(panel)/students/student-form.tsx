@@ -39,7 +39,7 @@ export function StudentForm({ student, action, onDone }: Props) {
             </FormField>
           </div>
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold text-ink-800">Needs (RWF per year)</legend>
+            <legend className="mb-2 text-body font-semibold text-ink-800">Needs (RWF per year)</legend>
             <div className="grid gap-2">
               {needCategories.map((category) => {
                 const name = `need.${category}.amount`;
@@ -48,14 +48,14 @@ export function StudentForm({ student, action, onDone }: Props) {
                     <input name={`need.${category}.label`} defaultValue={need(category)?.label ?? needLabels[category]} aria-label={`${needLabels[category]} label`} className={inputClass} />
                     <div>
                       <input {...fieldAria(name, errors[name])} inputMode="numeric" defaultValue={need(category)?.amount ?? ""} placeholder="0" aria-label={`${needLabels[category]} amount`} className={inputClass} />
-                      {errors[name] && <p id={`${name}-error`} className="mt-1 text-xs font-medium text-danger">{errors[name]}</p>}
+                      {errors[name] && <p id={`${name}-error`} className="mt-1 text-caption font-medium text-danger">{errors[name]}</p>}
                     </div>
                   </div>
                 );
               })}
             </div>
           </fieldset>
-          <div className="space-y-2 rounded-xl bg-ink-50 p-4 text-sm">
+          <div className="space-y-2 rounded-xl bg-ink-50 p-4 text-body">
             <label className="flex items-start gap-3"><input type="checkbox" name="consent" defaultChecked={student?.consent} className="mt-0.5 size-4 accent-brand-600" /><span><strong>Guardian consent recorded</strong> to share this child’s photo and story publicly.</span></label>
             <label className="flex items-start gap-3"><input type="checkbox" name="published" defaultChecked={student?.published} className="mt-0.5 size-4 accent-brand-600" /><span><strong>Publish the public link</strong> (only works with consent).</span></label>
           </div>

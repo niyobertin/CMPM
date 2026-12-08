@@ -7,7 +7,8 @@ import { api, hasApi } from "@/lib/api";
 import { contentTag, settingsTag } from "./cache-tags";
 
 /** A published entry as the public site sees it. `T` is the type's data shape. */
-export type PublicEntry<T> = { slug: string; sortOrder: number; data: T };
+/** Dates are ISO timestamps; the built-in content (no API) may leave them out. */
+export type PublicEntry<T> = { slug: string; sortOrder: number; data: T; createdAt?: string; updatedAt?: string };
 
 /**
  * Published entries of one type, in admin order, from the API.

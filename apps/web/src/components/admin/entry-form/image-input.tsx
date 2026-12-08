@@ -3,7 +3,7 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import type { LocalizedPhoto } from "@cmp/shared/localized";
+import { primaryText, type LocalizedPhoto } from "@cmp/shared/localized";
 import type { Locale } from "@/i18n/config";
 import { buttonStyles } from "@/components/ui/button";
 import { helpClass } from "../controls";
@@ -35,7 +35,7 @@ export function ImageInput({ id, name, value, active }: ImageInputProps) {
       </div>
       {photo && (
         <div key={photo.src}>
-          <label htmlFor={`${id}-alt`} className="mb-1 block text-xs font-semibold text-ink-700">
+          <label htmlFor={`${id}-alt`} className="mb-1 block text-caption font-semibold text-ink-700">
             Image description (alt text)
           </label>
           <LocalizedInput id={`${id}-alt`} name={`${name}.alt`} value={photo.alt} active={active} label="Image description" />
@@ -51,9 +51,9 @@ function Preview({ photo }: { photo: LocalizedPhoto | null }) {
   return (
     <div className="relative aspect-[4/3] w-48 overflow-hidden rounded-lg border border-dashed border-ink-200 bg-ink-50">
       {photo ? (
-        <Image src={photo.src} alt={photo.alt.en} fill sizes="192px" className="object-cover" />
+        <Image src={photo.src} alt={primaryText(photo.alt)} fill sizes="192px" className="object-cover" />
       ) : (
-        <span className="absolute inset-0 grid place-items-center text-xs text-ink-400">No image</span>
+        <span className="absolute inset-0 grid place-items-center text-caption text-ink-400">No image</span>
       )}
     </div>
   );

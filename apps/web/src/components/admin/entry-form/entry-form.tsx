@@ -7,7 +7,7 @@ import type { ActionState } from "@/app/admin/action-state";
 import type { PickerItem } from "@/app/admin/(panel)/media/actions";
 import type { FieldDef } from "@cmp/shared/fields";
 import type { LocalizedText } from "@cmp/shared/localized";
-import { locales, type Locale } from "@/i18n/config";
+import { localeNames, locales, type Locale } from "@/i18n/config";
 import { buttonStyles } from "@/components/ui/button";
 import { helpClass, inputClass, labelClass } from "../controls";
 import { FormMessage } from "../form-message";
@@ -18,7 +18,6 @@ import { Select } from "@/components/ui/select";
 import { MediaProvider } from "../media-picker";
 import { Panel } from "../panel";
 import { FieldInput } from "./field-input";
-import { LocaleTabs } from "./locale-tabs";
 
 export type EntryValues = { slug: string; status: "draft" | "published"; data: Record<string, unknown> };
 
@@ -30,41 +29,26 @@ type EntryFormProps = {
   publicUrl?: string;
   slugPrefix?: string;
   readOnly?: boolean;
+  /** The language picked on the public website; new text is written in it. */
+  locale: Locale;
   /** In a modal: called after a successful save (the modal closes and the list refreshes). */
   onDone?: () => void;
 };
 
-type Missing = Record<Locale, number>;
-
-/** Untranslated localized fields per language, from the saved values. */
-function countMissing(fields: FieldDef[], data: Record<string, unknown>): Missing {
-  const missing = Object.fromEntries(locales.map((l) => [l, 0])) as Missing;
-  for (const field of fields.filter((f) => f.kind === "localized")) {
-    const text = data[field.name] as LocalizedText | undefined;
-    for (const locale of locales) if (text?.en && !text[locale]?.trim()) missing[locale] += 1;
-  }
-  return missing;
+/** The language to write in: the website language, unless the entry was written in another one. */
+function startLocale(fields: FieldDef[], data: Record<string, unknown>, preferred: Locale): Locale {
+  const first = fields.find((f) => f.kind === "localized");
+  const text = first ? (data[first.name] as LocalizedText | undefined) : undefined;
+  if (!text || text[preferred]?.trim()) return preferred;
+  return locales.find((l) => text[l]?.trim()) ?? preferred;
 }
 
-/** Same count, read from the live inputs while the editor types. */
-function countMissingInForm(form: HTMLFormElement): Missing {
-  const missing = Object.fromEntries(locales.map((l) => [l, 0])) as Missing;
-  const english = form.querySelectorAll<HTMLInputElement>('[data-translatable][data-locale="en"]');
-  english.forEach((input) => {
-    if (!input.value.trim() || input.name.includes(".alt.")) return;
-    const base = input.name.slice(0, -".en".length);
-    for (const locale of locales) {
-      const other = form.elements.namedItem(`${base}.${locale}`) as HTMLInputElement | null;
-      if (!other?.value.trim()) missing[locale] += 1;
-    }
-  });
-  return missing;
-}
-
-export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefix, readOnly, onDone }: EntryFormProps) {
+export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefix, readOnly, locale, onDone }: EntryFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const router = useRouter();
-  const inline = useInlineValidation(rulesFromFields(fields), state.errors);
+  const data = initial?.data ?? {};
+  const [active, setActive] = useState<Locale>(() => startLocale(fields, data, locale));
+  const inline = useInlineValidation(rulesFromFields(fields, active), state.errors);
   const handled = useRef(state);
   useEffect(() => {
     if (!onDone || state === handled.current || !state.ok) return;
@@ -72,17 +56,11 @@ export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefi
     onDone();
     router.refresh();
   }, [state, onDone, router]);
-  const [active, setActive] = useState<Locale>("en");
-  const [missing, setMissing] = useState(() => countMissing(fields, initial?.data ?? {}));
-  const data = initial?.data ?? {};
 
   // Submit manually so React does not reset the inputs when validation fails.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!inline.validateAll(event.currentTarget)) {
-      setActive("en"); // required text is checked in English, the fallback language
-      return;
-    }
+    if (!inline.validateAll(event.currentTarget)) return;
     const form = new FormData(event.currentTarget);
     if (onDone) form.set("_modal", "1");
     startTransition(() => formAction(form));
@@ -90,29 +68,22 @@ export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefi
 
   return (
     <MediaProvider initial={media}>
-      <form onSubmit={submit} onBlur={inline.formProps.onBlur} noValidate onInput={(e) => { setMissing(countMissingInForm(e.currentTarget)); inline.formProps.onInput(e); }} className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+      <form onSubmit={submit} onBlur={inline.formProps.onBlur} noValidate onInput={inline.formProps.onInput} className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <fieldset disabled={readOnly} className="min-w-0 space-y-6">
-          <div className={onDone ? "sticky -top-5 z-10 -mx-1 bg-white/95 px-1 py-2 backdrop-blur" : "sticky top-20 z-10 -mx-1 bg-ink-50/95 px-1 py-2 backdrop-blur"}>
-            <LocaleTabs active={active} onChange={setActive} missing={missing} />
-          </div>
-          {active !== "en" && (
-            <p className="rounded-lg bg-sky-50 px-3 py-2 text-sm text-ink-700">
-              Empty fields fall back to English on the {active.toUpperCase()} site.
-            </p>
-          )}
           <Panel className="space-y-5">
             {fields.map((field) => (
-              <FieldInput key={field.name} field={field} value={data[field.name]} active={active} error={errorFor(field, inline.errors)} />
+              <FieldInput key={field.name} field={field} value={data[field.name]} active={active} error={errorFor(field, inline.errors, active)} />
             ))}
           </Panel>
         </fieldset>
-        <PublishPanel initial={initial} state={state} pending={pending} publicUrl={publicUrl} slugPrefix={slugPrefix} readOnly={readOnly} slugError={inline.errors.slug} />
+        <PublishPanel language={<LanguageChoice value={active} onChange={setActive} detected={locale} disabled={readOnly} />} initial={initial} state={state} pending={pending} publicUrl={publicUrl} slugPrefix={slugPrefix} readOnly={readOnly} slugError={inline.errors.slug} />
       </form>
     </MediaProvider>
   );
 }
 
 type PublishPanelProps = {
+  language: React.ReactNode;
   initial: EntryValues | null;
   state: ActionState;
   pending: boolean;
@@ -122,14 +93,15 @@ type PublishPanelProps = {
   slugError?: string;
 };
 
-function PublishPanel({ initial, state, pending, publicUrl, slugPrefix, readOnly, slugError }: PublishPanelProps) {
+function PublishPanel({ language, initial, state, pending, publicUrl, slugPrefix, readOnly, slugError }: PublishPanelProps) {
   return (
     <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
       <Panel title="Publishing" className="space-y-4">
         <FormMessage state={state} />
+        {language}
         <div>
           <label htmlFor="status" className={labelClass}>Status</label>
-          <Select id="status" name="status" defaultValue={initial?.status ?? "draft"} disabled={readOnly}
+          <Select id="status" name="_entryStatus" defaultValue={initial?.status ?? "draft"} disabled={readOnly}
             options={[{ value: "draft", label: "Draft (hidden)" }, { value: "published", label: "Published (visible)" }]} />
         </div>
         <div>
@@ -145,11 +117,25 @@ function PublishPanel({ initial, state, pending, publicUrl, slugPrefix, readOnly
           </button>
         )}
         {publicUrl && initial?.status === "published" && (
-          <a href={publicUrl} target="_blank" className="flex items-center justify-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
+          <a href={publicUrl} target="_blank" className="flex items-center justify-center gap-1.5 text-body font-semibold text-brand-700 hover:underline">
             View on website <ExternalLink className="size-3.5" aria-hidden />
           </a>
         )}
       </Panel>
     </aside>
+  );
+}
+
+type LanguageChoiceProps = { value: Locale; onChange: (locale: Locale) => void; detected: Locale; disabled?: boolean };
+
+/** Which language this entry is written in. Starts on the website language; change it to translate. */
+function LanguageChoice({ value, onChange, detected, disabled }: LanguageChoiceProps) {
+  return (
+    <div>
+      <label htmlFor="writing-language" className={labelClass}>Writing in</label>
+      <Select id="writing-language" value={value} onChange={(next) => onChange(next as Locale)} disabled={disabled}
+        options={locales.map((l) => ({ value: l, label: l === detected ? `${localeNames[l]} (website language)` : localeNames[l] }))} />
+      <p className={helpClass}>Visitors in other languages see this text until it is translated.</p>
+    </div>
   );
 }

@@ -15,7 +15,7 @@ export const publicContentRoutes = Router();
 publicContentRoutes.get("/content/:type", async (request, response) => {
   const type = content.contentType(param(request, "type"));
   const list = await content.listEntries(type, "published");
-  response.json(list.map(({ slug, sortOrder, data }) => ({ slug, sortOrder, data })));
+  response.json(list.map(({ slug, sortOrder, data, createdAt, updatedAt }) => ({ slug, sortOrder, data, createdAt, updatedAt })));
 });
 
 /** Staff: full CRUD. */

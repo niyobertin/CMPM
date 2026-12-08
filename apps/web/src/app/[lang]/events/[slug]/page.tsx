@@ -31,10 +31,8 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
       <PageHero eyebrow={formatDate(event.startsAt, locale)} title={event.title} intro={event.summary} image={event.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">
-          <Reveal className="space-y-5 text-lg leading-relaxed text-ink-700 lg:col-span-2">
-            {event.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+          <Reveal className="lg:col-span-2">
+            <div className="rich-text text-lg leading-relaxed text-ink-700" dangerouslySetInnerHTML={{ __html: event.bodyHtml }} />
           </Reveal>
           <Reveal delay={0.1}>
             <EventFacts event={event} locale={locale} t={t} />

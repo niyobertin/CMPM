@@ -36,10 +36,8 @@ export default async function ProgrammePage({ params }: PageProps<"/[lang]/progr
       <PageHero eyebrow={t.focus[programme.focus].title} title={programme.title} intro={programme.summary} image={programme.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">
-          <Reveal className="space-y-5 text-lg leading-relaxed text-ink-700 lg:col-span-2">
-            {programme.body.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
+          <Reveal className="lg:col-span-2">
+            <div className="rich-text text-lg leading-relaxed text-ink-700" dangerouslySetInnerHTML={{ __html: programme.bodyHtml }} />
           </Reveal>
           <Reveal delay={0.1}>
             <ProgrammeFacts programme={programme} t={t} />

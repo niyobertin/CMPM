@@ -27,15 +27,16 @@ export default async function NewsPostPage({ params }: PageProps<"/[lang]/news/[
 
   return (
     <>
-      <PageHero eyebrow={formatDate(post.publishedAt, locale)} title={post.title} intro={post.excerpt} image={post.image} />
+      <PageHero eyebrow={formatDate(post.createdAt, locale)} title={post.title} intro={post.excerpt} image={post.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">
           <Reveal className="lg:col-span-2">
-            <article className="space-y-5 text-lg leading-relaxed text-ink-700">
-              {post.body.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </article>
+            <article className="rich-text text-lg leading-relaxed text-ink-700" dangerouslySetInnerHTML={{ __html: post.bodyHtml }} />
+            {isUpdated(post) && (
+              <p className="mt-8 text-sm text-ink-500">
+                {t.pages.news.updated} <time dateTime={post.updatedAt}>{formatDate(post.updatedAt, locale)}</time>
+              </p>
+            )}
           </Reveal>
           <Reveal delay={0.1}>
             <RelatedPosts title={t.pages.news.related} posts={related} moreLabel={t.common.readMore} />
@@ -45,6 +46,11 @@ export default async function NewsPostPage({ params }: PageProps<"/[lang]/news/[
       <CtaBand />
     </>
   );
+}
+
+/** Show "Updated" only when the article changed on a later day than it was written. */
+function isUpdated(post: NewsPost): boolean {
+  return Boolean(post.updatedAt) && post.updatedAt.slice(0, 10) > post.createdAt.slice(0, 10);
 }
 
 type RelatedPostsProps = { title: string; posts: NewsPost[]; moreLabel: string };

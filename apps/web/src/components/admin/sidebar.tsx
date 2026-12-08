@@ -50,9 +50,8 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
 
 function BrandCard() {
   return (
-    <Link href="/admin" className="m-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-card">
-      <Image src={siteConfig.logo} alt="" width={852} height={544} className="h-11 w-auto" priority />
-      <span className="text-base leading-tight font-bold text-ink-900">{siteConfig.shortName}</span>
+    <Link href="/admin" className="m-4 flex items-center px-2 py-3">
+      <Image src={siteConfig.logoLight} alt={siteConfig.shortName} {...siteConfig.logoSize} className="h-9 w-auto" priority />
     </Link>
   );
 }
@@ -60,7 +59,7 @@ function BrandCard() {
 function NavSection({ group, pathname }: { group: NavGroup; pathname: string }) {
   return (
     <div>
-      {group.label && <p className="mb-2 px-3 text-xs font-bold tracking-wider text-ink-300 uppercase">{group.label}</p>}
+      {group.label && <p className="mb-2 px-3 text-caption font-bold tracking-wider text-ink-300 uppercase">{group.label}</p>}
       <ul className="space-y-1">
         {group.items.map((item) => {
           const Icon = icons[item.icon];
@@ -71,7 +70,7 @@ function NavSection({ group, pathname }: { group: NavGroup; pathname: string }) 
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium sm:text-base transition-colors",
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-body font-medium transition-colors",
                   active ? "bg-white/10 font-semibold text-white" : "text-ink-100 hover:bg-white/5 hover:text-white",
                 )}
               >

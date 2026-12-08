@@ -49,7 +49,7 @@ function ReceiptDocument({ donation, t, locale }: { donation: DonorDonation; t: 
   return (
     <article className="mx-auto max-w-2xl rounded-2xl border border-ink-100 bg-white p-8 shadow-card print:border-0 print:shadow-none">
       <header className="flex items-start justify-between gap-6 border-b border-ink-100 pb-6">
-        <Image src={siteConfig.logo} alt={siteConfig.name} width={852} height={544} className="h-16 w-auto" />
+        <Image src={siteConfig.logo} alt={siteConfig.name} {...siteConfig.logoSize} className="h-12 w-auto" />
         <div className="text-right text-sm text-ink-600">
           <p className="font-bold text-ink-900">{siteConfig.name}</p>
           <p>{siteConfig.charityNote}</p>

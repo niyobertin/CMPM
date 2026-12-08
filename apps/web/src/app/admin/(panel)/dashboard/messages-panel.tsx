@@ -23,10 +23,10 @@ export async function MessagesPanel() {
             <li key={message.id} className="py-3">
               <p className="flex items-center gap-2 font-semibold">
                 {message.name}
-                {message.status === "new" && <span className="rounded-full bg-accent-500/15 px-2 text-xs text-accent-700">New</span>}
+                {message.status === "new" && <span className="rounded-full bg-accent-500/15 px-2 text-caption text-accent-700">New</span>}
               </p>
-              <p className="truncate text-sm text-ink-600">{message.message}</p>
-              <p className="text-xs text-ink-400">{timeFormat.format(new Date(message.createdAt))}</p>
+              <p className="truncate text-body text-ink-600">{message.message}</p>
+              <p className="text-caption text-ink-400">{timeFormat.format(new Date(message.createdAt))}</p>
             </li>
           ))}
         </ul>
@@ -38,8 +38,8 @@ export async function MessagesPanel() {
 export function PanelTitle({ title, href, link }: { title: string; href: string; link: string }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 className="text-xl font-extrabold text-ink-900">{title}</h2>
-      <Link href={href} className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:underline">
+      <h2 className="text-title font-bold text-ink-900">{title}</h2>
+      <Link href={href} className="inline-flex items-center gap-1 text-body font-bold text-brand-700 hover:underline">
         {link} <ArrowRight className="size-4" aria-hidden />
       </Link>
     </div>

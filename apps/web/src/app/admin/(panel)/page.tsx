@@ -7,7 +7,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { ActivityPanel } from "./dashboard/activity-panel";
 import { ContentTable } from "./dashboard/content-table";
 import { MessagesPanel } from "./dashboard/messages-panel";
-import { StatCard } from "./dashboard/stat-card";
+import { StatCard } from "@/components/admin/stat-card";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const user = await requireUser();
@@ -21,7 +21,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <div className="space-y-8">
       <TitleRow canWrite={can(user.role, "content:write")} />
       {denied && (
-        <p role="alert" className="flex items-center gap-2 rounded-xl bg-accent-500/10 px-4 py-3 text-sm font-semibold text-accent-700">
+        <p role="alert" className="flex items-center gap-2 rounded-xl bg-accent-500/10 px-4 py-3 text-body font-semibold text-accent-700">
           <ShieldAlert className="size-4" aria-hidden /> Your role doesn’t include that page. Ask an administrator if you need access.
         </p>
       )}
@@ -45,7 +45,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 function TitleRow({ canWrite }: { canWrite: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-      <h1 className="text-3xl font-extrabold text-ink-900 sm:text-4xl">Dashboard</h1>
+      <h1 className="text-heading font-extrabold text-ink-900">Dashboard</h1>
       {canWrite && (
         <>
           <span className="hidden h-10 w-0.5 bg-ink-200 sm:block" aria-hidden />

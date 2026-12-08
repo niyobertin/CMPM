@@ -1,8 +1,9 @@
 import { getPublishedEntries, type PublicEntry } from "@/cms/store";
-import { paragraphs, pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
+import { pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
 import { getLocale } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { toPhoto } from "./photo";
+import { toBodyHtml } from "./rich-text";
 import type { FocusArea, Programme } from "./types";
 
 type ProgrammeData = {
@@ -22,7 +23,7 @@ function toProgramme({ slug, data }: PublicEntry<ProgrammeData>, locale: Locale)
     focus: data.focus,
     title: pick(data.title, locale),
     summary: pick(data.summary, locale),
-    body: paragraphs(pick(data.body, locale)),
+    bodyHtml: toBodyHtml(pick(data.body, locale)),
     image: toPhoto(data.image, locale),
     gallery: (data.gallery ?? []).map((photo) => toPhoto(photo, locale)),
     location: pick(data.location, locale),

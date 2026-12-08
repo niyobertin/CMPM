@@ -8,6 +8,7 @@ import { dataSource } from "../../data-source";
 import { Donation, DonationEvent, Notification, Student } from "../../entities";
 import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
+import { campaignTotals } from "../reports/reports.routes";
 import { readSettings } from "../settings/settings.routes";
 import { canMove, changeDonationStatus } from "./lifecycle";
 import { enabledMethods, getProvider } from "./providers";
@@ -20,6 +21,12 @@ export const publicDonationRoutes = Router();
 
 publicDonationRoutes.get("/donations/methods", (_request, response) => {
   response.json(enabledMethods());
+});
+
+/** Public: confirmed amount raised per campaign (totals only, never donors), for the progress bars on the Donate page. */
+publicDonationRoutes.get("/donations/campaign-totals", async (_request, response) => {
+  const rows = await campaignTotals();
+  response.json(rows.map(({ key, currency, total }) => ({ slug: key, currency, totalMinor: Number(total) })));
 });
 
 const extrasSchema = z.object({ locale: z.string().transform((v) => (isLocale(v) ? v : "en")), studentId: z.uuid().optional() });

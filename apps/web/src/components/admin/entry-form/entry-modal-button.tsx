@@ -10,7 +10,7 @@ type Props = Omit<ComponentProps<typeof EntryForm>, "onDone"> & { label: ReactNo
 /** Opens the multilingual editor in a large modal (create or edit). */
 export function EntryModalButton({ label, title, variant, ...formProps }: Props) {
   return (
-    <ModalButton label={label} title={title} size="xl" variant={variant} description="Write it in English first; add French, Swahili and Kinyarwanda from the language tabs.">
+    <ModalButton label={label} title={title} size="xl" variant={variant} description="Written in your website language. Change it under Publishing to add a translation.">
       {(close) => <EntryForm {...formProps} onDone={close} />}
     </ModalButton>
   );

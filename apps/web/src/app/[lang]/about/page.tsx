@@ -29,7 +29,7 @@ export default async function AboutPage() {
       <PageHero
         title={about.title}
         intro={about.intro}
-        image={photos.hillsAndBananas}
+        image={photos.villageWalk}
         actions={[
           { href: "/donate", label: t.nav.donate, variant: "donate" },
           { href: "/programmes", label: t.nav.work },
@@ -38,7 +38,7 @@ export default async function AboutPage() {
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <Reveal className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-card-hover">
-            <Image src={photos.familyAtDoor.src} alt={photos.familyAtDoor.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            <Image src={photos.visitWithMothers.src} alt={photos.visitWithMothers.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
           </Reveal>
           <Reveal delay={0.15} className="space-y-8">
             <TextBlock title={about.missionTitle} text={about.missionText} />

@@ -7,6 +7,7 @@ import { Stagger, StaggerItem } from "@/components/motion/stagger";
 
 export async function PartnersStrip() {
   const [t, partners] = await Promise.all([getDictionary(), getPartners()]);
+  if (partners.length === 0) return null;
   return (
     <section className="bg-sand-50 py-12">
       <Container className="flex flex-col items-center gap-8 lg:flex-row">
@@ -15,8 +16,8 @@ export async function PartnersStrip() {
           <p className="mt-1 text-sm text-ink-600">{t.partners.intro}</p>
         </div>
         <Stagger className="grid w-full grid-cols-2 items-center gap-6 sm:grid-cols-4">
-          {partners.map((partner) => (
-            <StaggerItem key={partner.name}>
+          {partners.map((partner, index) => (
+            <StaggerItem key={`${partner.url}-${index}`}>
               <PartnerLogo partner={partner} />
             </StaggerItem>
           ))}

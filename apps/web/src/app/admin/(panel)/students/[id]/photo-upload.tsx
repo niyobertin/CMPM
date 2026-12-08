@@ -22,7 +22,7 @@ export function PhotoUpload({ id, code, photoUrl, name }: { id: string; code: st
   return (
     <div className="space-y-3">
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-brand-50">
-        {photoUrl ? <Image src={photoUrl} alt={name} fill sizes="320px" className="object-cover" /> : <span className="absolute inset-0 grid place-items-center text-sm text-ink-400">No photo yet</span>}
+        {photoUrl ? <Image src={photoUrl} alt={name} fill sizes="320px" className="object-cover" /> : <span className="absolute inset-0 grid place-items-center text-body text-ink-400">No photo yet</span>}
       </div>
       <label className={buttonStyles({ variant: "outline", size: "sm", className: "w-full cursor-pointer" })}>
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Camera className="size-4" aria-hidden />}
@@ -30,7 +30,7 @@ export function PhotoUpload({ id, code, photoUrl, name }: { id: string; code: st
         <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" disabled={pending}
           onChange={(e) => { const file = e.target.files?.[0]; if (file) upload(file); e.target.value = ""; }} />
       </label>
-      {error && <p role="alert" className="text-xs font-semibold text-danger">{error}</p>}
+      {error && <p role="alert" className="text-caption font-semibold text-danger">{error}</p>}
     </div>
   );
 }

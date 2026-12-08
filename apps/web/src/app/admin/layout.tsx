@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="min-h-screen bg-ink-50 text-ink-900">
+      <body className="min-h-screen bg-ink-50 text-body text-ink-900">
         <Suspense fallback={<LoadingScreen />}>{children}</Suspense>
       </body>
     </html>

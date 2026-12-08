@@ -60,8 +60,8 @@ export const validDonation = {
 };
 
 /** Multipart request (file uploads) to the test API. */
-export async function upload(path: string, form: FormData, token: string) {
-  const response = await fetch(`${base}${path}`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: form });
+export async function upload(path: string, form: FormData, token: string, method = "POST") {
+  const response = await fetch(`${base}${path}`, { method, headers: { Authorization: `Bearer ${token}` }, body: form });
   const text = await response.text();
   return { status: response.status, body: text ? JSON.parse(text) : undefined };
 }

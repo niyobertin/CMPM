@@ -1,4 +1,9 @@
 import type { Metadata } from "next";
+import { History, LogIn, PenLine, Users } from "lucide-react";
+import { ListControls } from "@/components/admin/list-controls";
+import { NumberHeader, RowNumber } from "@/components/admin/row-number";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { applyListView, readListView } from "@/lib/list-view";
 import { requirePermission } from "@/auth/guard";
 import { listAudit } from "@/cms/inbox-store";
 import { PageHeader } from "@/components/admin/page-header";
@@ -7,16 +12,27 @@ export const metadata: Metadata = { title: "Audit log" };
 
 const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "medium", timeZone: "Africa/Kigali" });
 
-export default async function AuditPage() {
+export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requirePermission("audit:read");
-  const events = await listAudit(300);
+  const [all, params] = await Promise.all([listAudit(300), searchParams]);
+  const events = applyListView(all, await readListView(params), (e) => e.createdAt);
+  const signIns = events.filter((e) => ["login", "login_failed", "logout"].includes(e.action)).length;
+  const people = new Set(events.map((e) => e.userName).filter(Boolean)).size;
   return (
     <>
       <PageHeader title="Audit log" description="The latest 300 sign-ins and changes, newest first (Kigali time)." />
+      <StatGrid>
+        <StatCard icon={History} label="Events" value={events.length} />
+        <StatCard icon={LogIn} label="Sign-ins" value={signIns} tone="sky" />
+        <StatCard icon={PenLine} label="Changes" value={events.length - signIns} tone="accent" />
+        <StatCard icon={Users} label="People" value={people} tone="ink" />
+      </StatGrid>
+      <ListControls params={params} shown={events.length} total={all.length} />
       <div className="overflow-x-auto rounded-xl border border-ink-100 bg-white shadow-xs">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-ink-50 text-xs text-ink-500 uppercase">
+        <table className="w-full whitespace-nowrap text-left text-body">
+          <thead className="bg-ink-50 text-caption text-ink-500 uppercase">
             <tr>
+              <NumberHeader />
               <th className="px-4 py-3">When</th>
               <th className="px-4 py-3">Who</th>
               <th className="px-4 py-3">Action</th>
@@ -24,14 +40,16 @@ export default async function AuditPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
-            {events.map((event) => (
+            {events.map((event, i) => (
               <tr key={event.id}>
+                <RowNumber n={i + 1} />
                 <td className="px-4 py-2.5 whitespace-nowrap text-ink-500">{timeFormat.format(new Date(event.createdAt))}</td>
                 <td className="px-4 py-2.5 whitespace-nowrap">{event.userName ?? "—"}</td>
-                <td className="px-4 py-2.5 whitespace-nowrap"><code className="rounded bg-ink-100 px-1.5 py-0.5 text-xs">{event.action}</code></td>
+                <td className="px-4 py-2.5 whitespace-nowrap"><code className="rounded bg-ink-100 px-1.5 py-0.5 text-caption">{event.action}</code></td>
                 <td className="px-4 py-2.5">{event.summary}</td>
               </tr>
             ))}
+            {events.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-ink-500">Nothing recorded in this period.</td></tr>}
           </tbody>
         </table>
       </div>

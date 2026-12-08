@@ -69,9 +69,9 @@ export function SearchBox() {
         role="combobox"
         aria-expanded={open && hits.length > 0}
         aria-controls="admin-search-results"
-        className="h-11 w-full rounded-xl border border-ink-200 bg-ink-50/60 pr-16 pl-11 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
+        className="h-11 w-full rounded-xl border border-ink-200 bg-ink-50/60 pr-16 pl-11 text-body text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-500/20 focus:outline-none"
       />
-      <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-ink-200 bg-white px-1.5 py-0.5 font-sans text-xs text-ink-500 sm:block">⌘ K</kbd>
+      <kbd className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-md border border-ink-200 bg-white px-1.5 py-0.5 font-sans text-caption text-ink-500 sm:block">⌘ K</kbd>
       {open && query.trim().length >= 2 && (
         <ul id="admin-search-results" role="listbox" className="absolute inset-x-0 top-full z-50 mt-2 max-h-96 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1.5 shadow-card-hover">
           {hits.map((hit, index) => {
@@ -82,14 +82,14 @@ export function SearchBox() {
                   className={cn("flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left", index === active && "bg-brand-50")}>
                   <Icon className="size-4 shrink-0 text-ink-400" aria-hidden />
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-ink-900">{hit.title}</span>
-                    <span className="block truncate text-xs text-ink-500">{hit.subtitle}</span>
+                    <span className="block truncate text-body font-semibold text-ink-900">{hit.title}</span>
+                    <span className="block truncate text-caption text-ink-500">{hit.subtitle}</span>
                   </span>
                 </button>
               </li>
             );
           })}
-          {hits.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-500">{pending ? "Searching…" : "No results"}</li>}
+          {hits.length === 0 && <li className="px-3 py-6 text-center text-body text-ink-500">{pending ? "Searching…" : "No results"}</li>}
         </ul>
       )}
     </div>

@@ -1,18 +1,22 @@
-import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, FilePen, Files, Globe, Languages, Pencil, Plus, Trash2 } from "lucide-react";
+import { ListControls } from "@/components/admin/list-controls";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { applyListView, readListView } from "@/lib/list-view";
 import Image from "next/image";
 import Link from "next/link";
 import { requirePermission } from "@/auth/guard";
 import { can } from "@cmp/shared/permissions";
 import { listEntries, type AdminEntry } from "@/cms/admin-store";
-import { isFullyTranslated, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
+import { isFullyTranslated, primaryText, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
 import type { ResourceDef } from "@cmp/shared/resources";
-import { locales } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { cn } from "@/lib/cn";
-import { moveEntryAction, saveEntry, setEntryStatus } from "../actions";
-import { pickerItems, publicUrl, resourceFor, slugPrefix } from "../shared";
+import { deleteEntryAction, moveEntryAction, saveEntry, setEntryStatus } from "../actions";
+import { ConfirmButton } from "@/components/admin/confirm-button";
+import { pickerItems, publicUrl, resourceFor, slugPrefix, writingLocale } from "../shared";
 import type { PickerItem } from "../../media/actions";
 import { EntryModalButton } from "@/components/admin/entry-form/entry-modal-button";
 
@@ -20,11 +24,27 @@ export async function generateMetadata({ params }: { params: Promise<{ type: str
   return { title: resourceFor((await params).type).label };
 }
 
-export default async function ContentListPage({ params }: { params: Promise<{ type: string }> }) {
+type PageProps = { params: Promise<{ type: string }>; searchParams: Promise<Record<string, string | undefined>> };
+
+/** The date shown on a row: the entry's own date (event day, story date) when it has one, else when it was created. */
+const entryDate = (resource: ResourceDef) => (entry: AdminEntry) => (resource.dateField ? String(entry.data[resource.dateField] ?? "") || entry.createdAt : entry.createdAt);
+
+/** True when every text has the given language (empty texts don't count). */
+function translatedInto(entry: AdminEntry, resource: ResourceDef, locale: Locale) {
+  return resource.fields.filter((f) => f.kind === "localized").every((f) => {
+    const text = entry.data[f.name] as LocalizedText | undefined;
+    return !primaryText(text) || isFullyTranslated(text, [locale]);
+  });
+}
+
+export default async function ContentListPage({ params, searchParams }: PageProps) {
   const resource = resourceFor((await params).type);
   const user = await requirePermission("content:read");
   const canWrite = can(user.role, "content:write");
-  const [entries, media] = await Promise.all([listEntries(resource.type), canWrite ? pickerItems() : Promise.resolve([] as PickerItem[])]);
+  const [all, media, locale, query] = await Promise.all([listEntries(resource.type), canWrite ? pickerItems() : Promise.resolve([] as PickerItem[]), writingLocale(), searchParams]);
+  const view = await readListView(query, "manual");
+  const entries = applyListView(all, view, entryDate(resource));
+  const canMove = canWrite && view.sort === "manual" && view.period === "all";
 
   return (
     <>
@@ -41,16 +61,19 @@ export default async function ContentListPage({ params }: { params: Promise<{ ty
               media={media}
               action={saveEntry.bind(null, resource.type, null)}
               slugPrefix={slugPrefix(resource)}
+              locale={locale}
             />
           )
         }
       />
+      <ContentStats entries={entries} resource={resource} />
+      <ListControls params={query} shown={entries.length} total={all.length} manualOrder dateLabel={resource.dateField ? "shown" : "created"} />
       {entries.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">Nothing here yet.</p>
+        <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">{all.length ? "Nothing in this period." : "Nothing here yet."}</p>
       ) : (
         <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
           {entries.map((entry, index) => (
-            <EntryRow key={entry.id} entry={entry} resource={resource} canWrite={canWrite} media={media} isFirst={index === 0} isLast={index === entries.length - 1} />
+            <EntryRow key={entry.id} n={index + 1} entry={entry} resource={resource} canWrite={canWrite} canMove={canMove} media={media} locale={locale} isFirst={index === 0} isLast={index === entries.length - 1} />
           ))}
         </ul>
       )}
@@ -58,20 +81,34 @@ export default async function ContentListPage({ params }: { params: Promise<{ ty
   );
 }
 
-type EntryRowProps = { entry: AdminEntry; resource: ResourceDef; canWrite: boolean; media: PickerItem[]; isFirst: boolean; isLast: boolean };
+function ContentStats({ entries, resource }: { entries: AdminEntry[]; resource: ResourceDef }) {
+  const published = entries.filter((e) => e.status === "published").length;
+  const missing = entries.filter((e) => locales.some((l) => !translatedInto(e, resource, l))).length;
+  return (
+    <StatGrid>
+      <StatCard icon={Files} label={resource.label} value={entries.length} />
+      <StatCard icon={Globe} label="Published" value={published} tone="sky" />
+      <StatCard icon={FilePen} label="Drafts" value={entries.length - published} tone="ink" />
+      <StatCard icon={Languages} label="Need translation" value={missing} tone={missing ? "accent" : "ink"} />
+    </StatGrid>
+  );
+}
 
-function EntryRow({ entry, resource, canWrite, media, isFirst, isLast }: EntryRowProps) {
-  const title = (entry.data[resource.titleField] as LocalizedText | undefined)?.en || "Untitled";
-  const date = resource.dateField ? String(entry.data[resource.dateField] ?? "") : "";
+type EntryRowProps = { n: number; entry: AdminEntry; resource: ResourceDef; canWrite: boolean; canMove: boolean; media: PickerItem[]; locale: Locale; isFirst: boolean; isLast: boolean };
+
+function EntryRow({ n, entry, resource, canWrite, canMove, media, locale, isFirst, isLast }: EntryRowProps) {
+  const title = primaryText(entry.data[resource.titleField] as LocalizedText | undefined) || "Untitled";
+  const date = resource.dateField ? String(entry.data[resource.dateField] ?? "") : entry.createdAt;
   const editHref = `/admin/content/${resource.type}/${entry.id}`;
   const published = entry.status === "published";
 
   return (
     <li className="flex flex-wrap items-center gap-4 p-3 sm:flex-nowrap sm:p-4">
+      <span className="w-6 text-center text-caption font-semibold text-ink-400 tabular-nums">{n}</span>
       <Thumbnail entry={entry} resource={resource} />
       <div className="min-w-0 flex-1">
         <Link href={editHref} className="block truncate font-semibold text-ink-900 hover:text-brand-700">{title}</Link>
-        <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-500">
+        <div className="mt-1 flex items-center gap-2 overflow-hidden text-caption whitespace-nowrap text-ink-500">
           <StatusBadge tone={entry.status}>{published ? "Published" : "Draft"}</StatusBadge>
           {date && <span>{formatDate(date, "en")}</span>}
           <TranslationChips entry={entry} resource={resource} />
@@ -79,12 +116,16 @@ function EntryRow({ entry, resource, canWrite, media, isFirst, isLast }: EntryRo
       </div>
       {canWrite && (
         <div className="flex items-center gap-1">
-          <form>
-            <IconButton label="Move up" disabled={isFirst} formAction={moveEntryAction.bind(null, resource.type, entry.id, "up")} icon={ArrowUp} />
-          </form>
-          <form>
-            <IconButton label="Move down" disabled={isLast} formAction={moveEntryAction.bind(null, resource.type, entry.id, "down")} icon={ArrowDown} />
-          </form>
+          {canMove && (
+            <>
+              <form>
+                <IconButton label="Move up" disabled={isFirst} formAction={moveEntryAction.bind(null, resource.type, entry.id, "up")} icon={ArrowUp} />
+              </form>
+              <form>
+                <IconButton label="Move down" disabled={isLast} formAction={moveEntryAction.bind(null, resource.type, entry.id, "down")} icon={ArrowDown} />
+              </form>
+            </>
+          )}
           <form>
             <IconButton
               label={published ? "Unpublish" : "Publish"}
@@ -102,7 +143,18 @@ function EntryRow({ entry, resource, canWrite, media, isFirst, isLast }: EntryRo
             action={saveEntry.bind(null, resource.type, entry.id)}
             publicUrl={publicUrl(resource, entry.slug)}
             slugPrefix={slugPrefix(resource)}
+            locale={locale}
           />
+          <form>
+            <ConfirmButton
+              label={`Delete ${title}`}
+              message={`Delete the ${resource.singular} “${title}”? This cannot be undone.`}
+              formAction={deleteEntryAction.bind(null, resource.type, entry.id)}
+              className="px-2 text-danger hover:bg-danger/10"
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </ConfirmButton>
+          </form>
         </div>
       )}
     </li>
@@ -131,11 +183,10 @@ function Thumbnail({ entry, resource }: { entry: AdminEntry; resource: ResourceD
 
 /** EN FR SW RW chips: green when every text field has that language. */
 function TranslationChips({ entry, resource }: { entry: AdminEntry; resource: ResourceDef }) {
-  const texts = resource.fields.filter((f) => f.kind === "localized").map((f) => entry.data[f.name] as LocalizedText | undefined);
   return (
     <span className="flex gap-1" aria-label="Translations">
       {locales.map((locale) => {
-        const done = texts.every((text) => !text?.en || isFullyTranslated(text, [locale]));
+        const done = translatedInto(entry, resource, locale);
         return (
           <span key={locale} title={done ? `${locale.toUpperCase()} complete` : `${locale.toUpperCase()} needs translation`} className={cn("rounded px-1 font-semibold uppercase", done ? "bg-brand-50 text-brand-700" : "bg-ink-100 text-ink-400")}>
             {locale}

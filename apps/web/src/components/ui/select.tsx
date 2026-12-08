@@ -26,7 +26,7 @@ type SelectProps = {
 };
 
 const triggerTones = {
-  admin: "min-h-10 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm",
+  admin: "min-h-10 rounded-lg border border-ink-200 bg-white px-3 py-2 text-body",
   site: "min-h-12 rounded-lg border border-ink-200 bg-white px-4 py-3 text-base",
 };
 

@@ -28,7 +28,7 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <PageHero title={gallery.title} intro={gallery.intro} image={photos.childrenOutside} />
+      <PageHero title={gallery.title} intro={gallery.intro} image={photos.distributionGathering} />
       <Section>
         <GalleryGrid photos={galleryPhotos} filters={filters} lightboxLabels={gallery} />
       </Section>

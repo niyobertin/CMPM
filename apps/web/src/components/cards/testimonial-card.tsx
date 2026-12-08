@@ -1,5 +1,6 @@
 import { Quote } from "lucide-react";
 import Image from "next/image";
+import { paragraphs } from "@cmp/shared/localized";
 import type { Testimonial } from "@/content/types";
 import { cn } from "@/lib/cn";
 
@@ -13,7 +14,11 @@ export function TestimonialCard({ testimonial, showStory = false, className }: T
       <blockquote className="mt-4 font-display text-xl leading-snug font-semibold text-ink-900 sm:text-2xl">
         “{testimonial.quote}”
       </blockquote>
-      {showStory && <p className="mt-4 leading-relaxed text-ink-600">{testimonial.story}</p>}
+      {showStory && (
+        <div className="mt-4 space-y-3 leading-relaxed text-ink-600">
+          {paragraphs(testimonial.story).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </div>
+      )}
       <figcaption className="mt-auto flex items-center gap-4 pt-6">
         <Image
           src={testimonial.image.src}

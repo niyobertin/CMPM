@@ -5,9 +5,12 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requireInternalKey, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { ContactMessage, NewsletterCampaign, NewsletterSubscriber } from "../../entities";
+import { In } from "typeorm";
+import { ContactMessage, NewsletterCampaign, NewsletterSubscriber, User } from "../../entities";
 import { emailMode, sendEmail } from "../email/mailer";
 import { audience, newsletterEmail, sendCampaign, verifyUnsubscribe } from "../email/newsletter";
+import { isRichText } from "@cmp/shared/localized";
+import { cleanHtml } from "../../lib/rich-text";
 import { HttpError, param, parse } from "../../lib/http";
 import { notifyStaff } from "../notifications/staff";
 import { toCsv } from "../../lib/csv";
@@ -99,14 +102,25 @@ publicInboxRoutes.post("/newsletter/unsubscribe", async (request, response) => {
   response.json({ ok: true });
 });
 
+/** Sent newsletters (newest first, with who sent them) and how email is delivered right now. */
 adminInboxRoutes.get("/newsletters", inboxRead, async (_request, response) => {
-  const campaigns = await dataSource.getRepository(NewsletterCampaign).find({ order: { createdAt: "DESC" }, take: 50 });
-  response.json({ campaigns, emailMode: emailMode() });
+  const campaigns = await dataSource.getRepository(NewsletterCampaign).find({ order: { createdAt: "DESC" }, take: 100 });
+  const senderIds = [...new Set(campaigns.map((c) => c.createdBy).filter((id): id is string => Boolean(id)))];
+  const senders = senderIds.length ? await dataSource.getRepository(User).find({ where: { id: In(senderIds) }, select: { id: true, name: true } }) : [];
+  const names = new Map(senders.map((u) => [u.id, u.name]));
+  response.json({ campaigns: campaigns.map((c) => ({ ...c, sentBy: c.createdBy ? (names.get(c.createdBy) ?? null) : null })), emailMode: emailMode() });
 });
+
+/** Newsletter text: editor HTML is cleaned (scripts, styles and unsafe links removed); plain text is kept as typed. */
+const newsletterBody = z
+  .string()
+  .max(40_000)
+  .transform((value) => (isRichText(value) ? cleanHtml(value) : value.trim()))
+  .refine((value) => value.replace(/<[^>]+>/g, "").trim().length >= 10, "Write the newsletter (at least a sentence).");
 
 const campaignSchema = z.object({
   subject: z.string().trim().min(3, "Write a subject line.").max(150),
-  body: z.string().trim().min(10, "Write the newsletter (at least a sentence).").max(20_000),
+  body: newsletterBody,
   locale: z.enum(["all", "en", "fr", "sw", "rw"]).default("all"),
   test: z.union([z.literal("1"), z.literal("")]).optional(),
 });

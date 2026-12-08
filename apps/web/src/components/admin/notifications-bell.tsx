@@ -28,7 +28,7 @@ export function NotificationsBell({ feed }: { feed: NotificationFeed }) {
     <div ref={root} className="relative">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" aria-label={label} title={label} className="relative rounded-full p-2 text-ink-600 transition-colors hover:bg-ink-50 hover:text-ink-900">
         <Bell className="size-6" aria-hidden />
-        <span className={cn("absolute top-1 right-1 grid place-items-center rounded-full ring-2 ring-white", feed.unread > 0 ? "h-4 min-w-4 bg-accent-600 px-1 text-xs leading-none font-bold text-white" : "size-2.5 bg-brand-500")}>
+        <span className={cn("absolute top-1 right-1 grid place-items-center rounded-full ring-2 ring-white", feed.unread > 0 ? "h-4 min-w-4 bg-accent-600 px-1 text-caption leading-none font-bold text-white" : "size-2.5 bg-brand-500")}>
           {feed.unread > 0 ? (feed.unread > 9 ? "9+" : feed.unread) : null}
         </span>
       </button>
@@ -38,11 +38,11 @@ export function NotificationsBell({ feed }: { feed: NotificationFeed }) {
             <p className="font-semibold">Notifications</p>
             {feed.unread > 0 && (
               <form action={markAllNotificationsRead}>
-                <button type="submit" className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline"><CheckCheck className="size-3.5" aria-hidden /> Mark all read</button>
+                <button type="submit" className="inline-flex items-center gap-1 text-caption font-semibold text-brand-700 hover:underline"><CheckCheck className="size-3.5" aria-hidden /> Mark all read</button>
               </form>
             )}
           </div>
-          {feed.items.length === 0 ? <p className="px-4 py-8 text-center text-sm text-ink-500">You&apos;re all caught up.</p> : (
+          {feed.items.length === 0 ? <p className="px-4 py-8 text-center text-body text-ink-500">You&apos;re all caught up.</p> : (
             <ul className="max-h-[60vh] divide-y divide-ink-100 overflow-y-auto">
               {feed.items.map((item) => <NotificationRow key={item.id} item={item} />)}
             </ul>
@@ -61,9 +61,9 @@ function NotificationRow({ item }: { item: StaffNotification }) {
         <button type="submit" className={cn("flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-ink-50", !item.read && "bg-brand-50/60")}>
           <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", item.read ? "bg-ink-100 text-ink-500" : "bg-accent-500/15 text-accent-700")}><Icon className="size-4" aria-hidden /></span>
           <span className="min-w-0 flex-1">
-            <span className={cn("block truncate text-sm", item.read ? "text-ink-700" : "font-semibold text-ink-900")}>{item.title}</span>
-            {item.body && <span className="block truncate text-xs text-ink-500">{item.body}</span>}
-            <span className="block text-xs text-ink-400">{timeAgo(item.createdAt)}</span>
+            <span className={cn("block truncate text-body", item.read ? "text-ink-700" : "font-semibold text-ink-900")}>{item.title}</span>
+            {item.body && <span className="block truncate text-caption text-ink-500">{item.body}</span>}
+            <span className="block text-caption text-ink-400">{timeAgo(item.createdAt)}</span>
           </span>
           {!item.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-accent-600" aria-label="Unread" />}
         </button>

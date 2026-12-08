@@ -9,7 +9,7 @@ Any Docker host works for the API (`apps/api/Dockerfile`).
 1. Render → *New* → *Blueprint* → connect the GitHub repo. It reads `render.yaml` and creates
    `cmp-db` (PostgreSQL 16), `cmp-api` (Docker) and `cmp-backup` (nightly dump).
 2. Fill the secret values in the dashboard: `CORS_ORIGINS` (the website URL), `SITE_URL`,
-   `API_PUBLIC_URL`, `CLOUDINARY_URL`, `SMTP_URL`, `MAIL_FROM`, `PAYPACK_*`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+   `API_PUBLIC_URL`, `CLOUDINARY_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` (or one `SMTP_URL`), `MAIL_FROM`, `PAYPACK_*`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
    `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
    `INTERNAL_API_KEY` and `DONATION_SECRET` are generated — copy `INTERNAL_API_KEY` for step 2.
 3. The first deploy creates the tables (`RUN_MIGRATIONS=1`). Then load the starting content and the

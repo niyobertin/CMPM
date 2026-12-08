@@ -30,7 +30,7 @@ export default async function NewsPage() {
 
   return (
     <>
-      <PageHero title={news.title} intro={news.intro} image={photos.hillsAndBananas} />
+      <PageHero title={news.title} intro={news.intro} image={photos.hillsideWave} />
       <Section>
         <FeaturedPost post={featured} locale={locale} badge={news.featured} cta={news.readArticle} />
         <SectionHeading title={news.latest} className="mt-16" />
@@ -54,8 +54,8 @@ function FeaturedPost({ post, locale, badge, cta }: FeaturedPostProps) {
         <Badge tone="accent" className="absolute top-4 left-4">{badge}</Badge>
       </div>
       <div className="flex flex-col justify-center p-8 lg:p-12">
-        <time dateTime={post.publishedAt} className="text-sm font-semibold text-brand-700">
-          {formatDate(post.publishedAt, locale)}
+        <time dateTime={post.createdAt} className="text-sm font-semibold text-brand-700">
+          {formatDate(post.createdAt, locale)}
         </time>
         <h2 className="mt-3 text-3xl font-extrabold">{post.title}</h2>
         <p className="mt-4 text-lg text-ink-600">{post.excerpt}</p>

@@ -1,8 +1,11 @@
 import { photos } from "./photos";
 import type { NewsPost } from "../content-types";
 
+/** Built-in articles: plain paragraphs and the date they were written. */
+type NewsSeed = Omit<NewsPost, "bodyHtml" | "createdAt" | "updatedAt"> & { body: string[]; publishedAt: string };
+
 // Sample posts built from the ministry's real projects. Loaded into the CMS by `pnpm db:seed`.
-export const newsSeed: NewsPost[] = [
+export const newsSeed: NewsSeed[] = [
   {
     slug: "rainwater-harvesting-for-stronger-communities",
     title: "Rainwater harvesting for stronger communities",

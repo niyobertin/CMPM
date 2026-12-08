@@ -21,13 +21,13 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
   if (!letter) notFound();
   return (
     <>
-      <Link href="/admin/letters" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-ink-600 hover:text-ink-900 print:hidden"><ArrowLeft className="size-4" aria-hidden /> All letters</Link>
+      <Link href="/admin/letters" className="mb-4 inline-flex items-center gap-1 text-body font-semibold text-ink-600 hover:text-ink-900 print:hidden"><ArrowLeft className="size-4" aria-hidden /> All letters</Link>
       <PageHeader title={`Letter to ${letter.childName}`} description={`From ${letter.sponsorName} · ${timeFormat.format(new Date(letter.createdAt))}`} />
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <article className="rounded-xl border border-ink-100 bg-white p-6 shadow-xs sm:p-8">
-          <h2 className="text-xl font-bold">{letter.subject}</h2>
-          <p className="mt-4 text-base leading-relaxed whitespace-pre-line text-ink-800">{letter.body}</p>
-          <p className="mt-6 text-sm text-ink-500">— {letter.sponsorName}</p>
+          <h2 className="text-title font-bold">{letter.subject}</h2>
+          <p className="mt-4 text-body leading-relaxed whitespace-pre-line text-ink-800">{letter.body}</p>
+          <p className="mt-6 text-body text-ink-500">— {letter.sponsorName}</p>
         </article>
         <LetterSide letter={letter} canWrite={can(user.role, "sponsorship:write")} />
       </div>
@@ -38,7 +38,7 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
 function LetterSide({ letter, canWrite }: { letter: Letter; canWrite: boolean }) {
   return (
     <aside className="space-y-4 print:hidden">
-      <div className="space-y-3 rounded-xl border border-ink-100 bg-white p-5 text-sm shadow-xs">
+      <div className="space-y-3 rounded-xl border border-ink-100 bg-white p-5 text-body shadow-xs">
         <p className="flex items-center justify-between"><span className="text-ink-500">Status</span> <StatusBadge tone={letter.status}>{letter.status}</StatusBadge></p>
         {letter.deliveredAt && <p className="text-ink-600">Delivered {timeFormat.format(new Date(letter.deliveredAt))}</p>}
         <p><span className="text-ink-500">Child</span><br /><Link href={`/admin/students/${letter.studentId}`} className="font-semibold text-brand-700 hover:underline">{letter.childName}</Link><br /><span className="text-ink-500">{[letter.school, letter.className].filter(Boolean).join(" · ")}</span></p>

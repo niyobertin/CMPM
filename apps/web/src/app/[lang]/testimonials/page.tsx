@@ -4,7 +4,7 @@ import { getProgrammes } from "@/content/programmes";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { StoryCard } from "@/components/cards/story-card";
-import { TestimonialCard } from "@/components/cards/testimonial-card";
+import { TestimonialMarquee } from "@/components/sections/testimonial-marquee";
 import { CardGrid } from "@/components/ui/card-grid";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -21,13 +21,9 @@ export default async function TestimonialsPage() {
   const page = t.pages.testimonials;
   return (
     <>
-      <PageHero title={page.title} intro={page.intro} image={photos.mothersAndChildren} edgeColorClass="text-sky-50" />
+      <PageHero title={page.title} intro={page.intro} image={photos.mothersWithFlour2} edgeColorClass="text-sky-50" />
       <Section tone="sky">
-        <CardGrid cols={2}>
-          {testimonials.map((testimonial) => (
-            <TestimonialCard key={testimonial.slug} testimonial={testimonial} showStory />
-          ))}
-        </CardGrid>
+        <TestimonialMarquee testimonials={testimonials} label={page.title} showStory />
       </Section>
       <Section>
         <SectionHeading title={page.storiesTitle} intro={page.storiesIntro} align="center" />

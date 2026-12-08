@@ -55,18 +55,18 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
           <ProgressPanel s={s} records={records} canWrite={canWrite} />
           <DocumentsPanel s={s} records={records} canWrite={canWrite} />
           <Panel title="Background">
-            <p className="whitespace-pre-line text-sm text-ink-700">{s.background || "—"}</p>
-            <p className="mt-3 text-xs text-ink-500">Consent: {s.consent ? "recorded" : "not recorded"} · {s.published ? "Public" : "Not public"}</p>
+            <p className="whitespace-pre-line text-body text-ink-700">{s.background || "—"}</p>
+            <p className="mt-3 text-caption text-ink-500">Consent: {s.consent ? "recorded" : "not recorded"} · {s.published ? "Public" : "Not public"}</p>
           </Panel>
         </div>
         <aside className="space-y-6">
           <Panel title="Photo">{canWrite ? <PhotoUpload id={s.id} code={s.code} photoUrl={s.photoUrl} name={s.fullName} /> : null}</Panel>
           <Panel title="Public link">
-            {s.published && s.consent ? <LinkBox url={`${siteBase}/en/sponsor/child/${s.code}`} name={s.fullName} /> : <p className="text-sm text-ink-500">Record guardian consent and publish the profile (Edit profile) to get a shareable link.</p>}
+            {s.published && s.consent ? <LinkBox url={`${siteBase}/en/sponsor/child/${s.code}`} name={s.fullName} /> : <p className="text-body text-ink-500">Record guardian consent and publish the profile (Edit profile) to get a shareable link.</p>}
           </Panel>
           <Panel title="Updates for sponsors">
-            {s.updates.length === 0 && <p className="text-sm text-ink-500">No updates yet.</p>}
-            <ul className="space-y-3 text-sm">{s.updates.map((u) => <li key={u.id}><p className="font-semibold">{u.title}</p><p className="text-ink-600">{u.body}</p><p className="text-xs text-ink-400">{longDate(u.createdAt)}</p></li>)}</ul>
+            {s.updates.length === 0 && <p className="text-body text-ink-500">No updates yet.</p>}
+            <ul className="space-y-3 text-body">{s.updates.map((u) => <li key={u.id}><p className="font-semibold">{u.title}</p><p className="text-ink-600">{u.body}</p><p className="text-caption text-ink-400">{longDate(u.createdAt)}</p></li>)}</ul>
           </Panel>
         </aside>
       </div>
@@ -79,9 +79,9 @@ function FundingPanel({ s, records }: { s: StudentDetail; records: StudentRecord
   return (
     <Panel title="Funding" description={`${rwf(s.funding.received)} of ${rwf(s.goalMinor)} (${percent}%)`}>
       <div className="mb-4 h-3 overflow-hidden rounded-full bg-ink-100"><div className="h-full bg-brand-600" style={{ width: `${percent}%` }} /></div>
-      <ul className="mb-4 grid gap-1 text-sm sm:grid-cols-2">{s.needs.map((n) => <li key={n.category} className="flex justify-between rounded-lg bg-ink-50 px-3 py-1.5"><span>{n.label}</span><strong>{rwf(n.amount)}</strong></li>)}</ul>
-      <h3 className="mb-1 text-sm font-bold">Gifts and allocations</h3>
-      <ul className="divide-y divide-ink-100 text-sm">
+      <ul className="mb-4 grid gap-1 text-body sm:grid-cols-2">{s.needs.map((n) => <li key={n.category} className="flex justify-between rounded-lg bg-ink-50 px-3 py-1.5"><span>{n.label}</span><strong>{rwf(n.amount)}</strong></li>)}</ul>
+      <h3 className="mb-1 text-body font-bold">Gifts and allocations</h3>
+      <ul className="divide-y divide-ink-100 text-body">
         {s.contributions.map((d) => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <Link href={`/admin/donations/${d.id}`} className="font-mono text-brand-700 hover:underline">{d.reference}</Link>
@@ -93,7 +93,7 @@ function FundingPanel({ s, records }: { s: StudentDetail; records: StudentRecord
         ))}
         {records.allocations.map((a) => (
           <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <span className="rounded bg-sky-100 px-1.5 text-xs font-semibold">From fund</span>
+            <span className="rounded bg-sky-100 px-1.5 text-caption font-semibold">From fund</span>
             <span className="flex-1">{a.note}</span>
             <span className="text-ink-500">{shortDate(a.createdAt)}</span>
             <span className="font-semibold tabular-nums">{rwf(a.amountMinor)}</span>
@@ -108,9 +108,9 @@ function FundingPanel({ s, records }: { s: StudentDetail; records: StudentRecord
 function ProgressPanel({ s, records, canWrite }: { s: StudentDetail; records: StudentRecords; canWrite: boolean }) {
   return (
     <Panel title="School progress">
-      {records.progress.length === 0 ? <p className="text-sm text-ink-500">No reports yet.</p> : (
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs text-ink-500 uppercase"><tr><th className="py-1">Term</th><th>Average</th><th>Position</th><th>Attendance</th><th>Comment</th><th /></tr></thead>
+      {records.progress.length === 0 ? <p className="text-body text-ink-500">No reports yet.</p> : (
+        <table className="w-full text-left text-body">
+          <thead className="text-caption text-ink-500 uppercase"><tr><th className="py-1">Term</th><th>Average</th><th>Position</th><th>Attendance</th><th>Comment</th><th /></tr></thead>
           <tbody className="divide-y divide-ink-100">
             {records.progress.map((p) => (
               <tr key={p.id}>
@@ -128,8 +128,8 @@ function ProgressPanel({ s, records, canWrite }: { s: StudentDetail; records: St
 function DocumentsPanel({ s, records, canWrite }: { s: StudentDetail; records: StudentRecords; canWrite: boolean }) {
   return (
     <Panel title="Private documents" description="Visible to staff only. Downloads are recorded in the audit log.">
-      {records.documents.length === 0 ? <p className="text-sm text-ink-500">No documents yet.</p> : (
-        <ul className="divide-y divide-ink-100 text-sm">
+      {records.documents.length === 0 ? <p className="text-body text-ink-500">No documents yet.</p> : (
+        <ul className="divide-y divide-ink-100 text-body">
           {records.documents.map((d) => (
             <li key={d.id} className="flex items-center justify-between gap-3 py-2">
               <span className="min-w-0 truncate"><strong className="capitalize">{d.kind.replace("_", " ")}</strong> · {d.name} <span className="text-ink-400">({Math.ceil(d.size / 1024)} KB)</span></span>

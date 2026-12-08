@@ -1,8 +1,11 @@
 import { photos } from "./photos";
 import type { Programme } from "../content-types";
 
+/** Built-in programmes: plain paragraphs. */
+type ProgrammeSeed = Omit<Programme, "bodyHtml"> & { body: string[] };
+
 // Loaded into the CMS by `pnpm db:seed`.
-export const programmesSeed: Programme[] = [
+export const programmesSeed: ProgrammeSeed[] = [
   {
     slug: "safe-homes",
     focus: "shelter",

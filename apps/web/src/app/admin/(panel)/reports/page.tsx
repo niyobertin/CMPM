@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
+import { listEntries } from "@/cms/admin-store";
 import { filterQuery, getReport } from "@/cms/giving-store";
 import type { ReportRow } from "@/lib/api-types";
 import { inputClass } from "@/components/admin/controls";
@@ -10,6 +11,7 @@ import { Panel } from "@/components/admin/panel";
 import { PrintButton } from "@/components/donate/print-button";
 import { buttonStyles } from "@/components/ui/button";
 import { methodLabels, purposeLabels } from "../giving-labels";
+import { CampaignProgress, campaignNamer } from "./campaign-progress";
 import { TrendChart } from "./trend-chart";
 
 export const metadata: Metadata = { title: "Reports" };
@@ -20,7 +22,7 @@ export default async function ReportsPage({ searchParams }: Props) {
   await requirePermission("donations:read");
   const params = await searchParams;
   const query = filterQuery(params, ["from", "to"]);
-  const report = await getReport(query);
+  const [report, campaigns] = await Promise.all([getReport(query), listEntries("campaigns")]);
 
   return (
     <>
@@ -40,8 +42,8 @@ export default async function ReportsPage({ searchParams }: Props) {
         }
       />
       <form className="mb-6 flex flex-wrap items-end gap-3 print:hidden">
-        <label className="text-sm font-semibold">From <input type="date" name="from" defaultValue={params.from} className={inputClass} /></label>
-        <label className="text-sm font-semibold">To <input type="date" name="to" defaultValue={params.to} className={inputClass} /></label>
+        <label className="text-body font-semibold">From <input type="date" name="from" defaultValue={params.from} className={inputClass} /></label>
+        <label className="text-body font-semibold">To <input type="date" name="to" defaultValue={params.to} className={inputClass} /></label>
         <button className={buttonStyles({ size: "sm" })}>Apply</button>
       </form>
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -59,15 +61,16 @@ export default async function ReportsPage({ searchParams }: Props) {
         <Breakdown title="By month" rows={report.byMonth} label={(key) => key ?? "—"} />
         <Breakdown title="By channel" rows={report.byMethod} label={(key) => methodLabels[key ?? ""] ?? key ?? "—"} />
         <Breakdown title="By purpose" rows={report.byPurpose} label={(key) => purposeLabels[key ?? ""] ?? key ?? "—"} />
-        <Breakdown title="By campaign" rows={report.byCampaign} label={(key) => key ?? "No campaign"} />
+        <CampaignProgress campaigns={campaigns} totals={report.campaignTotals} />
+        <Breakdown title="By campaign (this period)" rows={report.byCampaign} label={campaignNamer(campaigns)} />
         <Panel title="In-kind gifts (estimated values, not cash)">
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-ink-500 uppercase"><tr><th className="py-2">Status</th><th>Gifts</th><th>Received qty</th><th className="text-right">Estimated (RWF)</th></tr></thead>
+          <table className="w-full text-body">
+            <thead className="text-left text-caption text-ink-500 uppercase"><tr><th className="py-2">Status</th><th>Gifts</th><th>Received qty</th><th className="text-right">Estimated (RWF)</th></tr></thead>
             <tbody className="divide-y divide-ink-100">
               {report.gifts.map((g) => <tr key={g.key}><td className="py-2 capitalize">{g.key}</td><td>{g.count}</td><td>{g.received}</td><td className="text-right tabular-nums">{formatMoney(Number(g.estimated), "RWF")}</td></tr>)}
             </tbody>
           </table>
-          {report.gifts.length === 0 && <p className="py-4 text-sm text-ink-500">No gifts yet.</p>}
+          {report.gifts.length === 0 && <p className="py-4 text-body text-ink-500">No gifts yet.</p>}
         </Panel>
       </div>
     </>
@@ -77,9 +80,9 @@ export default async function ReportsPage({ searchParams }: Props) {
 function Total({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
-      <p className="text-sm font-semibold text-ink-600">{label}</p>
-      <p className="mt-1 text-3xl font-extrabold tabular-nums">{value}</p>
-      <p className="text-xs text-ink-500">{sub}</p>
+      <p className="text-body font-semibold text-ink-600">{label}</p>
+      <p className="mt-1 text-metric font-extrabold tabular-nums">{value}</p>
+      <p className="text-caption text-ink-500">{sub}</p>
     </div>
   );
 }
@@ -87,7 +90,7 @@ function Total({ label, value, sub }: { label: string; value: string; sub: strin
 function Breakdown({ title, rows, label }: { title: string; rows: ReportRow[]; label: (key: string | null) => string }) {
   return (
     <Panel title={title}>
-      <table className="w-full text-sm">
+      <table className="w-full text-body">
         <tbody className="divide-y divide-ink-100">
           {rows.map((row) => (
             <tr key={`${row.key}-${row.currency}`}>
@@ -98,7 +101,7 @@ function Breakdown({ title, rows, label }: { title: string; rows: ReportRow[]; l
           ))}
         </tbody>
       </table>
-      {rows.length === 0 && <p className="py-4 text-sm text-ink-500">No confirmed gifts.</p>}
+      {rows.length === 0 && <p className="py-4 text-body text-ink-500">No confirmed gifts.</p>}
     </Panel>
   );
 }
@@ -106,8 +109,8 @@ function Breakdown({ title, rows, label }: { title: string; rows: ReportRow[]; l
 function ChildBreakdown({ rows }: { rows: { key: string; goal: string; gifts: string; allocated: string }[] }) {
   return (
     <Panel title="Sponsored children (RWF)">
-      <table className="w-full text-sm">
-        <thead className="text-left text-xs text-ink-500 uppercase"><tr><th className="py-2">Child</th><th className="text-right">Gifts</th><th className="text-right">From fund</th><th className="text-right">Goal</th><th className="text-right">%</th></tr></thead>
+      <table className="w-full text-body">
+        <thead className="text-left text-caption text-ink-500 uppercase"><tr><th className="py-2">Child</th><th className="text-right">Gifts</th><th className="text-right">From fund</th><th className="text-right">Goal</th><th className="text-right">%</th></tr></thead>
         <tbody className="divide-y divide-ink-100">
           {rows.map((row) => {
             const received = Number(row.gifts) + Number(row.allocated);
@@ -124,7 +127,7 @@ function ChildBreakdown({ rows }: { rows: { key: string; goal: string; gifts: st
           })}
         </tbody>
       </table>
-      {rows.length === 0 && <p className="py-4 text-sm text-ink-500">No children yet.</p>}
+      {rows.length === 0 && <p className="py-4 text-body text-ink-500">No children yet.</p>}
     </Panel>
   );
 }

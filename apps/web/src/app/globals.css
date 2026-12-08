@@ -46,7 +46,19 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, sans-serif;
 
-  --shadow-card: 0 1px 2px rgb(11 35 64 / 0.06), 0 4px 16px rgb(11 35 64 / 0.06);
+  /* Dashboard type scale: five sizes, each grows gently from a 360px phone to a 1440px screen. */
+  --text-caption: 0.75rem; /* 12px: badges, table meta, hints */
+  --text-caption--line-height: 1.4;
+  --text-body: clamp(0.875rem, 0.83rem + 0.19vw, 0.9375rem); /* 14 → 15px: all body text, tables, forms, nav */
+  --text-body--line-height: 1.5;
+  --text-title: clamp(1rem, 0.94rem + 0.28vw, 1.125rem); /* 16 → 18px: card and panel titles */
+  --text-title--line-height: 1.35;
+  --text-heading: clamp(1.375rem, 1.21rem + 0.74vw, 1.75rem); /* 22 → 28px: page titles */
+  --text-heading--line-height: 1.2;
+  --text-metric: clamp(1.5rem, 1.33rem + 0.74vw, 2rem); /* 24 → 32px: key numbers on stat cards */
+  --text-metric--line-height: 1.1;
+
+  --shadow-card:0 1px 2px rgb(11 35 64 / 0.06), 0 4px 16px rgb(11 35 64 / 0.06);
   --shadow-card-hover: 0 4px 8px rgb(11 35 64 / 0.08), 0 16px 40px rgb(11 35 64 / 0.12);
 
   --animate-ken-burns: ken-burns 18s ease-out both;
@@ -85,5 +97,83 @@
 
   ::selection {
     @apply bg-brand-100 text-ink-900;
+  }
+}
+
+/* Looping row (testimonials): two copies of the cards slide left by one copy's width, then repeat.
+   Paused while hovered, touched or focused. With reduced motion it becomes a row people swipe through. */
+@layer components {
+  .marquee {
+    @apply overflow-hidden;
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  }
+  .marquee-track {
+    @apply flex w-max;
+    animation: marquee var(--marquee-duration, 60s) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:active .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      @apply snap-x snap-mandatory overflow-x-auto;
+      mask-image: none;
+    }
+    .marquee-track {
+      animation: none;
+    }
+    .marquee-track > [aria-hidden="true"] {
+      @apply hidden;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Formatted text from the rich text editor: the editor in the dashboard and articles on the site. */
+@layer components {
+  .rich-text > * + * {
+    @apply mt-4;
+  }
+  .rich-text > :first-child {
+    @apply mt-0;
+  }
+  .rich-text h2 {
+    @apply mt-8 leading-tight font-bold;
+    font-size: 1.4em;
+  }
+  .rich-text h3 {
+    @apply mt-6 leading-snug font-bold;
+    font-size: 1.15em;
+  }
+  .rich-text a {
+    @apply font-semibold text-brand-700 underline underline-offset-2;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text li + li {
+    @apply mt-1;
+  }
+  .rich-text blockquote {
+    @apply border-l-4 border-accent-500 pl-4 text-ink-600 italic;
+  }
+  .rich-text hr {
+    @apply my-8 border-ink-100;
+  }
+  .rich-text code {
+    @apply rounded bg-ink-50 px-1 font-mono;
+    font-size: 0.9em;
+  }
+  .rich-text strong {
+    @apply font-bold text-ink-900;
   }
 }

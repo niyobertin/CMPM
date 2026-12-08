@@ -11,8 +11,7 @@ type HeroBackdropProps = {
 };
 
 /**
- * Hero background: slowly zooming photo, neutral dark overlay (darker on the
- * text side, so white text stays readable) and a curved bottom edge.
+ * Hero background: slowly zooming photo, neutral dark overlay and a curved bottom edge.
  * Place inside a `relative isolate overflow-hidden` section.
  */
 export function HeroBackdrop({ image, edgeColorClass = "text-white", decorative = true }: HeroBackdropProps) {
@@ -26,6 +25,15 @@ export function HeroBackdrop({ image, edgeColorClass = "text-white", decorative 
         sizes="100vw"
         className="-z-10 object-cover motion-safe:animate-ken-burns"
       />
+      <HeroOverlay edgeColorClass={edgeColorClass} />
+    </>
+  );
+}
+
+/** Dark overlay (darker on the text side, so white text stays readable) and the curved bottom edge. */
+export function HeroOverlay({ edgeColorClass = "text-white" }: { edgeColorClass?: string }) {
+  return (
+    <>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/50 to-black/15" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/40 to-transparent" />
       <WaveEdge placement="bottom" colorClass={edgeColorClass} />
