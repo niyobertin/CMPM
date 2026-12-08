@@ -7,6 +7,9 @@ import { Section } from "@/components/ui/layout";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
+/** Rendered per request (private or live data), so the page may block instead of prerendering a shell. */
+export const instant = false;
+
 type Props = { params: Promise<{ reference: string }>; searchParams: Promise<{ t?: string }> };
 
 export default function ThankYouPage(props: Props) {

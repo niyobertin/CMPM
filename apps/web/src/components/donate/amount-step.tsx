@@ -20,9 +20,11 @@ type AmountStepProps = {
   campaigns: { slug: string; title: string }[];
   format: (amount: number, currency: Currency) => string;
   error?: string;
+  /** Hide the purpose choice (gifts for one child). */
+  lockPurpose?: boolean;
 };
 
-export function AmountStep({ t, state, update, campaigns, format, error }: AmountStepProps) {
+export function AmountStep({ t, state, update, campaigns, format, error, lockPurpose }: AmountStepProps) {
   const limits = currencies[state.currency];
   const visiblePurposes = purposes.filter((purpose) => purpose !== "campaign" || campaigns.length > 0);
   return (
@@ -59,12 +61,12 @@ export function AmountStep({ t, state, update, campaigns, format, error }: Amoun
           value={state.custom} onChange={(e) => update({ custom: e.target.value, preset: null })} aria-invalid={Boolean(error) || undefined} className={inputStyles} />
         {error && <span role="alert" className="mt-1 block text-sm font-medium text-danger">{error}</span>}
       </label>
-      <label className="block">
+      {lockPurpose ? <input type="hidden" name="purpose" value="student" /> : <label className="block">
         <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.purpose}</span>
         <select name="purpose" value={state.purpose} onChange={(e) => update({ purpose: e.target.value as Purpose })} className={inputStyles}>
           {visiblePurposes.map((purpose) => <option key={purpose} value={purpose}>{t.purposes[purpose]}</option>)}
         </select>
-      </label>
+      </label>}
       {state.purpose === "campaign" && (
         <label className="block">
           <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.campaign}</span>

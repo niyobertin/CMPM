@@ -16,23 +16,29 @@ import { DetailsStep } from "./details-step";
 import { isMethodUsable, PaymentStep } from "./payment-step";
 import { StepIndicator } from "./step-indicator";
 
-type WizardProps = { t: Dictionary["donation"]; methods: PaymentMethod[]; campaigns: { slug: string; title: string }[] };
+type WizardProps = {
+  t: Dictionary["donation"];
+  methods: PaymentMethod[];
+  campaigns: { slug: string; title: string }[];
+  /** Set on a child's page: the gift goes to that child (purpose fixed to student sponsorship). */
+  studentId?: string;
+};
 
 const fieldStep: Record<string, number> = { amount: 0, currency: 0, campaign: 0, purpose: 0, name: 1, email: 1, organization: 1, method: 2, phone: 2 };
 
-function initialAmount(lang: string, search: URLSearchParams): AmountState {
-  const requested = search.get("purpose");
+function initialAmount(lang: string, search: URLSearchParams, forStudent: boolean): AmountState {
+  const requested = forStudent ? "student" : search.get("purpose");
   const purpose = purposes.find((p) => p === requested) ?? "general";
   const monthly = search.get("frequency") === "monthly";
-  const currency = monthly || lang !== "rw" ? "USD" : "RWF";
+  const currency = !monthly && (forStudent || lang === "rw") ? "RWF" : "USD";
   return { currency, frequency: monthly ? "monthly" : "once", preset: currencies[currency].presets[1], custom: "", purpose: purpose as Purpose, campaign: search.get("campaign") ?? "" };
 }
 
 /** Three steps (amount, details, payment) in one form; the API does the real validation. */
-export function DonationWizard({ t, methods, campaigns }: WizardProps) {
+export function DonationWizard({ t, methods, campaigns, studentId }: WizardProps) {
   const { lang } = useParams<{ lang: string }>();
   const search = useSearchParams();
-  const [amount, setAmount] = useState(() => initialAmount(lang, search));
+  const [amount, setAmount] = useState(() => initialAmount(lang, search, Boolean(studentId)));
   const [donorType, setDonorType] = useState<DonorType>("individual");
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [step, setStep] = useState(0);
@@ -63,9 +69,10 @@ export function DonationWizard({ t, methods, campaigns }: WizardProps) {
     <form onSubmit={submit} noValidate className="relative rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-8">
       <FormExtras />
       <input type="hidden" name="amount" value={Number.isFinite(value) ? value : ""} />
+      {studentId && <input type="hidden" name="studentId" value={studentId} />}
       <StepIndicator labels={[t.steps.amount, t.steps.details, t.steps.payment]} current={step} />
       <div hidden={step !== 0}>
-        <AmountStep t={t} state={amount} update={(patch) => setAmount({ ...amount, ...patch })} campaigns={campaigns} format={format} error={errors.amount ?? errors.campaign} />
+        <AmountStep t={t} lockPurpose={Boolean(studentId)} state={amount} update={(patch) => setAmount({ ...amount, ...patch })} campaigns={campaigns} format={format} error={errors.amount ?? errors.campaign} />
       </div>
       <div hidden={step !== 1}>
         <DetailsStep t={t} donorType={donorType} setDonorType={setDonorType} errors={errors} />

@@ -28,3 +28,101 @@ export type DashboardSummary = {
   newMessages: number | null;
   subscribers: number | null;
 };
+
+export type Donor = { id: string; type: string; name: string; organization: string | null; email: string | null; phone: string | null; locale: string };
+
+export type DonationRow = {
+  id: string;
+  reference: string;
+  amountMinor: number;
+  currency: string;
+  purpose: string;
+  campaignSlug: string | null;
+  frequency: string;
+  anonymous: boolean;
+  method: string;
+  status: import("@cmp/shared/enums").DonationStatus;
+  provider: string;
+  providerReference: string | null;
+  payerPhone: string | null;
+  message: string | null;
+  locale: string;
+  receiptNumber: number | null;
+  isTest: boolean;
+  confirmedAt: string | null;
+  createdAt: string;
+  donor: Donor;
+};
+
+export type DonationDetail = DonationRow & {
+  events: { id: string; status: string; source: string; note: string | null; createdAt: string }[];
+  notifications: { id: string; channel: string; status: string; recipient: string }[];
+  receiptToken: string;
+};
+
+export type GiftRow = {
+  id: string;
+  reference: string;
+  category: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  estimatedValueMinor: number | null;
+  currency: string;
+  intendedFor: string | null;
+  delivery: string;
+  status: import("@cmp/shared/enums").GiftStatus;
+  receivedQuantity: number;
+  createdAt: string;
+  donor: Donor;
+};
+
+export type GiftDetail = GiftRow & {
+  events: { id: string; status: string; note: string | null; createdAt: string }[];
+  distributions: { id: string; quantity: number; recipient: string; distributedOn: string; note: string | null }[];
+  distributed: number;
+  remaining: number;
+};
+
+export type ReportRow = { key: string | null; currency: string; total: string; count: string };
+
+export type Report = {
+  from: string | null;
+  to: string | null;
+  totals: ReportRow[];
+  byMonth: ReportRow[];
+  byMethod: ReportRow[];
+  byPurpose: ReportRow[];
+  byCampaign: ReportRow[];
+  gifts: { key: string; count: string; estimated: string; received: string }[];
+  pendingCount: number;
+};
+
+export type StudentRow = {
+  id: string;
+  code: string;
+  fullName: string;
+  school: string;
+  className: string;
+  location: string;
+  birthYear: number | null;
+  background: string;
+  needs: import("@cmp/shared/sponsorship").Need[];
+  goalMinor: number;
+  photoUrl: string | null;
+  consent: boolean;
+  published: boolean;
+  createdAt: string;
+  funding: { received: number; donations: number; status: import("@cmp/shared/sponsorship").FundingStatus };
+};
+
+export type StudentList = {
+  students: StudentRow[];
+  stats: { total: number; needsSponsor: number; partial: number; funded: number; published: number; receivedRwf: number; goalRwf: number };
+  generalFund: { currency: string; total: number; donations: number }[];
+};
+
+export type StudentDetail = StudentRow & {
+  updates: { id: string; title: string; body: string; createdAt: string }[];
+  contributions: DonationRow[];
+};

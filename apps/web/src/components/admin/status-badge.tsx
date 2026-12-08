@@ -8,6 +8,16 @@ const tones = {
   archived: "bg-ink-100 text-ink-500",
   active: "bg-success/10 text-success",
   inactive: "bg-danger/10 text-danger",
+  pending: "bg-accent-500/10 text-accent-700",
+  succeeded: "bg-success/10 text-success",
+  failed: "bg-danger/10 text-danger",
+  cancelled: "bg-ink-100 text-ink-500",
+  reversed: "bg-danger/10 text-danger",
+  offered: "bg-accent-500/10 text-accent-700",
+  approved: "bg-sky-100 text-ink-800",
+  received: "bg-success/10 text-success",
+  declined: "bg-ink-100 text-ink-500",
+  closed: "bg-ink-100 text-ink-600",
 } as const;
 
 export type BadgeTone = keyof typeof tones;

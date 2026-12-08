@@ -13,6 +13,8 @@ import { adminGiftRoutes, publicGiftRoutes } from "./modules/gifts/gifts.routes"
 import { adminInboxRoutes, publicInboxRoutes } from "./modules/inbox/inbox.routes";
 import { adminMediaRoutes, localMediaRoutes } from "./modules/media/media.routes";
 import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
+import { adminReportRoutes } from "./modules/reports/reports.routes";
+import { adminSponsorshipRoutes, publicSponsorshipRoutes } from "./modules/sponsorship/sponsorship.routes";
 import { adminSearchRoutes } from "./modules/search/search.routes";
 import { adminUserRoutes } from "./modules/users/users.routes";
 import { dataSource } from "./data-source";
@@ -21,7 +23,7 @@ import { dataSource } from "./data-source";
 function adminRouter() {
   const router = express.Router();
   router.use(requireAuth);
-  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes]) {
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes]) {
     router.use(routes);
   }
   return router;
@@ -42,7 +44,7 @@ export function createApp() {
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);
-  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes);
+  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes);
   app.use("/api/v1/admin", adminRouter());
   app.use((_request, response) => {
     response.status(404).json({ error: "Not found" });

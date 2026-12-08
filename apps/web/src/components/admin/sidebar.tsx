@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  CalendarDays, ClipboardList, FolderOpen, Handshake, Images, LayoutGrid, Mail, MessageSquareQuote,
+  BarChart3, CalendarDays, ClipboardList, GraduationCap, HandCoins, Package, FolderOpen, Handshake, Images, LayoutGrid, Mail, MessageSquareQuote,
   Network, Newspaper, Settings, Target, UserCog, Users, UsersRound, type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
@@ -15,7 +15,7 @@ import { useSidebar } from "./sidebar-context";
 const icons: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutGrid, news: Newspaper, events: CalendarDays, programmes: Network, campaigns: Target,
   testimonials: MessageSquareQuote, team: UsersRound, gallery: Images, partners: Handshake,
-  media: FolderOpen, messages: Mail, subscribers: Users, settings: Settings, users: UserCog,
+  media: FolderOpen, donations: HandCoins, students: GraduationCap, gifts: Package, reports: BarChart3, messages: Mail, subscribers: Users, settings: Settings, users: UserCog,
   audit: ClipboardList, account: UserCog,
 };
 

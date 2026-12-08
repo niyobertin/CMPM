@@ -41,7 +41,7 @@ export default async function SponsorPage() {
           <p className="inline-flex items-center gap-2 text-sm text-ink-600">
             <ShieldCheck className="size-4 text-brand-700" aria-hidden /> {sponsor.note}
           </p>
-          <ButtonLink href="/contact" variant="donate" size="lg">
+          <ButtonLink href="/donate?purpose=student&frequency=monthly#give" variant="donate" size="lg">
             {sponsor.cta}
           </ButtonLink>
         </div>

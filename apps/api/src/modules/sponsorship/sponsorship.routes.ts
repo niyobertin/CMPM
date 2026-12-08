@@ -1,0 +1,139 @@
+import { studentSchema } from "@cmp/shared/sponsorship";
+import { Router } from "express";
+import multer from "multer";
+import { z } from "zod";
+import { audit } from "../../auth/audit";
+import { currentUser, requirePermission } from "../../auth/middleware";
+import { dataSource } from "../../data-source";
+import { Donation, Student, StudentUpdate } from "../../entities";
+import { badRequest, isUuid, notFound, param, parse } from "../../lib/http";
+import { checkImage, imageUpload } from "../media/media.routes";
+import { removeImage, storeImage } from "../media/storage";
+import { generalFund } from "./funding";
+import { readStudentWorkbook, templateWorkbook } from "./import";
+import { createStudent, findStudent, studentsWithFunding, updateStudent } from "./students.service";
+
+const students = () => dataSource.getRepository(Student);
+const updates = () => dataSource.getRepository(StudentUpdate);
+const spreadsheet = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
+
+function studentId(request: Parameters<typeof param>[0]): string {
+  const id = param(request, "id");
+  if (!isUuid(id)) throw notFound();
+  return id;
+}
+
+// ---------- Public ----------
+
+export const publicSponsorshipRoutes = Router();
+
+/** A child's public page: only with guardian consent and when published. No exact birth date or surname filtering here: staff decide what to publish. */
+publicSponsorshipRoutes.get("/students/:code", async (request, response) => {
+  const student = await students().findOneBy({ code: param(request, "code"), published: true, consent: true });
+  if (!student) throw notFound();
+  const [withFunding] = await studentsWithFunding([student]);
+  const news = await updates().find({ where: { studentId: student.id }, order: { createdAt: "DESC" }, take: 10 });
+  const { id, code, fullName, school, className, location, background, needs, goalMinor, photoUrl, funding } = withFunding;
+  response.json({ id, code, fullName, school, className, location, background, needs, goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
+});
+
+publicSponsorshipRoutes.get("/sponsorship/fund", async (_request, response) => {
+  response.json(await generalFund());
+});
+
+// ---------- Staff ----------
+
+export const adminSponsorshipRoutes = Router();
+const read = requirePermission("sponsorship:read");
+const write = requirePermission("sponsorship:write");
+
+adminSponsorshipRoutes.get("/students", read, async (_request, response) => {
+  const list = await studentsWithFunding(await students().find({ order: { createdAt: "DESC" } }));
+  const sum = (status: string) => list.filter((s) => s.funding.status === status).length;
+  response.json({
+    students: list,
+    stats: {
+      total: list.length,
+      needsSponsor: sum("needs_sponsor"),
+      partial: sum("partial"),
+      funded: sum("funded"),
+      published: list.filter((s) => s.published).length,
+      receivedRwf: list.reduce((total, s) => total + s.funding.received, 0),
+      goalRwf: list.reduce((total, s) => total + s.goalMinor, 0),
+    },
+    generalFund: await generalFund(),
+  });
+});
+
+adminSponsorshipRoutes.get("/students/template.xlsx", read, async (_request, response) => {
+  response.set({ "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": 'attachment; filename="cmp-students-template.xlsx"' }).send(await templateWorkbook());
+});
+
+adminSponsorshipRoutes.post("/students/import", write, spreadsheet.single("file"), async (request, response) => {
+  const user = currentUser(request);
+  if (!request.file || !/\.xlsx$/i.test(request.file.originalname)) throw badRequest("Upload the filled-in .xlsx template.");
+  const { students: rows, errors } = await readStudentWorkbook(request.file.buffer);
+  const created = [];
+  for (const { row, input } of rows) {
+    const result = studentSchema.safeParse(input);
+    if (!result.success) errors.push({ row, message: result.error.issues[0].message });
+    else created.push(await createStudent(result.data, user.id));
+  }
+  await audit({ userId: user.id, action: "import", entity: "student", summary: `Imported ${created.length} students from ${request.file.originalname} (${errors.length} rows skipped)` });
+  response.status(201).json({ created: created.length, errors: errors.sort((a, b) => a.row - b.row) });
+});
+
+adminSponsorshipRoutes.post("/students", write, async (request, response) => {
+  const user = currentUser(request);
+  const student = await createStudent(parse(studentSchema, request.body), user.id);
+  await audit({ userId: user.id, action: "create", entity: "student", entityId: student.id, summary: `Added student ${student.fullName}` });
+  response.status(201).json(student);
+});
+
+adminSponsorshipRoutes.get("/students/:id", read, async (request, response) => {
+  const [student] = await studentsWithFunding([await findStudent(studentId(request))]);
+  const [news, contributions] = await Promise.all([
+    updates().find({ where: { studentId: student.id }, order: { createdAt: "DESC" } }),
+    dataSource.getRepository(Donation).find({ where: { studentId: student.id }, relations: { donor: true }, order: { createdAt: "DESC" } }),
+  ]);
+  response.json({ ...student, updates: news, contributions });
+});
+
+adminSponsorshipRoutes.put("/students/:id", write, async (request, response) => {
+  const user = currentUser(request);
+  const student = await updateStudent(studentId(request), parse(studentSchema, request.body));
+  await audit({ userId: user.id, action: "update", entity: "student", entityId: student.id, summary: `Updated student ${student.fullName}${student.published ? " (public link on)" : ""}` });
+  response.json(student);
+});
+
+adminSponsorshipRoutes.delete("/students/:id", write, async (request, response) => {
+  const user = currentUser(request);
+  const student = await findStudent(studentId(request));
+  if (await dataSource.getRepository(Donation).existsBy({ studentId: student.id })) throw badRequest("This child has contributions. Unpublish the profile instead of deleting it.");
+  await students().delete(student.id);
+  await removeImage(student.photoKey);
+  await audit({ userId: user.id, action: "delete", entity: "student", entityId: student.id, summary: `Deleted student ${student.fullName}` });
+  response.status(204).end();
+});
+
+adminSponsorshipRoutes.post("/students/:id/photo", write, imageUpload.single("file"), async (request, response) => {
+  const student = await findStudent(studentId(request));
+  const stored = await storeImage(checkImage(request.file).buffer, "students");
+  await removeImage(student.photoKey);
+  await students().update(student.id, { photoUrl: stored.url, photoKey: stored.storageKey });
+  response.json({ photoUrl: stored.url });
+});
+
+const updateSchema = z.object({ title: z.string().trim().min(2).max(160), body: z.string().trim().min(2).max(4000) });
+
+adminSponsorshipRoutes.post("/students/:id/updates", write, async (request, response) => {
+  const user = currentUser(request);
+  const student = await findStudent(studentId(request));
+  const update = await updates().save(updates().create({ ...parse(updateSchema, request.body), studentId: student.id, createdBy: user.id }));
+  response.status(201).json(update);
+});
+
+adminSponsorshipRoutes.delete("/students/:id/updates/:updateId", write, async (request, response) => {
+  await updates().delete({ id: param(request, "updateId"), studentId: studentId(request) });
+  response.status(204).end();
+});

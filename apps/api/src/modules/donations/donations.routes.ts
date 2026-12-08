@@ -5,7 +5,7 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requireInternalKey, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { Donation, DonationEvent, Notification } from "../../entities";
+import { Donation, DonationEvent, Notification, Student } from "../../entities";
 import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
 import { readSettings } from "../settings/settings.routes";
@@ -23,10 +23,17 @@ publicDonationRoutes.get("/donations/methods", (_request, response) => {
 
 const extrasSchema = z.object({ locale: z.string().transform((v) => (isLocale(v) ? v : "en")), studentId: z.uuid().optional() });
 
+/** Gifts for one child are only accepted while their page is public (consent given, published). */
+async function requireSponsorableStudent(id: string): Promise<void> {
+  const ok = await dataSource.getRepository(Student).existsBy({ id, published: true, consent: true });
+  if (!ok) throw new HttpError(400, "This child's page is not open for gifts.", { studentId: "unavailable" });
+}
+
 /** Creates the donation, starts the payment and returns the signed link to its status page. */
 publicDonationRoutes.post("/donations", requireInternalKey, async (request, response) => {
   const input = parse(donationSchema, request.body);
   const extras = parse(extrasSchema, request.body);
+  if (extras.studentId) await requireSponsorableStudent(extras.studentId);
   const { giving } = await readSettings();
   const provider = enabledMethods().includes(input.method) ? getProvider(input.method, giving.cardDonationUrl) : null;
   if (!provider) throw new HttpError(400, "This payment method isn't available yet.", { method: "unavailable" });

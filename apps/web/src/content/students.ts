@@ -1,0 +1,34 @@
+import type { Need, FundingStatus } from "@cmp/shared/sponsorship";
+import { cacheLife, cacheTag } from "next/cache";
+import { api, ApiError, hasApi } from "@/lib/api";
+
+export type PublicStudent = {
+  id: string;
+  code: string;
+  fullName: string;
+  school: string;
+  className: string;
+  location: string;
+  background: string;
+  needs: Need[];
+  goalMinor: number;
+  photoUrl: string | null;
+  funding: { received: number; donations: number; status: FundingStatus };
+  updates: { id: string; title: string; body: string; createdAt: string }[];
+};
+
+export const studentTag = (code: string) => `student:${code}`;
+
+/** A published child profile. Cached for a few minutes so shared links stay fast; staff edits refresh it at once. */
+export async function getPublicStudent(code: string): Promise<PublicStudent | null> {
+  "use cache";
+  cacheTag(studentTag(code));
+  cacheLife("minutes");
+  if (!hasApi() || !/^[a-z0-9]{6,20}$/.test(code)) return null;
+  try {
+    return await api<PublicStudent>(`/students/${code}`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
