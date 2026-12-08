@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { UserRound } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { siteConfig } from "@/config/site";
 import { getPaymentMethods } from "@/content/donations";
 import { getPublicStudent, type PublicStudent } from "@/content/students";
 import { intlLocales } from "@/i18n/config";
@@ -11,7 +11,6 @@ import { fill } from "@/lib/fill";
 import { formatDate } from "@/lib/format";
 import { DonationWizard } from "@/components/donate/donation-wizard";
 import { FundingProgress } from "@/components/sponsorship/funding-progress";
-import { ShareButtons } from "@/components/sponsorship/share-buttons";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 
@@ -20,12 +19,12 @@ export const instant = false;
 
 type Props = { params: Promise<{ code: string; lang: string }> };
 
-/** Link previews (WhatsApp, Facebook) show the child's name and photo. */
+/** Link previews show the first name only; the page is never indexed. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ code }, t] = await Promise.all([params, getDictionary()]);
   const student = await getPublicStudent(code);
   if (!student) return { robots: { index: false } };
-  const title = fill(t.child.title, { name: student.fullName });
+  const title = fill(t.child.title, { name: student.firstName });
   return { title, description: student.background.slice(0, 160), robots: { index: false }, openGraph: { title, images: student.photoUrl ? [student.photoUrl] : undefined } };
 }
 
@@ -38,26 +37,24 @@ export default function ChildPage(props: Props) {
 }
 
 async function Child({ params }: Props) {
-  const { code, lang } = await params;
+  const { code } = await params;
   const [t, locale, student, methods] = await Promise.all([getDictionary(), getLocale(), getPublicStudent(code), getPaymentMethods()]);
   if (!student) notFound();
-  const url = `${siteConfig.url}/${lang}/sponsor/child/${student.code}`;
   return (
     <>
       <Section tone="sand">
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <Profile student={student} t={t.child} />
           <div className="space-y-6 rounded-3xl bg-white p-6 shadow-card sm:p-8">
-            <h1 className="text-3xl font-extrabold">{fill(t.child.title, { name: student.fullName })}</h1>
+            <h1 className="text-3xl font-extrabold">{fill(t.child.title, { name: student.firstName })}</h1>
             <FundingProgress student={student} t={t.child} intlLocale={intlLocales[locale]} />
             <Needs student={student} t={t.child} intlLocale={intlLocales[locale]} />
-            <ShareButtons url={url} text={fill(t.child.title, { name: student.fullName })} t={t.child} />
           </div>
         </div>
       </Section>
       <Section>
         <div className="mx-auto max-w-2xl">
-          <h2 className="text-3xl font-extrabold">{fill(t.child.giveTitle, { name: student.fullName })}</h2>
+          <h2 className="text-3xl font-extrabold">{fill(t.child.giveTitle, { name: student.firstName })}</h2>
           <p className="mt-2 mb-6 text-lg text-ink-600">{t.child.giveText}</p>
           <Suspense>
             <DonationWizard t={t.donation} methods={methods} campaigns={[]} studentId={student.id} />
@@ -73,18 +70,22 @@ async function Child({ params }: Props) {
 }
 
 function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"] }) {
-  const facts = [[t.school, student.school], [t.class, student.className], [t.location, student.location]].filter(([, value]) => value);
+  const facts = [[t.class, student.className], [t.location, student.location]].filter(([, value]) => value);
   return (
     <div className="space-y-5">
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-brand-50 shadow-card">
-        {student.photoUrl && <Image src={student.photoUrl} alt={student.fullName} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />}
+        {student.photoUrl ? (
+          <Image src={student.photoUrl} alt={student.firstName} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+        ) : (
+          <UserRound aria-hidden className="absolute inset-0 m-auto size-24 text-brand-200" />
+        )}
       </div>
       <dl className="flex flex-wrap gap-x-6 gap-y-2">
         {facts.map(([label, value]) => <div key={label}><dt className="text-xs text-ink-500 uppercase">{label}</dt><dd className="font-semibold">{value}</dd></div>)}
       </dl>
       {student.background && (
         <div>
-          <h2 className="text-xl font-bold">{fill(t.story, { name: student.fullName.split(" ")[0] })}</h2>
+          <h2 className="text-xl font-bold">{fill(t.story, { name: student.firstName })}</h2>
           <p className="mt-2 whitespace-pre-line leading-relaxed text-ink-700">{student.background}</p>
         </div>
       )}

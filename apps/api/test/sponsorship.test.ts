@@ -47,6 +47,16 @@ describe("child sponsorship", () => {
     assert.equal(refused.status, 400);
   });
 
+  test("the public sees a first name only, never the surname or school", async () => {
+    await call(`/admin/students/${id}`, { method: "PUT", token: editor, body: { ...child, consent: true } });
+    const [page, list] = await Promise.all([call(`/students/${code}`), call("/students")]);
+    for (const profile of [page.body, list.body[0]]) {
+      assert.equal(profile.firstName, "Test");
+      assert.equal(JSON.stringify(profile).includes("Test Child"), false);
+      assert.equal(JSON.stringify(profile).includes("GS Test"), false);
+    }
+  });
+
   test("with consent the link works and gifts + allocations count toward the goal", async () => {
     await call(`/admin/students/${id}`, { method: "PUT", token: editor, body: { ...child, consent: true } });
     assert.equal((await call(`/students/${code}`)).body.funding.status, "needs_sponsor");

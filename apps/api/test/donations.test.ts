@@ -2,7 +2,7 @@ import "./setup";
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { dataSource } from "../src/data-source";
-import { Donation, DonationEvent, Gift, Notification } from "../src/entities";
+import { Donation, DonationEvent, Gift, Notification, StaffNotification } from "../src/entities";
 import { changeDonationStatus } from "../src/modules/donations/lifecycle";
 import { call, INTERNAL, staff, startApi, stopApi, validDonation } from "./helpers";
 
@@ -92,6 +92,9 @@ describe("donations", () => {
   test("in-kind gifts never distribute more than received", async () => {
     const offered = await call("/gifts", { method: "POST", headers: INTERNAL, body: { category: "school", description: "Exercise books", quantity: "100", unit: "books", delivery: "drop_off", name: "Giver", email: "giver@test.local", locale: "en" } });
     assert.equal(offered.status, 201);
+    const alerts = await dataSource.getRepository(StaffNotification).findBy({ kind: "gift-offer" });
+    assert.ok(alerts.length > 0, "finance/admin staff are told about the new offer");
+    assert.match(alerts[0].title, /New in-kind offer from Giver/);
     const finance = await staff("finance", "finance2@test.local");
     const { body: list } = await call("/admin/gifts", { token: finance });
     const id = list[0].id;

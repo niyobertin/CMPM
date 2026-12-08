@@ -8,6 +8,7 @@ export type NavItem = { href: string; key: NavKey };
 export const mainNav: NavItem[] = [
   { href: "/about", key: "about" },
   { href: "/programmes", key: "work" },
+  { href: "/sponsor", key: "sponsor" },
   { href: "/impact", key: "impact" },
   { href: "/events", key: "events" },
   { href: "/news", key: "news" },

@@ -31,6 +31,14 @@ export type DashboardSummary = {
 
 export type Donor = { id: string; type: string; name: string; organization: string | null; email: string | null; phone: string | null; locale: string };
 
+/** Totals over every donation matching the filters (GET /admin/donations/summary). */
+export type DonationSummary = {
+  count: number;
+  received: { currency: string; totalMinor: number; count: number }[];
+  pending: number;
+  failed: number;
+};
+
 export type DonationRow = {
   id: string;
   reference: string;

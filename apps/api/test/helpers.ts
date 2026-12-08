@@ -32,7 +32,8 @@ type Options = { method?: string; body?: unknown; token?: string; headers?: Reco
 export async function call(path: string, { method = "GET", body, token, headers = {} }: Options = {}) {
   const response = await fetch(`${base}${path}`, {
     method,
-    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+    // A fresh visitor address per call keeps the per-visitor rate limits out of unrelated tests.
+    headers: { "Content-Type": "application/json", "X-Client-IP": `test-${Math.random()}`, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await response.text();

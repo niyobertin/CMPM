@@ -79,15 +79,20 @@ export function findByReference(reference: string): Promise<Donation | null> {
   return donations().findOne({ where: { reference }, relations: { donor: true } });
 }
 
-/** Re-checks a pending donation with its provider (never trusting callback bodies) and records the outcome. */
+/** Pending gifts are always re-checked; a provider callback may also turn a failed (e.g. expired) gift into a paid one. */
+function isRecheckable(donation: Donation, source: "provider" | "callback"): boolean {
+  return donation.status === "pending" || (source === "callback" && donation.status === "failed");
+}
+
+/** Re-checks a donation with its provider (never trusting callback bodies) and records the outcome. */
 export async function refreshDonation(donation: Donation, source: "provider" | "callback" = "provider"): Promise<Donation> {
-  if (donation.status !== "pending" || !donation.providerReference) return donation;
+  if (!isRecheckable(donation, source) || !donation.providerReference) return donation;
   const { giving } = await readSettings();
   const provider = providerByName(donation.provider, giving.cardDonationUrl);
   if (!provider) return donation;
 
   const status = await provider.checkStatus(donation.providerReference).catch(() => "pending" as const);
-  if (status === "pending") return donation;
+  if (status === "pending" || status === donation.status) return donation;
   const note = status === "succeeded" ? "Confirmed by the payment provider" : "Declined or cancelled at the payment provider";
   await changeDonationStatus(donation.id, { status, source, note });
   return (await findByReference(donation.reference)) ?? donation;

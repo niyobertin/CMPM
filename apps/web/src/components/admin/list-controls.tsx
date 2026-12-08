@@ -34,7 +34,8 @@ export function ListControls({ params, shown, total, manualOrder, statuses, date
 
   function update(changes: Record<string, string | undefined>) {
     const next = new URLSearchParams();
-    for (const [key, value] of Object.entries({ ...params, ...changes })) if (value) next.set(key, value);
+    // A new filter starts again at page 1.
+    for (const [key, value] of Object.entries({ ...params, page: undefined, ...changes })) if (value) next.set(key, value);
     startTransition(() => router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false }));
   }
 

@@ -16,13 +16,14 @@ export async function SiteHeader() {
 
   return (
     <HeaderShell>
-      <Container className="flex h-20 items-center justify-between gap-4">
+      <Container className="flex h-20 items-center justify-between gap-3">
         <Logo />
         <NavLinks links={links} className="hidden xl:flex" />
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher current={locale} label={t.nav.language} className="hidden sm:inline-flex" />
+          <LanguageSwitcher current={locale} label={t.nav.language} compact className="hidden sm:inline-flex" />
           <ButtonLink href="/donate" variant="donate" size="sm">
-            <Heart className="size-4" aria-hidden />
+            {/* Icon from sm up: on 360px phones the longer Swahili/Kinyarwanda labels need the room. */}
+            <Heart className="hidden size-4 sm:block" aria-hidden />
             {t.nav.donate}
           </ButtonLink>
           <MobileNav links={links} locale={locale} labels={mobileLabels} className="xl:hidden" />

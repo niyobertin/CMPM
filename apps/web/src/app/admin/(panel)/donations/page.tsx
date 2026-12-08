@@ -4,13 +4,14 @@ import Link from "next/link";
 import { donationStatuses, paymentMethods } from "@cmp/shared/enums";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
-import { donationFilterKeys, filterQuery, listDonations } from "@/cms/giving-store";
+import { donationFilterKeys, filterQuery, getDonationSummary, listDonations } from "@/cms/giving-store";
 import { inputClass } from "@/components/admin/controls";
 import { ListControls } from "@/components/admin/list-controls";
+import { Pagination } from "@/components/admin/pagination";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
-import { applyListView, dateRange, readListView, totalsByCurrency } from "@/lib/list-view";
-import type { DonationRow } from "@/lib/api-types";
+import { dateRange, readListView } from "@/lib/list-view";
+import type { DonationSummary } from "@/lib/api-types";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { buttonStyles } from "@/components/ui/button";
@@ -21,13 +22,17 @@ export const metadata: Metadata = { title: "Donations" };
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
+const PAGE_SIZE = 50;
+const pageNumber = (value?: string) => (value && /^\d+$/.test(value) && Number(value) > 0 ? Number(value) : 1);
+
 export default async function DonationsPage({ searchParams }: Props) {
   await requirePermission("donations:read");
   const params = await searchParams;
   const view = await readListView(params);
   const query = filterQuery({ ...params, ...dateRange(view) }, donationFilterKeys);
-  const found = await listDonations(query);
-  const donations = applyListView(found, view, (d) => d.createdAt);
+  const page = pageNumber(params.page);
+  const pageQuery = filterQuery({ ...params, ...dateRange(view), page: String(page), pageSize: String(PAGE_SIZE), sort: view.sort }, [...donationFilterKeys, "page", "pageSize", "sort"]);
+  const [donations, summary] = await Promise.all([listDonations(pageQuery), getDonationSummary(query)]);
 
   return (
     <>
@@ -40,9 +45,9 @@ export default async function DonationsPage({ searchParams }: Props) {
           </a>
         }
       />
-      <DonationStats donations={donations} />
+      <DonationStats summary={summary} />
       <Filters params={params} />
-      <ListControls params={params} shown={donations.length} total={donations.length} dateLabel="given" />
+      <ListControls params={params} shown={summary.count} total={summary.count} dateLabel="given" />
       <div className="overflow-x-auto rounded-2xl border border-ink-100 bg-white shadow-card">
         <table className="w-full whitespace-nowrap text-left text-body">
           <thead className="bg-brand-50 text-caption font-bold text-ink-700 uppercase">
@@ -54,7 +59,7 @@ export default async function DonationsPage({ searchParams }: Props) {
           <tbody className="divide-y divide-ink-100">
             {donations.map((d, i) => (
               <tr key={d.id} className="hover:bg-ink-50/60">
-                <RowNumber n={i + 1} />
+                <RowNumber n={(page - 1) * PAGE_SIZE + i + 1} />
                 <td className="px-4 py-3 whitespace-nowrap text-ink-500">{shortDate(d.createdAt)}</td>
                 <td className="px-4 py-3 font-mono"><Link href={`/admin/donations/${d.id}`} className="font-semibold text-brand-700 hover:underline">{d.reference}</Link></td>
                 <td className="px-4 py-3">{d.donor.organization ?? d.donor.name}{d.anonymous && <span className="ml-1 text-caption text-ink-400">(anonymous)</span>}</td>
@@ -68,6 +73,7 @@ export default async function DonationsPage({ searchParams }: Props) {
           </tbody>
         </table>
       </div>
+      <Pagination params={params} page={page} pageSize={PAGE_SIZE} total={summary.count} basePath="/admin/donations" />
     </>
   );
 }
@@ -87,17 +93,16 @@ function Filters({ params }: { params: Record<string, string | undefined> }) {
   );
 }
 
-/** Totals for the gifts shown: money received, how many, and how many are waiting or failed. */
-function DonationStats({ donations }: { donations: DonationRow[] }) {
-  const received = donations.filter((d) => d.status === "succeeded");
-  const pending = donations.filter((d) => d.status === "pending").length;
-  const failed = donations.filter((d) => d.status === "failed" || d.status === "cancelled").length;
+/** Totals over every donation matching the filters (computed by the API, not from the page shown). */
+function DonationStats({ summary }: { summary: DonationSummary }) {
+  const confirmed = summary.received.reduce((sum, row) => sum + row.count, 0);
+  const received = summary.received.length ? summary.received.map((row) => formatMoney(row.totalMinor, row.currency)).join(" · ") : formatMoney(0, "RWF");
   return (
     <StatGrid>
-      <StatCard icon={HandCoins} label="Received" value={totalsByCurrency(received, (d) => d.amountMinor, (d) => d.currency, formatMoney)} hint={`${received.length} confirmed ${received.length === 1 ? "gift" : "gifts"}`} />
-      <StatCard icon={CircleCheck} label="Donations" value={donations.length} hint="In this list" tone="sky" />
-      <StatCard icon={Clock} label="Waiting for payment" value={pending} tone="accent" />
-      <StatCard icon={XCircle} label="Failed or cancelled" value={failed} tone={failed ? "danger" : "ink"} />
+      <StatCard icon={HandCoins} label="Received" value={received} hint={`${confirmed} confirmed ${confirmed === 1 ? "gift" : "gifts"}`} />
+      <StatCard icon={CircleCheck} label="Donations" value={summary.count} hint="Matching these filters" tone="sky" />
+      <StatCard icon={Clock} label="Waiting for payment" value={summary.pending} tone="accent" />
+      <StatCard icon={XCircle} label="Failed or cancelled" value={summary.failed} tone={summary.failed ? "danger" : "ink"} />
     </StatGrid>
   );
 }

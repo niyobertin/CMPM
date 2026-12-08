@@ -17,7 +17,7 @@ export function isActivePath(pathname: string, href: string): boolean {
 export function NavLinks({ links, className }: { links: NavLink[]; className?: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className={cn("items-center gap-1", className)}>
+    <nav aria-label="Main" className={cn("items-center", className)}>
       {links.map((link) => {
         const isActive = isActivePath(pathname, link.href);
         return (
@@ -26,13 +26,14 @@ export function NavLinks({ links, className }: { links: NavLink[]; className?: s
             href={link.href}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "relative rounded-md px-3 py-2 text-sm font-semibold transition-colors",
+              // Compact padding so eight links fit on one line at 1280px in every language.
+              "relative rounded-md px-1.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
               isActive ? "text-brand-700" : "text-ink-800 hover:text-brand-700",
             )}
           >
             {link.label}
             {isActive && (
-              <motion.span layoutId="nav-underline" className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent-500" />
+              <motion.span layoutId="nav-underline" className="absolute inset-x-1.5 -bottom-0.5 h-0.5 rounded-full bg-accent-500" />
             )}
           </LocalizedLink>
         );

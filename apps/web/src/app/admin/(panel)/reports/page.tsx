@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cn } from "@/lib/cn";
 import { Download } from "lucide-react";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
@@ -81,7 +82,7 @@ function Total({ label, value, sub }: { label: string; value: string; sub: strin
   return (
     <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
       <p className="text-body font-semibold text-ink-600">{label}</p>
-      <p className="mt-1 text-metric font-extrabold tabular-nums">{value}</p>
+      <p className={cn("mt-1 font-extrabold whitespace-nowrap tabular-nums", value.length > 9 ? "text-title" : "text-metric")}>{value}</p>
       <p className="text-caption text-ink-500">{sub}</p>
     </div>
   );

@@ -14,6 +14,7 @@ import { cleanHtml } from "../../lib/rich-text";
 import { HttpError, param, parse } from "../../lib/http";
 import { notifyStaff } from "../notifications/staff";
 import { toCsv } from "../../lib/csv";
+import { rateLimit } from "../../lib/rate-limit";
 
 const messages = () => dataSource.getRepository(ContactMessage);
 const subscribers = () => dataSource.getRepository(NewsletterSubscriber);
@@ -31,14 +32,14 @@ const contactSchema = z.object({
 /** Public (called by the web server): contact form and newsletter sign-up. */
 export const publicInboxRoutes = Router();
 
-publicInboxRoutes.post("/contact", requireInternalKey, async (request, response) => {
+publicInboxRoutes.post("/contact", requireInternalKey, rateLimit({ name: "contact", max: 5, windowMinutes: 10 }), async (request, response) => {
   const data = parse(contactSchema, request.body);
   await messages().insert(data);
   await notifyStaff({ permission: "inbox:read", kind: "contact-message", title: `New message from ${data.name}`, body: data.message.slice(0, 140), link: "/admin/messages?status=new" });
   response.status(201).json({ ok: true });
 });
 
-publicInboxRoutes.post("/newsletter", requireInternalKey, async (request, response) => {
+publicInboxRoutes.post("/newsletter", requireInternalKey, rateLimit({ name: "newsletter", max: 5, windowMinutes: 10 }), async (request, response) => {
   const data = parse(z.object({ email: z.email().trim().toLowerCase().max(200), locale }), request.body);
   await subscribers().upsert({ ...data, active: true }, ["email"]);
   response.status(201).json({ ok: true });

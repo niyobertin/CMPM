@@ -4,7 +4,8 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 
-export type SelectOption = { value: string; label: string; hint?: string; disabled?: boolean };
+/** `short` replaces the label on the closed trigger (e.g. "RW" for Kinyarwanda); the list still shows `label`. */
+export type SelectOption = { value: string; label: string; short?: string; hint?: string; disabled?: boolean };
 
 type SelectProps = {
   name?: string;
@@ -107,7 +108,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
           triggerClassName,
         )}
       >
-        <span className={cn("truncate", !selected && "text-ink-400")}>{selected?.label ?? placeholder}</span>
+        <span className={cn("truncate", !selected && "text-ink-400")}>{selected?.short ?? selected?.label ?? placeholder}</span>
         <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
