@@ -11,9 +11,9 @@ Any Docker host works for the API (`apps/api/Dockerfile`).
 2. Fill the secret values in the dashboard: `CORS_ORIGINS` (the website URL), `SITE_URL`,
    `API_PUBLIC_URL`, `CLOUDINARY_URL`, `SMTP_URL`, `MAIL_FROM`, `PAYPACK_*`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
    `INTERNAL_API_KEY` and `DONATION_SECRET` are generated — copy `INTERNAL_API_KEY` for step 2.
-3. First deploy runs the migrations (`RUN_MIGRATIONS=1`). Then load the content and first admin once:
-   Render → `cmp-api` → *Shell* → `node -e "import('./dist/server.js')"` is the server; for the seed run
-   locally against the production `DATABASE_URL`: `DATABASE_URL=... pnpm db:seed`.
+3. The first deploy creates the tables (`RUN_MIGRATIONS=1`). Then load the starting content and the
+   first administrator once, from a developer machine, using the database's *External* connection string
+   from Render: `DATABASE_URL=<external connection string> ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm db:seed`.
 4. Check `https://<api>/health` → `{"status":"ok","database":"up"}`.
 
 ## 2. Website (Vercel)
