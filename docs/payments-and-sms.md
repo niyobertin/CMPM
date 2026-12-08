@@ -1,4 +1,4 @@
-# Payments and SMS setup
+# Payments and receipt SMS setup
 
 ## Mobile money: Paypack (MTN MoMo + Airtel Money)
 
@@ -35,29 +35,21 @@ Alternatives already in the code (used only when Paypack is not configured): dir
 Unchanged by contract. Donors get a CMP reference and complete the gift on PayPal; Finance confirms each
 gift in Dashboard → Donations → Change status after checking the PayPal statement.
 
-## Bulk SMS (CMPM-18): Africa's Talking
+## Donation receipt SMS (optional)
 
-1. Create an Africa's Talking account (or use `AT_USERNAME=sandbox` to test).
-2. **Apply for the sender ID** (e.g. `CMP`) in the Africa's Talking dashboard; approval by the operators
-   takes several days. Buy SMS credit.
-3. Set on the API server:
-   ```
-   AT_USERNAME=...        # "sandbox" for tests
-   AT_API_KEY=...
-   SMS_SENDER_ID=CMP      # only after approval; empty uses the provider's default sender
-   ```
-4. Delivery reports: in Africa's Talking → SMS → Callback URLs, set
-   `https://<api-domain>/api/v1/sms/delivery`.
-5. Test with the Ministry's own numbers first: Dashboard → Bulk SMS → Add contact → New SMS campaign.
+Bulk SMS is handled outside this platform. The only SMS the platform sends is the short receipt text to
+mobile-money donors after a confirmed gift (queued once per gift, retried up to 5 times). It is off until
+an SMS account is configured on the API server:
 
-The same provider sends the **donation receipt SMS** (queued once per confirmed gift, retried up to 5 times).
-
-Contacts who opt out are never messaged. Import file columns: `name, phone, group, language`.
+```
+AT_USERNAME=...        # Africa's Talking; "sandbox" for tests
+AT_API_KEY=...
+SMS_SENDER_ID=CMP      # once approved; empty uses the provider's default sender
+```
 
 | Item | Owner | Status |
 | --- | --- | --- |
 | Paypack merchant account + application | Ministry finance | Pending |
 | Paypack webhook (development, then production) | Developer | Pending account |
-| Africa's Talking account + SMS credit | Ministry | Pending |
-| Sender ID approval (`CMP`) | Ministry, via Africa's Talking | Pending |
+| SMS account for receipt texts (optional) | Ministry | Pending |
 | PayPal API access (automatic card confirmation, optional) | Ministry | Pending |

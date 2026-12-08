@@ -45,7 +45,6 @@ initials for each line. "Test mode" lines use Paypack development mode / the SMS
 | 21 | Page text edited in Kinyarwanda appears only on the Kinyarwanda site | |
 | 22 | A Finance user cannot open Staff accounts; a Read-only user cannot edit | |
 | 23 | 5 wrong passwords lock the account for 15 minutes; the attempts appear in the audit log | |
-| 24 | SMS campaign to a test group: delivered / failed shown per number; opted-out contacts are skipped | |
-| 25 | Backup taken and restore check passed (date: ______) | |
+| 24 | Backup taken and restore check passed (date: ______) | |
 
 Accepted for Comfort My People Ministries: ______________________  Date: __________

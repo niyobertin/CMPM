@@ -50,10 +50,3 @@ export function smsProvider(): SmsProvider | null {
 
 /** Official sender ID once approved (e.g. "CMP"); until then the provider's default is used. */
 export const senderId = () => process.env.SMS_SENDER_ID ?? "";
-
-/** GSM-7 messages: 160 characters, or 153 per part when split. Other scripts: 70 / 67. */
-export function segments(body: string): number {
-  const unicode = /[^\n\r\x20-\x7E£¥èéùìòÇØøÅåÆæßÉ¡¿ÄÖÑÜ§äöñüà€]/.test(body);
-  const [single, multi] = unicode ? [70, 67] : [160, 153];
-  return body.length <= single ? 1 : Math.ceil(body.length / multi);
-}

@@ -14,7 +14,6 @@ const grants = {
   "donations:write": ["admin", "finance"],
   "sponsorship:read": ["admin", "editor", "finance"],
   "sponsorship:write": ["admin", "editor"],
-  "sms:send": ["admin", "editor"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof grants;

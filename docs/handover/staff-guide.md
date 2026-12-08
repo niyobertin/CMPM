@@ -39,15 +39,3 @@ family members, exact home location, health details).
 
 - Dashboard → Contact messages: reply by email (click the address), then *Mark read* or *Archive*.
 - Dashboard → Newsletter: *Export CSV* to import subscribers into the email tool.
-
-## Bulk SMS
-
-Dashboard → Bulk SMS.
-
-1. *Import contacts* (Excel/CSV: name, phone, group, language) or *Add contact*.
-2. *New template* for messages you send often. `{name}` becomes each person's first name.
-3. *New SMS campaign* → choose the group → write or pick a template → *Send now*.
-   The counter shows how many SMS each person will receive (160 characters = 1 SMS).
-4. Open the campaign to see delivered / failed per number.
-
-If someone asks to stop receiving messages: Bulk SMS → Contacts → *Opt out*.

@@ -8,7 +8,7 @@ How to run, back up and restore the CMP Ministries platform. Commands are run fr
 | --- | --- | --- |
 | `apps/web` | Next.js website + dashboard | Nothing (reads everything from the API) |
 | `apps/api` | Express + TypeORM API | PostgreSQL database (all records) |
-| PostgreSQL | Database | Content, donations, donors, gifts, children, documents, SMS, audit log |
+| PostgreSQL | Database | Content, donations, donors, gifts, children, documents, audit log |
 | Cloudinary | Image storage | Photos uploaded in the dashboard (media library, children's photos) |
 
 Health check: `GET <API>/health` returns `{"status":"ok","database":"up"}`. Point uptime monitoring at it

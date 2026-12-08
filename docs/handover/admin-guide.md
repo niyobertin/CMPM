@@ -8,7 +8,7 @@ Share the password in person or by phone; ask them to change it under *My accoun
 | Role | Can |
 | --- | --- |
 | Administrator | Everything, including staff accounts, settings and the audit log |
-| Content editor | Website content, media, page texts, messages, newsletter, children, SMS |
+| Content editor | Website content, media, page texts, messages, newsletter, children |
 | Finance | Donations, gifts, reports, reconciliation, fund allocations; reads content |
 | Read only | Reads content |
 
