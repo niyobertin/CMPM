@@ -25,6 +25,7 @@ export const fr: Dictionary = {
   },
   common: {
     readMore: "Lire la suite",
+    nothingYet: "Rien pour le moment. Revenez bientôt.",
     learnMore: "En savoir plus",
     readStory: "Lire l'histoire",
     viewAll: "Tout voir",

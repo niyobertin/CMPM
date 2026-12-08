@@ -4,7 +4,7 @@ import { getNewsPosts } from "@/content/news";
 import { photos } from "@/content/photos";
 import type { NewsPost } from "@/content/types";
 import type { Locale } from "@/i18n/config";
-import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 import { NewsCard } from "@/components/cards/news-card";
@@ -25,21 +25,32 @@ export async function generateMetadata() {
 export default async function NewsPage() {
   const [t, locale, posts] = await Promise.all([getDictionary(), getLocale(), getNewsPosts()]);
   const featured = posts.find((post) => post.featured) ?? posts[0];
-  const rest = posts.filter((post) => post.slug !== featured.slug);
+  const rest = posts.filter((post) => post.slug !== featured?.slug);
   const news = t.pages.news;
 
   return (
     <>
       <PageHero title={news.title} intro={news.intro} image={photos.hillsideWave} />
       <Section>
-        <FeaturedPost post={featured} locale={locale} badge={news.featured} cta={news.readArticle} />
-        <SectionHeading title={news.latest} className="mt-16" />
-        <CardGrid>
-          {rest.map((post) => (
-            <NewsCard key={post.slug} post={post} locale={locale} moreLabel={t.common.readMore} />
-          ))}
-        </CardGrid>
+        {featured ? <PostList featured={featured} rest={rest} locale={locale} t={t} /> : <p className="rounded-xl border border-dashed border-ink-200 p-10 text-center text-ink-500">{t.common.nothingYet}</p>}
       </Section>
+    </>
+  );
+}
+
+type PostListProps = { featured: NewsPost; rest: NewsPost[]; locale: Locale; t: Dictionary };
+
+function PostList({ featured, rest, locale, t }: PostListProps) {
+  const news = t.pages.news;
+  return (
+    <>
+      <FeaturedPost post={featured} locale={locale} badge={news.featured} cta={news.readArticle} />
+      <SectionHeading title={news.latest} className="mt-16" />
+      <CardGrid>
+        {rest.map((post) => (
+          <NewsCard key={post.slug} post={post} locale={locale} moreLabel={t.common.readMore} />
+        ))}
+      </CardGrid>
     </>
   );
 }

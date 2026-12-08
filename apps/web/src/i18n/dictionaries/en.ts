@@ -24,6 +24,7 @@ export const en = {
   },
   common: {
     readMore: "Read more",
+    nothingYet: "Nothing here yet. Please check back soon.",
     learnMore: "Learn more",
     readStory: "Read story",
     viewAll: "View all",

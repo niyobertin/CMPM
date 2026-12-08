@@ -25,6 +25,7 @@ export const sw: Dictionary = {
   },
   common: {
     readMore: "Soma zaidi",
+    nothingYet: "Hakuna kitu bado. Tafadhali rudi hivi karibuni.",
     learnMore: "Jifunze zaidi",
     readStory: "Soma hadithi",
     viewAll: "Tazama yote",

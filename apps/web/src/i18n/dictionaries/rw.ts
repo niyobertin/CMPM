@@ -25,6 +25,7 @@ export const rw: Dictionary = {
   },
   common: {
     readMore: "Soma byinshi",
+    nothingYet: "Nta kirimo ubu. Muzagaruke vuba.",
     learnMore: "Menya byinshi",
     readStory: "Soma inkuru",
     viewAll: "Reba byose",

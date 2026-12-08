@@ -1,5 +1,6 @@
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 import { notFound } from "next/navigation";
+import { slugParams } from "@/lib/static-params";
 import { getEvent, getEventSlugs } from "@/content/events";
 import type { EventItem } from "@/content/types";
 import type { Locale } from "@/i18n/config";
@@ -13,7 +14,7 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateStaticParams() {
-  return (await getEventSlugs()).map((slug) => ({ slug }));
+  return slugParams(await getEventSlugs());
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/events/[slug]">) {
