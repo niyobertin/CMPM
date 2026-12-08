@@ -255,6 +255,9 @@ export const rw: Dictionary = {
     subscribe: "Iyandikishe",
     subscribed: "Murakoze kwiyandikisha!",
     invalidEmail: "Andika imeyili nyayo.",
+    signIn: "Injira",
+    sponsorSignIn: "Kwinjira k'umuterankunga",
+    staffLogin: "Kwinjira kw'abakozi",
   },
   donation: {
     formTitle: "Tanga inkunga",

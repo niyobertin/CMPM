@@ -11,6 +11,7 @@ import { Container } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { WaveEdge } from "@/components/ui/wave-edge";
 import { Logo } from "./logo";
+import { SignInLinks } from "./sign-in-links";
 
 export async function SiteFooter() {
   const [t, contact, social] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social")]);
@@ -34,9 +35,12 @@ export async function SiteFooter() {
         <p>
           © <CopyrightYear /> {siteConfig.name}. {t.footer.rights} {siteConfig.charityNote}
         </p>
-        <a href="#top" className="inline-flex items-center gap-1 font-semibold hover:text-white">
-          {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
-        </a>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <SignInLinks t={t.footer} />
+          <a href="#top" className="inline-flex items-center gap-1 font-semibold hover:text-white">
+            {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
+          </a>
+        </div>
       </Container>
     </footer>
   );

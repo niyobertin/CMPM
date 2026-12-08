@@ -254,6 +254,9 @@ export const en = {
     subscribe: "Subscribe",
     subscribed: "Thank you for subscribing!",
     invalidEmail: "Please enter a valid email address.",
+    signIn: "Sign in",
+    sponsorSignIn: "Sponsor sign-in",
+    staffLogin: "Staff login",
   },
   donation: {
     formTitle: "Make a donation",

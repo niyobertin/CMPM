@@ -255,6 +255,9 @@ export const fr: Dictionary = {
     subscribe: "S'abonner",
     subscribed: "Merci pour votre abonnement !",
     invalidEmail: "Veuillez saisir une adresse e-mail valide.",
+    signIn: "Connexion",
+    sponsorSignIn: "Espace parrain",
+    staffLogin: "Connexion du personnel",
   },
   donation: {
     formTitle: "Faire un don",

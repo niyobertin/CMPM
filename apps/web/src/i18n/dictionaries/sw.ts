@@ -255,6 +255,9 @@ export const sw: Dictionary = {
     subscribe: "Jiandikishe",
     subscribed: "Asante kwa kujiandikisha!",
     invalidEmail: "Tafadhali andika barua pepe sahihi.",
+    signIn: "Ingia",
+    sponsorSignIn: "Kuingia kwa mfadhili",
+    staffLogin: "Kuingia kwa wafanyakazi",
   },
   donation: {
     formTitle: "Toa mchango",
