@@ -37,6 +37,17 @@ publicSponsorshipRoutes.get("/students/:code", async (request, response) => {
   response.json({ id, code, fullName, school, className, location, background, needs, goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
 });
 
+/** Children shown on the public Sponsor page: published, with guardian consent; those still needing help first. */
+publicSponsorshipRoutes.get("/students", async (_request, response) => {
+  const list = await studentsWithFunding(await students().find({ where: { published: true, consent: true }, order: { createdAt: "DESC" } }));
+  const order = { needs_sponsor: 0, partial: 1, funded: 2 };
+  response.json(
+    list
+      .sort((a, b) => order[a.funding.status] - order[b.funding.status])
+      .map(({ code, fullName, school, className, location, goalMinor, photoUrl, funding }) => ({ code, fullName, school, className, location, goalMinor, photoUrl, funding })),
+  );
+});
+
 publicSponsorshipRoutes.get("/sponsorship/fund", async (_request, response) => {
   response.json(await generalFund());
 });

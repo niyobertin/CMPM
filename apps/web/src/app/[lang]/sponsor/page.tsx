@@ -1,12 +1,15 @@
 import { ShieldCheck } from "lucide-react";
 import { photos } from "@/content/photos";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getPublicStudents } from "@/content/students";
+import { intlLocales } from "@/i18n/config";
+import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { ButtonLink } from "@/components/ui/button";
 import { CardGrid } from "@/components/ui/card-grid";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
+import { ChildCard } from "@/components/sponsorship/child-card";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateMetadata() {
@@ -14,9 +17,8 @@ export async function generateMetadata() {
   return pageMetadata(t.pages.sponsor.title, t.pages.sponsor.intro);
 }
 
-// TODO(students): list students waiting for a sponsor (consented fields only) once the API exists.
 export default async function SponsorPage() {
-  const t = await getDictionary();
+  const [t, locale, children] = await Promise.all([getDictionary(), getLocale(), getPublicStudents()]);
   const sponsor = t.pages.sponsor;
   return (
     <>
@@ -24,8 +26,23 @@ export default async function SponsorPage() {
         title={sponsor.title}
         intro={sponsor.intro}
         image={photos.learningGroup}
-        actions={[{ href: "/contact", label: sponsor.cta, variant: "donate" }]}
+        actions={[{ href: "#children", label: t.child.listTitle, variant: "donate" }]}
       />
+      <Section id="children" tone="sand">
+        <SectionHeading title={t.child.listTitle} intro={t.child.listIntro} />
+        {children.length > 0 ? (
+          <CardGrid>
+            {children.map((child) => (
+              <ChildCard key={child.code} student={child} t={t.child} intlLocale={intlLocales[locale]} />
+            ))}
+          </CardGrid>
+        ) : (
+          <p className="rounded-2xl bg-white p-8 text-center text-ink-600">{t.child.empty}</p>
+        )}
+        <div className="mt-10 text-center">
+          <ButtonLink href="/donate?purpose=student#give" variant="outline">{t.child.fundCta}</ButtonLink>
+        </div>
+      </Section>
       <Section>
         <SectionHeading title={sponsor.stepsTitle} align="center" />
         <CardGrid>

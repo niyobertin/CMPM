@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { needCategories, type Need } from "@cmp/shared/sponsorship";
 import { adminApi } from "@/auth/admin-api";
-import { studentTag } from "@/content/students";
+import { studentTag, studentsTag } from "@/content/students";
 import { ApiError } from "@/lib/api";
 import { success, type ActionState } from "../../action-state";
 import { fromApi } from "../../from-api";
@@ -36,6 +36,7 @@ export async function saveStudentAction(id: string | null, _state: ActionState, 
   const result = await fromApi(async () => {
     const saved = await adminApi<Saved>(id ? `/students/${id}` : "/students", { method: id ? "PUT" : "POST", body: readStudent(form) });
     updateTag(studentTag(saved.code));
+    updateTag(studentsTag);
     if (!id) created = saved;
     return success("Saved.");
   });
@@ -52,6 +53,7 @@ export async function uploadStudentPhotoAction(id: string, code: string, form: F
   try {
     await adminApi(`/students/${id}/photo`, { method: "POST", body });
     updateTag(studentTag(code));
+    updateTag(studentsTag);
     revalidatePath(`/admin/students/${id}`);
     return { ok: true };
   } catch (error) {
@@ -71,6 +73,7 @@ export async function addUpdateAction(id: string, code: string, _state: ActionSt
 
 export async function deleteStudentAction(id: string): Promise<void> {
   await adminApi(`/students/${id}`, { method: "DELETE" });
+  updateTag(studentsTag);
   redirect("/admin/students");
 }
 
@@ -83,6 +86,7 @@ export async function importStudentsAction(_state: ImportState, form: FormData):
   body.set("file", file);
   try {
     const result = await adminApi<{ created: number; errors: { row: number; message: string }[] }>("/students/import", { method: "POST", body });
+    updateTag(studentsTag);
     revalidatePath("/admin/students");
     return { ok: true, message: `Imported ${result.created} children.`, created: result.created, rowErrors: result.errors };
   } catch (error) {

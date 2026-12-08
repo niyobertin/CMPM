@@ -378,6 +378,11 @@ export const sw: Dictionary = {
     error: "Tafadhali kagua sehemu hizi: jina, barua pepe au simu sahihi, maelezo na idadi.",
   },
   child: {
+    listTitle: "Watoto wanaosubiri mdhamini",
+    listIntro: "Ukurasa wa kila mtoto unaonyesha mahitaji yake na alipofikia. Chagua mtoto, au changia mfuko wa udhamini kusaidia watoto kadhaa.",
+    sponsorCta: "Dhamini",
+    empty: "Watoto wapya wataonekana hapa hivi karibuni. Kwa sasa unaweza kuchangia mfuko wa udhamini.",
+    fundCta: "Changia mfuko wa udhamini",
     title: "Mdhamini {name}",
     school: "Shule",
     class: "Darasa",

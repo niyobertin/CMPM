@@ -377,6 +377,11 @@ export const en = {
     error: "Please check the highlighted fields: name, a valid email or phone, a description and a quantity.",
   },
   child: {
+    listTitle: "Children waiting for a sponsor",
+    listIntro: "Each child's page shows what they need and how close they are. Choose a child, or give to the sponsorship fund to help several.",
+    sponsorCta: "Sponsor",
+    empty: "New children will appear here soon. Meanwhile you can give to the sponsorship fund.",
+    fundCta: "Give to the sponsorship fund",
     title: "Sponsor {name}",
     school: "School",
     class: "Class",

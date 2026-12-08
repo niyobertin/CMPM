@@ -378,6 +378,11 @@ export const rw: Dictionary = {
     error: "Reba ibi: izina, imeyili cyangwa telefoni nyayo, ibisobanuro n'umubare.",
   },
   child: {
+    listTitle: "Abana bategereje ubafasha",
+    listIntro: "Paji ya buri mwana igaragaza ibyo akeneye n'aho ageze. Hitamo umwana, cyangwa utange mu kigega cy'ubufasha ufashe abana benshi.",
+    sponsorCta: "Fasha",
+    empty: "Abana bashya bazagaragara hano vuba. Ubu ushobora gutanga mu kigega cy'ubufasha.",
+    fundCta: "Tanga mu kigega cy'ubufasha",
     title: "Fasha {name}",
     school: "Ishuri",
     class: "Umwaka",

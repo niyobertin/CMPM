@@ -32,3 +32,16 @@ export async function getPublicStudent(code: string): Promise<PublicStudent | nu
     throw error;
   }
 }
+
+export type StudentCard = Pick<PublicStudent, "code" | "fullName" | "school" | "className" | "location" | "goalMinor" | "photoUrl" | "funding">;
+
+export const studentsTag = "students";
+
+/** Published children for the Sponsor page (those still needing help first). */
+export async function getPublicStudents(): Promise<StudentCard[]> {
+  "use cache";
+  cacheTag(studentsTag);
+  cacheLife("minutes");
+  if (!hasApi()) return [];
+  return api<StudentCard[]>("/students").catch(() => []);
+}

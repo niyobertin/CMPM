@@ -378,6 +378,11 @@ export const fr: Dictionary = {
     error: "Vérifiez les champs : nom, e-mail ou téléphone valide, description et quantité.",
   },
   child: {
+    listTitle: "Enfants qui attendent un parrain",
+    listIntro: "La page de chaque enfant montre ses besoins et où il en est. Choisissez un enfant, ou donnez au fonds de parrainage pour en aider plusieurs.",
+    sponsorCta: "Parrainer",
+    empty: "De nouveaux enfants apparaîtront bientôt ici. En attendant, vous pouvez donner au fonds de parrainage.",
+    fundCta: "Donner au fonds de parrainage",
     title: "Parrainer {name}",
     school: "École",
     class: "Classe",
