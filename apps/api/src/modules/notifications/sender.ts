@@ -23,7 +23,12 @@ function receiptText(payload: ReceiptPayload): string {
 
 type Result = { ok: true } | { ok: false; error: string };
 
+type ReadyEmail = { subject: string; html: string; text: string };
+
 async function deliver(notification: Notification): Promise<Result | null> {
+  if (notification.kind === "staff-alert" || notification.kind === "email") {
+    return sendEmail({ to: notification.recipient, ...(notification.payload as ReadyEmail) });
+  }
   const payload = notification.payload as ReceiptPayload;
   if (notification.channel === "email") {
     const email = receiptEmail(payload);
@@ -34,7 +39,7 @@ async function deliver(notification: Notification): Promise<Result | null> {
   return provider.send(notification.recipient, receiptText(payload), senderId()).catch((error: Error) => ({ ok: false as const, error: error.message }));
 }
 
-/** Sends queued receipts (one email and/or SMS per confirmed donation, from the notifications outbox). */
+/** Sends the outbox: donation receipts (email and/or SMS), staff alerts and other ready-made emails. */
 export async function sendQueuedReceipts(): Promise<number> {
   const queued = await dataSource.getRepository(Notification).find({ where: { status: "queued" }, order: { createdAt: "ASC" }, take: 50 });
   for (const notification of queued) {

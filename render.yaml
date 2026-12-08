@@ -40,6 +40,10 @@ services:
         sync: false
       - key: PAYPACK_MODE
         value: development
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       - key: SMTP_URL
         sync: false
       - key: MAIL_FROM

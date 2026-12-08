@@ -1,7 +1,7 @@
 import { can } from "@cmp/shared/permissions";
 import { Suspense } from "react";
 import { requireUser } from "@/auth/guard";
-import { getDashboard } from "@/cms/admin-store";
+import { getNotifications } from "@/cms/letters-store";
 import { adminNav } from "@/components/admin/nav-items";
 import { Sidebar } from "@/components/admin/sidebar";
 import { AdminFrame } from "@/components/admin/sidebar-context";
@@ -37,6 +37,6 @@ async function PanelSidebar() {
 }
 
 async function PanelTopBar() {
-  const [user, { newMessages }] = await Promise.all([requireUser(), getDashboard()]);
-  return <TopBar user={user} newMessages={newMessages} />;
+  const [user, notifications] = await Promise.all([requireUser(), getNotifications().catch(() => null)]);
+  return <TopBar user={user} notifications={notifications} />;
 }

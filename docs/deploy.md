@@ -9,7 +9,8 @@ Any Docker host works for the API (`apps/api/Dockerfile`).
 1. Render → *New* → *Blueprint* → connect the GitHub repo. It reads `render.yaml` and creates
    `cmp-db` (PostgreSQL 16), `cmp-api` (Docker) and `cmp-backup` (nightly dump).
 2. Fill the secret values in the dashboard: `CORS_ORIGINS` (the website URL), `SITE_URL`,
-   `API_PUBLIC_URL`, `CLOUDINARY_URL`, `SMTP_URL`, `MAIL_FROM`, `PAYPACK_*`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+   `API_PUBLIC_URL`, `CLOUDINARY_URL`, `SMTP_URL`, `MAIL_FROM`, `PAYPACK_*`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
    `INTERNAL_API_KEY` and `DONATION_SECRET` are generated — copy `INTERNAL_API_KEY` for step 2.
 3. The first deploy creates the tables (`RUN_MIGRATIONS=1`). Then load the starting content and the
    first administrator once, from a developer machine, using the database's *External* connection string
@@ -22,6 +23,13 @@ Any Docker host works for the API (`apps/api/Dockerfile`).
 2. Environment variables: `API_URL=https://<api>`, `INTERNAL_API_KEY=<same as the API>`,
    `ENABLE_EXPERIMENTAL_COREPACK=1`.
 3. Deploy. Open `/en`, `/admin` (sign in with the admin account) and `/en/donate`.
+
+## Google sign-in (sponsor accounts)
+
+Google Cloud console → *APIs & Services* → *Credentials* → *Create OAuth client ID* (Web application).
+Authorised redirect URI: `https://<website>/api/sponsor/google/callback` (add the staging URL too).
+Put the client ID and secret on the **API** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`); the website needs nothing.
+Without them the "Continue with Google" button explains that Google sign-in is not available yet.
 
 ## 3. Domain and TLS
 

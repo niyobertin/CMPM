@@ -1,7 +1,7 @@
 import { formatMoney } from "@cmp/shared/donations/config";
 import { config } from "../../config";
 
-const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+export const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /** Simple, mobile-friendly email layout (inline styles: many mail apps ignore <style>). */
 export function layout(body: string, footer = ""): string {

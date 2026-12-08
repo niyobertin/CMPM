@@ -2,7 +2,7 @@
 
 import {
   BarChart3, CalendarDays, ClipboardList, GraduationCap, Type, Scale, HandCoins, Package, FolderOpen, Handshake, Images, LayoutGrid, Mail, MessageSquareQuote,
-  Network, Newspaper, Settings, Target, UserCog, Users, UsersRound, type LucideIcon,
+  Network, Newspaper, PenLine, Settings, Target, UserCog, Users, UsersRound, type LucideIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,7 +15,7 @@ import { useSidebar } from "./sidebar-context";
 const icons: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutGrid, news: Newspaper, events: CalendarDays, programmes: Network, campaigns: Target,
   testimonials: MessageSquareQuote, team: UsersRound, gallery: Images, partners: Handshake,
-  media: FolderOpen, texts: Type, donations: HandCoins, students: GraduationCap, gifts: Package, reports: BarChart3, reconciliation: Scale, messages: Mail, subscribers: Users, settings: Settings, users: UserCog,
+  media: FolderOpen, texts: Type, donations: HandCoins, students: GraduationCap, gifts: Package, reports: BarChart3, reconciliation: Scale, messages: Mail, letters: PenLine, subscribers: Users, settings: Settings, users: UserCog,
   audit: ClipboardList, account: UserCog,
 };
 

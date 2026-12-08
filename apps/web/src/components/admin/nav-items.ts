@@ -3,7 +3,7 @@ import { contentTypes, resources } from "@cmp/shared/resources";
 
 export type NavIcon =
   | "dashboard" | "news" | "events" | "programmes" | "campaigns" | "testimonials" | "team" | "gallery" | "partners"
-  | "media" | "texts" | "donations" | "students" | "gifts" | "reports" | "reconciliation" | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
+  | "media" | "texts" | "letters" | "donations" | "students" | "gifts" | "reports" | "reconciliation" | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
 
 export type NavItem = { href: string; label: string; icon: NavIcon; permission: Permission };
 export type NavGroup = { label: string; items: NavItem[] };
@@ -25,7 +25,10 @@ export const adminNav: NavGroup[] = [
   },
   {
     label: "Sponsorship",
-    items: [{ href: "/admin/students", label: "Children", icon: "students", permission: "sponsorship:read" }],
+    items: [
+      { href: "/admin/students", label: "Children", icon: "students", permission: "sponsorship:read" },
+      { href: "/admin/letters", label: "Letters to children", icon: "letters", permission: "sponsorship:read" },
+    ],
   },
   {
     label: "Giving",

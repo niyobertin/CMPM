@@ -7,7 +7,7 @@ const COOKIE = "cmp_sponsor";
 
 export type SponsorPortal = {
   name: string;
-  children: { code: string | null; fullName: string; photoUrl: string | null; school: string; className: string; goalMinor: number; funding: { received: number; status: FundingStatus }; updates: { id: string; title: string; body: string; createdAt: string }[] }[];
+  children: { id: string; code: string | null; fullName: string; photoUrl: string | null; school: string; className: string; goalMinor: number; funding: { received: number; status: FundingStatus }; updates: { id: string; title: string; body: string; createdAt: string }[]; letters: { id: string; subject: string; status: "sent" | "delivered"; createdAt: string; deliveredAt: string | null }[] }[];
   gifts: { reference: string; amountMinor: number; currency: string; purpose: string; method: string; createdAt: string; receiptNumber: number | null; receiptToken: string; forChild: string | null }[];
 };
 

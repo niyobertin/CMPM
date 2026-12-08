@@ -1,21 +1,72 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { api, hasApi } from "@/lib/api";
+import { api, ApiError, hasApi } from "@/lib/api";
 import { emailPattern, readLocale, readText } from "@/lib/form-data";
-import { clearSponsorSession } from "@/lib/sponsor-session";
+import { clearSponsorSession, saveSponsorSession } from "@/lib/sponsor-session";
 
-export type LinkState = { status: "idle" | "sent" | "invalid" };
+export type AuthState = { status: "idle" | "sent" | "invalid" | "wrongPassword" | "unverified" | "expired" | "error"; email?: string; fields?: string[] };
+type Session = { token: string; expiresAt: string };
 
-/** Asks the API to email a sign-in link. The answer never reveals whether the email is a donor. */
-export async function requestSignInLink(_state: LinkState, form: FormData): Promise<LinkState> {
+const portalPath = (form: FormData) => `/${readLocale(form)}/sponsor/my`;
+
+function failure(error: unknown, email?: string): AuthState {
+  if (!(error instanceof ApiError)) return { status: "error" };
+  if (error.status === 401) return { status: "wrongPassword", email };
+  if (error.status === 403) return { status: "unverified", email };
+  if (error.status === 400 && error.fields) return { status: "invalid", fields: Object.keys(error.fields), email };
+  if (error.status === 400) return { status: "expired" };
+  return { status: "error" };
+}
+
+/** Email + password. On success the session cookie is set and the portal reloads signed in. */
+export async function passwordSignIn(_state: AuthState, form: FormData): Promise<AuthState> {
   const email = readText(form, "email", 200).toLowerCase();
-  if (!emailPattern.test(email)) return { status: "invalid" };
-  if (hasApi()) await api("/sponsor/login", { method: "POST", body: { email, locale: readLocale(form) } });
-  return { status: "sent" };
+  if (!emailPattern.test(email)) return { status: "invalid", fields: ["email"] };
+  try {
+    const session = await api<Session>("/sponsor/password-login", { method: "POST", body: { email, password: readText(form, "password", 200) } });
+    await saveSponsorSession(session.token, session.expiresAt);
+  } catch (error) {
+    return failure(error, email);
+  }
+  redirect(portalPath(form));
+}
+
+/** New account. The answer is the same whether or not the email already has one (that person gets an email instead). */
+export async function register(_state: AuthState, form: FormData): Promise<AuthState> {
+  const email = readText(form, "email", 200).toLowerCase();
+  if (readText(form, "company")) return { status: "sent", email };
+  const body = { name: readText(form, "name", 120), email, password: readText(form, "password", 200), locale: readLocale(form) };
+  try {
+    await api("/sponsor/register", { method: "POST", body });
+  } catch (error) {
+    return failure(error, email);
+  }
+  return { status: "sent", email };
+}
+
+/** Emails a one-time link: "link" signs in without a password, "reset" lets the sponsor choose a new one. */
+export async function requestLink(_state: AuthState, form: FormData): Promise<AuthState> {
+  const email = readText(form, "email", 200).toLowerCase();
+  if (!emailPattern.test(email)) return { status: "invalid", fields: ["email"] };
+  if (readText(form, "company")) return { status: "sent", email };
+  const path = readText(form, "kind", 10) === "reset" ? "/sponsor/forgot" : "/sponsor/login";
+  if (hasApi()) await api(path, { method: "POST", body: { email, locale: readLocale(form) } }).catch(() => undefined);
+  return { status: "sent", email };
+}
+
+/** New password from the emailed reset link; signs the sponsor in. */
+export async function resetPassword(_state: AuthState, form: FormData): Promise<AuthState> {
+  try {
+    const session = await api<Session>("/sponsor/reset", { method: "POST", body: { token: readText(form, "token", 200), password: readText(form, "password", 200) } });
+    await saveSponsorSession(session.token, session.expiresAt);
+  } catch (error) {
+    return failure(error);
+  }
+  redirect(portalPath(form));
 }
 
 export async function sponsorSignOut(form: FormData): Promise<void> {
   await clearSponsorSession();
-  redirect(`/${readLocale(form)}/sponsor/my`);
+  redirect(portalPath(form));
 }

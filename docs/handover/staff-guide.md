@@ -39,3 +39,18 @@ family members, exact home location, health details).
 
 - Dashboard → Contact messages: reply by email (click the address), then *Mark read* or *Archive*.
 - Dashboard → Newsletter: *Export CSV* to import subscribers into the email tool.
+
+## Letters from sponsors to children
+
+Sponsors create an account on the website (*Sponsor → My sponsorship*: email and password, or
+"Continue with Google") and can write to any child they have given to. Children have no account:
+**our team passes every letter on.**
+
+1. A new letter rings the **bell** (top right of the dashboard) and arrives by email for everyone who
+   looks after sponsorship. Both open the letter directly. All letters: *Sponsorship → Letters to children*.
+2. Read it. If it contains anything unsuitable (phone numbers, addresses, requests for money), don't
+   pass it on: contact the sponsor by email instead.
+3. Print it (*Print for the child*) or read it to the child at the next visit.
+4. Click **Mark delivered**. The sponsor gets an email and sees "Delivered" on their page.
+
+A sponsor can send up to 5 letters a day.

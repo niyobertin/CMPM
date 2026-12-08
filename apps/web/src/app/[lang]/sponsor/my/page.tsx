@@ -12,14 +12,15 @@ import { FundingProgress } from "@/components/sponsorship/funding-progress";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { sponsorSignOut } from "./actions";
-import { SignInForm } from "./sign-in-form";
+import { LetterButton } from "./letter-button";
+import { AccountPanel } from "./account-panel";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /** Per-visitor page (session cookie), so it is rendered on request. */
 export const instant = false;
 
-type Props = { searchParams: Promise<{ expired?: string }> };
+type Props = { searchParams: Promise<{ expired?: string; google?: string }> };
 
 export default function SponsorPortalPage(props: Props) {
   return (
@@ -32,14 +33,14 @@ export default function SponsorPortalPage(props: Props) {
 }
 
 async function Portal({ searchParams }: Props) {
-  const [{ expired }, t, locale, portal] = await Promise.all([searchParams, getDictionary(), getLocale(), getSponsorPortal()]);
+  const [{ expired, google }, t, locale, portal] = await Promise.all([searchParams, getDictionary(), getLocale(), getSponsorPortal()]);
   if (!portal) {
+    const notice = expired ? t.portal.expired : google === "off" ? t.portal.googleOff : google === "failed" ? t.portal.googleFailed : undefined;
     return (
-      <div className="mx-auto max-w-lg rounded-3xl bg-white p-8 shadow-card">
+      <div className="mx-auto max-w-lg rounded-3xl bg-white p-6 shadow-card sm:p-8">
         <h1 className="text-3xl font-extrabold">{t.portal.title}</h1>
         <p className="mt-2 mb-6 text-ink-600">{t.portal.intro}</p>
-        {expired && <p role="alert" className="mb-4 rounded-lg bg-accent-500/10 px-3 py-2 text-sm text-accent-700">{t.portal.expired}</p>}
-        <SignInForm t={t.portal} />
+        <AccountPanel t={t.portal} locale={locale} notice={notice} />
       </div>
     );
   }
@@ -66,6 +67,12 @@ function Dashboard({ portal, t, locale }: { portal: SponsorPortal; t: Dictionary
       </section>
       <section>
         <h2 className="mb-4 text-2xl font-bold">{t.portal.gifts}</h2>
+        {portal.gifts.length === 0 ? (
+          <div className="rounded-2xl bg-white p-6 text-ink-600">
+            <p>{t.portal.noGiftsYet}</p>
+            <LocalizedLink href="/sponsor" className="mt-3 inline-block font-semibold text-brand-700 hover:underline">{t.portal.sponsorCta} →</LocalizedLink>
+          </div>
+        ) : (
         <ul className="divide-y divide-ink-100 rounded-2xl bg-white shadow-card">
           {portal.gifts.map((gift) => (
             <li key={gift.reference} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
@@ -75,6 +82,7 @@ function Dashboard({ portal, t, locale }: { portal: SponsorPortal; t: Dictionary
             </li>
           ))}
         </ul>
+        )}
       </section>
     </div>
   );
@@ -93,8 +101,12 @@ function ChildPanel({ child, t, locale }: { child: SponsorPortal["children"][num
           {child.code && <LocalizedLink href={`/sponsor/child/${child.code}`} className="text-sm font-semibold text-brand-700 hover:underline">{t.portal.viewPage}</LocalizedLink>}
         </div>
       </div>
+      <div className="px-5 pb-4">
+        <LetterButton studentId={child.id} childName={child.fullName} locale={locale} t={t.portal} />
+      </div>
       <div className="space-y-4 px-5 pb-5">
         <FundingProgress student={child} t={t.child} intlLocale={intlLocales[locale]} />
+        <ChildLetters letters={child.letters} t={t.portal} locale={locale} />
         {child.updates.map((update) => (
           <div key={update.id} className="rounded-xl bg-sand-50 p-3 text-sm">
             <p className="text-xs font-semibold text-brand-700 uppercase">{formatDate(update.createdAt, locale)}</p>
@@ -104,5 +116,25 @@ function ChildPanel({ child, t, locale }: { child: SponsorPortal["children"][num
         ))}
       </div>
     </article>
+  );
+}
+
+function ChildLetters({ letters, t, locale }: { letters: SponsorPortal["children"][number]["letters"]; t: Dictionary["portal"]; locale: Locale }) {
+  if (letters.length === 0) return null;
+  return (
+    <div>
+      <h4 className="mb-2 text-sm font-semibold text-ink-700">{t.yourLetters}</h4>
+      <ul className="space-y-1 text-sm">
+        {letters.map((letter) => (
+          <li key={letter.id} className="flex items-center gap-2">
+            <span className={letter.status === "delivered" ? "rounded-full bg-success/10 px-2 py-0.5 text-xs font-semibold text-success" : "rounded-full bg-ink-100 px-2 py-0.5 text-xs font-semibold text-ink-600"}>
+              {letter.status === "delivered" ? t.letterDelivered : t.letterSentStatus}
+            </span>
+            <span className="min-w-0 flex-1 truncate">{letter.subject}</span>
+            <span className="text-xs text-ink-500">{formatDate(letter.createdAt, locale)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

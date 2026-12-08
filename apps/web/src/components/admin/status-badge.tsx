@@ -18,6 +18,7 @@ const tones = {
   received: "bg-success/10 text-success",
   declined: "bg-ink-100 text-ink-500",
   closed: "bg-ink-100 text-ink-600",
+  delivered: "bg-success/10 text-success",
 } as const;
 
 export type BadgeTone = keyof typeof tones;

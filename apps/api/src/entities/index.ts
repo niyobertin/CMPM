@@ -1,16 +1,20 @@
 import { ContactMessage, ContentEntry, Media, NewsletterSubscriber, Setting } from "./content";
 import { Donation, DonationEvent, Donor, Gift, GiftDistribution, GiftEvent, Notification } from "./donation";
+import { ChildMessage, StaffNotification } from "./message";
 import { NewsletterCampaign } from "./newsletter";
+import { SponsorAccount } from "./sponsor-account";
 import { SponsorToken } from "./sponsor-token";
 import { Settlement, SettlementItem } from "./settlement";
 import { Allocation, ProgressReport, Student, StudentDocument, StudentUpdate } from "./student";
 import { AuditLog, Session, User } from "./user";
 
-export const entities = [User, Session, AuditLog, ContentEntry, Media, Setting, ContactMessage, NewsletterSubscriber, Donor, Donation, DonationEvent, Notification, Gift, GiftEvent, GiftDistribution, Student, StudentUpdate, Allocation, ProgressReport, StudentDocument, Settlement, SettlementItem, NewsletterCampaign, SponsorToken];
+export const entities = [User, Session, AuditLog, ContentEntry, Media, Setting, ContactMessage, NewsletterSubscriber, Donor, Donation, DonationEvent, Notification, Gift, GiftEvent, GiftDistribution, Student, StudentUpdate, Allocation, ProgressReport, StudentDocument, Settlement, SettlementItem, NewsletterCampaign, SponsorToken, ChildMessage, StaffNotification, SponsorAccount];
 
 export * from "./content";
 export * from "./donation";
+export * from "./message";
 export * from "./newsletter";
+export * from "./sponsor-account";
 export * from "./sponsor-token";
 export * from "./settlement";
 export * from "./student";

@@ -11,10 +11,13 @@ import { adminDashboardRoutes } from "./modules/dashboard/dashboard.routes";
 import { adminDonationRoutes, publicDonationRoutes } from "./modules/donations/donations.routes";
 import { adminGiftRoutes, publicGiftRoutes } from "./modules/gifts/gifts.routes";
 import { adminInboxRoutes, publicInboxRoutes } from "./modules/inbox/inbox.routes";
+import { adminLetterRoutes } from "./modules/letters/letters.routes";
+import { adminNotificationRoutes } from "./modules/notifications/staff";
 import { adminMediaRoutes, localMediaRoutes } from "./modules/media/media.routes";
 import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
 import { adminReportRoutes } from "./modules/reports/reports.routes";
 import { sponsorPortalRoutes } from "./modules/sponsorship/portal.routes";
+import { sponsorAuthRoutes } from "./modules/sponsorship/sponsor-auth.routes";
 import { adminRecordRoutes } from "./modules/sponsorship/records.routes";
 import { adminSponsorshipRoutes, publicSponsorshipRoutes } from "./modules/sponsorship/sponsorship.routes";
 import { adminSettlementRoutes } from "./modules/settlements/settlements.routes";
@@ -26,7 +29,7 @@ import { dataSource } from "./data-source";
 function adminRouter() {
   const router = express.Router();
   router.use(requireAuth);
-  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminRecordRoutes, adminSettlementRoutes]) {
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminRecordRoutes, adminSettlementRoutes, adminLetterRoutes, adminNotificationRoutes]) {
     router.use(routes);
   }
   return router;
@@ -48,7 +51,7 @@ export function createApp() {
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);
-  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorPortalRoutes);
+  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorAuthRoutes, sponsorPortalRoutes);
   app.use("/api/v1/admin", adminRouter());
   app.use((_request, response) => {
     response.status(404).json({ error: "Not found" });

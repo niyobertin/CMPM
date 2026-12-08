@@ -9,6 +9,7 @@ import { ContactMessage, NewsletterCampaign, NewsletterSubscriber } from "../../
 import { emailMode, sendEmail } from "../email/mailer";
 import { audience, newsletterEmail, sendCampaign, verifyUnsubscribe } from "../email/newsletter";
 import { HttpError, param, parse } from "../../lib/http";
+import { notifyStaff } from "../notifications/staff";
 import { toCsv } from "../../lib/csv";
 
 const messages = () => dataSource.getRepository(ContactMessage);
@@ -28,7 +29,9 @@ const contactSchema = z.object({
 export const publicInboxRoutes = Router();
 
 publicInboxRoutes.post("/contact", requireInternalKey, async (request, response) => {
-  await messages().insert(parse(contactSchema, request.body));
+  const data = parse(contactSchema, request.body);
+  await messages().insert(data);
+  await notifyStaff({ permission: "inbox:read", kind: "contact-message", title: `New message from ${data.name}`, body: data.message.slice(0, 140), link: "/admin/messages?status=new" });
   response.status(201).json({ ok: true });
 });
 
