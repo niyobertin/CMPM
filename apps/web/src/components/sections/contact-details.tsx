@@ -23,6 +23,7 @@ export async function ContactDetails({ t }: { t: Labels }) {
           <ExternalLink href={`mailto:${contact.email}`}>{contact.email}</ExternalLink>
         </DetailCard>
       )}
+      <OfficeMap address={contact.rwandaOffice || contact.usOffice} mapUrl={contact.mapUrl} t={t} />
       {contact.phone && (
         <DetailCard icon={Phone} title={t.phoneTitle}>
           <ExternalLink href={`tel:${contact.phone.replace(/\s+/g, "")}`}>{contact.phone}</ExternalLink>
@@ -49,5 +50,25 @@ function ExternalLink({ href, children }: { href: string; children: ReactNode })
     <a href={href} className="block font-semibold text-brand-700 underline-offset-4 hover:underline">
       {children}
     </a>
+  );
+}
+
+/** Google map of the office (no API key; loads only when scrolled into view) and a directions link. */
+function OfficeMap({ address, mapUrl, t }: { address: string; mapUrl: string; t: Labels }) {
+  if (!address) return null;
+  const query = encodeURIComponent(address);
+  return (
+    <div className="overflow-hidden rounded-xl border border-ink-100 bg-sand-50">
+      <iframe
+        title={`${t.mapTitle}: ${address}`}
+        src={`https://www.google.com/maps?q=${query}&output=embed`}
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+        className="aspect-[4/3] w-full border-0"
+      />
+      <a href={mapUrl || `https://www.google.com/maps/dir/?api=1&destination=${query}`} target="_blank" rel="noopener noreferrer" className="block px-4 py-3 text-sm font-semibold text-brand-700 hover:underline">
+        {t.directions} →
+      </a>
+    </div>
   );
 }

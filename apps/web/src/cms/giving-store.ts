@@ -1,6 +1,6 @@
 import "server-only";
 import { adminApi } from "@/auth/admin-api";
-import type { DonationDetail, DonationRow, GiftDetail, GiftRow, Report } from "@/lib/api-types";
+import type { DonationDetail, DonationRow, GiftDetail, GiftRow, OutstandingRow, Report, SettlementDetail, SettlementRow } from "@/lib/api-types";
 
 /** Keeps only known filter keys, so the query string sent to the API is predictable. */
 export function filterQuery(params: Record<string, string | undefined>, keys: string[]): string {
@@ -17,3 +17,6 @@ export const getDonation = (id: string) => adminApi<DonationDetail>(`/donations/
 export const listGifts = (status?: string) => adminApi<GiftRow[]>(`/gifts${status ? `?status=${status}` : ""}`);
 export const getGift = (id: string) => adminApi<GiftDetail>(`/gifts/${id}`);
 export const getReport = (query: string) => adminApi<Report>(`/reports${query}`);
+export const listSettlements = () => adminApi<SettlementRow[]>("/settlements");
+export const getSettlement = (id: string) => adminApi<SettlementDetail>(`/settlements/${id}`);
+export const listOutstanding = () => adminApi<OutstandingRow[]>("/reconciliation/outstanding");

@@ -1,5 +1,8 @@
+import type { TextOverrides } from "@cmp/shared/texts";
+import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
+import { api, hasApi } from "@/lib/api";
 import { isLocale, type Locale } from "./config";
 import type { Dictionary } from "./dictionaries/en";
 
@@ -10,6 +13,8 @@ const loaders: Record<Locale, () => Promise<Dictionary>> = {
   rw: () => import("./dictionaries/rw").then((m) => m.rw),
 };
 
+export const textsTag = "texts";
+
 /** The current locale, read from the `[lang]` root segment. */
 export async function getLocale(): Promise<Locale> {
   const value = await lang();
@@ -17,9 +22,43 @@ export async function getLocale(): Promise<Locale> {
   return value;
 }
 
-/** UI strings for the current locale. Server Components only. */
+/** Page texts edited in the dashboard (cached until an editor saves). */
+async function getTextOverrides(): Promise<TextOverrides> {
+  "use cache";
+  cacheTag(textsTag);
+  cacheLife("days");
+  if (!hasApi()) return {};
+  return api<TextOverrides>("/texts").catch(() => ({}));
+}
+
+/** Returns a copy of `dictionary` with the edited texts for `locale` applied. */
+export function applyTexts(dictionary: Dictionary, overrides: TextOverrides, locale: Locale): Dictionary {
+  const copy = structuredClone(dictionary) as unknown as Record<string, unknown>;
+  for (const [path, values] of Object.entries(overrides)) {
+    const text = values[locale];
+    if (!text) continue;
+    const parts = path.split(".");
+    const parent = parts.slice(0, -1).reduce<Record<string, unknown> | undefined>((node, part) => node?.[part] as Record<string, unknown> | undefined, copy);
+    if (parent && typeof parent[parts.at(-1)!] === "string") parent[parts.at(-1)!] = text;
+  }
+  return copy as unknown as Dictionary;
+}
+
+/** UI strings for the current locale, including dashboard edits. Server Components only. */
 export async function getDictionary(): Promise<Dictionary> {
-  return loaders[await getLocale()]();
+  const locale = await getLocale();
+  const [base, overrides] = await Promise.all([loaders[locale](), getTextOverrides()]);
+  return applyTexts(base, overrides, locale);
+}
+
+/** Built-in (unedited) strings for every language, for the dashboard's page-texts editor. */
+export async function getBaseDictionaries(): Promise<Record<Locale, Dictionary>> {
+  const [en, fr, sw, rw] = await Promise.all([loaders.en(), loaders.fr(), loaders.sw(), loaders.rw()]);
+  return { en, fr, sw, rw };
+}
+
+export async function getEditedTexts(): Promise<TextOverrides> {
+  return hasApi() ? api<TextOverrides>("/texts") : {};
 }
 
 export type { Dictionary };

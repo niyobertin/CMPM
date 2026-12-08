@@ -96,6 +96,8 @@ export type Report = {
   byCampaign: ReportRow[];
   gifts: { key: string; count: string; estimated: string; received: string }[];
   pendingCount: number;
+  byDonor: ReportRow[];
+  byStudent: { key: string; goal: string; gifts: string; allocated: string }[];
 };
 
 export type StudentRow = {
@@ -133,3 +135,41 @@ export type StudentRecords = {
   documents: { id: string; name: string; kind: string; contentType: string; size: number; createdAt: string }[];
   fundAvailableRwf: number;
 };
+
+export type SettlementRow = {
+  id: string;
+  provider: string;
+  bank_reference: string;
+  settled_on: string;
+  currency: string;
+  gross_minor: number;
+  fees_minor: number;
+  net_minor: number;
+  items: number;
+  linked: number;
+  lines_total: number;
+};
+
+export type SettlementDetail = {
+  id: string;
+  provider: string;
+  bankReference: string;
+  settledOn: string;
+  currency: string;
+  grossMinor: number;
+  feesMinor: number;
+  netMinor: number;
+  note: string;
+  linesTotal: number;
+  difference: number;
+  items: {
+    id: string;
+    externalReference: string;
+    amountMinor: number;
+    feeMinor: number;
+    status: "matched" | "amount_differs" | "no_donation";
+    donation: { id: string; reference: string; amountMinor: number; status: string } | null;
+  }[];
+};
+
+export type OutstandingRow = { id: string; reference: string; provider: string; provider_reference: string | null; amount_minor: number; currency: string; confirmed_at: string };

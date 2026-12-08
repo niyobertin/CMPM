@@ -207,6 +207,8 @@ export const rw: Dictionary = {
       rwandaOfficeTitle: "Ibiro byo mu Rwanda",
       phoneTitle: "Telefoni",
       mapCta: "Fungura kuri Google Maps",
+      directions: "Erekana inzira",
+      mapTitle: "Ikarita",
       formTitle: "Twohereze ubutumwa",
       formIntro: "Ubusanzwe dusubiza mu minsi ibiri y'akazi.",
     },

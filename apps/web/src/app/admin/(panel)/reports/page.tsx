@@ -10,6 +10,7 @@ import { Panel } from "@/components/admin/panel";
 import { PrintButton } from "@/components/donate/print-button";
 import { buttonStyles } from "@/components/ui/button";
 import { methodLabels, purposeLabels } from "../giving-labels";
+import { TrendChart } from "./trend-chart";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -31,6 +32,9 @@ export default async function ReportsPage({ searchParams }: Props) {
             <a href={`/admin/donations/export${filterQuery({ ...params, status: "succeeded" }, ["from", "to", "status"])}`} download className={buttonStyles({ variant: "outline", size: "sm" })}>
               <Download className="size-4" aria-hidden /> Excel (CSV)
             </a>
+            <a href="/admin/gifts/export" download className={buttonStyles({ variant: "outline", size: "sm" })}>
+              <Download className="size-4" aria-hidden /> Gifts (CSV)
+            </a>
             <PrintButton label="Print / PDF" />
           </div>
         }
@@ -45,7 +49,13 @@ export default async function ReportsPage({ searchParams }: Props) {
         {report.totals.length === 0 && <Total label="Total" value="—" sub="No confirmed gifts in this period" />}
         <Total label="Awaiting confirmation" value={String(report.pendingCount)} sub="Pending donations (all dates)" />
       </div>
+      <div className="mb-6 grid gap-6 lg:grid-cols-2">
+        <Panel title="Trend: RWF per month"><TrendChart rows={report.byMonth} currency="RWF" /></Panel>
+        <Panel title="Trend: USD per month"><TrendChart rows={report.byMonth} currency="USD" /></Panel>
+      </div>
       <div className="grid gap-6 lg:grid-cols-2">
+        <Breakdown title="Top donors" rows={report.byDonor} label={(key) => key ?? "—"} />
+        <ChildBreakdown rows={report.byStudent} />
         <Breakdown title="By month" rows={report.byMonth} label={(key) => key ?? "—"} />
         <Breakdown title="By channel" rows={report.byMethod} label={(key) => methodLabels[key ?? ""] ?? key ?? "—"} />
         <Breakdown title="By purpose" rows={report.byPurpose} label={(key) => purposeLabels[key ?? ""] ?? key ?? "—"} />
@@ -89,6 +99,32 @@ function Breakdown({ title, rows, label }: { title: string; rows: ReportRow[]; l
         </tbody>
       </table>
       {rows.length === 0 && <p className="py-4 text-sm text-ink-500">No confirmed gifts.</p>}
+    </Panel>
+  );
+}
+
+function ChildBreakdown({ rows }: { rows: { key: string; goal: string; gifts: string; allocated: string }[] }) {
+  return (
+    <Panel title="Sponsored children (RWF)">
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs text-ink-500 uppercase"><tr><th className="py-2">Child</th><th className="text-right">Gifts</th><th className="text-right">From fund</th><th className="text-right">Goal</th><th className="text-right">%</th></tr></thead>
+        <tbody className="divide-y divide-ink-100">
+          {rows.map((row) => {
+            const received = Number(row.gifts) + Number(row.allocated);
+            const goal = Number(row.goal);
+            return (
+              <tr key={row.key}>
+                <td className="py-2">{row.key}</td>
+                <td className="text-right tabular-nums">{formatMoney(Number(row.gifts), "RWF")}</td>
+                <td className="text-right tabular-nums">{formatMoney(Number(row.allocated), "RWF")}</td>
+                <td className="text-right tabular-nums">{formatMoney(goal, "RWF")}</td>
+                <td className="text-right font-semibold tabular-nums">{goal > 0 ? Math.min(100, Math.round((received / goal) * 100)) : 0}%</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {rows.length === 0 && <p className="py-4 text-sm text-ink-500">No children yet.</p>}
     </Panel>
   );
 }

@@ -207,6 +207,8 @@ export const fr: Dictionary = {
       rwandaOfficeTitle: "Bureau au Rwanda",
       phoneTitle: "Téléphone",
       mapCta: "Ouvrir dans Google Maps",
+      directions: "Itinéraire",
+      mapTitle: "Carte",
       formTitle: "Envoyez-nous un message",
       formIntro: "Nous répondons généralement sous deux jours ouvrables.",
     },

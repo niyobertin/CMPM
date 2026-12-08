@@ -206,6 +206,8 @@ export const en = {
       rwandaOfficeTitle: "Rwanda office",
       phoneTitle: "Phone",
       mapCta: "Open in Google Maps",
+      directions: "Get directions",
+      mapTitle: "Map",
       formTitle: "Send us a message",
       formIntro: "We usually reply within two working days.",
     },

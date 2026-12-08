@@ -3,7 +3,7 @@ import { contentTypes, resources } from "@cmp/shared/resources";
 
 export type NavIcon =
   | "dashboard" | "news" | "events" | "programmes" | "campaigns" | "testimonials" | "team" | "gallery" | "partners"
-  | "media" | "donations" | "students" | "gifts" | "reports" | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
+  | "media" | "texts" | "donations" | "students" | "gifts" | "reports" | "reconciliation" | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
 
 export type NavItem = { href: string; label: string; icon: NavIcon; permission: Permission };
 export type NavGroup = { label: string; items: NavItem[] };
@@ -19,6 +19,7 @@ export const adminNav: NavGroup[] = [
         icon: type,
         permission: "content:read" as const,
       })),
+      { href: "/admin/texts", label: "Page texts", icon: "texts", permission: "content:read" },
       { href: "/admin/media", label: "Media library", icon: "media", permission: "content:read" },
     ],
   },
@@ -32,6 +33,7 @@ export const adminNav: NavGroup[] = [
       { href: "/admin/donations", label: "Donations", icon: "donations", permission: "donations:read" },
       { href: "/admin/gifts", label: "In-kind gifts", icon: "gifts", permission: "donations:read" },
       { href: "/admin/reports", label: "Reports", icon: "reports", permission: "donations:read" },
+      { href: "/admin/settlements", label: "Reconciliation", icon: "reconciliation", permission: "donations:read" },
     ],
   },
   {

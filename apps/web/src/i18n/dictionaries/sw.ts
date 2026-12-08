@@ -207,6 +207,8 @@ export const sw: Dictionary = {
       rwandaOfficeTitle: "Ofisi ya Rwanda",
       phoneTitle: "Simu",
       mapCta: "Fungua kwenye Google Maps",
+      directions: "Pata maelekezo",
+      mapTitle: "Ramani",
       formTitle: "Tutumie ujumbe",
       formIntro: "Kwa kawaida tunajibu ndani ya siku mbili za kazi.",
     },
