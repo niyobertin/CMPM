@@ -5,10 +5,59 @@ import { api, ApiError } from "@/lib/api";
 
 const COOKIE = "cmp_sponsor";
 
+export type MoneyTotal = { currency: string; amountMinor: number };
+export type PaymentStatus = "succeeded" | "pending" | "failed";
+
+export type SponsoredChild = {
+  id: string;
+  code: string | null;
+  fullName: string;
+  photoUrl: string | null;
+  school: string;
+  className: string;
+  goalMinor: number;
+  funding: { received: number; status: FundingStatus };
+  /** What this sponsor has given to the child, per currency. */
+  given: MoneyTotal[];
+  /** Date of this sponsor's first confirmed gift to the child. */
+  since: string | null;
+  updates: { id: string; title: string; body: string; createdAt: string }[];
+  letters: { id: string; subject: string; status: "sent" | "delivered"; createdAt: string; deliveredAt: string | null }[];
+};
+
+export type SponsorGift = {
+  reference: string;
+  amountMinor: number;
+  currency: string;
+  purpose: string;
+  method: string;
+  frequency: "once" | "monthly";
+  status: PaymentStatus;
+  createdAt: string;
+  receiptNumber: number | null;
+  /** Only confirmed gifts have a receipt. */
+  receiptToken: string | null;
+  forChild: string | null;
+};
+
+export type SponsorAccountSummary = {
+  /** Language of emails and receipts. */
+  locale: string;
+  hasPassword: boolean;
+  google: boolean;
+  memberSince: string | null;
+  lastLoginAt: string | null;
+  lettersSent: number;
+};
+
 export type SponsorPortal = {
   name: string;
-  children: { id: string; code: string | null; fullName: string; photoUrl: string | null; school: string; className: string; goalMinor: number; funding: { received: number; status: FundingStatus }; updates: { id: string; title: string; body: string; createdAt: string }[]; letters: { id: string; subject: string; status: "sent" | "delivered"; createdAt: string; deliveredAt: string | null }[] }[];
-  gifts: { reference: string; amountMinor: number; currency: string; purpose: string; method: string; createdAt: string; receiptNumber: number | null; receiptToken: string; forChild: string | null }[];
+  email: string;
+  account: SponsorAccountSummary;
+  /** Confirmed gifts only, per currency. */
+  totals: MoneyTotal[];
+  children: SponsoredChild[];
+  gifts: SponsorGift[];
 };
 
 export async function saveSponsorSession(token: string, expiresAt: string): Promise<void> {

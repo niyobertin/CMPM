@@ -21,9 +21,9 @@ export function FundingProgress({ student, t, intlLocale }: Props) {
       </div>
       <dl className="grid grid-cols-3 gap-2 text-center">
         {[[t.received, funding.received], [t.goal, goal], [t.remaining, Math.max(goal - funding.received, 0)]].map(([label, amount]) => (
-          <div key={label as string} className="rounded-xl bg-sand-50 p-3">
+          <div key={label as string} className="min-w-0 rounded-xl bg-sand-50 px-1 py-3 sm:p-3">
             <dt className="text-xs text-ink-500">{label}</dt>
-            <dd className="font-bold tabular-nums">{money(amount as number)}</dd>
+            <dd className="text-sm font-bold tabular-nums sm:text-base">{money(amount as number)}</dd>
           </div>
         ))}
       </dl>

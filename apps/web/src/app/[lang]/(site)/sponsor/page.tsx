@@ -9,7 +9,7 @@ import { CardGrid } from "@/components/ui/card-grid";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
-import { ChildCard } from "@/components/sponsorship/child-card";
+import { ChildrenBrowser } from "@/components/sponsorship/children-browser";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateMetadata() {
@@ -31,11 +31,7 @@ export default async function SponsorPage() {
       <Section id="children" tone="sand">
         <SectionHeading title={t.child.listTitle} intro={t.child.listIntro} />
         {children.length > 0 ? (
-          <CardGrid>
-            {children.map((child) => (
-              <ChildCard key={child.code} student={child} t={t.child} intlLocale={intlLocales[locale]} />
-            ))}
-          </CardGrid>
+          <ChildrenBrowser students={children} t={t.child} intlLocale={intlLocales[locale]} />
         ) : (
           <p className="rounded-2xl bg-white p-8 text-center text-ink-600">{t.child.empty}</p>
         )}

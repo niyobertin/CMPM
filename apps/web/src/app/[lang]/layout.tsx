@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { intlLocales, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { inter, jakarta } from "../fonts";
 import "../globals.css";
@@ -35,13 +33,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {t.nav.skipToContent}
         </a>
-        <MotionProvider>
-          <SiteHeader />
-          <main id="content" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-        </MotionProvider>
+        {/* Each route group adds its own frame: (site) the public header and footer, (portal) the sponsor app. */}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );

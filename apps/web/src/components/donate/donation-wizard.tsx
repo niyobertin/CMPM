@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, Heart, Loader2 } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { donate } from "@/app/[lang]/donate/actions";
+import { donate } from "@/app/[lang]/(site)/donate/actions";
 import type { DonorType, PaymentMethod } from "@cmp/shared/enums";
 import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/donations/config";
 import { intlLocales, isLocale } from "@/i18n/config";

@@ -11,6 +11,7 @@ import { fill } from "@/lib/fill";
 import { formatDate } from "@/lib/format";
 import { DonationWizard } from "@/components/donate/donation-wizard";
 import { FundingProgress } from "@/components/sponsorship/funding-progress";
+import { ShareChild } from "@/components/sponsorship/share-child";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 
@@ -49,6 +50,7 @@ async function Child({ params }: Props) {
             <h1 className="text-3xl font-extrabold">{fill(t.child.title, { name: student.firstName })}</h1>
             <FundingProgress student={student} t={t.child} intlLocale={intlLocales[locale]} />
             <Needs student={student} t={t.child} intlLocale={intlLocales[locale]} />
+            <ShareChild message={fill(t.child.shareText, { name: student.firstName })} t={t.child} />
           </div>
         </div>
       </Section>
@@ -70,7 +72,12 @@ async function Child({ params }: Props) {
 }
 
 function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"] }) {
-  const facts = [[t.class, student.className], [t.location, student.location]].filter(([, value]) => value);
+  const facts = [
+    [t.ageLabel, student.age ? String(student.age) : ""],
+    [t.class, student.className],
+    [t.location, student.location],
+    [t.giftsReceived, student.funding.donations > 0 ? String(student.funding.donations) : ""],
+  ].filter(([, value]) => value);
   return (
     <div className="space-y-5">
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-brand-50 shadow-card">

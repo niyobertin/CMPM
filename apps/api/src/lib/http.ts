@@ -35,9 +35,23 @@ export function param(request: Request, name: string): string {
   return Array.isArray(value) ? value[0] : String(value ?? "");
 }
 
+/** Errors from Express's body parsers (bad JSON, body too large) carry a safe 4xx status. */
+function clientBodyError(error: unknown): number | null {
+  const status = (error as { status?: unknown; expose?: unknown } | null)?.status;
+  const exposed = (error as { expose?: unknown } | null)?.expose === true;
+  return exposed && typeof status === "number" && status >= 400 && status < 500 ? status : null;
+}
+
+const bodyErrorMessages: Record<number, string> = { 413: "The request is too large." };
+
 export function errorHandler(error: unknown, _request: Request, response: Response, _next: NextFunction) {
   if (error instanceof HttpError) {
     response.status(error.status).json({ error: error.message, fields: error.fields });
+    return;
+  }
+  const clientStatus = clientBodyError(error);
+  if (clientStatus) {
+    response.status(clientStatus).json({ error: bodyErrorMessages[clientStatus] ?? "The request could not be read. Please send valid JSON." });
     return;
   }
   console.error(error);

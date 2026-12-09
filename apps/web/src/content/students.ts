@@ -7,6 +7,8 @@ export type PublicStudent = {
   code: string;
   /** First name only: the API never sends a child's surname or school to the public. */
   firstName: string;
+  /** Age this year, from the birth year staff entered; null when unknown. */
+  age: number | null;
   className: string;
   location: string;
   background: string;
@@ -33,7 +35,7 @@ export async function getPublicStudent(code: string): Promise<PublicStudent | nu
   }
 }
 
-export type StudentCard = Pick<PublicStudent, "code" | "firstName" | "className" | "location" | "goalMinor" | "photoUrl" | "funding">;
+export type StudentCard = Pick<PublicStudent, "code" | "firstName" | "age" | "className" | "location" | "goalMinor" | "photoUrl" | "funding">;
 
 export const studentsTag = "students";
 

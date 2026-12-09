@@ -43,7 +43,8 @@ minute. Prefer boring, obvious code.
 ## Folder layout (`apps/web/src`)
 
 ```
-app/[lang]/        routes only — thin, compose sections
+app/[lang]/(site)  public routes only — thin, compose sections
+app/[lang]/(portal) sponsor portal (own sidebar app frame)
 components/ui      primitives (Button, Section…)
 components/layout  header, footer, nav
 components/sections page sections

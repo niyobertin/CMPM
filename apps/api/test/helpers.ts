@@ -40,6 +40,13 @@ export async function call(path: string, { method = "GET", body, token, headers 
   return { status: response.status, body: text ? JSON.parse(text) : undefined };
 }
 
+/** POSTs a raw (possibly broken) JSON body, to test how the API handles bad input. */
+export async function rawPost(path: string, body: string): Promise<{ status: number }> {
+  const response = await fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json", ...INTERNAL }, body });
+  await response.text();
+  return { status: response.status };
+}
+
 /** Creates a staff account directly in the database and signs it in. */
 export async function staff(role: User["role"], email = `${role}@test.local`): Promise<string> {
   await dataSource.getRepository(User).insert({ email, name: `${role} user`, role, passwordHash: await hashPassword(PASSWORD) });

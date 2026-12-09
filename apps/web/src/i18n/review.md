@@ -14,3 +14,8 @@ the developer and **all need review** before launch.
 ## Approved
 
 _(move items here with reviewer name and date)_
+
+## Sponsor portal additions (Dec 2026)
+
+- [ ] `child.age … child.shareText` (filters, sharing, card amounts) in `fr`, `sw`, `rw`
+- [ ] `portal.statChildren … portal.statement` (incl. monthly, data request, yearly statement) (dashboard, sidebar groups, descriptions, sign-out dialog, payments, receipts, notifications, profile and security) in `fr`, `sw`, `rw`

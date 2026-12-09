@@ -5,13 +5,13 @@ description: Step-by-step recipe for adding or changing a public page in apps/we
 
 # Adding a public page
 
-Routes live under `apps/web/src/app/[lang]/`. `lang` is a **root param**
+Public routes live under `apps/web/src/app/[lang]/(site)/` (the `(site)` group adds the header and footer; the sponsor portal sits in `(portal)` with its own app frame). `lang` is a **root param**
 (`en | fr | sw | rw`); `src/proxy.ts` redirects bare paths like `/about` to the
 visitor's language.
 
 ## Steps
 
-1. **Route file** — `src/app/[lang]/<route>/page.tsx`, a Server Component:
+1. **Route file** — `src/app/[lang]/(site)/<route>/page.tsx`, a Server Component:
 
    ```tsx
    import { getDictionary } from "@/i18n/dictionaries";

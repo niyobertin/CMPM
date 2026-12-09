@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { checkDonation } from "@/app/[lang]/donate/actions";
+import { checkDonation } from "@/app/[lang]/(site)/donate/actions";
 
 /** Re-checks a pending mobile money payment every few seconds and refreshes the page when it settles. */
 export function StatusPoller({ reference, token, label }: { reference: string; token: string; label: string }) {
