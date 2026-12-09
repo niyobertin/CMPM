@@ -22,6 +22,8 @@ type SelectProps = {
   className?: string;
   /** Extra classes for the button (e.g. room for an icon). */
   triggerClassName?: string;
+  /** Extra classes for the open list (e.g. wider than a compact trigger). */
+  listClassName?: string;
   /** Visual style: "admin" (dashboard inputs) or "site" (public forms). */
   tone?: "admin" | "site";
 };
@@ -36,7 +38,7 @@ const triggerTones = {
  * Keyboard: Enter/Space/↓ opens, ↑/↓ move, Home/End, typing jumps to a matching option, Esc closes.
  * The value is submitted through a hidden input, which also fires an "input" event for inline validation.
  */
-export function Select({ name, options, value, defaultValue, onChange, placeholder = "Select…", id, invalid, disabled, className, triggerClassName, tone = "admin", ...aria }: SelectProps) {
+export function Select({ name, options, value, defaultValue, onChange, placeholder = "Select…", id, invalid, disabled, className, triggerClassName, listClassName, tone = "admin", ...aria }: SelectProps) {
   const [internal, setInternal] = useState(defaultValue ?? "");
   const current = value ?? internal;
   const [open, setOpen] = useState(false);
@@ -112,7 +114,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
         <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-card-hover">
+        <ul id={listId} role="listbox" className={cn("absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-card-hover", listClassName)}>
           {options.map((option, index) => (
             <li
               key={option.value}
