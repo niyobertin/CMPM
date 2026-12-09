@@ -4,6 +4,7 @@ import { Check, Link2, MessageCircle, Share2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
+import { FacebookMark } from "./brand-icons";
 import { toast } from "./toast-store";
 
 export type ShareLabels = { share: string; copyLink: string; copied: string };
@@ -68,11 +69,3 @@ export function ShareLinks({ message, labels, path, title, look = "full", classN
   );
 }
 
-/** Facebook's "f" (lucide no longer ships brand icons). */
-function FacebookMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>
-      <path d="M14 8.5V6.8c0-.8.5-1.3 1.4-1.3H17V2.2C16.4 2.1 15.3 2 14.3 2 11.8 2 10 3.6 10 6.4v2.1H7.3v3.7H10V22h4v-9.8h2.8l.5-3.7H14Z" />
-    </svg>
-  );
-}
