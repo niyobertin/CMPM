@@ -24,6 +24,21 @@ export const rw: Dictionary = {
     closeMenu: "Funga urutonde",
     language: "Ururimi",
     skipToContent: "Jya ku bikubiyemo",
+    mainMenu: "Urutonde nyamukuru",
+    programmes: "Gahunda zacu",
+  },
+  /** Header dropdown groups and the one-line description under each link. */
+  navMenu: {
+    groups: { about: "Ibyerekeye", work: "Ibikorwa byacu", updates: "Amakuru mashya" },
+    descriptions: {
+      about: "Abo turi bo n'ibyo twemera",
+      contact: "Vugana n'itsinda ryacu",
+      programmes: "Icumbi, amazi, urumuri n'uburezi",
+      impact: "Reba ibyo inkunga yawe ishoboza",
+      news: "Inkuru n'amakuru avuye mu baturage",
+      events: "Ibikorwa n'amatariki yo kwifatanya natwe",
+      gallery: "Amafoto y'abaturage bacu",
+    },
   },
   common: {
     dismiss: "Funga",

@@ -24,6 +24,21 @@ export const fr: Dictionary = {
     closeMenu: "Fermer le menu",
     language: "Langue",
     skipToContent: "Aller au contenu",
+    mainMenu: "Menu principal",
+    programmes: "Nos programmes",
+  },
+  /** Header dropdown groups and the one-line description under each link. */
+  navMenu: {
+    groups: { about: "Notre ministère", work: "Nos actions", updates: "Nouvelles" },
+    descriptions: {
+      about: "Qui nous sommes et ce qui nous anime",
+      contact: "Contactez notre équipe",
+      programmes: "Abri, eau, lumière et éducation",
+      impact: "Ce que votre soutien rend possible",
+      news: "Histoires et nouvelles du terrain",
+      events: "Rencontres et dates pour nous rejoindre",
+      gallery: "Photos de nos communautés",
+    },
   },
   common: {
     dismiss: "Fermer",

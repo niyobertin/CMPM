@@ -24,6 +24,21 @@ export const sw: Dictionary = {
     closeMenu: "Funga menyu",
     language: "Lugha",
     skipToContent: "Ruka hadi maudhui",
+    mainMenu: "Menyu kuu",
+    programmes: "Programu Zetu",
+  },
+  /** Header dropdown groups and the one-line description under each link. */
+  navMenu: {
+    groups: { about: "Kuhusu", work: "Kazi Yetu", updates: "Taarifa" },
+    descriptions: {
+      about: "Sisi ni nani na tunachoamini",
+      contact: "Wasiliana na timu yetu",
+      programmes: "Makazi, maji, mwanga na elimu",
+      impact: "Ona kile msaada wako unachowezesha",
+      news: "Hadithi na taarifa kutoka nyanjani",
+      events: "Mikusanyiko na tarehe za kujiunga nasi",
+      gallery: "Picha kutoka jamii zetu",
+    },
   },
   common: {
     dismiss: "Funga",

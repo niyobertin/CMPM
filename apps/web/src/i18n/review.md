@@ -27,3 +27,7 @@ _(move items here with reviewer name and date)_
 ## Campaigns page and sharing (Dec 2026)
 
 - [ ] `nav.campaigns`, `pages.campaigns.*` (page, home section, give button, share/copy link and share message) and `empty.campaigns` in `fr`, `sw`, `rw` — check that "Ubukangurambaga" is the word staff want for a fundraising campaign in Kinyarwanda
+
+## Header dropdown menu (Dec 2026)
+
+- [ ] `nav.programmes`, `nav.mainMenu`, `navMenu.groups.*` (About / Our Work / Updates) and `navMenu.descriptions.*` (one line under each menu link) in `fr`, `sw`, `rw` — in `sw` and `rw` especially; check the group names are not confused with the item names under them (e.g. rw "Ibyerekeye" vs "Abo turi bo")

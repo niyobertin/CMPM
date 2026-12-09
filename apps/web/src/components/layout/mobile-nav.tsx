@@ -6,20 +6,19 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { Locale } from "@/i18n/config";
-import { cn } from "@/lib/cn";
-import { LocalizedLink } from "@/components/ui/localized-link";
+import type { HeaderNavEntry } from "@/config/navigation";
 import { duration, ease } from "@/components/motion/tokens";
 import { LanguageSwitcher } from "./language-switcher";
-import { isActivePath, type NavLink } from "./nav-links";
+import { DrawerSections } from "./drawer-sections";
 
 type MobileNavProps = {
-  links: NavLink[];
+  entries: HeaderNavEntry[];
   locale: Locale;
-  labels: { open: string; close: string; language: string };
+  labels: { open: string; close: string; language: string; nav: string };
   className?: string;
 };
 
-export function MobileNav({ links, locale, labels, className }: MobileNavProps) {
+export function MobileNav({ entries, locale, labels, className }: MobileNavProps) {
   const pathname = usePathname();
   // Remember the path the drawer was opened on; navigating anywhere closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -49,7 +48,7 @@ export function MobileNav({ links, locale, labels, className }: MobileNavProps) 
           <AnimatePresence>
             {isOpen && (
               <Drawer onClose={() => setIsOpen(false)} closeLabel={labels.close}>
-                <DrawerLinks links={links} pathname={pathname} />
+                <DrawerSections entries={entries} pathname={pathname} label={labels.nav} />
                 <LanguageSwitcher current={locale} label={labels.language} className="mt-8" />
               </Drawer>
             )}
@@ -83,7 +82,7 @@ function Drawer({ children, onClose, closeLabel }: DrawerProps) {
       <motion.div
         role="dialog"
         aria-modal="true"
-        className="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col bg-white p-6 shadow-card-hover"
+        className="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto bg-white p-6 shadow-card-hover"
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
@@ -100,30 +99,5 @@ function Drawer({ children, onClose, closeLabel }: DrawerProps) {
         {children}
       </motion.div>
     </>
-  );
-}
-
-function DrawerLinks({ links, pathname }: { links: NavLink[]; pathname: string }) {
-  return (
-    <nav aria-label="Mobile" className="flex flex-col gap-1">
-      {links.map((link, index) => (
-        <motion.div
-          key={link.href}
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 + index * 0.04, duration: duration.base, ease: ease.out }}
-        >
-          <LocalizedLink
-            href={link.href}
-            className={cn(
-              "block rounded-lg px-3 py-3 text-lg font-semibold",
-              isActivePath(pathname, link.href) ? "bg-brand-50 text-brand-700" : "text-ink-900 hover:bg-ink-50",
-            )}
-          >
-            {link.label}
-          </LocalizedLink>
-        </motion.div>
-      ))}
-    </nav>
   );
 }

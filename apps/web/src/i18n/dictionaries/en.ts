@@ -23,6 +23,21 @@ export const en = {
     closeMenu: "Close menu",
     language: "Language",
     skipToContent: "Skip to content",
+    mainMenu: "Main menu",
+    programmes: "Our Programmes",
+  },
+  /** Header dropdown groups and the one-line description under each link. */
+  navMenu: {
+    groups: { about: "About", work: "Our Work", updates: "Updates" },
+    descriptions: {
+      about: "Who we are and what we believe",
+      contact: "Get in touch with our team",
+      programmes: "Shelter, water, light and learning",
+      impact: "See what your support makes possible",
+      news: "Stories and updates from the field",
+      events: "Gatherings and dates to join us",
+      gallery: "Photos from our communities",
+    },
   },
   common: {
     dismiss: "Dismiss",
