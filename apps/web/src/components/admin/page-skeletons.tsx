@@ -29,6 +29,24 @@ export function DashboardSkeleton() {
   );
 }
 
+/** A campaign's status: progress bar, four stats, then latest gifts beside the share link. */
+export function CampaignStatusSkeleton() {
+  return (
+    <SkeletonScreen>
+      <HeaderSkeleton />
+      <PanelSkeleton className="mb-6">
+        <Bone className="h-8 w-56" />
+        <Bone className="mt-4 h-3 w-full rounded-full" />
+      </PanelSkeleton>
+      <StatsSkeleton />
+      <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
+        <PanelSkeleton><TableSkeleton columns={6} rows={5} /></PanelSkeleton>
+        <PanelSkeleton><FieldsSkeleton fields={2} /></PanelSkeleton>
+      </div>
+    </SkeletonScreen>
+  );
+}
+
 /** Lists shown as a table (donations, gifts, sponsors, audit log, subscribers). */
 export function TableScreen({ columns = 7, filters = false, tabs = false }: { columns?: number; filters?: boolean; tabs?: boolean }) {
   return (

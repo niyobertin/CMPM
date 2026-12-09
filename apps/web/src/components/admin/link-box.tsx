@@ -4,10 +4,12 @@ import { Check, Copy, ExternalLink, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 
-/** The child's public sponsorship link, ready to share on WhatsApp, Facebook or by email. */
-export function LinkBox({ url, name }: { url: string; name: string }) {
+type LinkBoxProps = { url: string; /** Words before the link in shared messages. */ message: string; /** Email subject. */ subject: string };
+
+/** A public link, ready to copy or share on WhatsApp, Facebook or by email. */
+export function LinkBox({ url, message, subject }: LinkBoxProps) {
   const [copied, setCopied] = useState(false);
-  const text = encodeURIComponent(`Help sponsor ${name}: ${url}`);
+  const text = encodeURIComponent(`${message} ${url}`);
   return (
     <div className="space-y-3">
       <div className="flex gap-2">
@@ -19,7 +21,7 @@ export function LinkBox({ url, name }: { url: string; name: string }) {
       <div className="flex flex-wrap gap-2">
         <a href={`https://wa.me/?text=${text}`} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: "outline", size: "sm" })}><MessageCircle className="size-4" aria-hidden /> WhatsApp</a>
         <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer" className={buttonStyles({ variant: "outline", size: "sm" })}>Facebook</a>
-        <a href={`mailto:?subject=${encodeURIComponent(`Sponsor ${name}`)}&body=${text}`} className={buttonStyles({ variant: "outline", size: "sm" })}>Email</a>
+        <a href={`mailto:?subject=${encodeURIComponent(subject)}&body=${text}`} className={buttonStyles({ variant: "outline", size: "sm" })}>Email</a>
         <a href={url} target="_blank" className={buttonStyles({ variant: "ghost", size: "sm" })}><ExternalLink className="size-4" aria-hidden /> Open</a>
       </div>
     </div>

@@ -14,7 +14,7 @@ import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { longDate, methodLabels, shortDate } from "../../giving-labels";
 import { addProgressAction, addUpdateAction, allocateAction, deleteRecordAction, deleteStudentAction, saveStudentAction, uploadDocumentAction } from "../actions";
-import { LinkBox } from "./link-box";
+import { LinkBox } from "@/components/admin/link-box";
 import { PhotoUpload } from "./photo-upload";
 import { AllocateButton, DocumentButton, EditStudentButton, ProgressButton, UpdateButton } from "./record-modals";
 
@@ -61,7 +61,7 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
         <aside className="space-y-6">
           <Panel title="Photo">{canWrite ? <PhotoUpload id={s.id} code={s.code} photoUrl={s.photoUrl} name={s.fullName} /> : null}</Panel>
           <Panel title="Public link">
-            {s.published && s.consent ? <LinkBox url={`${siteBase}/en/sponsor/child/${s.code}`} name={s.fullName} /> : <p className="text-body text-ink-500">Record guardian consent and publish the profile (Edit profile) to get a shareable link.</p>}
+            {s.published && s.consent ? <LinkBox url={`${siteBase}/en/sponsor/child/${s.code}`} message={`Help sponsor ${s.fullName}:`} subject={`Sponsor ${s.fullName}`} /> : <p className="text-body text-ink-500">Record guardian consent and publish the profile (Edit profile) to get a shareable link.</p>}
           </Panel>
           <Panel title="Updates for sponsors">
             {s.updates.length === 0 && <p className="text-body text-ink-500">No updates yet.</p>}

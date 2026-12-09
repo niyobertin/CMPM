@@ -26,6 +26,7 @@ export const footerExplore: NavItem[] = [
 
 export const footerInvolved: NavItem[] = [
   { href: "/donate", key: "donate" },
+  { href: "/campaigns", key: "campaigns" },
   { href: "/sponsor", key: "sponsor" },
   { href: "/events", key: "events" },
   { href: "/testimonials", key: "testimonials" },

@@ -1,4 +1,6 @@
-import { Trash2 } from "lucide-react";
+import { ChartNoAxesColumn, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/auth/guard";
 import { can } from "@cmp/shared/permissions";
@@ -32,13 +34,20 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
         title={title}
         description={created ? `The ${resource.singular} was created. Add translations or publish it when it's ready.` : `Last saved ${new Date(entry.updatedAt).toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} (Kigali time)`}
         actions={
-          canWrite && (
+          <div className="flex flex-wrap gap-2">
+            {resource.type === "campaigns" && can(user.role, "donations:read") && (
+              <Link href={`/admin/content/campaigns/${entry.id}/status`} className={buttonStyles({ variant: "outline", size: "sm" })}>
+                <ChartNoAxesColumn className="size-4" aria-hidden /> Status
+              </Link>
+            )}
+            {canWrite && (
             <form>
               <ConfirmButton message={`Delete this ${resource.singular}? This cannot be undone.`} formAction={deleteEntryAction.bind(null, resource.type, entry.id)} className="text-danger">
                 <Trash2 className="size-4" aria-hidden /> Delete
               </ConfirmButton>
             </form>
-          )
+            )}
+          </div>
         }
       />
       <EntryForm

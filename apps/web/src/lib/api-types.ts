@@ -37,6 +37,8 @@ export type DonationSummary = {
   received: { currency: string; totalMinor: number; count: number }[];
   pending: number;
   failed: number;
+  /** Different donors behind the confirmed gifts. */
+  donors: number;
 };
 
 export type DonationRow = {

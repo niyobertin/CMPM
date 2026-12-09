@@ -10,7 +10,7 @@ export function filterQuery(params: Record<string, string | undefined>, keys: st
   return text ? `?${text}` : "";
 }
 
-export const donationFilterKeys = ["status", "method", "from", "to", "q", "tests"];
+export const donationFilterKeys = ["status", "method", "campaign", "from", "to", "q", "tests"];
 
 export const listDonations = (query: string) => adminApi<DonationRow[]>(`/donations${query}`);
 export const getDonationSummary = (query: string) => adminApi<DonationSummary>(`/donations/summary${query}`);

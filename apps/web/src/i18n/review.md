@@ -23,3 +23,7 @@ _(move items here with reviewer name and date)_
 ## Empty states and pagination (Dec 2026)
 
 - [ ] `nav.breadcrumb`, `common.dismiss` (toast close button), `empty.*` (titles and texts for empty lists) and `pagination.*` in `fr`, `sw`, `rw`
+
+## Campaigns page and sharing (Dec 2026)
+
+- [ ] `nav.campaigns`, `pages.campaigns.*` (page, home section, give button, share/copy link and share message) and `empty.campaigns` in `fr`, `sw`, `rw` — check that "Ubukangurambaga" is the word staff want for a fundraising campaign in Kinyarwanda

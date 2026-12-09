@@ -3,7 +3,7 @@ import type { SelectQueryBuilder } from "typeorm";
 import { dataSource } from "../../data-source";
 import { Donation } from "../../entities";
 
-export type DonationFilters = { status?: DonationStatus; method?: PaymentMethod; from?: string; to?: string; q?: string; includeTests: boolean };
+export type DonationFilters = { status?: DonationStatus; method?: PaymentMethod; campaign?: string; from?: string; to?: string; q?: string; includeTests: boolean };
 export type DonationPage = { page: number; pageSize: number; oldestFirst: boolean };
 export type DonationSummary = {
   /** Every donation matching the filters (not only the page shown). */
@@ -11,9 +11,12 @@ export type DonationSummary = {
   received: { currency: string; totalMinor: number; count: number }[];
   pending: number;
   failed: number;
+  /** Different donors behind the confirmed gifts. */
+  donors: number;
 };
 
 export const MAX_PAGE_SIZE = 200;
+const isSlug = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9-]{1,120}$/.test(value);
 const isDate = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const positiveInt = (value: unknown, fallback: number) => (/^\d+$/.test(String(value)) && Number(value) > 0 ? Number(value) : fallback);
 
@@ -22,6 +25,7 @@ export function donationFilters(query: Record<string, unknown>): DonationFilters
   return {
     status: donationStatuses.find((s) => s === query.status),
     method: paymentMethods.find((m) => m === query.method),
+    campaign: isSlug(query.campaign) ? query.campaign : undefined,
     from: isDate(query.from) ? query.from : undefined,
     to: isDate(query.to) ? query.to : undefined,
     q: typeof query.q === "string" && query.q.trim() ? query.q.trim().slice(0, 80) : undefined,
@@ -39,6 +43,7 @@ function filtered(filters: DonationFilters): SelectQueryBuilder<Donation> {
   const query = dataSource.getRepository(Donation).createQueryBuilder("d").leftJoin("d.donor", "donor");
   if (filters.status) query.andWhere("d.status = :status", { status: filters.status });
   if (filters.method) query.andWhere("d.method = :method", { method: filters.method });
+  if (filters.campaign) query.andWhere("d.campaign_slug = :campaign", { campaign: filters.campaign });
   if (filters.from) query.andWhere("d.created_at >= (:from::date AT TIME ZONE 'Africa/Kigali')", { from: filters.from });
   if (filters.to) query.andWhere("d.created_at < ((:to::date + 1) AT TIME ZONE 'Africa/Kigali')", { to: filters.to });
   if (filters.q) query.andWhere("(d.reference ILIKE :q OR donor.name ILIKE :q OR donor.email ILIKE :q OR donor.organization ILIKE :q)", { q: `%${filters.q}%` });
@@ -65,7 +70,8 @@ export async function summarizeDonations(filters: DonationFilters): Promise<Dona
       .select("count(*)::int", "count")
       .addSelect("count(*) FILTER (WHERE d.status = 'pending')::int", "pending")
       .addSelect("count(*) FILTER (WHERE d.status IN ('failed', 'cancelled'))::int", "failed")
-      .getRawOne<{ count: number; pending: number; failed: number }>(),
+      .addSelect("count(DISTINCT d.donor_id) FILTER (WHERE d.status = 'succeeded')::int", "donors")
+      .getRawOne<{ count: number; pending: number; failed: number; donors: number }>(),
     filtered(filters)
       .andWhere("d.status = 'succeeded'")
       .select("d.currency", "currency")
@@ -78,6 +84,7 @@ export async function summarizeDonations(filters: DonationFilters): Promise<Dona
     count: counts?.count ?? 0,
     pending: counts?.pending ?? 0,
     failed: counts?.failed ?? 0,
+    donors: counts?.donors ?? 0,
     received: received.map((row) => ({ currency: row.currency, totalMinor: Number(row.totalMinor), count: row.count })),
   };
 }

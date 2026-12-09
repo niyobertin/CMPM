@@ -17,7 +17,7 @@ export function CampaignCard({ campaign, t }: CampaignCardProps) {
       )}
       <div className="space-y-3 p-4">
         {campaign.summary && <p className="text-sm text-ink-700">{campaign.summary}</p>}
-        <Progress campaign={campaign} t={t} />
+        <CampaignProgress campaign={campaign} t={t} />
         {campaign.endsOn && (
           <p className="flex items-center gap-1.5 text-sm text-ink-500">
             <CalendarDays className="size-4" aria-hidden /> {fill(t.campaignEnds, { date: campaign.endsOn })}
@@ -28,7 +28,8 @@ export function CampaignCard({ campaign, t }: CampaignCardProps) {
   );
 }
 
-function Progress({ campaign, t }: CampaignCardProps) {
+/** Money raised, with a bar and percentage when the campaign has a goal. */
+export function CampaignProgress({ campaign, t }: CampaignCardProps) {
   if (campaign.percent === null) return <p className="text-sm font-semibold text-ink-900">{fill(t.campaignRaisedSoFar, { raised: campaign.raised })}</p>;
   return (
     <div>

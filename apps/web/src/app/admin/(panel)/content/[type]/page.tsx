@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Eye, EyeOff, FilePen, Files, Globe, Languages, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ChartNoAxesColumn, Eye, EyeOff, FilePen, Files, Globe, Languages, Pencil, Plus, Trash2 } from "lucide-react";
 import { ListControls } from "@/components/admin/list-controls";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { applyListView, readListView } from "@/lib/list-view";
@@ -8,6 +8,7 @@ import { EmptyList } from "@/components/admin/empty-list";
 import { navIcons } from "@/components/admin/nav-icons";
 import Image from "next/image";
 import Link from "next/link";
+import { buttonStyles } from "@/components/ui/button";
 import { requirePermission } from "@/auth/guard";
 import { can } from "@cmp/shared/permissions";
 import { listEntries, type AdminEntry } from "@/cms/admin-store";
@@ -46,6 +47,7 @@ export default async function ContentListPage({ params, searchParams }: PageProp
   const resource = resourceFor((await params).type);
   const user = await requirePermission("content:read");
   const canWrite = can(user.role, "content:write");
+  const statusLink = resource.type === "campaigns" && can(user.role, "donations:read");
   const [all, media, locale, query] = await Promise.all([listEntries(resource.type), canWrite ? pickerItems() : Promise.resolve([] as PickerItem[]), writingLocale(), searchParams]);
   const view = await readListView(query, "manual");
   const entries = applyListView(all, view, entryDate(resource));
@@ -80,7 +82,7 @@ export default async function ContentListPage({ params, searchParams }: PageProp
         <>
           <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
             {shown.map((entry, index) => (
-              <EntryRow key={entry.id} n={offset + index + 1} entry={entry} resource={resource} canWrite={canWrite} canMove={canMove} media={media} locale={locale} isFirst={offset + index === 0} isLast={offset + index === entries.length - 1} />
+              <EntryRow key={entry.id} n={offset + index + 1} entry={entry} resource={resource} canWrite={canWrite} canMove={canMove} statusLink={statusLink} media={media} locale={locale} isFirst={offset + index === 0} isLast={offset + index === entries.length - 1} />
             ))}
           </ul>
           <UrlPagination params={query} page={page} pageSize={pageSize} total={entries.length} />
@@ -103,12 +105,13 @@ function ContentStats({ entries, resource }: { entries: AdminEntry[]; resource: 
   );
 }
 
-type EntryRowProps = { n: number; entry: AdminEntry; resource: ResourceDef; canWrite: boolean; canMove: boolean; media: PickerItem[]; locale: Locale; isFirst: boolean; isLast: boolean };
+type EntryRowProps = { n: number; entry: AdminEntry; resource: ResourceDef; canWrite: boolean; canMove: boolean; statusLink: boolean; media: PickerItem[]; locale: Locale; isFirst: boolean; isLast: boolean };
 
-function EntryRow({ n, entry, resource, canWrite, canMove, media, locale, isFirst, isLast }: EntryRowProps) {
+function EntryRow({ n, entry, resource, canWrite, canMove, statusLink, media, locale, isFirst, isLast }: EntryRowProps) {
   const title = primaryText(entry.data[resource.titleField] as LocalizedText | undefined) || "Untitled";
   const date = resource.dateField ? String(entry.data[resource.dateField] ?? "") : entry.createdAt;
   const editHref = `/admin/content/${resource.type}/${entry.id}`;
+  const statusHref = `${editHref}/status`;
   const published = entry.status === "published";
 
   return (
@@ -116,13 +119,14 @@ function EntryRow({ n, entry, resource, canWrite, canMove, media, locale, isFirs
       <span className="w-6 text-center text-caption font-semibold text-ink-400 tabular-nums">{n}</span>
       <Thumbnail entry={entry} resource={resource} />
       <div className="min-w-0 flex-1">
-        <Link href={editHref} className="block truncate font-semibold text-ink-900 hover:text-brand-700">{title}</Link>
+        <Link href={statusLink ? statusHref : editHref} className="block truncate font-semibold text-ink-900 hover:text-brand-700">{title}</Link>
         <div className="mt-1 flex items-center gap-2 overflow-hidden text-caption whitespace-nowrap text-ink-500">
           <StatusBadge tone={entry.status}>{published ? "Published" : "Draft"}</StatusBadge>
           {date && <span>{formatDate(date, "en")}</span>}
           <TranslationChips entry={entry} resource={resource} />
         </div>
       </div>
+      {statusLink && <StatusLink href={statusHref} title={title} />}
       {canWrite && (
         <div className="flex items-center gap-1">
           {canMove && (
@@ -163,6 +167,15 @@ function EntryRow({ n, entry, resource, canWrite, canMove, media, locale, isFirs
         </div>
       )}
     </li>
+  );
+}
+
+/** Opens the campaign's status page: money raised, donors and latest gifts. */
+function StatusLink({ href, title }: { href: string; title: string }) {
+  return (
+    <Link href={href} className={buttonStyles({ variant: "ghost", size: "sm" })} aria-label={`Status of ${title}`}>
+      <ChartNoAxesColumn className="size-4" aria-hidden /> Status
+    </Link>
   );
 }
 
