@@ -266,6 +266,7 @@ export const rw: Dictionary = {
       title: "Iyi paji ntibonetse",
       text: "Paji ushaka yimuwe cyangwa ntikibaho.",
       cta: "Subira ahabanza",
+      suggestions: "Paji zisurwa cyane",
     },
   },
   forms: {

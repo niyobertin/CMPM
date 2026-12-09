@@ -32,6 +32,15 @@ export const footerInvolved: NavItem[] = [
   { href: "/testimonials", key: "testimonials" },
 ];
 
+/** Suggested next stops on the 404 page. */
+export const notFoundLinks: NavItem[] = [
+  { href: "/programmes", key: "work" },
+  { href: "/sponsor", key: "sponsor" },
+  { href: "/campaigns", key: "campaigns" },
+  { href: "/news", key: "news" },
+  { href: "/contact", key: "contact" },
+];
+
 /** Resolves nav items to `{ href, label }` for the current dictionary. */
 export function withLabels(items: NavItem[], nav: Dictionary["nav"]) {
   return items.map((item) => ({ href: item.href, label: nav[item.key] }));

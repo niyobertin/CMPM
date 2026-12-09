@@ -266,6 +266,7 @@ export const fr: Dictionary = {
       title: "Page introuvable",
       text: "La page que vous cherchez a été déplacée ou n'existe plus.",
       cta: "Retour à l'accueil",
+      suggestions: "Pages populaires",
     },
   },
   forms: {

@@ -265,6 +265,7 @@ export const en = {
       title: "Page not found",
       text: "The page you are looking for has moved or no longer exists.",
       cta: "Back to home",
+      suggestions: "Popular pages",
     },
   },
   forms: {

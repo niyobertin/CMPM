@@ -266,6 +266,7 @@ export const sw: Dictionary = {
       title: "Ukurasa haupatikani",
       text: "Ukurasa unaoutafuta umehamishwa au haupo tena.",
       cta: "Rudi nyumbani",
+      suggestions: "Kurasa maarufu",
     },
   },
   forms: {
