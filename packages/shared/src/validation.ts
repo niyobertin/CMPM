@@ -2,6 +2,7 @@ import { z } from "zod";
 import { locales } from "./locales";
 import type { FieldDef } from "./fields";
 import type { LocalizedPhoto, LocalizedText } from "./localized";
+import { imageUpload } from "./uploads";
 
 // ---------- Reading FormData ----------
 // Inputs are named `field`, `field.<locale>`, `field.src`, `field.alt.<locale>`.
@@ -104,7 +105,7 @@ function fieldSchema(field: FieldDef): z.ZodType {
     case "image":
       return field.required ? photoSchema.nullable().refine(Boolean, "Choose an image.") : photoSchema.nullable();
     case "images":
-      return z.array(photoSchema).max(40);
+      return z.array(photoSchema).max(imageUpload.maxGalleryPhotos);
     case "boolean":
       return z.boolean();
     case "number":

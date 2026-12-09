@@ -7,10 +7,12 @@ import { requirePermission } from "@/auth/guard";
 import { donationFilterKeys, filterQuery, getDonationSummary, listDonations } from "@/cms/giving-store";
 import { inputClass } from "@/components/admin/controls";
 import { ListControls } from "@/components/admin/list-controls";
-import { Pagination } from "@/components/admin/pagination";
+import { EmptyRow } from "@/components/admin/empty-list";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { dateRange, readListView } from "@/lib/list-view";
+import { readPage } from "@/lib/pagination";
+import { UrlPagination } from "@/components/ui/url-pagination";
 import type { DonationSummary } from "@/lib/api-types";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -22,16 +24,16 @@ export const metadata: Metadata = { title: "Donations" };
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
-const PAGE_SIZE = 50;
-const pageNumber = (value?: string) => (value && /^\d+$/.test(value) && Number(value) > 0 ? Number(value) : 1);
+/** True when anything narrows the list (search, status, channel, period or test payments). */
+const isFiltered = (params: Record<string, string | undefined>) => ["q", "status", "method", "period", "tests"].some((key) => params[key]);
 
 export default async function DonationsPage({ searchParams }: Props) {
   await requirePermission("donations:read");
   const params = await searchParams;
   const view = await readListView(params);
   const query = filterQuery({ ...params, ...dateRange(view) }, donationFilterKeys);
-  const page = pageNumber(params.page);
-  const pageQuery = filterQuery({ ...params, ...dateRange(view), page: String(page), pageSize: String(PAGE_SIZE), sort: view.sort }, [...donationFilterKeys, "page", "pageSize", "sort"]);
+  const { page, pageSize } = readPage(params);
+  const pageQuery = filterQuery({ ...params, ...dateRange(view), page: String(page), pageSize: String(pageSize), sort: view.sort }, [...donationFilterKeys, "page", "pageSize", "sort"]);
   const [donations, summary] = await Promise.all([listDonations(pageQuery), getDonationSummary(query)]);
 
   return (
@@ -59,7 +61,7 @@ export default async function DonationsPage({ searchParams }: Props) {
           <tbody className="divide-y divide-ink-100">
             {donations.map((d, i) => (
               <tr key={d.id} className="hover:bg-ink-50/60">
-                <RowNumber n={(page - 1) * PAGE_SIZE + i + 1} />
+                <RowNumber n={(page - 1) * pageSize + i + 1} />
                 <td className="px-4 py-3 whitespace-nowrap text-ink-500">{shortDate(d.createdAt)}</td>
                 <td className="px-4 py-3 font-mono"><Link href={`/admin/donations/${d.id}`} className="font-semibold text-brand-700 hover:underline">{d.reference}</Link></td>
                 <td className="px-4 py-3">{d.donor.organization ?? d.donor.name}{d.anonymous && <span className="ml-1 text-caption text-ink-400">(anonymous)</span>}</td>
@@ -69,11 +71,11 @@ export default async function DonationsPage({ searchParams }: Props) {
                 <td className="px-4 py-3"><StatusBadge tone={d.status}>{d.status}</StatusBadge>{d.isTest && <span className="ml-1 text-caption text-accent-700">test</span>}</td>
               </tr>
             ))}
-            {donations.length === 0 && <tr><td colSpan={8} className="px-4 py-12 text-center text-ink-500">No donations match these filters.</td></tr>}
+            {donations.length === 0 && <EmptyRow colSpan={8} icon={HandCoins} title="No donations yet" description="Gifts made on the Donate page appear here as soon as the donor starts paying." filtered={isFiltered(params)} clearHref="/admin/donations" />}
           </tbody>
         </table>
       </div>
-      <Pagination params={params} page={page} pageSize={PAGE_SIZE} total={summary.count} basePath="/admin/donations" />
+      <UrlPagination params={params} page={page} pageSize={pageSize} total={summary.count} />
     </>
   );
 }

@@ -2,6 +2,10 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, FilePen, Files, Globe, Languages, Penc
 import { ListControls } from "@/components/admin/list-controls";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { applyListView, readListView } from "@/lib/list-view";
+import { pageFromParams } from "@/lib/pagination";
+import { UrlPagination } from "@/components/ui/url-pagination";
+import { EmptyList } from "@/components/admin/empty-list";
+import { navIcons } from "@/components/admin/nav-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { requirePermission } from "@/auth/guard";
@@ -45,6 +49,7 @@ export default async function ContentListPage({ params, searchParams }: PageProp
   const view = await readListView(query, "manual");
   const entries = applyListView(all, view, entryDate(resource));
   const canMove = canWrite && view.sort === "manual" && view.period === "all";
+  const { shown, page, pageSize, offset } = pageFromParams(entries, query);
 
   return (
     <>
@@ -69,13 +74,16 @@ export default async function ContentListPage({ params, searchParams }: PageProp
       <ContentStats entries={entries} resource={resource} />
       <ListControls params={query} shown={entries.length} total={all.length} manualOrder dateLabel={resource.dateField ? "shown" : "created"} />
       {entries.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">{all.length ? "Nothing in this period." : "Nothing here yet."}</p>
+        <EmptyList icon={navIcons[resource.type]} title={`No ${resource.label.toLowerCase()} yet`} description={`Add the first ${resource.singular.toLowerCase()} and it will show on the website once published.`} filtered={all.length > 0} clearHref={`/admin/content/${resource.type}`} />
       ) : (
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
-          {entries.map((entry, index) => (
-            <EntryRow key={entry.id} n={index + 1} entry={entry} resource={resource} canWrite={canWrite} canMove={canMove} media={media} locale={locale} isFirst={index === 0} isLast={index === entries.length - 1} />
-          ))}
-        </ul>
+        <>
+          <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
+            {shown.map((entry, index) => (
+              <EntryRow key={entry.id} n={offset + index + 1} entry={entry} resource={resource} canWrite={canWrite} canMove={canMove} media={media} locale={locale} isFirst={offset + index === 0} isLast={offset + index === entries.length - 1} />
+            ))}
+          </ul>
+          <UrlPagination params={query} page={page} pageSize={pageSize} total={entries.length} />
+        </>
       )}
     </>
   );

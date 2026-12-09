@@ -1,9 +1,10 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
-import { useRef, useState, type MouseEvent } from "react";
+import { Loader2, TriangleAlert } from "lucide-react";
+import { useRef, useState, useTransition, type MouseEvent } from "react";
 import { buttonStyles, type ButtonVariant } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { cn } from "@/lib/cn";
 
 type ConfirmButtonProps = {
   message: string;
@@ -16,39 +17,42 @@ type ConfirmButtonProps = {
   title?: string;
   /** Text of the button that carries out the action. */
   confirmLabel?: string;
-  formAction?: (formData: FormData) => void | Promise<void>;
+  /** Text on that button while the action runs. */
+  pendingLabel?: string;
+  formAction: (formData: FormData) => void | Promise<void>;
 };
 
 /**
- * Submit button for deletes and other irreversible actions. It first opens a confirmation window;
- * only "Delete" there submits the form, exactly as a click on this button would have.
+ * Button for deletes and other irreversible actions. It first opens a confirmation window;
+ * "Delete" there runs the action with the surrounding form's data. While it runs, the window
+ * stays open with a spinner and can't be dismissed, and the original button spins too.
  */
-export function ConfirmButton({ message, children, variant = "ghost", className, label, title = "Are you sure?", confirmLabel = "Delete", formAction }: ConfirmButtonProps) {
+export function ConfirmButton({ message, children, variant = "ghost", className, label, title = "Are you sure?", confirmLabel = "Delete", pendingLabel = "Deleting…", formAction }: ConfirmButtonProps) {
   const [open, setOpen] = useState(false);
+  const [pending, startTransition] = useTransition();
   const trigger = useRef<HTMLButtonElement>(null);
-  const confirmed = useRef(false);
 
-  const onClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (confirmed.current) {
-      confirmed.current = false; // let this submit through
-      return;
-    }
+  const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     setOpen(true);
   };
 
-  const confirm = () => {
-    setOpen(false);
-    confirmed.current = true;
-    trigger.current?.click();
+  const handleConfirm = () => {
+    const form = trigger.current?.form;
+    startTransition(async () => {
+      await formAction(form ? new FormData(form) : new FormData());
+      setOpen(false);
+    });
   };
+
+  const close = () => !pending && setOpen(false);
 
   return (
     <>
-      <button ref={trigger} type="submit" formAction={formAction} aria-label={label} title={label} onClick={onClick} className={buttonStyles({ variant, size: "sm", className })}>
-        {children}
+      <button ref={trigger} type="button" aria-label={label} title={label} onClick={handleOpen} disabled={pending} aria-busy={pending} className={buttonStyles({ variant, size: "sm", className })}>
+        {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : children}
       </button>
-      <Modal open={open} onClose={() => setOpen(false)} title={title} size="sm">
+      <Modal open={open} onClose={close} title={title} size="sm">
         <div className="flex gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-danger/10 text-danger">
             <TriangleAlert className="size-5" aria-hidden />
@@ -56,11 +60,12 @@ export function ConfirmButton({ message, children, variant = "ghost", className,
           <p className="pt-2 text-body text-ink-700">{message}</p>
         </div>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button type="button" onClick={() => setOpen(false)} autoFocus className={buttonStyles({ variant: "outline", size: "sm" })}>
+          <button type="button" onClick={close} disabled={pending} autoFocus className={buttonStyles({ variant: "outline", size: "sm" })}>
             Cancel
           </button>
-          <button type="button" onClick={confirm} className={buttonStyles({ size: "sm", className: "bg-danger hover:bg-danger/90" })}>
-            {confirmLabel}
+          <button type="button" onClick={handleConfirm} disabled={pending} aria-busy={pending} className={buttonStyles({ size: "sm", className: cn("bg-danger hover:bg-danger/90", pending && "cursor-wait") })}>
+            {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            {pending ? pendingLabel : confirmLabel}
           </button>
         </div>
       </Modal>

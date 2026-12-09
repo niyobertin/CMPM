@@ -1,10 +1,11 @@
-import { ShieldCheck } from "lucide-react";
+import { ShieldCheck, Users } from "lucide-react";
 import { photos } from "@/content/photos";
 import { getPublicStudents } from "@/content/students";
 import { intlLocales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { CardGrid } from "@/components/ui/card-grid";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -31,9 +32,9 @@ export default async function SponsorPage() {
       <Section id="children" tone="sand">
         <SectionHeading title={t.child.listTitle} intro={t.child.listIntro} />
         {children.length > 0 ? (
-          <ChildrenBrowser students={children} t={t.child} intlLocale={intlLocales[locale]} />
+          <ChildrenBrowser students={children} t={t.child} intlLocale={intlLocales[locale]} labels={{ pagination: t.pagination, noMatchTitle: t.empty.noMatchTitle, clearFilters: t.empty.clearFilters }} />
         ) : (
-          <p className="rounded-2xl bg-white p-8 text-center text-ink-600">{t.child.empty}</p>
+          <EmptyState icon={Users} title={t.empty.children.title} description={t.child.empty} />
         )}
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/donate?purpose=student#give" variant="outline">{t.child.fundCta}</ButtonLink>

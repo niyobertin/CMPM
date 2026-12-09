@@ -1,18 +1,28 @@
 "use client";
 
 import type { FundingStatus } from "@cmp/shared/sponsorship";
-import { Search } from "lucide-react";
+import { Search, UserRoundSearch } from "lucide-react";
 import { useState } from "react";
 import type { StudentCard } from "@/content/students";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 import { inputStyles } from "@/components/forms/field";
+import { buttonStyles } from "@/components/ui/button";
 import { CardGrid } from "@/components/ui/card-grid";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PaginationBar, type PaginationLabels } from "@/components/ui/pagination-bar";
+import { usePagedItems } from "@/components/ui/use-paged-items";
+import { gridPageSizes } from "@/lib/pagination";
 import { Select } from "@/components/ui/select";
 import { ChildCard } from "./child-card";
 
 type StatusFilter = "all" | FundingStatus;
-type ChildrenBrowserProps = { students: StudentCard[]; t: Dictionary["child"]; intlLocale: string };
+type ChildrenBrowserProps = {
+  students: StudentCard[];
+  t: Dictionary["child"];
+  intlLocale: string;
+  labels: { pagination: PaginationLabels; noMatchTitle: string; clearFilters: string };
+};
 
 const statusFilters: StatusFilter[] = ["all", "needs_sponsor", "partial", "funded"];
 
@@ -24,14 +34,20 @@ function matches(student: StudentCard, filters: { query: string; status: StatusF
 }
 
 /** Child cards with name search, funding-status chips and an area filter (all in the browser: the list is small). */
-export function ChildrenBrowser({ students, t, intlLocale }: ChildrenBrowserProps) {
+export function ChildrenBrowser({ students, t, intlLocale, labels }: ChildrenBrowserProps) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [area, setArea] = useState("");
   const areas = [...new Set(students.map((s) => s.location).filter(Boolean))].sort();
   const shown = students.filter((student) => matches(student, { query, status, area }));
+  const { visible, pager, top } = usePagedItems(shown, { sizes: gridPageSizes, resetKey: `${query}|${status}|${area}` });
+  const clear = () => {
+    setQuery("");
+    setStatus("all");
+    setArea("");
+  };
   return (
-    <div className="space-y-6">
+    <div ref={top} className="scroll-mt-28 space-y-6">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="relative block">
           <span className="sr-only">{t.searchLabel}</span>
@@ -44,11 +60,15 @@ export function ChildrenBrowser({ students, t, intlLocale }: ChildrenBrowserProp
       </div>
       <StatusChips active={status} onChange={setStatus} t={t} />
       {shown.length > 0 ? (
-        <CardGrid>
-          {shown.map((child) => <ChildCard key={child.code} student={child} t={t} intlLocale={intlLocale} />)}
-        </CardGrid>
+        <>
+          <CardGrid key={pager.page}>
+            {visible.map((child) => <ChildCard key={child.code} student={child} t={t} intlLocale={intlLocale} />)}
+          </CardGrid>
+          <PaginationBar {...pager} labels={labels.pagination} tone="site" />
+        </>
       ) : (
-        <p className="rounded-2xl bg-white p-8 text-center text-ink-600">{t.noMatch}</p>
+        <EmptyState icon={UserRoundSearch} title={labels.noMatchTitle} description={t.noMatch}
+          action={<button type="button" onClick={clear} className={buttonStyles({ variant: "outline", className: "rounded-full" })}>{labels.clearFilters}</button>} />
       )}
     </div>
   );

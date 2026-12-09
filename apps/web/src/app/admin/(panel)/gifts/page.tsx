@@ -5,6 +5,9 @@ import { ListControls } from "@/components/admin/list-controls";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { applyListView, readListView } from "@/lib/list-view";
+import { pageFromParams } from "@/lib/pagination";
+import { UrlPagination } from "@/components/ui/url-pagination";
+import { EmptyRow } from "@/components/admin/empty-list";
 import type { GiftRow } from "@/lib/api-types";
 import { giftStatuses } from "@cmp/shared/enums";
 import { formatMoney } from "@cmp/shared/donations/config";
@@ -23,6 +26,7 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
   const view = await readListView(params);
   const inPeriod = applyListView(await listGifts(), view, (g) => g.createdAt);
   const gifts = current ? inPeriod.filter((g) => g.status === current) : inPeriod;
+  const { shown, page, pageSize, offset } = pageFromParams(gifts, params);
 
   return (
     <>
@@ -35,9 +39,9 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
             <tr><NumberHeader />{["Date", "Reference", "Donor", "Items", "Received", "Est. value", "Status"].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
-            {gifts.map((g, i) => (
+            {shown.map((g, i) => (
               <tr key={g.id}>
-                <RowNumber n={i + 1} />
+                <RowNumber n={offset + i + 1} />
                 <td className="px-4 py-3 whitespace-nowrap text-ink-500">{shortDate(g.createdAt)}</td>
                 <td className="px-4 py-3 font-mono"><Link href={`/admin/gifts/${g.id}`} className="font-semibold text-brand-700 hover:underline">{g.reference}</Link></td>
                 <td className="px-4 py-3">{g.donor.organization ?? g.donor.name}</td>
@@ -47,10 +51,11 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
                 <td className="px-4 py-3"><StatusBadge tone={g.status}>{g.status}</StatusBadge></td>
               </tr>
             ))}
-            {gifts.length === 0 && <tr><td colSpan={8} className="px-4 py-12 text-center text-ink-500">No gifts match.</td></tr>}
+            {gifts.length === 0 && <EmptyRow colSpan={8} icon={Gift} title="No gift offers yet" description="Offers of goods made on the Donate page will appear here for review." filtered={Boolean(current || params.period)} clearHref="/admin/gifts" />}
           </tbody>
         </table>
       </div>
+      <UrlPagination params={params} page={page} pageSize={pageSize} total={gifts.length} />
     </>
   );
 }

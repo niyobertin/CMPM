@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { createContext, use, useState } from "react";
-import { cn } from "@/lib/cn";
+import { createContext, use } from "react";
+import { rail } from "@/components/ui/rail";
+import { useRail } from "@/components/ui/use-rail";
 
-type SidebarState = { mobileOpen: boolean; collapsed: boolean; toggle: () => void; closeMobile: () => void };
+type SidebarState = ReturnType<typeof useRail>;
 
 const SidebarContext = createContext<SidebarState | null>(null);
 
@@ -15,23 +15,14 @@ export function useSidebar(): SidebarState {
 }
 
 /**
- * Holds the sidebar state and lays out the page. The menu button hides the sidebar on
- * desktop and opens it as a drawer on phones (the drawer closes when the page changes).
+ * Holds the sidebar state and lays out the page. The menu button folds the sidebar into
+ * an icon rail on desktop; phones always keep the icon rail and the button opens it wide.
  */
 export function AdminFrame({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
-  const mobileOpen = openedOn === pathname;
-
-  const toggle = () => {
-    if (window.matchMedia("(min-width: 1024px)").matches) setCollapsed(!collapsed);
-    else setOpenedOn(mobileOpen ? null : pathname);
-  };
-
+  const state = useRail();
   return (
-    <SidebarContext value={{ mobileOpen, collapsed, toggle, closeMobile: () => setOpenedOn(null) }}>
-      <div className={cn("transition-[padding] duration-200", collapsed ? "lg:pl-0" : "lg:pl-72")}>{children}</div>
+    <SidebarContext value={state}>
+      <div {...state.frameProps} className={rail.frame}>{children}</div>
     </SidebarContext>
   );
 }

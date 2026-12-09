@@ -3,7 +3,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { SponsorPortal } from "@/lib/sponsor-session";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { NotificationsBell } from "./notifications-bell";
-import { PortalDrawer } from "./portal-drawer";
+import { PortalFrame, PortalMenuButton } from "./portal-frame";
 import { PortalNav } from "./portal-nav";
 import type { PortalSection } from "./portal-sections";
 import { Divider, PortalTopBar } from "./portal-top-bar";
@@ -13,13 +13,8 @@ type PortalShellProps = { portal: SponsorPortal; section: PortalSection; t: Dict
 
 /** The sponsor app frame, laid out like the staff dashboard: dark sidebar, white app bar, light grey page. */
 export function PortalShell({ portal, section, t, locale, children }: PortalShellProps) {
-  const nav = <PortalNav active={section} t={t.portal} />;
-  const drawer = (
-    <PortalDrawer openLabel={t.nav.openMenu} closeLabel={t.nav.closeMenu}>
-      {nav}
-      <div className="bg-ink-900 p-4 sm:hidden"><LanguageSwitcher current={locale} label={t.nav.language} /></div>
-    </PortalDrawer>
-  );
+  const language = <div className="hidden p-4 max-sm:group-data-[drawer=open]/frame:block"><LanguageSwitcher current={locale} label={t.nav.language} /></div>;
+  const nav = <PortalNav active={section} t={t.portal} footer={language} />;
   const account = (
     <>
       <Divider />
@@ -30,11 +25,10 @@ export function PortalShell({ portal, section, t, locale, children }: PortalShel
   );
   return (
     <div className="min-h-screen bg-ink-50 text-body text-ink-900 print:bg-white">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 lg:block print:hidden">{nav}</aside>
-      <div className="lg:pl-72 print:pl-0">
-        <PortalTopBar t={t} locale={locale} start={drawer} end={account} />
+      <PortalFrame sidebar={nav}>
+        <PortalTopBar t={t} locale={locale} start={<PortalMenuButton label={t.nav.openMenu} />} end={account} />
         <main id="content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 print:p-0">{children}</main>
-      </div>
+      </PortalFrame>
     </div>
   );
 }

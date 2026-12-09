@@ -1,9 +1,11 @@
+import { Network } from "lucide-react";
 import { photos } from "@/content/photos";
 import { getProgrammes } from "@/content/programmes";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { ProgrammeCard } from "@/components/cards/programme-card";
-import { CardGrid } from "@/components/ui/card-grid";
+import { PagedList } from "@/components/ui/paged-list";
+import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
@@ -32,7 +34,8 @@ export default async function ProgrammesPage() {
       <FocusAreas t={t.focus} />
       <Section tone="sand">
         <SectionHeading title={work.projectsTitle} />
-        <CardGrid cols={4}>
+        {programmes.length === 0 && <SiteEmpty icon={Network} {...t.empty.programmes} actionLabel={t.empty.backHome} />}
+        <PagedList grid={4} labels={t.pagination} tone="site">
           {programmes.map((programme) => (
             <ProgrammeCard
               key={programme.slug}
@@ -41,7 +44,7 @@ export default async function ProgrammesPage() {
               statusLabel={work[programme.status]}
             />
           ))}
-        </CardGrid>
+        </PagedList>
       </Section>
       <CtaBand />
     </>

@@ -1,4 +1,5 @@
-import { Mail } from "lucide-react";
+import { Send } from "lucide-react";
+import { EmptyList } from "@/components/admin/empty-list";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatusBadge } from "@/components/admin/status-badge";
 import type { NewsletterCampaignRow } from "@/lib/api-types";
@@ -8,16 +9,8 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeS
 const audienceLabels: Record<string, string> = { all: "All subscribers", en: "English", fr: "French", sw: "Swahili", rw: "Kinyarwanda" };
 
 /** Every newsletter sent, newest first, with who received it and how delivery went. */
-export function NewsletterHistory({ campaigns, filtered }: { campaigns: NewsletterCampaignRow[]; filtered?: boolean }) {
-  if (campaigns.length === 0 && filtered) return <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">No newsletters were sent in this period.</p>;
-  if (campaigns.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">
-        <Mail className="mx-auto mb-2 size-6 text-ink-400" aria-hidden />
-        No newsletters sent yet. Use “New newsletter” to write the first one.
-      </div>
-    );
-  }
+export function NewsletterHistory({ campaigns, offset = 0, filtered }: { campaigns: NewsletterCampaignRow[]; offset?: number; filtered?: boolean }) {
+  if (campaigns.length === 0) return <EmptyList icon={Send} title="No newsletters sent yet" description="Use “New newsletter” to write the first one." filtered={filtered} clearHref="/admin/subscribers?tab=sent" />;
   return (
     <div className="overflow-x-auto rounded-xl border border-ink-100 bg-white shadow-xs">
       <table className="w-full whitespace-nowrap min-w-[720px] text-left text-body">
@@ -34,7 +27,7 @@ export function NewsletterHistory({ campaigns, filtered }: { campaigns: Newslett
           </tr>
         </thead>
         <tbody className="divide-y divide-ink-100">
-          {campaigns.map((c, i) => <CampaignRow key={c.id} campaign={c} n={i + 1} />)}
+          {campaigns.map((c, i) => <CampaignRow key={c.id} campaign={c} n={offset + i + 1} />)}
         </tbody>
       </table>
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { imageUpload, imageUploadProblem } from "@cmp/shared/uploads";
+import { UploadHint } from "@/components/admin/upload-hint";
 import { Camera, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useState, useTransition } from "react";
@@ -12,6 +14,8 @@ export function PhotoUpload({ id, code, photoUrl, name }: { id: string; code: st
   const [error, setError] = useState("");
   const upload = (file: File) => {
     const form = new FormData();
+    const problem = imageUploadProblem(file);
+    if (problem) return setError(problem);
     form.set("file", file);
     setError("");
     startTransition(async () => {
@@ -27,9 +31,10 @@ export function PhotoUpload({ id, code, photoUrl, name }: { id: string; code: st
       <label className={buttonStyles({ variant: "outline", size: "sm", className: "w-full cursor-pointer" })}>
         {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Camera className="size-4" aria-hidden />}
         {pending ? "Uploading…" : photoUrl ? "Change photo" : "Upload photo"}
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/heic" className="sr-only" disabled={pending}
+        <input type="file" accept={imageUpload.accept} className="sr-only" disabled={pending}
           onChange={(e) => { const file = e.target.files?.[0]; if (file) upload(file); e.target.value = ""; }} />
       </label>
+      <UploadHint className="text-center" />
       {error && <p role="alert" className="text-caption font-semibold text-danger">{error}</p>}
     </div>
   );

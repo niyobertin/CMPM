@@ -1,11 +1,12 @@
 import { formatMoney } from "@cmp/shared/donations/config";
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, ReceiptText } from "lucide-react";
 import { intlLocales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { formatDate } from "@/lib/format";
 import type { SponsorGift } from "@/lib/sponsor-session";
 import { Panel } from "@/components/admin/panel";
+import { EmptyState } from "@/components/ui/empty-state";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { confirmedGifts, formatTotals, totalsOf } from "./portal-format";
 import type { ViewProps } from "./portal-views";
@@ -23,7 +24,7 @@ function byYear(gifts: SponsorGift[]): [string, SponsorGift[]][] {
 /** A receipt for every confirmed gift, with a total per year for the sponsor's records. */
 export function ReceiptsView({ portal, t, locale }: ViewProps) {
   const years = byYear(confirmedGifts(portal.gifts));
-  if (years.length === 0) return <Panel><p className="text-ink-600">{t.portal.noReceipts}</p></Panel>;
+  if (years.length === 0) return <Panel><EmptyState variant="bare" size="sm" icon={ReceiptText} title={t.empty.receipts.title} description={t.portal.noReceipts} /></Panel>;
   return (
     <div className="space-y-6">
       {years.map(([year, gifts]) => (

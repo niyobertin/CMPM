@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Newspaper } from "lucide-react";
 import Image from "next/image";
 import { getNewsPosts } from "@/content/news";
 import { photos } from "@/content/photos";
@@ -10,7 +10,8 @@ import { pageMetadata } from "@/lib/metadata";
 import { NewsCard } from "@/components/cards/news-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonStyles } from "@/components/ui/button";
-import { CardGrid } from "@/components/ui/card-grid";
+import { PagedList } from "@/components/ui/paged-list";
+import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -32,7 +33,7 @@ export default async function NewsPage() {
     <>
       <PageHero title={news.title} intro={news.intro} image={photos.hillsideWave} />
       <Section>
-        {featured ? <PostList featured={featured} rest={rest} locale={locale} t={t} /> : <p className="rounded-xl border border-dashed border-ink-200 p-10 text-center text-ink-500">{t.common.nothingYet}</p>}
+        {featured ? <PostList featured={featured} rest={rest} locale={locale} t={t} /> : <SiteEmpty icon={Newspaper} title={t.empty.news.title} text={t.empty.news.text} actionLabel={t.empty.backHome} />}
       </Section>
     </>
   );
@@ -45,12 +46,16 @@ function PostList({ featured, rest, locale, t }: PostListProps) {
   return (
     <>
       <FeaturedPost post={featured} locale={locale} badge={news.featured} cta={news.readArticle} />
-      <SectionHeading title={news.latest} className="mt-16" />
-      <CardGrid>
-        {rest.map((post) => (
-          <NewsCard key={post.slug} post={post} locale={locale} moreLabel={t.common.readMore} />
-        ))}
-      </CardGrid>
+      {rest.length > 0 && (
+        <>
+          <SectionHeading title={news.latest} className="mt-16" />
+          <PagedList grid={3} labels={t.pagination} tone="site">
+            {rest.map((post) => (
+              <NewsCard key={post.slug} post={post} locale={locale} moreLabel={t.common.readMore} />
+            ))}
+          </PagedList>
+        </>
+      )}
     </>
   );
 }

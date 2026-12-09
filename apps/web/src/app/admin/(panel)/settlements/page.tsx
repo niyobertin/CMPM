@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Banknote, Hourglass, Landmark, Receipt } from "lucide-react";
+import { Banknote, CircleCheck, Hourglass, Landmark, Receipt, Scale } from "lucide-react";
+import { EmptyRow } from "@/components/admin/empty-list";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ListControls } from "@/components/admin/list-controls";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
@@ -49,13 +51,13 @@ export default async function SettlementsPage({ searchParams }: Props) {
                     <td className="px-3 py-2"><Link href={`/admin/settlements/${s.id}`} className="font-semibold text-brand-700 hover:underline">Open</Link></td>
                   </tr>
                 ))}
-                {settlements.length === 0 && <tr><td colSpan={9} className="px-3 py-8 text-center text-ink-500">{all.length ? "No settlements in this period." : "No settlements recorded yet."}</td></tr>}
+                {settlements.length === 0 && <EmptyRow colSpan={9} icon={Scale} title="No settlements recorded yet" description="Upload a provider or bank statement to match payouts with donations." filtered={all.length > 0} clearHref="/admin/settlements" />}
               </tbody>
             </table>
           </div>
         </Panel>
         <Panel title="Collected but not yet settled" description="Confirmed gifts that don't appear in any settlement yet (test payments excluded).">
-          {outstanding.length === 0 ? <p className="text-body text-ink-500">Nothing outstanding.</p> : (
+          {outstanding.length === 0 ? <EmptyState variant="bare" size="sm" icon={CircleCheck} title="All settled" description="Every confirmed gift appears in a settlement." /> : (
             <ul className="divide-y divide-ink-100 text-body">
               {outstanding.map((d, i) => (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">

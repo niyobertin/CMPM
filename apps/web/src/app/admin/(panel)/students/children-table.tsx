@@ -1,9 +1,12 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { GraduationCap, Search } from "lucide-react";
 import { useState } from "react";
 import { fundingStatuses, type FundingStatus } from "@cmp/shared/sponsorship";
+import { EmptyRow } from "@/components/admin/empty-list";
 import { Panel } from "@/components/admin/panel";
+import { PaginationBar } from "@/components/ui/pagination-bar";
+import { usePagedItems } from "@/components/ui/use-paged-items";
 import type { StudentRow } from "@/lib/api-types";
 import { ChildRow, statusText } from "./child-row";
 
@@ -20,10 +23,12 @@ export function ChildrenTable({ students }: { students: StudentRow[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const shown = students.filter((s) => matches(s, query, filter));
+  const { visible, pager, top } = usePagedItems(shown, { resetKey: `${query}|${filter}|${students.length}` });
+  const offset = (pager.page - 1) * pager.pageSize;
 
   return (
     <Panel>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div ref={top} className="mb-4 scroll-mt-28 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-title font-bold text-ink-900">Child profiles</h2>
         <Filters query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} />
       </div>
@@ -37,12 +42,13 @@ export function ChildrenTable({ students }: { students: StudentRow[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
-            {shown.map((s, i) => <ChildRow key={s.id} student={s} n={i + 1} />)}
-            {shown.length === 0 && <EmptyRow hasChildren={students.length > 0} />}
+            {visible.map((s, i) => <ChildRow key={s.id} student={s} n={offset + i + 1} />)}
+            {shown.length === 0 && <EmptyRow colSpan={7} icon={GraduationCap} title="No children yet" description="Import children from Excel or add one to start tracking sponsorship." filtered={students.length > 0} />}
           </tbody>
         </table>
       </div>
       <p className="mt-4 text-body text-ink-500">{shown.length} {shown.length === 1 ? "child" : "children"}{shown.length !== students.length && ` of ${students.length}`}</p>
+      <PaginationBar {...pager} />
     </Panel>
   );
 }
@@ -64,15 +70,5 @@ function Filters({ query, onQuery, filter, onFilter }: FiltersProps) {
         {fundingStatuses.map((s) => <option key={s} value={s}>{statusText[s]}</option>)}
       </select>
     </div>
-  );
-}
-
-function EmptyRow({ hasChildren }: { hasChildren: boolean }) {
-  return (
-    <tr>
-      <td colSpan={7} className="px-4 py-12 text-center text-ink-500">
-        {hasChildren ? "No children match this search." : "No children yet. Import them from Excel or add one."}
-      </td>
-    </tr>
   );
 }

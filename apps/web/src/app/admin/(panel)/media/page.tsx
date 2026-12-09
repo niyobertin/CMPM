@@ -4,6 +4,9 @@ import { FileQuestion, ImageIcon, ImageOff, Link2, Trash2 } from "lucide-react";
 import { ListControls } from "@/components/admin/list-controls";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { applyListView, readListView } from "@/lib/list-view";
+import { pageFromParams } from "@/lib/pagination";
+import { UrlPagination } from "@/components/ui/url-pagination";
+import { EmptyList } from "@/components/admin/empty-list";
 import { requirePermission } from "@/auth/guard";
 import { can } from "@cmp/shared/permissions";
 import { primaryText } from "@cmp/shared/localized";
@@ -23,6 +26,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
   const items = applyListView(all, await readListView(params), (item) => item.createdAt);
   const used = items.filter((item) => (item.usedBy ?? 0) > 0).length;
   const undescribed = items.filter((item) => !primaryText(item.alt)).length;
+  const { shown, page, pageSize, offset } = pageFromParams(items, params);
 
   return (
     <MediaProvider initial={[]}>
@@ -38,12 +42,13 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         <StatCard icon={FileQuestion} label="No description" value={undescribed} tone={undescribed ? "accent" : "ink"} />
       </StatGrid>
       <ListControls params={params} shown={items.length} total={all.length} dateLabel="uploaded" />
-      {items.length === 0 && <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">No images in this period.</p>}
+      {items.length === 0 && <EmptyList icon={ImageIcon} title="No images yet" description="Upload photos here once and use them anywhere on the website." filtered={all.length > 0} clearHref="/admin/media" action={canWrite && <UploadButton />} />}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, i) => (
-          <MediaCard key={item.id} n={i + 1} item={item} usedBy={item.usedBy ?? 0} canWrite={canWrite} />
+        {shown.map((item, i) => (
+          <MediaCard key={item.id} n={offset + i + 1} item={item} usedBy={item.usedBy ?? 0} canWrite={canWrite} />
         ))}
       </ul>
+      <UrlPagination params={params} page={page} pageSize={pageSize} total={items.length} />
     </MediaProvider>
   );
 }

@@ -3,6 +3,8 @@ import { Download, Send, UserMinus, UserPlus, Users } from "lucide-react";
 import { ListControls } from "@/components/admin/list-controls";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { applyListView, readListView } from "@/lib/list-view";
+import { pageFromParams } from "@/lib/pagination";
+import { UrlPagination } from "@/components/ui/url-pagination";
 import { requirePermission } from "@/auth/guard";
 import { listNewsletters, listSubscribers } from "@/cms/inbox-store";
 import { PageHeader } from "@/components/admin/page-header";
@@ -33,7 +35,10 @@ export default async function NewsletterPage({ searchParams }: Props) {
   const filtered = view.period !== "all";
   const joined = applyListView(subscribers, view, (s) => s.createdAt);
   const sent = applyListView(campaigns, view, (c) => c.sentAt ?? c.createdAt);
-  const keep = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => e[0] !== "tab" && Boolean(e[1]))).toString();
+  const joinedPage = pageFromParams(joined, params);
+  const sentPage = pageFromParams(sent, params);
+  const page = current === "sent" ? sentPage : joinedPage;
+  const keep = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => !["tab", "page"].includes(e[0]) && Boolean(e[1]))).toString();
 
   return (
     <>
@@ -58,7 +63,8 @@ export default async function NewsletterPage({ searchParams }: Props) {
       </StatGrid>
       <NewsletterTabs current={current} counts={{ subscribers: joined.length, sent: sent.length }} keep={keep} />
       <ListControls params={params} shown={current === "sent" ? sent.length : joined.length} total={current === "sent" ? campaigns.length : subscribers.length} dateLabel={current === "sent" ? "sent" : "joined"} />
-      {current === "sent" ? <NewsletterHistory campaigns={sent} filtered={filtered} /> : <SubscribersTable subscribers={joined} filtered={filtered} />}
+      {current === "sent" ? <NewsletterHistory campaigns={sentPage.shown} offset={sentPage.offset} filtered={filtered} /> : <SubscribersTable subscribers={joinedPage.shown} offset={joinedPage.offset} filtered={filtered} />}
+      <UrlPagination params={params} page={page.page} pageSize={page.pageSize} total={current === "sent" ? sent.length : joined.length} />
     </>
   );
 }

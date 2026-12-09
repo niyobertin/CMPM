@@ -1,44 +1,30 @@
 "use client";
 
-import {
-  BarChart3, CalendarDays, ClipboardList, GraduationCap, Type, Scale, HandCoins, Package, FolderOpen, Handshake, Images, LayoutGrid, Mail, MessageSquareQuote,
-  HeartHandshake, Network, Newspaper, PenLine, Settings, Target, UserCog, Users, UsersRound, type LucideIcon,
-} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
-import type { NavGroup, NavIcon } from "./nav-items";
+import { rail } from "@/components/ui/rail";
+import { navIcons } from "./nav-icons";
+import type { NavGroup, NavItem } from "./nav-items";
 import { useSidebar } from "./sidebar-context";
-
-const icons: Record<NavIcon, LucideIcon> = {
-  dashboard: LayoutGrid, news: Newspaper, events: CalendarDays, programmes: Network, campaigns: Target,
-  testimonials: MessageSquareQuote, team: UsersRound, gallery: Images, partners: Handshake,
-  media: FolderOpen, texts: Type, donations: HandCoins, students: GraduationCap, gifts: Package, reports: BarChart3, reconciliation: Scale, messages: Mail, letters: PenLine, sponsors: HeartHandshake, subscribers: Users, settings: Settings, users: UserCog,
-  audit: ClipboardList, account: UserCog,
-};
 
 function isActive(pathname: string, href: string): boolean {
   return href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Dark menu: wide with labels, or a rail of icons (hover or long-press shows each name). */
 export function Sidebar({ groups }: { groups: NavGroup[] }) {
   const pathname = usePathname();
-  const { mobileOpen, collapsed, closeMobile } = useSidebar();
+  const { drawerOpen, closeDrawer, closeOnLink } = useSidebar();
 
   return (
     <>
-      {mobileOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={closeMobile} aria-hidden />}
-      <aside
-        className={cn(
-          "fixed inset-y-0 left-0 z-40 flex w-72 flex-col bg-ink-900 text-ink-100 transition-transform duration-200",
-          mobileOpen ? "translate-x-0" : "-translate-x-full",
-          !collapsed && "lg:translate-x-0",
-        )}
-      >
+      {drawerOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={closeDrawer} aria-hidden />}
+      <aside className={cn(rail.aside, "bg-ink-900 text-ink-100")} onClick={closeOnLink}>
         <BrandCard />
-        <nav aria-label="Admin" className="flex-1 space-y-6 overflow-y-auto px-4 pb-6">
+        <nav aria-label="Admin" className={cn("flex-1 space-y-4 overflow-x-hidden overflow-y-auto pb-6", rail.nav)}>
           {groups.map((group) => (
             <NavSection key={group.label || "main"} group={group} pathname={pathname} />
           ))}
@@ -50,8 +36,10 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
 
 function BrandCard() {
   return (
-    <Link href="/admin" className="m-4 flex items-center px-2 py-3">
-      <Image src={siteConfig.logoLight} alt={siteConfig.shortName} {...siteConfig.logoSize} className="h-9 w-auto" priority />
+    <Link href="/admin" aria-label={siteConfig.shortName} className="mx-auto my-4 flex h-14 items-center px-2 lg:group-data-[rail=expanded]/frame:mx-4 max-lg:group-data-[drawer=open]/frame:mx-4">
+      <span className={cn("block shrink-0", rail.logo)}>
+        <Image src={siteConfig.logoLight} alt="" {...siteConfig.logoSize} className="h-9 w-auto max-w-none" priority />
+      </span>
     </Link>
   );
 }
@@ -59,28 +47,37 @@ function BrandCard() {
 function NavSection({ group, pathname }: { group: NavGroup; pathname: string }) {
   return (
     <div>
-      {group.label && <p className="mb-2 px-3 text-caption font-bold tracking-wider text-ink-300 uppercase">{group.label}</p>}
+      {group.label && (
+        <>
+          <p className={cn("mb-2 px-3 text-caption font-bold tracking-wider text-ink-300 uppercase", rail.block)}>{group.label}</p>
+          <hr className={cn("mx-3 mb-3 border-white/10", rail.railOnly)} />
+        </>
+      )}
       <ul className="space-y-1">
-        {group.items.map((item) => {
-          const Icon = icons[item.icon];
-          const active = isActive(pathname, item.href);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-body font-medium transition-colors",
-                  active ? "bg-white/10 font-semibold text-white" : "text-ink-100 hover:bg-white/5 hover:text-white",
-                )}
-              >
-                <Icon className={cn("size-5 shrink-0", active ? "text-accent-400" : "text-ink-200")} aria-hidden />
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
+        {group.items.map((item) => <NavLink key={item.href} item={item} isActive={isActive(pathname, item.href)} />)}
       </ul>
     </div>
+  );
+}
+
+function NavLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
+  const Icon = navIcons[item.icon];
+  return (
+    <li>
+      <Link
+        href={item.href}
+        aria-label={item.label}
+        title={item.label}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-body font-medium transition-colors",
+          rail.item,
+          isActive ? "bg-white/10 font-semibold text-white" : "text-ink-100 hover:bg-white/5 hover:text-white",
+        )}
+      >
+        <Icon className={cn("size-5 shrink-0", isActive ? "text-accent-400" : "text-ink-200")} aria-hidden />
+        <span className={rail.label}>{item.label}</span>
+      </Link>
+    </li>
   );
 }

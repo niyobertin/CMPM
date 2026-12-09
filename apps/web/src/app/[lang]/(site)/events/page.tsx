@@ -1,11 +1,13 @@
+import { CalendarDays, History } from "lucide-react";
 import { getPastEvents, getUpcomingEvents } from "@/content/events";
 import { photos } from "@/content/photos";
 import type { EventItem } from "@/content/types";
 import type { Locale } from "@/i18n/config";
-import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { EventCard } from "@/components/cards/event-card";
-import { CardGrid } from "@/components/ui/card-grid";
+import { PagedList } from "@/components/ui/paged-list";
+import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/sections/page-hero";
@@ -31,22 +33,22 @@ export default async function EventsPage() {
       />
       <Section>
         <SectionHeading title={events.upcoming} intro={events.upcomingIntro} />
-        <EventList events={upcoming} locale={locale} moreLabel={t.common.learnMore} />
+        {upcoming.length > 0 ? <EventList events={upcoming} locale={locale} moreLabel={t.common.learnMore} t={t} /> : <SiteEmpty icon={CalendarDays} {...t.empty.upcomingEvents} href="/contact" actionLabel={events.getInvolved} />}
       </Section>
       <Section tone="sand">
         <SectionHeading title={events.past} intro={events.pastIntro} />
-        <EventList events={past} locale={locale} moreLabel={t.common.readMore} />
+        {past.length > 0 ? <EventList events={past} locale={locale} moreLabel={t.common.readMore} t={t} /> : <SiteEmpty icon={History} {...t.empty.pastEvents} />}
       </Section>
     </>
   );
 }
 
-function EventList({ events, locale, moreLabel }: { events: EventItem[]; locale: Locale; moreLabel: string }) {
+function EventList({ events, locale, moreLabel, t }: { events: EventItem[]; locale: Locale; moreLabel: string; t: Dictionary }) {
   return (
-    <CardGrid>
+    <PagedList grid={3} labels={t.pagination} tone="site">
       {events.map((event) => (
         <EventCard key={event.slug} event={event} locale={locale} moreLabel={moreLabel} />
       ))}
-    </CardGrid>
+    </PagedList>
   );
 }

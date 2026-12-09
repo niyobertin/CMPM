@@ -7,15 +7,16 @@ import { formatDate } from "@/lib/format";
 import type { SponsorGift } from "@/lib/sponsor-session";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { LocalizedLink } from "@/components/ui/localized-link";
+import { PagedList } from "@/components/ui/paged-list";
 
 type PaymentsListProps = { gifts: SponsorGift[]; t: Dictionary; locale: Locale };
 
 /** Payment history: amount, status, what it was for, method, reference and a receipt once confirmed. */
 export function PaymentsList({ gifts, t, locale }: PaymentsListProps) {
   return (
-    <ul className="-my-2 divide-y divide-ink-100">
+    <PagedList listClassName="-my-2 divide-y divide-ink-100" labels={t.pagination}>
       {gifts.map((gift) => <PaymentRow key={gift.reference} gift={gift} t={t} locale={locale} />)}
-    </ul>
+    </PagedList>
   );
 }
 

@@ -1,4 +1,5 @@
-import { ArrowRight, Mail } from "lucide-react";
+import { ArrowRight, Inbox } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import Link from "next/link";
 import { listMessages } from "@/cms/inbox-store";
 import { Panel } from "@/components/admin/panel";
@@ -12,11 +13,8 @@ export async function MessagesPanel() {
     <Panel>
       <PanelTitle title="Latest messages" href="/admin/messages" link="All messages" />
       {messages.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 py-4 text-center">
-          <span className="grid size-16 place-items-center rounded-full bg-brand-50 text-brand-700"><Mail className="size-8" strokeWidth={1.75} aria-hidden /></span>
-          <p className="text-ink-600">No messages yet.</p>
-          <Link href="/admin/messages" className={buttonStyles({ variant: "outline", size: "md", className: "rounded-xl" })}>Open inbox</Link>
-        </div>
+        <EmptyState variant="bare" size="sm" icon={Inbox} title="No messages yet" description="Enquiries from the Contact page will show here."
+          action={<Link href="/admin/messages" className={buttonStyles({ variant: "outline", size: "sm" })}>Open inbox</Link>} />
       ) : (
         <ul className="divide-y divide-ink-100">
           {messages.map((message) => (

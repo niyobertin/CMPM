@@ -1,5 +1,7 @@
 "use client";
 
+import { imageUpload, imageUploadProblem } from "@cmp/shared/uploads";
+import { UploadHint } from "./upload-hint";
 import { Check, Loader2, Search, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { createContext, use, useEffect, useRef, useState, useTransition } from "react";
@@ -101,6 +103,8 @@ export function UploadButton({ onUploaded }: { onUploaded?: (item: PickerItem) =
   const [error, setError] = useState("");
 
   const upload = (file: File) => {
+    const problem = imageUploadProblem(file);
+    if (problem) return setError(problem);
     const form = new FormData();
     form.set("file", file);
     setError("");
@@ -119,7 +123,7 @@ export function UploadButton({ onUploaded }: { onUploaded?: (item: PickerItem) =
         {pending ? "Uploading…" : "Upload photo"}
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,image/heic"
+          accept={imageUpload.accept}
           className="sr-only"
           disabled={pending}
           onChange={(e) => {
@@ -129,6 +133,7 @@ export function UploadButton({ onUploaded }: { onUploaded?: (item: PickerItem) =
           }}
         />
       </label>
+      <UploadHint />
       {error && <p role="alert" className="mt-1 text-caption font-semibold text-danger">{error}</p>}
     </div>
   );

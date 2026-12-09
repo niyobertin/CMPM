@@ -19,3 +19,7 @@ _(move items here with reviewer name and date)_
 
 - [ ] `child.age … child.shareText` (filters, sharing, card amounts) in `fr`, `sw`, `rw`
 - [ ] `portal.statChildren … portal.statement` (incl. monthly, data request, yearly statement) (dashboard, sidebar groups, descriptions, sign-out dialog, payments, receipts, notifications, profile and security) in `fr`, `sw`, `rw`
+
+## Empty states and pagination (Dec 2026)
+
+- [ ] `empty.*` (titles and texts for empty lists) and `pagination.*` in `fr`, `sw`, `rw`

@@ -1,4 +1,4 @@
-import { CircleAlert, Clock, Wallet } from "lucide-react";
+import { Bell, CircleAlert, Clock, HeartHandshake, Wallet, type LucideIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { intlLocales } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -7,6 +7,7 @@ import type { SponsorPortal } from "@/lib/sponsor-session";
 import { Panel } from "@/components/admin/panel";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { ActionCenter } from "./action-center";
 import { ChildPanel } from "./child-panel";
@@ -31,7 +32,7 @@ export function OverviewView({ portal, t, locale }: ViewProps) {
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <GivingChart gifts={portal.gifts} t={t.portal} locale={locale} className="xl:col-span-2" />
         <Panel title={t.portal.recentActivity} actions={seeAll}>
-          {activity.length === 0 ? <EmptyGifts t={t.portal} /> : <NoticeList notices={activity} locale={locale} />}
+          {activity.length === 0 ? <EmptyGifts t={t} icon={Bell} title={t.empty.notifications.title} /> : <NoticeList notices={activity} locale={locale} />}
         </Panel>
       </div>
     </>
@@ -39,7 +40,7 @@ export function OverviewView({ portal, t, locale }: ViewProps) {
 }
 
 export function ChildrenView({ portal, t, locale }: ViewProps) {
-  if (portal.children.length === 0) return <Panel><EmptyGifts t={t.portal} text={t.portal.noChildren} /></Panel>;
+  if (portal.children.length === 0) return <Panel><EmptyGifts t={t} icon={HeartHandshake} title={t.empty.sponsored.title} text={t.portal.noChildren} /></Panel>;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       {portal.children.map((child) => <ChildPanel key={child.id} child={child} t={t} locale={locale} />)}
@@ -58,17 +59,16 @@ export function PaymentsView({ portal, t, locale }: ViewProps) {
         <StatCard icon={CircleAlert} tone="danger" label={t.portal.paymentStatuses.failed} value={count("failed")} />
       </StatGrid>
       <Panel title={t.portal.historyTitle}>
-        {portal.gifts.length === 0 ? <EmptyGifts t={t.portal} /> : <PaymentsList gifts={portal.gifts} t={t} locale={locale} />}
+        {portal.gifts.length === 0 ? <EmptyGifts t={t} icon={Wallet} title={t.empty.payments.title} /> : <PaymentsList gifts={portal.gifts} t={t} locale={locale} />}
       </Panel>
     </>
   );
 }
 
-export function EmptyGifts({ t, text }: { t: Dictionary["portal"]; text?: string }) {
-  return (
-    <div className="py-6 text-center">
-      <p className="text-ink-600">{text ?? t.noGiftsYet}</p>
-      <ButtonLink href="/sponsor/my?tab=discover" variant="donate" size="sm" className="mt-4">{t.sponsorCta}</ButtonLink>
-    </div>
-  );
+type EmptyGiftsProps = { t: Dictionary; icon: LucideIcon; title: string; text?: string };
+
+/** Empty panel in the sponsor app: what is missing, and a way to sponsor a child. */
+export function EmptyGifts({ t, icon, title, text }: EmptyGiftsProps) {
+  const cta = <ButtonLink href="/sponsor/my?tab=discover" variant="donate" size="sm">{t.portal.sponsorCta}</ButtonLink>;
+  return <EmptyState variant="bare" size="sm" icon={icon} title={title} description={text ?? t.portal.noGiftsYet} action={cta} />;
 }

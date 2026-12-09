@@ -4,6 +4,9 @@ import { Mail, MailCheck, MailOpen, Send } from "lucide-react";
 import { ListControls } from "@/components/admin/list-controls";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { applyListView, readListView } from "@/lib/list-view";
+import { pageFromParams } from "@/lib/pagination";
+import { UrlPagination } from "@/components/ui/url-pagination";
+import { EmptyList } from "@/components/admin/empty-list";
 import { requirePermission } from "@/auth/guard";
 import { letterStatuses, listLetters, type Letter, type LetterStatus } from "@/cms/letters-store";
 import { PageHeader } from "@/components/admin/page-header";
@@ -21,6 +24,7 @@ export default async function LettersPage({ searchParams }: { searchParams: Prom
   const inPeriod = applyListView(await listLetters(), await readListView(params), (l) => l.createdAt);
   const letters = current ? inPeriod.filter((l) => l.status === current) : inPeriod;
   const count = (s: LetterStatus) => inPeriod.filter((l) => l.status === s).length;
+  const { shown, page, pageSize, offset } = pageFromParams(letters, params);
   return (
     <>
       <PageHeader title="Letters to children" description="Letters sponsors write from their sponsor page. Read each one, give it to the child (printed or read aloud), then mark it delivered — the sponsor is told by email." />
@@ -31,10 +35,13 @@ export default async function LettersPage({ searchParams }: { searchParams: Prom
         <StatCard icon={MailCheck} label="Delivered" value={count("delivered")} />
       </StatGrid>
       <ListControls params={params} statuses={letterStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} shown={letters.length} total={inPeriod.length} dateLabel="written" />
-      {letters.length === 0 ? <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">No letters match.</p> : (
-        <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
-          {letters.map((letter, i) => <LetterRow key={letter.id} letter={letter} n={i + 1} />)}
-        </ul>
+      {letters.length === 0 ? <EmptyList icon={Mail} title="No letters yet" description="Letters sponsors write from their sponsor page will appear here for you to deliver." filtered={Boolean(current || params.period)} clearHref="/admin/letters" /> : (
+        <>
+          <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
+            {shown.map((letter, i) => <LetterRow key={letter.id} letter={letter} n={offset + i + 1} />)}
+          </ul>
+          <UrlPagination params={params} page={page} pageSize={pageSize} total={letters.length} />
+        </>
       )}
     </>
   );

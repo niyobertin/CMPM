@@ -1,4 +1,5 @@
-import { Trash2 } from "lucide-react";
+import { Trash2, Users } from "lucide-react";
+import { EmptyRow } from "@/components/admin/empty-list";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatusBadge } from "@/components/admin/status-badge";
@@ -9,7 +10,7 @@ import { deleteSubscriberAction, setSubscriberActiveAction } from "./actions";
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Africa/Kigali" });
 
 /** Everyone who signed up, with their language and whether they still get the newsletter. */
-export function SubscribersTable({ subscribers, filtered }: { subscribers: Subscriber[]; filtered?: boolean }) {
+export function SubscribersTable({ subscribers, offset = 0, filtered }: { subscribers: Subscriber[]; offset?: number; filtered?: boolean }) {
   return (
       <div className="overflow-x-auto rounded-xl border border-ink-100 bg-white shadow-xs">
         <table className="w-full whitespace-nowrap text-left text-body">
@@ -26,7 +27,7 @@ export function SubscribersTable({ subscribers, filtered }: { subscribers: Subsc
           <tbody className="divide-y divide-ink-100">
             {subscribers.map((subscriber, i) => (
               <tr key={subscriber.id}>
-                <RowNumber n={i + 1} />
+                <RowNumber n={offset + i + 1} />
                 <td className="px-4 py-3 font-medium">{subscriber.email}</td>
                 <td className="px-4 py-3 uppercase">{subscriber.locale}</td>
                 <td className="px-4 py-3">{dateFormat.format(new Date(subscriber.createdAt))}</td>
@@ -47,11 +48,7 @@ export function SubscribersTable({ subscribers, filtered }: { subscribers: Subsc
                 </td>
               </tr>
             ))}
-            {subscribers.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-ink-500">{filtered ? "Nobody joined in this period." : "No subscribers yet."}</td>
-              </tr>
-            )}
+            {subscribers.length === 0 && <EmptyRow colSpan={6} icon={Users} title="No subscribers yet" description="People who sign up for the newsletter on the website will appear here." filtered={filtered} clearHref="/admin/subscribers" />}
           </tbody>
         </table>
       </div>

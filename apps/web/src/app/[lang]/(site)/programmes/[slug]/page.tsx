@@ -47,7 +47,7 @@ export default async function ProgrammePage({ params }: PageProps<"/[lang]/progr
       </Section>
       <Section tone="sand">
         <SectionHeading title={t.pages.work.fromTheField} />
-        <GalleryGrid photos={galleryPhotos} lightboxLabels={t.pages.gallery} />
+        <GalleryGrid photos={galleryPhotos} lightboxLabels={t.pages.gallery} pagination={t.pagination} />
       </Section>
       <Section>
         <SectionHeading title={t.pages.work.otherProjects} />

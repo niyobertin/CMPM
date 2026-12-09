@@ -1,6 +1,9 @@
+import { cn } from "@/lib/cn";
+import { rail } from "@/components/ui/rail";
+
 /** Grey placeholders shown while the dashboard streams in. */
 export function SidebarSkeleton() {
-  return <aside aria-hidden className="fixed inset-y-0 left-0 z-40 hidden w-72 bg-ink-900 lg:block" />;
+  return <aside aria-hidden className={cn(rail.aside, "bg-ink-900")} />;
 }
 
 export function TopBarSkeleton() {

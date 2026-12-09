@@ -1,9 +1,11 @@
+import { Images } from "lucide-react";
 import { getGalleryPhotos } from "@/content/community";
 import { photos } from "@/content/photos";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { Section } from "@/components/ui/layout";
+import { SiteEmpty } from "@/components/ui/site-empty";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateMetadata() {
@@ -30,7 +32,11 @@ export default async function GalleryPage() {
     <>
       <PageHero title={gallery.title} intro={gallery.intro} image={photos.distributionGathering} />
       <Section>
-        <GalleryGrid photos={galleryPhotos} filters={filters} lightboxLabels={gallery} />
+        {galleryPhotos.length > 0 ? (
+          <GalleryGrid photos={galleryPhotos} filters={filters} lightboxLabels={gallery} pagination={t.pagination} emptyFilter={{ ...t.empty.galleryFilter, clear: t.empty.clearFilters }} />
+        ) : (
+          <SiteEmpty icon={Images} {...t.empty.gallery} actionLabel={t.empty.backHome} />
+        )}
       </Section>
     </>
   );

@@ -1,3 +1,4 @@
+import { BookOpenText } from "lucide-react";
 import { getTestimonials } from "@/content/community";
 import { photos } from "@/content/photos";
 import { getProgrammes } from "@/content/programmes";
@@ -5,7 +6,8 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { StoryCard } from "@/components/cards/story-card";
 import { TestimonialMarquee } from "@/components/sections/testimonial-marquee";
-import { CardGrid } from "@/components/ui/card-grid";
+import { PagedList } from "@/components/ui/paged-list";
+import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
@@ -27,7 +29,8 @@ export default async function TestimonialsPage() {
       </Section>
       <Section>
         <SectionHeading title={page.storiesTitle} intro={page.storiesIntro} align="center" />
-        <CardGrid cols={2}>
+        {programmes.length === 0 && <SiteEmpty icon={BookOpenText} {...t.empty.stories} actionLabel={t.empty.backHome} />}
+        <PagedList grid={2} labels={t.pagination} tone="site">
           {programmes.map((programme) => (
             <StoryCard
               key={programme.slug}
@@ -39,7 +42,7 @@ export default async function TestimonialsPage() {
               moreLabel={t.common.readStory}
             />
           ))}
-        </CardGrid>
+        </PagedList>
       </Section>
       <CtaBand />
     </>

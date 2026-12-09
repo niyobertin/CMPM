@@ -3,6 +3,9 @@ import { Archive, Inbox, MailOpen, MessageSquare, Trash2 } from "lucide-react";
 import { ListControls } from "@/components/admin/list-controls";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { applyListView, readListView } from "@/lib/list-view";
+import { pageFromParams } from "@/lib/pagination";
+import { UrlPagination } from "@/components/ui/url-pagination";
+import { EmptyList } from "@/components/admin/empty-list";
 import { en } from "@/i18n/dictionaries/en";
 import { requirePermission } from "@/auth/guard";
 import { listMessages, type ContactMessage } from "@/cms/inbox-store";
@@ -29,6 +32,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const inPeriod = applyListView(await listMessages(), await readListView(params), (m) => m.createdAt);
   const messages = current ? inPeriod.filter((m) => m.status === current) : inPeriod;
   const count = (s: MessageStatus) => inPeriod.filter((m) => m.status === s).length;
+  const { shown, page, pageSize, offset } = pageFromParams(messages, params);
 
   return (
     <>
@@ -41,13 +45,16 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
       </StatGrid>
       <ListControls params={params} statuses={messageStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} shown={messages.length} total={inPeriod.length} dateLabel="received" />
       {messages.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-ink-200 bg-white p-10 text-center text-ink-500">No messages match.</p>
+        <EmptyList icon={Inbox} title="No messages yet" description="Enquiries sent from the website's Contact page will land here." filtered={Boolean(current || params.period)} clearHref="/admin/messages" />
       ) : (
-        <ul className="space-y-3">
-          {messages.map((message, i) => (
-            <MessageCard key={message.id} message={message} n={i + 1} />
-          ))}
-        </ul>
+        <>
+          <ul className="space-y-3">
+            {shown.map((message, i) => (
+              <MessageCard key={message.id} message={message} n={offset + i + 1} />
+            ))}
+          </ul>
+          <UrlPagination params={params} page={page} pageSize={pageSize} total={messages.length} />
+        </>
       )}
     </>
   );

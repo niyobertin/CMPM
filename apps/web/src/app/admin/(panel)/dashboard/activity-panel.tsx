@@ -1,4 +1,5 @@
-import { CircleMinus, CirclePlus, LogIn, Pencil, Trash2, Upload, type LucideIcon } from "lucide-react";
+import { CircleMinus, CirclePlus, History, LogIn, Pencil, Trash2, Upload, type LucideIcon } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { listAudit } from "@/cms/inbox-store";
 import { Panel } from "@/components/admin/panel";
 import { cn } from "@/lib/cn";
@@ -22,7 +23,7 @@ export async function ActivityPanel() {
   return (
     <Panel>
       <PanelTitle title="Recent activity" href="/admin/audit" link="View audit log" />
-      {events.length === 0 && <p className="text-body text-ink-500">No changes yet.</p>}
+      {events.length === 0 && <EmptyState variant="bare" size="sm" icon={History} title="No changes yet" description="Edits, uploads and publishing show here as they happen." />}
       <ul className="space-y-4">
         {events.map((event) => {
           const { icon: Icon, tone } = actionIcons[event.action] ?? actionIcons.update;
