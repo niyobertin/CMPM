@@ -26,7 +26,8 @@ export async function uploadMedia(form: FormData): Promise<UploadResult> {
     revalidatePath("/admin/media");
     return { ok: true, item: { id: item.id, url: item.url, alt: item.alt } };
   } catch (error) {
-    if (error instanceof ApiError && error.status < 500) return { ok: false, message: error.message };
+    // 4xx explain the file; 502/503 explain a storage problem staff can pass on. A bare 500 stays generic.
+    if (error instanceof ApiError && error.status !== 500) return { ok: false, message: error.message };
     console.error("Upload failed", error);
     return { ok: false, message: "We couldn't upload that photo. Try a different file." };
   }

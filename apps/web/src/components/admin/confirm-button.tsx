@@ -5,6 +5,7 @@ import { useRef, useState, useTransition, type MouseEvent } from "react";
 import { buttonStyles, type ButtonVariant } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { cn } from "@/lib/cn";
+import { runWithToast } from "@/components/ui/run-with-toast";
 
 type ConfirmButtonProps = {
   message: string;
@@ -19,6 +20,8 @@ type ConfirmButtonProps = {
   confirmLabel?: string;
   /** Text on that button while the action runs. */
   pendingLabel?: string;
+  /** The toast shown once it worked. */
+  successMessage?: string;
   formAction: (formData: FormData) => void | Promise<void>;
 };
 
@@ -27,7 +30,7 @@ type ConfirmButtonProps = {
  * "Delete" there runs the action with the surrounding form's data. While it runs, the window
  * stays open with a spinner and can't be dismissed, and the original button spins too.
  */
-export function ConfirmButton({ message, children, variant = "ghost", className, label, title = "Are you sure?", confirmLabel = "Delete", pendingLabel = "Deleting…", formAction }: ConfirmButtonProps) {
+export function ConfirmButton({ message, children, variant = "ghost", className, label, title = "Are you sure?", confirmLabel = "Delete", pendingLabel = "Deleting…", successMessage = "Deleted.", formAction }: ConfirmButtonProps) {
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
   const trigger = useRef<HTMLButtonElement>(null);
@@ -40,7 +43,7 @@ export function ConfirmButton({ message, children, variant = "ghost", className,
   const handleConfirm = () => {
     const form = trigger.current?.form;
     startTransition(async () => {
-      await formAction(form ? new FormData(form) : new FormData());
+      await runWithToast(() => formAction(form ? new FormData(form) : new FormData()), successMessage);
       setOpen(false);
     });
   };

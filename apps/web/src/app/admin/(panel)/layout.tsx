@@ -5,7 +5,8 @@ import { getNotifications } from "@/cms/letters-store";
 import { adminNav } from "@/components/admin/nav-items";
 import { Sidebar } from "@/components/admin/sidebar";
 import { AdminFrame } from "@/components/admin/sidebar-context";
-import { PageSkeleton, SidebarSkeleton, TopBarSkeleton } from "@/components/admin/skeletons";
+import { PageSkeleton } from "@/components/admin/page-skeletons";
+import { SidebarSkeleton, TopBarSkeleton } from "@/components/admin/skeletons";
 import { TopBar } from "@/components/admin/top-bar";
 
 /**

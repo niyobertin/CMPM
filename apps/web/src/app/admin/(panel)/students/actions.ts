@@ -57,8 +57,9 @@ export async function uploadStudentPhotoAction(id: string, code: string, form: F
     revalidatePath(`/admin/students/${id}`);
     return { ok: true };
   } catch (error) {
-    if (error instanceof ApiError && error.status < 500) return { ok: false, message: error.message };
-    throw error;
+    if (error instanceof ApiError && error.status !== 500) return { ok: false, message: error.message };
+    console.error("Photo upload failed", error);
+    return { ok: false, message: "We couldn't upload that photo. Try a different file." };
   }
 }
 

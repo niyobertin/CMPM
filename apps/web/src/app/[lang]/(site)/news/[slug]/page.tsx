@@ -11,6 +11,7 @@ import { LocalizedLink } from "@/components/ui/localized-link";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateStaticParams() {
   return slugParams(await getNewsSlugs());
@@ -28,7 +29,7 @@ export default async function NewsPostPage({ params }: PageProps<"/[lang]/news/[
 
   return (
     <>
-      <PageHero eyebrow={formatDate(post.createdAt, locale)} title={post.title} intro={post.excerpt} image={post.image} />
+      <PageHero breadcrumbs={trail(t, post.title, { href: "/news", label: t.nav.news })} eyebrow={formatDate(post.createdAt, locale)} title={post.title} intro={post.excerpt} image={post.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">
           <Reveal className="lg:col-span-2">

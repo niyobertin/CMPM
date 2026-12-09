@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { requirePermission } from "@/auth/guard";
 import { EntryForm } from "@/components/admin/entry-form/entry-form";
 import { PageHeader } from "@/components/admin/page-header";
@@ -17,7 +16,6 @@ export default async function NewEntryPage({ params }: { params: Promise<{ type:
   return (
     <>
       <PageHeader
-        eyebrow={<Link href={`/admin/content/${resource.type}`} className="hover:underline">← {resource.label}</Link>}
         title={`New ${resource.singular}`}
         description="Written in your website language. Change it under Publishing to add a translation."
       />

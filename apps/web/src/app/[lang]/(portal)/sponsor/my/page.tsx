@@ -15,6 +15,7 @@ import { ChildrenView, OverviewView, PaymentsView, type ViewProps } from "./port
 import { ProfileView } from "./profile-view";
 import { ProgrammesView } from "./programmes-view";
 import { ReceiptsView } from "./receipts-view";
+import { PortalSkeleton } from "./portal-skeleton";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -25,7 +26,7 @@ type Props = { searchParams: Promise<{ expired?: string; google?: string; tab?: 
 
 export default function SponsorPortalPage(props: Props) {
   return (
-    <Suspense fallback={<div className="min-h-screen animate-pulse bg-sand-50" />}>
+    <Suspense fallback={<PortalSkeleton />}>
       <Portal {...props} />
     </Suspense>
   );
@@ -59,8 +60,15 @@ function Dashboard({ portal, section, t, locale }: { portal: SponsorPortal; sect
   const View = views[section];
   return (
     <PortalShell portal={portal} section={section} t={t} locale={locale}>
-      <PageHeader title={section === "dashboard" ? fill(t.portal.hello, { name: portal.name }) : t.portal.nav[section]} description={t.portal.descriptions[section]} />
+      <PageHeader title={section === "dashboard" ? fill(t.portal.hello, { name: portal.name }) : t.portal.nav[section]} description={t.portal.descriptions[section]} breadcrumbs={portalTrail(section, t)} />
       <View portal={portal} t={t} locale={locale} />
     </PortalShell>
   );
+}
+
+/** Home › Sponsor portal › Payments (the portal's home page ends at "Sponsor portal"). */
+function portalTrail(section: PortalSection, t: Dictionary) {
+  const home = { href: "/", label: t.nav.home };
+  if (section === "dashboard") return { label: t.nav.breadcrumb, items: [home, { label: t.portal.sidebarTitle }] };
+  return { label: t.nav.breadcrumb, items: [home, { href: "/sponsor/my", label: t.portal.sidebarTitle }, { label: t.portal.nav[section] }] };
 }

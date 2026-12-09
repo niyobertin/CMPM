@@ -7,6 +7,7 @@ export const fr: Dictionary = {
       "Bâtir des communautés fortes et pleines d'espoir au Rwanda, une famille à la fois, grâce à l'abri, l'eau, la lumière et l'éducation.",
   },
   nav: {
+    breadcrumb: "Fil d'Ariane",
     home: "Accueil",
     about: "À propos",
     work: "Nos actions",
@@ -24,6 +25,7 @@ export const fr: Dictionary = {
     skipToContent: "Aller au contenu",
   },
   common: {
+    dismiss: "Fermer",
     readMore: "Lire la suite",
     nothingYet: "Rien pour le moment. Revenez bientôt.",
     learnMore: "En savoir plus",

@@ -6,6 +6,7 @@ export const en = {
       "Building strong, hope-filled communities in Rwanda, one family at a time, through shelter, water, light and learning.",
   },
   nav: {
+    breadcrumb: "Breadcrumb",
     home: "Home",
     about: "About Us",
     work: "Our Work",
@@ -23,6 +24,7 @@ export const en = {
     skipToContent: "Skip to content",
   },
   common: {
+    dismiss: "Dismiss",
     readMore: "Read more",
     nothingYet: "Nothing here yet. Please check back soon.",
     learnMore: "Learn more",

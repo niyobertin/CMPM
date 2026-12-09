@@ -6,6 +6,7 @@ import { Section } from "@/components/ui/layout";
 import { Reveal } from "@/components/motion/reveal";
 import { ContactDetails } from "@/components/sections/contact-details";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -17,7 +18,7 @@ export default async function ContactPage() {
   const contact = t.pages.contact;
   return (
     <>
-      <PageHero title={contact.title} intro={contact.intro} image={photos.teamWithVillagers} />
+      <PageHero breadcrumbs={trail(t, t.nav.contact)} title={contact.title} intro={contact.intro} image={photos.teamWithVillagers} />
       <Section>
         <div className="grid gap-10 lg:grid-cols-3">
           <Reveal>

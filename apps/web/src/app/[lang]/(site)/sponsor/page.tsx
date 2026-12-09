@@ -12,6 +12,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
 import { ChildrenBrowser } from "@/components/sponsorship/children-browser";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -23,7 +24,7 @@ export default async function SponsorPage() {
   const sponsor = t.pages.sponsor;
   return (
     <>
-      <PageHero
+      <PageHero breadcrumbs={trail(t, t.nav.sponsor)}
         title={sponsor.title}
         intro={sponsor.intro}
         image={photos.learningGroup}

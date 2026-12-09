@@ -1,6 +1,5 @@
 "use client";
 
-import { CheckCircle2 } from "lucide-react";
 import { startTransition, useActionState, type FormEvent } from "react";
 import { localeNames, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -9,6 +8,7 @@ import { rules, useInlineValidation, type Rules } from "@/components/forms/inlin
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { changePassword, updateProfile, type ProfileState } from "./profile-actions";
+import { useToastOnSuccess } from "@/components/ui/use-success-toast";
 
 type T = Dictionary["portal"];
 type Action = (state: ProfileState, form: FormData) => Promise<ProfileState>;
@@ -27,8 +27,9 @@ function useProfileForm(action: Action, fieldRules: Rules, messages: Record<stri
   return { state, pending, errors, formProps: { ...formProps, onSubmit } };
 }
 
+/** Problems show next to the form; a successful save shows as a toast. */
 function Result({ state, saved, problems }: { state: ProfileState; saved: string; problems: Partial<Record<ProfileState["status"], string>> }) {
-  if (state.status === "saved") return <p role="status" className="flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-body font-medium text-success"><CheckCircle2 className="size-4" aria-hidden /> {saved}</p>;
+  useToastOnSuccess(state, state.status === "saved", saved);
   const problem = problems[state.status];
   return problem ? <p role="alert" className="rounded-lg bg-danger/5 px-3 py-2 text-body font-medium text-danger">{problem}</p> : null;
 }

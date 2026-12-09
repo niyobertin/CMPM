@@ -5,6 +5,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { inter, jakarta } from "../fonts";
 import "../globals.css";
+import { Toaster } from "@/components/ui/toaster";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -34,7 +35,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {t.nav.skipToContent}
         </a>
         {/* Each route group adds its own frame: (site) the public header and footer, (portal) the sponsor app. */}
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          {children}
+          <Toaster closeLabel={t.common.dismiss} />
+        </MotionProvider>
       </body>
     </html>
   );

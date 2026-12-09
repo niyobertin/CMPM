@@ -177,3 +177,34 @@
     @apply font-bold text-ink-900;
   }
 }
+
+/* Loading placeholders: grey shapes with a soft light wave sweeping across them, left to right.
+   Only `transform` animates, so it stays smooth on low-end phones. Reduced motion: a still shape. */
+@layer components {
+  .skeleton {
+    @apply relative isolate overflow-hidden bg-ink-100;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+    animation: skeleton-wave 1.6s ease-in-out infinite;
+  }
+  .skeleton-dark {
+    @apply bg-white/10;
+  }
+  .skeleton-dark::after {
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+      display: none;
+    }
+  }
+  @keyframes skeleton-wave {
+    to {
+      transform: translateX(100%);
+    }
+  }
+}

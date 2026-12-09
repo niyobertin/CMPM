@@ -17,6 +17,7 @@ import { LocalizedLink } from "@/components/ui/localized-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -31,7 +32,7 @@ export default async function NewsPage() {
 
   return (
     <>
-      <PageHero title={news.title} intro={news.intro} image={photos.hillsideWave} />
+      <PageHero breadcrumbs={trail(t, t.nav.news)} title={news.title} intro={news.intro} image={photos.hillsideWave} />
       <Section>
         {featured ? <PostList featured={featured} rest={rest} locale={locale} t={t} /> : <SiteEmpty icon={Newspaper} title={t.empty.news.title} text={t.empty.news.text} actionLabel={t.empty.backHome} />}
       </Section>

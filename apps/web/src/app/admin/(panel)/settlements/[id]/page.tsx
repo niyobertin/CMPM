@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { providerLabels, shortDate } from "../../giving-labels";
 import { deleteSettlementAction, unlinkItemAction } from "../actions";
 import { EditSettlementButton, LinkLineButton } from "./settlement-controls";
+import { ActionButton } from "@/components/admin/action-button";
 
 export const metadata = { title: "Settlement" };
 
@@ -33,7 +34,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
 
   return (
     <>
-      <PageHeader eyebrow={<Link href="/admin/settlements" className="hover:underline">← Reconciliation</Link>} title={`Settlement ${s.bankReference}`} description={`${providerLabels[s.provider] ?? s.provider} · received ${shortDate(s.settledOn)}${s.note ? ` · ${s.note}` : ""}`}
+      <PageHeader title={`Settlement ${s.bankReference}`} description={`${providerLabels[s.provider] ?? s.provider} · received ${shortDate(s.settledOn)}${s.note ? ` · ${s.note}` : ""}`}
         actions={canWrite && (
           <>
             <EditSettlementButton id={s.id} defaults={defaults} />
@@ -68,11 +69,9 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
                     <div className="flex justify-end gap-1">
                       <LinkLineButton id={s.id} itemId={item.id} lineReference={item.externalReference} current={item.donation?.reference} />
                       {item.donation && (
-                        <form>
-                          <button formAction={unlinkItemAction.bind(null, s.id, item.id)} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-caption font-semibold text-ink-500 hover:bg-ink-50 hover:text-danger">
-                            <Unlink className="size-3.5" aria-hidden /> Unlink
-                          </button>
-                        </form>
+                        <ActionButton action={unlinkItemAction.bind(null, s.id, item.id)} success="Line unlinked from its donation." className="text-ink-500 hover:text-danger">
+                          <Unlink className="size-3.5" aria-hidden /> Unlink
+                        </ActionButton>
                       )}
                     </div>
                   </td>

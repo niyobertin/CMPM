@@ -7,6 +7,7 @@ export const rw: Dictionary = {
       "Twubaka imiryango ikomeye ifite ibyiringiro mu Rwanda, umuryango ku wundi, binyuze mu macumbi, amazi, urumuri n'uburezi.",
   },
   nav: {
+    breadcrumb: "Inzira y'urupapuro",
     home: "Ahabanza",
     about: "Abo turi bo",
     work: "Ibikorwa byacu",
@@ -24,6 +25,7 @@ export const rw: Dictionary = {
     skipToContent: "Jya ku bikubiyemo",
   },
   common: {
+    dismiss: "Funga",
     readMore: "Soma byinshi",
     nothingYet: "Nta kirimo ubu. Muzagaruke vuba.",
     learnMore: "Menya byinshi",

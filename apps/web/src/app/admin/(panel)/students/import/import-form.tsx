@@ -9,6 +9,7 @@ import { FieldError } from "@/components/forms/field-error";
 import { useInlineValidation } from "@/components/forms/inline-validation";
 import { buttonStyles } from "@/components/ui/button";
 import type { ImportState } from "../actions";
+import { useSuccessToast } from "@/components/ui/use-success-toast";
 
 type Props = { action: (state: ImportState, form: FormData) => Promise<ImportState> };
 
@@ -24,6 +25,7 @@ export function ImportForm({ action }: Props) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, {});
   const { errors, formProps, validateAll } = useInlineValidation(importRules);
+  useSuccessToast(state, "Import finished.");
   useEffect(() => {
     if (state.ok) router.refresh();
   }, [state, router]);

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { AuthFrame } from "../auth-frame";
 import { ResetForm } from "../auth-forms";
+import { AuthFormSkeleton } from "@/components/sections/loading-skeletons";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -13,7 +14,7 @@ type Props = { searchParams: Promise<{ token?: string }> };
 
 export default function ResetPasswordPage(props: Props) {
   return (
-    <Suspense fallback={<div className="min-h-screen animate-pulse bg-sand-50" />}>
+    <Suspense fallback={<AuthFormSkeleton />}>
       <Reset {...props} />
     </Suspense>
   );

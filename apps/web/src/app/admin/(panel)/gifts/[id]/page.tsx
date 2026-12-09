@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
 import { formatMoney } from "@cmp/shared/donations/config";
@@ -23,7 +22,7 @@ export default async function GiftPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <PageHeader eyebrow={<Link href="/admin/gifts" className="hover:underline">← In-kind gifts</Link>} title={g.reference} actions={<StatusBadge tone={g.status}>{g.status}</StatusBadge>} />
+      <PageHeader title={g.reference} actions={<StatusBadge tone={g.status}>{g.status}</StatusBadge>} />
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
         <Stock label="Offered" value={`${g.quantity} ${g.unit}`} />
         <Stock label="Received" value={`${g.receivedQuantity} ${g.unit}`} />

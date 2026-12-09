@@ -23,6 +23,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { pickerItems, publicUrl, resourceFor, slugPrefix, writingLocale } from "../shared";
 import type { PickerItem } from "../../media/actions";
 import { EntryModalButton } from "@/components/admin/entry-form/entry-modal-button";
+import { ActionButton } from "@/components/admin/action-button";
 
 export async function generateMetadata({ params }: { params: Promise<{ type: string }> }) {
   return { title: resourceFor((await params).type).label };
@@ -126,21 +127,16 @@ function EntryRow({ n, entry, resource, canWrite, canMove, media, locale, isFirs
         <div className="flex items-center gap-1">
           {canMove && (
             <>
-              <form>
-                <IconButton label="Move up" disabled={isFirst} formAction={moveEntryAction.bind(null, resource.type, entry.id, "up")} icon={ArrowUp} />
-              </form>
-              <form>
-                <IconButton label="Move down" disabled={isLast} formAction={moveEntryAction.bind(null, resource.type, entry.id, "down")} icon={ArrowDown} />
-              </form>
+              <IconButton label="Move up" disabled={isFirst} action={moveEntryAction.bind(null, resource.type, entry.id, "up")} success={`Moved “${title}” up.`} icon={ArrowUp} />
+              <IconButton label="Move down" disabled={isLast} action={moveEntryAction.bind(null, resource.type, entry.id, "down")} success={`Moved “${title}” down.`} icon={ArrowDown} />
             </>
           )}
-          <form>
-            <IconButton
-              label={published ? "Unpublish" : "Publish"}
-              formAction={setEntryStatus.bind(null, resource.type, entry.id, published ? "draft" : "published")}
-              icon={published ? EyeOff : Eye}
-            />
-          </form>
+          <IconButton
+            label={published ? "Unpublish" : "Publish"}
+            action={setEntryStatus.bind(null, resource.type, entry.id, published ? "draft" : "published")}
+            success={published ? `“${title}” is now a hidden draft.` : `“${title}” is live on the website.`}
+            icon={published ? EyeOff : Eye}
+          />
           <EntryModalButton
             label={<><Pencil className="size-4" aria-hidden /> Edit</>}
             title={`Edit ${resource.singular}: ${title}`}
@@ -157,6 +153,7 @@ function EntryRow({ n, entry, resource, canWrite, canMove, media, locale, isFirs
             <ConfirmButton
               label={`Delete ${title}`}
               message={`Delete the ${resource.singular} “${title}”? This cannot be undone.`}
+              successMessage={`“${title}” deleted.`}
               formAction={deleteEntryAction.bind(null, resource.type, entry.id)}
               className="px-2 text-danger hover:bg-danger/10"
             >
@@ -169,13 +166,13 @@ function EntryRow({ n, entry, resource, canWrite, canMove, media, locale, isFirs
   );
 }
 
-type IconButtonProps = { label: string; icon: typeof Eye; disabled?: boolean; formAction: () => Promise<void> };
+type IconButtonProps = { label: string; icon: typeof Eye; disabled?: boolean; action: () => Promise<void>; success: string };
 
-function IconButton({ label, icon: Icon, disabled, formAction }: IconButtonProps) {
+function IconButton({ label, icon: Icon, disabled, action, success }: IconButtonProps) {
   return (
-    <button formAction={formAction} disabled={disabled} aria-label={label} title={label} className="rounded-lg p-2 text-ink-500 hover:bg-ink-50 hover:text-ink-900 disabled:opacity-30">
+    <ActionButton look="icon" label={label} disabled={disabled} action={action} success={success}>
       <Icon className="size-4" />
-    </button>
+    </ActionButton>
   );
 }
 

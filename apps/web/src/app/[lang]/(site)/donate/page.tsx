@@ -9,6 +9,7 @@ import { GiftForm } from "@/components/donate/gift-form";
 import { IconBadge } from "@/components/ui/icon-badge";
 import { Section } from "@/components/ui/layout";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 const purposeIcons = { general: Sparkles, student: GraduationCap, project: HeartHandshake, emergency: LifeBuoy };
 
@@ -23,7 +24,7 @@ export default async function DonatePage() {
 
   return (
     <>
-      <PageHero title={donate.title} intro={donate.intro} image={photos.flourHandout2} />
+      <PageHero breadcrumbs={trail(t, t.nav.donate)} title={donate.title} intro={donate.intro} image={photos.flourHandout2} />
       <Section id="give">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-3">

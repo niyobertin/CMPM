@@ -14,6 +14,9 @@ import { FundingProgress } from "@/components/sponsorship/funding-progress";
 import { ShareChild } from "@/components/sponsorship/share-child";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
+import { ChildProfileSkeleton } from "@/components/sections/loading-skeletons";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { trail } from "@/lib/trail";
 
 /** Rendered per request (private or live data), so the page may block instead of prerendering a shell. */
 export const instant = false;
@@ -31,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ChildPage(props: Props) {
   return (
-    <Suspense fallback={<Section><div className="h-96 animate-pulse rounded-3xl bg-ink-50" /></Section>}>
+    <Suspense fallback={<ChildProfileSkeleton />}>
       <Child {...props} />
     </Suspense>
   );
@@ -44,6 +47,7 @@ async function Child({ params }: Props) {
   return (
     <>
       <Section tone="sand">
+        <Breadcrumbs {...trail(t, fill(t.child.title, { name: student.firstName }), { href: "/sponsor", label: t.nav.sponsor })} className="mb-8" />
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <Profile student={student} t={t.child} />
           <div className="space-y-6 rounded-3xl bg-white p-6 shadow-card sm:p-8">

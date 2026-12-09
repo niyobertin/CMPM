@@ -10,6 +10,7 @@ import { FieldError } from "@/components/forms/field-error";
 import { rules, useInlineValidation } from "@/components/forms/inline-validation";
 import { fill } from "@/lib/fill";
 import { sendLetterAction, type LetterState } from "./letter-actions";
+import { useToastOnSuccess } from "@/components/ui/use-success-toast";
 
 type Props = { studentId: string; childName: string; locale: string; t: Dictionary["portal"] };
 
@@ -41,6 +42,7 @@ function LetterForm({ studentId, childName, locale, t }: Props) {
     const data = new FormData(event.currentTarget);
     startTransition(() => action(data));
   };
+  useToastOnSuccess(state, state.status === "sent", fill(t.letterSent, { name: childName }));
 
   if (state.status === "sent") {
     return (

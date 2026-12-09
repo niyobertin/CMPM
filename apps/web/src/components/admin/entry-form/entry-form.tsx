@@ -18,6 +18,7 @@ import { Select } from "@/components/ui/select";
 import { MediaProvider } from "../media-picker";
 import { Panel } from "../panel";
 import { FieldInput } from "./field-input";
+import { useSuccessToast } from "@/components/ui/use-success-toast";
 
 export type EntryValues = { slug: string; status: "draft" | "published"; data: Record<string, unknown> };
 
@@ -49,6 +50,7 @@ export function EntryForm({ fields, initial, media, action, publicUrl, slugPrefi
   const data = initial?.data ?? {};
   const [active, setActive] = useState<Locale>(() => startLocale(fields, data, locale));
   const inline = useInlineValidation(rulesFromFields(fields, active), state.errors);
+  useSuccessToast(state);
   const handled = useRef(state);
   useEffect(() => {
     if (!onDone || state === handled.current || !state.ok) return;

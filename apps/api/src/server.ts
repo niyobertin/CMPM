@@ -1,4 +1,5 @@
 import { config } from "./config";
+import { warnIfNoImageStorage } from "./modules/media/storage";
 import { dataSource } from "./data-source";
 import { createApp } from "./app";
 import { startPaymentExpiry } from "./modules/donations/expiry";
@@ -14,6 +15,7 @@ async function main() {
   const email = { smtp: "sent by SMTP", preview: "saved as files in .mail/ (not delivered)", off: "NOT configured: nothing is sent" }[emailMode()];
   createApp().listen(config.port, () => console.log(`CMP API listening on http://localhost:${config.port} · email ${email}`));
   warnIfPaymentsInTestMode();
+  warnIfNoImageStorage();
 }
 
 /** A live site with Paypack in test mode takes no money and hides every gift from finance: say so loudly. */

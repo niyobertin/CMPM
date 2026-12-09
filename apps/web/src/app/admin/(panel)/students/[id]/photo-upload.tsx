@@ -1,26 +1,29 @@
 "use client";
 
-import { imageUpload, imageUploadProblem } from "@cmp/shared/uploads";
+import { imageUpload } from "@cmp/shared/uploads";
+import { prepareImage, uploadFailedMessage } from "@/lib/prepare-image";
 import { UploadHint } from "@/components/admin/upload-hint";
 import { Camera, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { uploadStudentPhotoAction } from "../actions";
+import { toast } from "@/components/ui/toast-store";
 
 /** Photo goes straight to Cloudinary through the API (resized, location data removed). */
 export function PhotoUpload({ id, code, photoUrl, name }: { id: string; code: string; photoUrl: string | null; name: string }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const upload = (file: File) => {
-    const form = new FormData();
-    const problem = imageUploadProblem(file);
-    if (problem) return setError(problem);
-    form.set("file", file);
     setError("");
     startTransition(async () => {
-      const result = await uploadStudentPhotoAction(id, code, form);
-      if (!result.ok) setError(result.message ?? "Upload failed.");
+      const prepared = await prepareImage(file);
+      if ("error" in prepared) return setError(prepared.error);
+      const form = new FormData();
+      form.set("file", prepared.file);
+      const result = await uploadStudentPhotoAction(id, code, form).catch(() => ({ ok: false, message: uploadFailedMessage }));
+      if (!result.ok) return setError(result.message ?? uploadFailedMessage);
+      toast.success("Photo saved.");
     });
   };
   return (

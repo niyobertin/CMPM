@@ -7,6 +7,7 @@ import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { Section } from "@/components/ui/layout";
 import { SiteEmpty } from "@/components/ui/site-empty";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -30,7 +31,7 @@ export default async function GalleryPage() {
 
   return (
     <>
-      <PageHero title={gallery.title} intro={gallery.intro} image={photos.distributionGathering} />
+      <PageHero breadcrumbs={trail(t, t.nav.gallery)} title={gallery.title} intro={gallery.intro} image={photos.distributionGathering} />
       <Section>
         {galleryPhotos.length > 0 ? (
           <GalleryGrid photos={galleryPhotos} filters={filters} lightboxLabels={gallery} pagination={t.pagination} emptyFilter={{ ...t.empty.galleryFilter, clear: t.empty.clearFilters }} />

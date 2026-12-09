@@ -1,5 +1,4 @@
 import { Trash2 } from "lucide-react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/auth/guard";
 import { can } from "@cmp/shared/permissions";
@@ -30,7 +29,6 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
   return (
     <>
       <PageHeader
-        eyebrow={<Link href={`/admin/content/${resource.type}`} className="hover:underline">← {resource.label}</Link>}
         title={title}
         description={created ? `The ${resource.singular} was created. Add translations or publish it when it's ready.` : `Last saved ${new Date(entry.updatedAt).toLocaleString("en-GB", { timeZone: "Africa/Kigali" })} (Kigali time)`}
         actions={

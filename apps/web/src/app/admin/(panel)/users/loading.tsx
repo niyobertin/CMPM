@@ -1,1 +1,5 @@
-export { PageSkeleton as default } from "@/components/admin/skeletons";
+import { RowsScreen } from "@/components/admin/page-skeletons";
+
+export default function Loading() {
+  return <RowsScreen />;
+}

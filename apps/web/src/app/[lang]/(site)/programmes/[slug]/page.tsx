@@ -15,6 +15,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateStaticParams() {
   return slugParams(await getProgrammeSlugs());
@@ -34,7 +35,7 @@ export default async function ProgrammePage({ params }: PageProps<"/[lang]/progr
 
   return (
     <>
-      <PageHero eyebrow={t.focus[programme.focus].title} title={programme.title} intro={programme.summary} image={programme.image} />
+      <PageHero breadcrumbs={trail(t, programme.title, { href: "/programmes", label: t.nav.work })} eyebrow={t.focus[programme.focus].title} title={programme.title} intro={programme.summary} image={programme.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">
           <Reveal className="lg:col-span-2">

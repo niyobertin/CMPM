@@ -11,6 +11,7 @@ import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -22,7 +23,7 @@ export default async function EventsPage() {
   const events = t.pages.events;
   return (
     <>
-      <PageHero
+      <PageHero breadcrumbs={trail(t, t.nav.events)}
         title={events.title}
         intro={events.intro}
         image={photos.communityDance}

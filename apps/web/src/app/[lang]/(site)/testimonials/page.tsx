@@ -12,6 +12,7 @@ import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -23,7 +24,7 @@ export default async function TestimonialsPage() {
   const page = t.pages.testimonials;
   return (
     <>
-      <PageHero title={page.title} intro={page.intro} image={photos.mothersWithFlour2} edgeColorClass="text-sky-50" />
+      <PageHero breadcrumbs={trail(t, t.nav.testimonials)} title={page.title} intro={page.intro} image={photos.mothersWithFlour2} edgeColorClass="text-sky-50" />
       <Section tone="sky">
         <TestimonialMarquee testimonials={testimonials} label={page.title} showStory />
       </Section>

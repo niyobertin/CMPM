@@ -3,9 +3,9 @@ import { EmptyRow } from "@/components/admin/empty-list";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { SubmitButton } from "@/components/admin/submit-button";
 import type { Subscriber } from "@/lib/api-types";
 import { deleteSubscriberAction, setSubscriberActiveAction } from "./actions";
+import { ActionButton } from "@/components/admin/action-button";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Africa/Kigali" });
 
@@ -36,11 +36,11 @@ export function SubscribersTable({ subscribers, offset = 0, filtered }: { subscr
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex justify-end gap-1">
-                    <form action={setSubscriberActiveAction.bind(null, subscriber.id, !subscriber.active)}>
-                      <SubmitButton variant="ghost">{subscriber.active ? "Unsubscribe" : "Resubscribe"}</SubmitButton>
-                    </form>
+                    <ActionButton action={setSubscriberActiveAction.bind(null, subscriber.id, !subscriber.active)} success={subscriber.active ? `${subscriber.email} unsubscribed.` : `${subscriber.email} subscribed again.`}>
+                      {subscriber.active ? "Unsubscribe" : "Resubscribe"}
+                    </ActionButton>
                     <form>
-                      <ConfirmButton message={`Delete ${subscriber.email}? This cannot be undone.`} formAction={deleteSubscriberAction.bind(null, subscriber.id)} label={`Delete ${subscriber.email}`} className="text-danger">
+                      <ConfirmButton message={`Delete ${subscriber.email}? This cannot be undone.`} successMessage="Subscriber deleted." formAction={deleteSubscriberAction.bind(null, subscriber.id)} label={`Delete ${subscriber.email}`} className="text-danger">
                         <Trash2 className="size-4" aria-hidden />
                       </ConfirmButton>
                     </form>

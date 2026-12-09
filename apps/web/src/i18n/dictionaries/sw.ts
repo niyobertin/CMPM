@@ -7,6 +7,7 @@ export const sw: Dictionary = {
       "Kujenga jamii imara zenye matumaini nchini Rwanda, familia moja baada ya nyingine, kupitia makazi, maji, mwanga na elimu.",
   },
   nav: {
+    breadcrumb: "Njia ya ukurasa",
     home: "Nyumbani",
     about: "Kuhusu Sisi",
     work: "Kazi Yetu",
@@ -24,6 +25,7 @@ export const sw: Dictionary = {
     skipToContent: "Ruka hadi maudhui",
   },
   common: {
+    dismiss: "Funga",
     readMore: "Soma zaidi",
     nothingYet: "Hakuna kitu bado. Tafadhali rudi hivi karibuni.",
     learnMore: "Jifunze zaidi",

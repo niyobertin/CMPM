@@ -12,6 +12,7 @@ import { Section } from "@/components/ui/layout";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
+import { trail } from "@/lib/trail";
 
 export async function generateStaticParams() {
   return slugParams(await getEventSlugs());
@@ -29,7 +30,7 @@ export default async function EventPage({ params }: PageProps<"/[lang]/events/[s
 
   return (
     <>
-      <PageHero eyebrow={formatDate(event.startsAt, locale)} title={event.title} intro={event.summary} image={event.image} />
+      <PageHero breadcrumbs={trail(t, event.title, { href: "/events", label: t.nav.events })} eyebrow={formatDate(event.startsAt, locale)} title={event.title} intro={event.summary} image={event.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">
           <Reveal className="lg:col-span-2">

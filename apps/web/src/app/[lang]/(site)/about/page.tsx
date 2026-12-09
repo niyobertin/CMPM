@@ -13,6 +13,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 import { PartnersStrip } from "@/components/sections/partners-strip";
+import { trail } from "@/lib/trail";
 
 const valueIcons = [Ear, Share2, Handshake, HandHeart];
 
@@ -26,7 +27,7 @@ export default async function AboutPage() {
   const about = t.pages.about;
   return (
     <>
-      <PageHero
+      <PageHero breadcrumbs={trail(t, t.nav.about)}
         title={about.title}
         intro={about.intro}
         image={photos.villageWalk}

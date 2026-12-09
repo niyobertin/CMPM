@@ -10,6 +10,7 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { ImpactStats } from "@/components/sections/impact-stats";
 import { PageHero } from "@/components/sections/page-hero";
 import { TestimonialBand } from "@/components/sections/testimonial-band";
+import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -21,7 +22,7 @@ export default async function ImpactPage() {
   const impact = t.pages.impact;
   return (
     <>
-      <PageHero
+      <PageHero breadcrumbs={trail(t, t.nav.impact)}
         title={impact.title}
         intro={impact.intro}
         image={photos.flourBags}

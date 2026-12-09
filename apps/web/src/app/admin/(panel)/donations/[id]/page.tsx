@@ -35,7 +35,6 @@ export default async function DonationPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/admin/donations" className="hover:underline">← Donations</Link>}
         title={d.reference}
         description={d.isTest ? "Test payment (simulator): no real money." : undefined}
         actions={<StatusBadge tone={d.status}>{d.status}</StatusBadge>}

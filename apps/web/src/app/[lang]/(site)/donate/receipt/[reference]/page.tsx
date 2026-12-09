@@ -9,6 +9,9 @@ import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { formatDate } from "@/lib/format";
 import { PrintButton } from "@/components/donate/print-button";
 import { Section } from "@/components/ui/layout";
+import { ReceiptSkeleton } from "@/components/sections/loading-skeletons";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { trail } from "@/lib/trail";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -20,7 +23,7 @@ type Props = { params: Promise<{ reference: string }>; searchParams: Promise<{ t
 export default function ReceiptPage(props: Props) {
   return (
     <Section>
-      <Suspense fallback={<div className="mx-auto h-96 max-w-2xl animate-pulse rounded-2xl bg-ink-50" />}>
+      <Suspense fallback={<ReceiptSkeleton />}>
         <Receipt {...props} />
       </Suspense>
     </Section>
@@ -31,7 +34,12 @@ async function Receipt({ params, searchParams }: Props) {
   const [{ reference }, { t: token }, t, locale] = await Promise.all([params, searchParams, getDictionary(), getLocale()]);
   const donation = await getDonorDonation(reference, token);
   if (!donation || donation.status !== "succeeded") return <p className="text-center text-lg text-ink-600">{t.donation.status.notFound}</p>;
-  return <ReceiptDocument donation={donation} t={t} locale={locale} />;
+  return (
+    <>
+      <Breadcrumbs {...trail(t, t.donation.receipt.title, { href: "/donate", label: t.nav.donate })} className="mx-auto mb-6 max-w-2xl print:hidden" />
+      <ReceiptDocument donation={donation} t={t} locale={locale} />
+    </>
+  );
 }
 
 function ReceiptDocument({ donation, t, locale }: { donation: DonorDonation; t: Dictionary; locale: Locale }) {

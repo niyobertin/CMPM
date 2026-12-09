@@ -35,7 +35,6 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/admin/students" className="hover:underline">← Children</Link>}
         title={s.fullName}
         description={created ? "Profile created. Add a photo, confirm consent, then publish to get a shareable link." : [s.school, s.className, s.location].filter(Boolean).join(" · ")}
         actions={canWrite && (

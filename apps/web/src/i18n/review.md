@@ -22,4 +22,4 @@ _(move items here with reviewer name and date)_
 
 ## Empty states and pagination (Dec 2026)
 
-- [ ] `empty.*` (titles and texts for empty lists) and `pagination.*` in `fr`, `sw`, `rw`
+- [ ] `nav.breadcrumb`, `common.dismiss` (toast close button), `empty.*` (titles and texts for empty lists) and `pagination.*` in `fr`, `sw`, `rw`

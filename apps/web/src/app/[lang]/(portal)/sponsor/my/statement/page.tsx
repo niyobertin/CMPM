@@ -6,6 +6,7 @@ import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getSponsorPortal } from "@/lib/sponsor-session";
 import { PortalShell } from "../portal-shell";
 import { Statement } from "./statement";
+import { StatementSkeleton } from "@/components/sections/loading-skeletons";
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
@@ -19,7 +20,7 @@ const thisYear = () => String(new Date().getFullYear());
 /** A printable statement of one year's confirmed gifts, for the sponsor's own records. */
 export default function StatementPage(props: Props) {
   return (
-    <Suspense fallback={<div className="min-h-screen animate-pulse bg-ink-50" />}>
+    <Suspense fallback={<StatementSkeleton />}>
       <StatementRoute {...props} />
     </Suspense>
   );

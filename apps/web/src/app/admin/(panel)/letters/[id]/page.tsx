@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { can } from "@cmp/shared/permissions";
-import { ArrowLeft, CheckCircle2, Printer } from "lucide-react";
+import { CheckCircle2, Printer } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/auth/guard";
@@ -10,6 +10,7 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { markLetterDeliveredAction } from "../actions";
 import { PrintButton } from "./print-button";
+import { ActionButton } from "@/components/admin/action-button";
 
 export const metadata: Metadata = { title: "Letter" };
 
@@ -21,7 +22,6 @@ export default async function LetterPage({ params }: { params: Promise<{ id: str
   if (!letter) notFound();
   return (
     <>
-      <Link href="/admin/letters" className="mb-4 inline-flex items-center gap-1 text-body font-semibold text-ink-600 hover:text-ink-900 print:hidden"><ArrowLeft className="size-4" aria-hidden /> All letters</Link>
       <PageHeader title={`Letter to ${letter.childName}`} description={`From ${letter.sponsorName} · ${timeFormat.format(new Date(letter.createdAt))}`} />
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <article className="rounded-xl border border-ink-100 bg-white p-6 shadow-xs sm:p-8">
@@ -48,9 +48,7 @@ function LetterSide({ letter, canWrite }: { letter: Letter; canWrite: boolean })
       <div className="flex flex-col gap-2">
         <PrintButton><Printer className="size-4" aria-hidden /> Print for the child</PrintButton>
         {canWrite && letter.status !== "delivered" && (
-          <form action={markLetterDeliveredAction.bind(null, letter.id)}>
-            <SubmitButton className="w-full"><CheckCircle2 className="size-4" aria-hidden /> Mark delivered</SubmitButton>
-          </form>
+          <ActionButton action={markLetterDeliveredAction.bind(null, letter.id)} success="Marked as delivered. The sponsor has been told by email." variant="primary" className="w-full"><CheckCircle2 className="size-4" aria-hidden /> Mark delivered</ActionButton>
         )}
       </div>
     </aside>

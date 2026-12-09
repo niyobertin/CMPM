@@ -1,6 +1,7 @@
 "use client";
 
-import { imageUpload, imageUploadProblem } from "@cmp/shared/uploads";
+import { imageUpload } from "@cmp/shared/uploads";
+import { prepareImage, uploadFailedMessage } from "@/lib/prepare-image";
 import { UploadHint } from "./upload-hint";
 import { Check, Loader2, Search, Upload, X } from "lucide-react";
 import Image from "next/image";
@@ -9,6 +10,7 @@ import { uploadMedia, type PickerItem } from "@/app/admin/(panel)/media/actions"
 import { buttonStyles } from "@/components/ui/button";
 import { onlyOwnEvent } from "@/components/ui/modal";
 import { inputClass } from "./controls";
+import { toast } from "@/components/ui/toast-store";
 
 type MediaLibrary = { items: PickerItem[]; add: (item: PickerItem) => void };
 
@@ -103,16 +105,17 @@ export function UploadButton({ onUploaded }: { onUploaded?: (item: PickerItem) =
   const [error, setError] = useState("");
 
   const upload = (file: File) => {
-    const problem = imageUploadProblem(file);
-    if (problem) return setError(problem);
-    const form = new FormData();
-    form.set("file", file);
     setError("");
     startTransition(async () => {
-      const result = await uploadMedia(form);
+      const prepared = await prepareImage(file);
+      if ("error" in prepared) return setError(prepared.error);
+      const form = new FormData();
+      form.set("file", prepared.file);
+      const result = await uploadMedia(form).catch(() => ({ ok: false as const, message: uploadFailedMessage }));
       if (!result.ok) return setError(result.message);
       add(result.item);
       onUploaded?.(result.item);
+      toast.success("Photo uploaded to the media library.");
     });
   };
 

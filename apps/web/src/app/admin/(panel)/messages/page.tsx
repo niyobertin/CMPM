@@ -13,8 +13,8 @@ import { messageStatuses, type MessageStatus } from "@cmp/shared/enums";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { SubmitButton } from "@/components/admin/submit-button";
 import { deleteMessageAction, setMessageStatusAction } from "./actions";
+import { ActionButton } from "@/components/admin/action-button";
 
 export const metadata: Metadata = { title: "Contact messages" };
 
@@ -89,17 +89,13 @@ function MessageActions({ message }: { message: ContactMessage }) {
   return (
     <div className="flex flex-wrap gap-2">
       {message.status !== "read" && (
-        <form action={setMessageStatusAction.bind(null, message.id, "read")}>
-          <SubmitButton variant="ghost"><MailOpen className="size-4" aria-hidden /> Mark read</SubmitButton>
-        </form>
+        <ActionButton action={setMessageStatusAction.bind(null, message.id, "read")} success="Marked as read."><MailOpen className="size-4" aria-hidden /> Mark read</ActionButton>
       )}
       {message.status !== "archived" && (
-        <form action={setMessageStatusAction.bind(null, message.id, "archived")}>
-          <SubmitButton variant="ghost"><Archive className="size-4" aria-hidden /> Archive</SubmitButton>
-        </form>
+        <ActionButton action={setMessageStatusAction.bind(null, message.id, "archived")} success="Message archived."><Archive className="size-4" aria-hidden /> Archive</ActionButton>
       )}
       <form>
-        <ConfirmButton message="Delete this message permanently?" formAction={deleteMessageAction.bind(null, message.id)} className="text-danger">
+        <ConfirmButton message="Delete this message permanently?" successMessage="Message deleted." formAction={deleteMessageAction.bind(null, message.id)} className="text-danger">
           <Trash2 className="size-4" aria-hidden /> Delete
         </ConfirmButton>
       </form>
