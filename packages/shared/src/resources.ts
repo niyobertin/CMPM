@@ -38,7 +38,7 @@ const events: ResourceDef = {
   type: "events",
   label: "Events",
   singular: "event",
-  description: "Upcoming and past events. Events move to “Past” automatically after their date.",
+  description: "Upcoming and past events. Events move to “Past” automatically after their date. Publishing a new upcoming event emails newsletter subscribers a link to it.",
   titleField: "title",
   dateField: "startsAt",
   publicPath: (slug) => `/events/${slug}`,
@@ -85,7 +85,7 @@ const campaigns: ResourceDef = {
   type: "campaigns",
   label: "Campaigns",
   singular: "campaign",
-  description: "Fundraising campaigns donors can choose on the Donate page. Progress appears in Reports.",
+  description: "Fundraising campaigns donors can choose on the Donate page. Progress appears in Reports. Publishing a new campaign emails newsletter subscribers a link to it.",
   titleField: "title",
   dateField: "endsOn",
   fields: [

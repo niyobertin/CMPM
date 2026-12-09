@@ -31,3 +31,8 @@ _(move items here with reviewer name and date)_
 ## Header dropdown menu (Dec 2026)
 
 - [ ] `nav.programmes`, `nav.mainMenu`, `navMenu.groups.*` (About / Our Work / Updates) and `navMenu.descriptions.*` (one line under each menu link) in `fr`, `sw`, `rw` — in `sw` and `rw` especially; check the group names are not confused with the item names under them (e.g. rw "Ibyerekeye" vs "Abo turi bo")
+
+## Event and campaign announcement emails (Dec 2026)
+
+Lives in the API, not the web dictionaries: `apps/api/src/modules/email/announcement-email.ts` (`copy`).
+Needs review in fr, sw, rw: subject lines, intro sentence, button labels, "When" / "Where", "Or open this link:".

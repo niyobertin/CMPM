@@ -63,9 +63,16 @@ function toHtml(body: string): string {
     .join("");
 }
 
-export function newsletterEmail(campaign: Pick<NewsletterCampaign, "subject" | "body">, subscriber: Pick<NewsletterSubscriber, "email" | "locale">) {
+export type Recipient = Pick<NewsletterSubscriber, "email" | "locale">;
+
+/** The signed one-click unsubscribe link and its label in the subscriber's language. */
+export function unsubscribeLink(subscriber: Recipient): { link: string; label: string } {
   const link = `${config.siteUrl}/${subscriber.locale}/newsletter/unsubscribe?e=${encodeURIComponent(subscriber.email)}&t=${unsubscribeToken(subscriber.email)}`;
-  const label = unsubscribeLabels[subscriber.locale] ?? unsubscribeLabels.en;
+  return { link, label: unsubscribeLabels[subscriber.locale] ?? unsubscribeLabels.en };
+}
+
+export function newsletterEmail(campaign: Pick<NewsletterCampaign, "subject" | "body">, subscriber: Recipient) {
+  const { link, label } = unsubscribeLink(subscriber);
   const rich = isRichText(campaign.body);
   return {
     to: subscriber.email,

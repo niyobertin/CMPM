@@ -14,6 +14,8 @@ export class ContentEntry {
   @Column({ name: "sort_order", type: "integer", default: 0 }) sortOrder: number;
   @Column({ type: "jsonb" }) data: Record<string, unknown>;
   @Column({ name: "updated_by", type: "uuid", nullable: true }) updatedBy: string | null;
+  /** When subscribers were emailed about this entry (events and campaigns), so it is announced only once. */
+  @Column({ name: "announced_at", type: "timestamptz", nullable: true }) announcedAt: Date | null;
   @CreatedAt() createdAt: Date;
   @UpdatedAt() updatedAt: Date;
 }
