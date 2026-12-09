@@ -14,7 +14,7 @@ export default async function HomePage() {
     <>
       <HomeHero t={t.home} />
       <ImpactStats overlap />
-      <FocusAreas t={t.focus} />
+      <FocusAreas />
       <VisionBand t={t.home} />
       <LatestNews />
       <TestimonialBand />

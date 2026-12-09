@@ -32,7 +32,7 @@ export default async function ProgrammesPage() {
           { href: "/impact", label: t.nav.impact },
         ]}
       />
-      <FocusAreas t={t.focus} />
+      <FocusAreas />
       <Section tone="sand">
         <SectionHeading title={work.projectsTitle} />
         {programmes.length === 0 && <SiteEmpty icon={Network} {...t.empty.programmes} actionLabel={t.empty.backHome} />}

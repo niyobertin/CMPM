@@ -59,14 +59,16 @@ export default async function AboutPage() {
           ))}
         </CardGrid>
       </Section>
-      <Section>
-        <SectionHeading title={about.teamTitle} intro={about.teamIntro} />
-        <CardGrid cols={4}>
-          {team.map((member) => (
-            <TeamCard key={member.slug} member={member} />
-          ))}
-        </CardGrid>
-      </Section>
+      {team.length > 0 && (
+        <Section>
+          <SectionHeading title={about.teamTitle} intro={about.teamIntro} />
+          <CardGrid cols={4}>
+            {team.map((member) => (
+              <TeamCard key={member.slug} member={member} />
+            ))}
+          </CardGrid>
+        </Section>
+      )}
       <PartnersStrip />
       <CtaBand />
     </>
