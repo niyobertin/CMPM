@@ -2,28 +2,26 @@ import { Mail, Phone, UserRound } from "lucide-react";
 import Image from "next/image";
 import type { TeamMember } from "@/content/types";
 
-/** Leadership card: photo (or a person icon until one exists), name, role and how to reach them. */
+/** Leadership card: round photo (or a person icon until one exists), name, role and how to reach them. */
 export function TeamCard({ member }: { member: TeamMember }) {
   return (
-    <article className="group h-full overflow-hidden rounded-xl border border-ink-100 bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover">
-      <div className="relative aspect-[4/3] overflow-hidden bg-brand-50 sm:aspect-square">
+    <article className="group flex h-full flex-col items-center rounded-2xl border border-ink-100 bg-white p-6 text-center shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-card-hover">
+      <div className="relative size-32 shrink-0 overflow-hidden rounded-full bg-brand-50 ring-4 ring-brand-50 sm:size-36">
         {member.photo ? (
           <Image
             src={member.photo.src}
             alt={member.photo.alt}
             fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+            sizes="144px"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <UserRound aria-hidden className="absolute inset-0 m-auto size-20 text-brand-200" />
+          <UserRound aria-hidden className="absolute inset-0 m-auto size-14 text-brand-200" />
         )}
       </div>
-      <div className="p-5">
-        <h3 className="text-lg font-bold">{member.name}</h3>
-        <p className="text-sm font-semibold text-accent-700">{member.role}</p>
-        <Contacts member={member} />
-      </div>
+      <h3 className="mt-5 text-lg font-bold">{member.name}</h3>
+      <p className="text-sm font-semibold text-accent-700">{member.role}</p>
+      <Contacts member={member} />
     </article>
   );
 }
@@ -31,9 +29,10 @@ export function TeamCard({ member }: { member: TeamMember }) {
 /** Tap-to-email and tap-to-call links; nothing shows when no contact was given. */
 function Contacts({ member }: { member: TeamMember }) {
   if (!member.email && !member.phone) return null;
-  const link = "flex min-w-0 items-center gap-2 rounded-md py-1 text-sm text-ink-700 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none";
+  const link =
+    "flex min-w-0 items-center justify-center gap-2 rounded-md py-1 text-sm text-ink-700 hover:text-brand-700 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none";
   return (
-    <ul className="mt-3 space-y-1">
+    <ul className="mt-3 w-full space-y-1">
       {member.email && (
         <li>
           <a href={`mailto:${member.email}`} className={link}>
