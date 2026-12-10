@@ -2,7 +2,6 @@ import { ExternalLink, Heart } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { Logo } from "@/components/layout/logo";
 import { ButtonLink, buttonStyles } from "@/components/ui/button";
 import { LocalizedLink } from "@/components/ui/localized-link";
 
@@ -32,8 +31,6 @@ export function PortalTopBar({ t, locale, start, end }: PortalTopBarProps) {
   );
 }
 
-/** Signed-out screens show the logo where the menu would be. */
-export const TopBarLogo = () => <Logo />;
 
 export function Divider() {
   return <span className="hidden h-8 w-px bg-ink-100 sm:block" aria-hidden />;
