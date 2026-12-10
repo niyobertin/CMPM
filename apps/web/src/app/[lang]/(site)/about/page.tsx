@@ -9,7 +9,6 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
-import { PartnersStrip } from "@/components/sections/partners-strip";
 import { PhotoCollage } from "@/components/sections/photo-collage";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { trail } from "@/lib/trail";
@@ -75,7 +74,6 @@ export default async function AboutPage() {
           </CardGrid>
         </Section>
       )}
-      <PartnersStrip />
       <CtaBand />
     </>
   );

@@ -17,8 +17,8 @@ type AuthShellProps = {
  */
 export function AuthShell({ homeHref, backLabel, actions, children }: AuthShellProps) {
   return (
-    <div className="min-h-screen bg-sand-50">
-      <header className="mx-auto flex h-20 max-w-7xl items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:px-8 print:hidden">
+    <div className="flex min-h-dvh flex-col bg-sand-50">
+      <header className="mx-auto flex h-20 w-full max-w-7xl shrink-0 items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:px-8 print:hidden">
         <a href={homeHref} aria-label={siteConfig.name} className="shrink-0">
           <Image src={siteConfig.logo} alt={siteConfig.shortName} {...siteConfig.logoSize} priority className="h-9 w-auto sm:h-11" />
         </a>
@@ -29,8 +29,8 @@ export function AuthShell({ homeHref, backLabel, actions, children }: AuthShellP
         <span className="flex-1" />
         {actions}
       </header>
-      <main id="content" className="px-4 pt-4 pb-16 sm:pt-10">
-        <div className="mx-auto w-full max-w-lg rounded-3xl border border-ink-100 bg-white p-6 shadow-card sm:p-10">{children}</div>
+      <main id="content" className="flex flex-1 flex-col px-4 py-6 sm:py-10">
+        <div className="m-auto w-full max-w-lg rounded-3xl border border-ink-100 bg-white p-6 shadow-card sm:p-8">{children}</div>
       </main>
     </div>
   );

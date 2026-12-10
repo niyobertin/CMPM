@@ -1,6 +1,6 @@
 "use client";
 
-import { MailCheck } from "lucide-react";
+import { Loader2, MailCheck } from "lucide-react";
 import { startTransition, useActionState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,10 @@ export function SignInForm({ t, locale, onForgot }: { t: T; locale: string; onFo
       <Field label={t.emailLabel} name="email" type="email" autoComplete="email" defaultValue={state.email} error={errors.email} />
       <PasswordField label={t.passwordLabel} autoComplete="current-password" error={errors.password} {...eye(t)} action={<LinkButton onClick={onForgot}>{t.forgot}</LinkButton>} />
       <Problem state={state} t={t} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">{t.signIn}</Button>
+      <Button type="submit" size="lg" disabled={pending} aria-busy={pending} className="w-full">
+        {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
+        {t.signIn}
+      </Button>
     </form>
   );
 }
@@ -68,22 +71,28 @@ export function SignUpForm({ t }: { t: T }) {
       <Field label={t.emailLabel} name="email" type="email" autoComplete="email" error={errors.email} />
       <PasswordField label={t.passwordLabel} autoComplete="new-password" error={errors.password} hint={t.passwordHint} {...eye(t)} />
       <Problem state={state} t={t} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">{t.signUp}</Button>
+      <Button type="submit" size="lg" disabled={pending} aria-busy={pending} className="w-full">
+        {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
+        {t.signUp}
+      </Button>
     </form>
   );
 }
 
-/** "Forgot password" (reset link) or passwordless sign-in link. */
-export function LinkForm({ kind, t, onBack }: { kind: "reset" | "link"; t: T; onBack: () => void }) {
+/** "Forgot password": email a reset link. */
+export function LinkForm({ t, onBack }: { t: T; onBack: () => void }) {
   const { state, pending, errors, formProps } = useAuthForm(requestLink, { email: rules.email(t.invalidEmail) }, { email: t.invalidEmail });
   return (
     <div className="space-y-5">
       {state.status === "sent" ? <Sent>{t.sent}</Sent> : (
         <form {...formProps} className="relative space-y-4">
           <FormExtras />
-          <input type="hidden" name="kind" value={kind} />
+          <input type="hidden" name="kind" value="reset" />
           <Field label={t.emailLabel} name="email" type="email" autoComplete="email" error={errors.email} />
-          <Button type="submit" size="lg" disabled={pending} className="w-full">{kind === "reset" ? t.sendReset : t.send}</Button>
+          <Button type="submit" size="lg" disabled={pending} aria-busy={pending} className="w-full">
+            {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
+            {t.sendReset}
+          </Button>
         </form>
       )}
       <LinkButton onClick={onBack}>{t.backToSignIn}</LinkButton>
@@ -99,7 +108,10 @@ export function ResetForm({ token, t, locale }: { token: string; t: T; locale: s
       <input type="hidden" name="token" value={token} />
       <PasswordField label={t.passwordLabel} autoComplete="new-password" error={errors.password} hint={t.passwordHint} {...eye(t)} />
       <Problem state={state} t={t} />
-      <Button type="submit" size="lg" disabled={pending} className="w-full">{t.resetButton}</Button>
+      <Button type="submit" size="lg" disabled={pending} aria-busy={pending} className="w-full">
+        {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
+        {t.resetButton}
+      </Button>
     </form>
   );
 }

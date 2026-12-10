@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { LinkButton, LinkForm, SignInForm, SignUpForm } from "./auth-forms";
+import { LinkForm, SignInForm, SignUpForm } from "./auth-forms";
 
-type Mode = "signIn" | "signUp" | "reset" | "link";
+type Mode = "signIn" | "signUp" | "reset";
 type T = Dictionary["portal"];
 type Props = { t: T; locale: string; notice?: string };
 
@@ -12,11 +12,10 @@ type Props = { t: T; locale: string; notice?: string };
 function headingFor(mode: Mode, t: T): { title: string; intro: string } {
   if (mode === "signUp") return { title: t.signUpTitle, intro: t.signUpIntro };
   if (mode === "reset") return { title: t.forgot, intro: t.forgotIntro };
-  if (mode === "link") return { title: t.send, intro: t.linkIntro };
   return { title: t.title, intro: t.signInIntro };
 }
 
-/** Signed-out portal card: sign in (default), create an account, or get an emailed link. */
+/** Signed-out portal card: sign in (default), create an account, or reset a password. */
 export function AccountPanel({ t, locale, notice }: Props) {
   const [mode, setMode] = useState<Mode>("signIn");
   const { title, intro } = headingFor(mode, t);
@@ -24,28 +23,25 @@ export function AccountPanel({ t, locale, notice }: Props) {
   return (
     <div>
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-      <p className="mt-3 mb-8 text-lg leading-relaxed text-ink-600">{intro}</p>
+      <p className="mt-3 mb-6 text-lg leading-relaxed text-ink-600">{intro}</p>
       {notice && <p role="alert" className="mb-5 rounded-lg bg-accent-500/10 px-3 py-2 text-sm text-accent-700">{notice}</p>}
       {mode === "signIn" && <SignInForm t={t} locale={locale} onForgot={() => setMode("reset")} />}
       {mode === "signUp" && <SignUpForm t={t} />}
-      {!isAccountForm && <LinkForm kind={mode} t={t} onBack={() => setMode("signIn")} />}
-      {isAccountForm && <OtherWays t={t} locale={locale} onLink={() => setMode("link")} />}
+      {mode === "reset" && <LinkForm t={t} onBack={() => setMode("signIn")} />}
+      {isAccountForm && <OtherWays t={t} locale={locale} />}
       {isAccountForm && <SwitchPrompt mode={mode} t={t} setMode={setMode} />}
     </div>
   );
 }
 
-/** "or" — Google, and a passwordless email link for people who prefer it. */
-function OtherWays({ t, locale, onLink }: { t: T; locale: string; onLink: () => void }) {
+/** "or" — continue with Google. */
+function OtherWays({ t, locale }: { t: T; locale: string }) {
   return (
     <div className="mt-6 space-y-4">
       <p className="flex items-center gap-4 text-sm text-ink-400 before:h-px before:flex-1 before:bg-ink-200 after:h-px after:flex-1 after:bg-ink-200">{t.or}</p>
       <a href={`/${locale}/sponsor/my/google`} className="flex h-13 w-full items-center justify-center gap-3 rounded-lg border border-ink-200 bg-white px-4 text-lg font-semibold text-ink-800 transition-colors hover:border-ink-300 hover:bg-ink-50">
         <GoogleMark /> {t.google}
       </a>
-      <p className="text-center">
-        <LinkButton onClick={onLink}>{t.send}</LinkButton>
-      </p>
     </div>
   );
 }
