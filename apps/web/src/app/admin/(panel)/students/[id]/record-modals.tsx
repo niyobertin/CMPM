@@ -78,7 +78,7 @@ export function DocumentButton({ action }: { action: Action }) {
             <>
               <FormField name="kind" label="Type of document"><Select id="kind" name="kind" options={documentKinds} defaultValue="report_card" /></FormField>
               <FormField name="file" label="File (PDF, JPG, PNG, WebP)" required error={errors.file}>
-                <input {...fieldAria("file", errors.file)} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="block text-sm" />
+                <input {...fieldAria("file", errors.file)} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="block text-body" />
               </FormField>
             </>
           )}

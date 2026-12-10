@@ -1,6 +1,6 @@
 import { can } from "@cmp/shared/permissions";
 import { isContentType, resources } from "@cmp/shared/resources";
-import type { LocalizedText } from "@cmp/shared/localized";
+import { primaryText, type LocalizedText } from "@cmp/shared/localized";
 import { Router } from "express";
 import { ILike } from "typeorm";
 import { currentUser } from "../../auth/middleware";
@@ -21,7 +21,7 @@ async function searchContent(query: string): Promise<SearchHit[]> {
     .getMany();
   return rows.filter((row) => isContentType(row.type)).map((row) => {
     const resource = resources[row.type as keyof typeof resources];
-    const title = (row.data[resource.titleField] as LocalizedText | undefined)?.en ?? row.slug;
+    const title = primaryText(row.data[resource.titleField] as LocalizedText | undefined) || row.slug;
     return { kind: "content", title, subtitle: `${resource.label} · ${row.status}`, href: `/admin/content/${row.type}/${row.id}` };
   });
 }

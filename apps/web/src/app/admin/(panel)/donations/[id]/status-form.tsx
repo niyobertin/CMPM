@@ -24,7 +24,7 @@ type Props = { status: string; action: (state: ActionState, form: FormData) => P
 /** Manual status change in a modal, with a required note for the audit trail. */
 export function DonationStatusForm({ status, action }: Props) {
   const options = choices[status] ?? [];
-  if (options.length === 0) return <p className="text-sm text-ink-500">No further changes are possible for a {status} donation.</p>;
+  if (options.length === 0) return <p className="text-body text-ink-500">No further changes are possible for a {status} donation.</p>;
   return (
     <ModalButton label={<><RefreshCw className="size-4" aria-hidden /> Change status</>} title="Change donation status" description="Card and mobile money gifts confirm automatically; use this for refunds or anything the provider could not report.">
       {(close) => (

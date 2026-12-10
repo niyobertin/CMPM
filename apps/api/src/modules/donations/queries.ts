@@ -1,16 +1,31 @@
 import { donationStatuses, paymentMethods, type DonationStatus, type PaymentMethod } from "@cmp/shared/enums";
+import type { SelectQueryBuilder } from "typeorm";
 import { dataSource } from "../../data-source";
 import { Donation } from "../../entities";
 
-export type DonationFilters = { status?: DonationStatus; method?: PaymentMethod; from?: string; to?: string; q?: string; includeTests: boolean };
+export type DonationFilters = { status?: DonationStatus; method?: PaymentMethod; campaign?: string; from?: string; to?: string; q?: string; includeTests: boolean };
+export type DonationPage = { page: number; pageSize: number; oldestFirst: boolean };
+export type DonationSummary = {
+  /** Every donation matching the filters (not only the page shown). */
+  count: number;
+  received: { currency: string; totalMinor: number; count: number }[];
+  pending: number;
+  failed: number;
+  /** Different donors behind the confirmed gifts. */
+  donors: number;
+};
 
+export const MAX_PAGE_SIZE = 200;
+const isSlug = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9-]{1,120}$/.test(value);
 const isDate = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const positiveInt = (value: unknown, fallback: number) => (/^\d+$/.test(String(value)) && Number(value) > 0 ? Number(value) : fallback);
 
 /** Reads list filters from a query string, ignoring anything invalid. */
 export function donationFilters(query: Record<string, unknown>): DonationFilters {
   return {
     status: donationStatuses.find((s) => s === query.status),
     method: paymentMethods.find((m) => m === query.method),
+    campaign: isSlug(query.campaign) ? query.campaign : undefined,
     from: isDate(query.from) ? query.from : undefined,
     to: isDate(query.to) ? query.to : undefined,
     q: typeof query.q === "string" && query.q.trim() ? query.q.trim().slice(0, 80) : undefined,
@@ -18,14 +33,68 @@ export function donationFilters(query: Record<string, unknown>): DonationFilters
   };
 }
 
-/** Newest first. Dates are whole days in Kigali time. */
-export function listDonations(filters: DonationFilters, limit = 300): Promise<Donation[]> {
-  const query = dataSource.getRepository(Donation).createQueryBuilder("d").leftJoinAndSelect("d.donor", "donor").orderBy("d.created_at", "DESC").take(limit);
+/** Page number, size (50 by default, at most 200) and order from a query string. */
+export function donationPage(query: Record<string, unknown>): DonationPage {
+  return { page: positiveInt(query.page, 1), pageSize: Math.min(positiveInt(query.pageSize, 50), MAX_PAGE_SIZE), oldestFirst: query.sort === "oldest" };
+}
+
+/** Donations matching the filters (with their donor). Dates are whole days in Kigali time. */
+function filtered(filters: DonationFilters): SelectQueryBuilder<Donation> {
+  const query = dataSource.getRepository(Donation).createQueryBuilder("d").leftJoin("d.donor", "donor");
   if (filters.status) query.andWhere("d.status = :status", { status: filters.status });
   if (filters.method) query.andWhere("d.method = :method", { method: filters.method });
+  if (filters.campaign) query.andWhere("d.campaign_slug = :campaign", { campaign: filters.campaign });
   if (filters.from) query.andWhere("d.created_at >= (:from::date AT TIME ZONE 'Africa/Kigali')", { from: filters.from });
   if (filters.to) query.andWhere("d.created_at < ((:to::date + 1) AT TIME ZONE 'Africa/Kigali')", { to: filters.to });
   if (filters.q) query.andWhere("(d.reference ILIKE :q OR donor.name ILIKE :q OR donor.email ILIKE :q OR donor.organization ILIKE :q)", { q: `%${filters.q}%` });
   if (!filters.includeTests) query.andWhere("d.is_test = false");
-  return query.getMany();
+  return query;
+}
+
+/** One page of donations, newest first unless asked otherwise. */
+export function listDonations(filters: DonationFilters, page: DonationPage = { page: 1, pageSize: 300, oldestFirst: false }): Promise<Donation[]> {
+  return filtered(filters)
+    .addSelect("donor")
+    .orderBy("d.created_at", page.oldestFirst ? "ASC" : "DESC")
+    // Ties (same instant, e.g. imports) need a fixed order or rows could repeat across pages.
+    .addOrderBy("d.id", page.oldestFirst ? "ASC" : "DESC")
+    .skip((page.page - 1) * page.pageSize)
+    .take(page.pageSize)
+    .getMany();
+}
+
+/** Totals over every matching donation, computed by the database so they never depend on the page size. */
+export async function summarizeDonations(filters: DonationFilters): Promise<DonationSummary> {
+  const [counts, received] = await Promise.all([
+    filtered(filters)
+      .select("count(*)::int", "count")
+      .addSelect("count(*) FILTER (WHERE d.status = 'pending')::int", "pending")
+      .addSelect("count(*) FILTER (WHERE d.status IN ('failed', 'cancelled'))::int", "failed")
+      .addSelect("count(DISTINCT d.donor_id) FILTER (WHERE d.status = 'succeeded')::int", "donors")
+      .getRawOne<{ count: number; pending: number; failed: number; donors: number }>(),
+    filtered(filters)
+      .andWhere("d.status = 'succeeded'")
+      .select("d.currency", "currency")
+      .addSelect("sum(d.amount_minor)::bigint::text", "totalMinor")
+      .addSelect("count(*)::int", "count")
+      .groupBy("d.currency")
+      .getRawMany<{ currency: string; totalMinor: string; count: number }>(),
+  ]);
+  return {
+    count: counts?.count ?? 0,
+    pending: counts?.pending ?? 0,
+    failed: counts?.failed ?? 0,
+    donors: counts?.donors ?? 0,
+    received: received.map((row) => ({ currency: row.currency, totalMinor: Number(row.totalMinor), count: row.count })),
+  };
+}
+
+/** Every matching donation, read a page at a time (for the CSV export). */
+export async function allDonations(filters: DonationFilters): Promise<Donation[]> {
+  const rows: Donation[] = [];
+  for (let page = 1; ; page += 1) {
+    const batch = await listDonations(filters, { page, pageSize: 1000, oldestFirst: false });
+    rows.push(...batch);
+    if (batch.length < 1000) return rows;
+  }
 }

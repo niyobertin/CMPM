@@ -1,10 +1,25 @@
 import type { GiftStatus } from "@cmp/shared/enums";
+import type { EntityManager } from "typeorm";
 import type { GiftInput } from "@cmp/shared/donations/gift-validation";
 import { dataSource } from "../../data-source";
-import { Gift, GiftDistribution, GiftEvent } from "../../entities";
+import { Donor, Gift, GiftDistribution, GiftEvent, Notification } from "../../entities";
 import { badRequest, notFound } from "../../lib/http";
 import { findOrCreateDonor } from "../donations/donors";
 import { newReference } from "../donations/tokens";
+import { giftEmail, type GiftEmailStep } from "../email/gift-emails";
+
+const emailedSteps: readonly GiftStatus[] = ["offered", "approved", "received", "declined"];
+
+/** Tells the giver about this step by email (once per step; nothing when they left no email). */
+async function queueGiftEmail(manager: EntityManager, gift: Gift, step: GiftStatus): Promise<void> {
+  if (!emailedSteps.includes(step)) return;
+  const donor = await manager.getRepository(Donor).findOneBy({ id: gift.donorId });
+  if (!donor?.email) return;
+  const payload = giftEmail(step as GiftEmailStep, { ...gift, name: donor.organization ?? donor.name });
+  await manager.createQueryBuilder().insert().into(Notification)
+    .values({ channel: "email", kind: "email", dedupeKey: `gift:${gift.id}:${step}:email`, recipient: donor.email, payload })
+    .orIgnore().execute();
+}
 
 const gifts = () => dataSource.getRepository(Gift);
 
@@ -33,6 +48,7 @@ export async function createGift(input: GiftInput, locale: string): Promise<Gift
     });
     await manager.save(gift);
     await manager.insert(GiftEvent, { giftId: gift.id, status: "offered", note: "Offer submitted on the website" });
+    await queueGiftEmail(manager, gift, "offered");
     return gift;
   });
 }
@@ -71,6 +87,7 @@ export async function changeGiftStatus(id: string, input: StatusInput): Promise<
     gift.status = input.status;
     await manager.save(gift);
     await manager.insert(GiftEvent, { giftId: id, status: input.status, note: input.note, userId: input.userId });
+    await queueGiftEmail(manager, gift, input.status);
   });
 }
 

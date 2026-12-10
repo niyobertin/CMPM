@@ -10,8 +10,8 @@ export function Panel({ title, description, children, className, actions }: Pane
       {(title || actions) && (
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            {title && <h2 className="text-base font-bold text-ink-900">{title}</h2>}
-            {description && <p className="mt-0.5 text-sm text-ink-500">{description}</p>}
+            {title && <h2 className="text-title font-bold text-ink-900">{title}</h2>}
+            {description && <p className="mt-0.5 text-body text-ink-500">{description}</p>}
           </div>
           {actions}
         </div>

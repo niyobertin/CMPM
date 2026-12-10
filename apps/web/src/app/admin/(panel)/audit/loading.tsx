@@ -1,1 +1,5 @@
-export { PageSkeleton as default } from "@/components/admin/skeletons";
+import { TableScreen } from "@/components/admin/page-skeletons";
+
+export default function Loading() {
+  return <TableScreen columns={5} />;
+}

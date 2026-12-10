@@ -19,7 +19,14 @@ Health check: `GET <API>/health` returns `{"status":"ok","database":"up"}`. Poin
 **What to back up:** the PostgreSQL database. It also holds the children's private documents.
 Cloudinary keeps its own copies of images; also enable Cloudinary's backup option in its settings.
 
-**Daily backup** (cron on the server, 02:00 Kigali time):
+**On Render (the default deploy):** the `cmp-backup` cron in `render.yaml` runs `node dist/backup.js` at
+02:00 Kigali time. It dumps the database and uploads it to an S3-compatible bucket (Cloudflare R2,
+Backblaze B2 or AWS S3) set by the `BACKUP_S3_*` variables in the Render dashboard; the object carries its
+SHA-256 as `x-amz-meta-sha256`. Without those variables the run fails on purpose, so Render shows it.
+Set a lifecycle rule on the bucket to delete copies after 30 days, and use a key that can only write there.
+Run it by hand once after setup (Render → cmp-backup → Trigger run) and restore that copy with the check below.
+
+**On your own server** (cron, 02:00 Kigali time):
 
 ```bash
 0 0 * * * cd /srv/cmpm && DATABASE_URL=postgres://... BACKUP_DIR=/var/backups/cmp KEEP_DAYS=30 ./ops/backup.sh >> /var/log/cmp-backup.log 2>&1

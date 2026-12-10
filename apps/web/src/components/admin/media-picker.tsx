@@ -1,11 +1,16 @@
 "use client";
 
+import { imageUpload } from "@cmp/shared/uploads";
+import { prepareImage, uploadFailedMessage } from "@/lib/prepare-image";
+import { UploadHint } from "./upload-hint";
 import { Check, Loader2, Search, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { createContext, use, useEffect, useRef, useState, useTransition } from "react";
 import { uploadMedia, type PickerItem } from "@/app/admin/(panel)/media/actions";
 import { buttonStyles } from "@/components/ui/button";
+import { onlyOwnEvent } from "@/components/ui/modal";
 import { inputClass } from "./controls";
+import { toast } from "@/components/ui/toast-store";
 
 type MediaLibrary = { items: PickerItem[]; add: (item: PickerItem) => void };
 
@@ -46,11 +51,11 @@ export function MediaPicker({ open, onClose, onSelect, selectedUrl }: MediaPicke
   return (
     <dialog
       ref={dialog}
-      onClose={onClose}
+      onClose={onlyOwnEvent(onClose)}
       className="m-auto w-[min(56rem,calc(100vw-2rem))] rounded-2xl bg-white p-0 shadow-2xl backdrop:bg-black/50"
     >
       <div className="flex items-center gap-3 border-b border-ink-100 p-4">
-        <h2 className="text-lg font-bold">Choose an image</h2>
+        <h2 className="text-title font-bold">Choose an image</h2>
         <button type="button" onClick={onClose} className="ml-auto rounded-lg p-1.5 hover:bg-ink-50" aria-label="Close">
           <X className="size-5" />
         </button>
@@ -69,7 +74,7 @@ export function MediaPicker({ open, onClose, onSelect, selectedUrl }: MediaPicke
             <MediaTile item={item} selected={item.url === selectedUrl} onChoose={() => choose(item)} />
           </li>
         ))}
-        {shown.length === 0 && <li className="col-span-full py-10 text-center text-sm text-ink-500">No images match.</li>}
+        {shown.length === 0 && <li className="col-span-full py-10 text-center text-body text-ink-500">No images match.</li>}
       </ul>
     </dialog>
   );
@@ -83,7 +88,7 @@ function MediaTile({ item, selected, onChoose }: { item: PickerItem; selected: b
       className="group relative block aspect-[4/3] w-full overflow-hidden rounded-lg bg-ink-100 ring-brand-500 ring-offset-2 focus-visible:ring-2 focus-visible:outline-none"
     >
       <Image src={item.url} alt={item.alt.en} fill sizes="200px" className="object-cover transition-transform group-hover:scale-105" />
-      <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1 text-left text-xs text-white">{item.alt.en}</span>
+      <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1 text-left text-caption text-white">{item.alt.en}</span>
       {selected && (
         <span className="absolute top-2 right-2 rounded-full bg-brand-600 p-1 text-white">
           <Check className="size-3.5" aria-label="Selected" />
@@ -100,14 +105,17 @@ export function UploadButton({ onUploaded }: { onUploaded?: (item: PickerItem) =
   const [error, setError] = useState("");
 
   const upload = (file: File) => {
-    const form = new FormData();
-    form.set("file", file);
     setError("");
     startTransition(async () => {
-      const result = await uploadMedia(form);
+      const prepared = await prepareImage(file);
+      if ("error" in prepared) return setError(prepared.error);
+      const form = new FormData();
+      form.set("file", prepared.file);
+      const result = await uploadMedia(form).catch(() => ({ ok: false as const, message: uploadFailedMessage }));
       if (!result.ok) return setError(result.message);
       add(result.item);
       onUploaded?.(result.item);
+      toast.success("Photo uploaded to the media library.");
     });
   };
 
@@ -118,7 +126,7 @@ export function UploadButton({ onUploaded }: { onUploaded?: (item: PickerItem) =
         {pending ? "Uploading…" : "Upload photo"}
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,image/heic"
+          accept={imageUpload.accept}
           className="sr-only"
           disabled={pending}
           onChange={(e) => {
@@ -128,7 +136,8 @@ export function UploadButton({ onUploaded }: { onUploaded?: (item: PickerItem) =
           }}
         />
       </label>
-      {error && <p role="alert" className="mt-1 text-xs font-semibold text-danger">{error}</p>}
+      <UploadHint />
+      {error && <p role="alert" className="mt-1 text-caption font-semibold text-danger">{error}</p>}
     </div>
   );
 }

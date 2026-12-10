@@ -4,6 +4,7 @@ import path from "node:path";
 import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 import sharp from "sharp";
 import { config } from "../../config";
+import { HttpError } from "../../lib/http";
 
 export type StoredImage = { url: string; storageKey: string; width: number; height: number; size: number };
 
@@ -18,7 +19,24 @@ export const SAFE_FILE_NAME = /^[a-z0-9-]+\.webp$/;
  * same and the file is saved on disk.
  */
 export async function storeImage(body: Buffer, folder: string): Promise<StoredImage> {
-  return useCloudinary() ? uploadToCloudinary(body, folder) : saveLocally(body);
+  if (useCloudinary()) return uploadToCloudinary(body, folder).catch(cloudinaryFailed);
+  // The server's disk is wiped on every deploy (and isn't writable in the image), so production needs Cloudinary.
+  if (config.isProduction) throw storageMissing();
+  return saveLocally(body);
+}
+
+/** The message staff see when the server has no photo storage. */
+export const storageMissing = () =>
+  new HttpError(503, "Photo uploads aren't set up on the server yet: CLOUDINARY_URL is missing. Ask your administrator to add it in the API settings.");
+
+function cloudinaryFailed(error: unknown): never {
+  console.error("Cloudinary upload failed", error);
+  throw new HttpError(502, "The photo service (Cloudinary) refused the upload. Check CLOUDINARY_URL in the API settings, or try again in a moment.");
+}
+
+/** Production without Cloudinary can't keep photos: say so loudly at start-up. */
+export function warnIfNoImageStorage(): void {
+  if (config.isProduction && !useCloudinary()) console.warn("WARNING: CLOUDINARY_URL is not set. Photo uploads will be refused until it is.");
 }
 
 function uploadToCloudinary(body: Buffer, folder: string): Promise<StoredImage> {

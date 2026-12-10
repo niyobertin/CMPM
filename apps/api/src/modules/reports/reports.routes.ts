@@ -45,6 +45,15 @@ function byStudent() {
   );
 }
 
+/** Confirmed cash per campaign since it started (all time, per currency): what campaign progress bars show. */
+export function campaignTotals(): Promise<Row[]> {
+  return dataSource.query(
+    `SELECT campaign_slug AS key, currency, sum(amount_minor)::text AS total, count(*)::text AS count
+     FROM donations WHERE status = 'succeeded' AND is_test = false AND campaign_slug IS NOT NULL
+     GROUP BY 1, 2 ORDER BY 1, 2`,
+  );
+}
+
 function giftSummary() {
   return dataSource.query(
     `SELECT status AS key, count(*)::text AS count, coalesce(sum(estimated_value_minor), 0)::text AS estimated,
@@ -58,7 +67,7 @@ export const adminReportRoutes = Router();
 adminReportRoutes.get("/reports", requirePermission("donations:read"), async (request, response) => {
   const from = isDate(request.query.from) ? request.query.from : undefined;
   const to = isDate(request.query.to) ? request.query.to : undefined;
-  const [byMonth, byMethod, byPurpose, byCampaign, totals, gifts, pending, donors, students] = await Promise.all([
+  const [byMonth, byMethod, byPurpose, byCampaign, totals, gifts, pending, donors, students, campaigns] = await Promise.all([
     grouped("to_char(created_at AT TIME ZONE 'Africa/Kigali', 'YYYY-MM')", from, to),
     grouped("method", from, to),
     grouped("purpose", from, to),
@@ -68,8 +77,9 @@ adminReportRoutes.get("/reports", requirePermission("donations:read"), async (re
     dataSource.query(`SELECT count(*)::int AS count FROM donations WHERE status = 'pending' AND is_test = false`),
     byDonor(from, to),
     byStudent(),
+    campaignTotals(),
   ]);
-  response.json({ from: from ?? null, to: to ?? null, totals, byMonth, byMethod, byPurpose, byCampaign, gifts, pendingCount: pending[0].count, byDonor: donors, byStudent: students });
+  response.json({ from: from ?? null, to: to ?? null, totals, byMonth, byMethod, byPurpose, byCampaign, gifts, pendingCount: pending[0].count, byDonor: donors, byStudent: students, campaignTotals: campaigns });
 });
 
 /** In-kind gifts as a spreadsheet; estimated values are labelled as estimates, never as cash. */

@@ -1,33 +1,46 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Banknote, CircleCheck, Hourglass, Landmark, Receipt, Scale } from "lucide-react";
+import { EmptyRow } from "@/components/admin/empty-list";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ListControls } from "@/components/admin/list-controls";
+import { NumberHeader, RowNumber } from "@/components/admin/row-number";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { applyListView, readListView, totalsByCurrency } from "@/lib/list-view";
+import type { OutstandingRow, SettlementRow } from "@/lib/api-types";
 import { can } from "@cmp/shared/permissions";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
 import { listOutstanding, listSettlements } from "@/cms/giving-store";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
-import { longDate, methodLabels, shortDate } from "../giving-labels";
+import { longDate, providerLabels, shortDate } from "../giving-labels";
 import { NewSettlementButton } from "./new-settlement";
 
 export const metadata: Metadata = { title: "Reconciliation" };
 
-const providerLabels: Record<string, string> = { ...methodLabels, stripe: "Stripe (card)" };
 
-export default async function SettlementsPage() {
+type Props = { searchParams: Promise<Record<string, string | undefined>> };
+
+export default async function SettlementsPage({ searchParams }: Props) {
   const user = await requirePermission("donations:read");
-  const [settlements, outstanding] = await Promise.all([listSettlements(), listOutstanding()]);
+  const [all, outstanding, params] = await Promise.all([listSettlements(), listOutstanding(), searchParams]);
+  const settlements = applyListView(all, await readListView(params), (s) => s.settled_on);
 
   return (
     <>
       <PageHeader title="Reconciliation" description="Compare what providers collected with what reached the bank: gross, fees, net and every transaction." actions={can(user.role, "donations:write") && <NewSettlementButton />} />
+      <SettlementStats settlements={settlements} outstanding={outstanding} />
+      <ListControls params={params} shown={settlements.length} total={all.length} dateLabel="settled" />
       <div className="grid gap-6">
         <Panel title="Settlements">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-brand-50 text-xs font-bold text-ink-700 uppercase"><tr>{["Date", "Provider", "Bank ref.", "Gross", "Fees", "Net", "Lines matched", ""].map((h) => <th key={h} className="px-3 py-2">{h}</th>)}</tr></thead>
+            <table className="w-full whitespace-nowrap text-left text-body">
+              <thead className="bg-brand-50 text-caption font-bold text-ink-700 uppercase"><tr><NumberHeader />{["Date", "Provider", "Bank ref.", "Gross", "Fees", "Net", "Lines matched", ""].map((h) => <th key={h} className="px-3 py-2">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-ink-100">
-                {settlements.map((s) => (
+                {settlements.map((s, i) => (
                   <tr key={s.id}>
+                    <RowNumber n={i + 1} />
                     <td className="px-3 py-2">{shortDate(s.settled_on)}</td>
                     <td className="px-3 py-2">{providerLabels[s.provider] ?? s.provider}</td>
                     <td className="px-3 py-2 font-mono">{s.bank_reference}</td>
@@ -38,16 +51,17 @@ export default async function SettlementsPage() {
                     <td className="px-3 py-2"><Link href={`/admin/settlements/${s.id}`} className="font-semibold text-brand-700 hover:underline">Open</Link></td>
                   </tr>
                 ))}
-                {settlements.length === 0 && <tr><td colSpan={8} className="px-3 py-8 text-center text-ink-500">No settlements recorded yet.</td></tr>}
+                {settlements.length === 0 && <EmptyRow colSpan={9} icon={Scale} title="No settlements recorded yet" description="Upload a provider or bank statement to match payouts with donations." filtered={all.length > 0} clearHref="/admin/settlements" />}
               </tbody>
             </table>
           </div>
         </Panel>
         <Panel title="Collected but not yet settled" description="Confirmed gifts that don't appear in any settlement yet (test payments excluded).">
-          {outstanding.length === 0 ? <p className="text-sm text-ink-500">Nothing outstanding.</p> : (
-            <ul className="divide-y divide-ink-100 text-sm">
-              {outstanding.map((d) => (
-                <li key={d.id} className="flex flex-wrap justify-between gap-2 py-2">
+          {outstanding.length === 0 ? <EmptyState variant="bare" size="sm" icon={CircleCheck} title="All settled" description="Every confirmed gift appears in a settlement." /> : (
+            <ul className="divide-y divide-ink-100 text-body">
+              {outstanding.map((d, i) => (
+                <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span className="w-6 text-caption font-semibold text-ink-400 tabular-nums">{i + 1}</span>
                   <Link href={`/admin/donations/${d.id}`} className="font-mono text-brand-700 hover:underline">{d.reference}</Link>
                   <span>{providerLabels[d.provider] ?? d.provider}</span>
                   <span className="text-ink-500">{d.confirmed_at ? longDate(d.confirmed_at) : "—"}</span>
@@ -59,5 +73,21 @@ export default async function SettlementsPage() {
         </Panel>
       </div>
     </>
+  );
+}
+
+type StatsProps = { settlements: SettlementRow[]; outstanding: OutstandingRow[] };
+
+function SettlementStats({ settlements, outstanding }: StatsProps) {
+  const money = (pick: (s: SettlementRow) => number) => totalsByCurrency(settlements, pick, (s) => s.currency, formatMoney);
+  const lines = settlements.reduce((n, s) => n + s.items, 0);
+  const linked = settlements.reduce((n, s) => n + s.linked, 0);
+  return (
+    <StatGrid>
+      <StatCard icon={Landmark} label="Net to the bank" value={money((s) => s.net_minor)} hint={`${settlements.length} ${settlements.length === 1 ? "settlement" : "settlements"}`} />
+      <StatCard icon={Banknote} label="Gross collected" value={money((s) => s.gross_minor)} tone="sky" />
+      <StatCard icon={Receipt} label="Provider fees" value={money((s) => s.fees_minor)} tone="accent" hint={`${linked} of ${lines} lines matched`} />
+      <StatCard icon={Hourglass} label="Not yet settled" value={totalsByCurrency(outstanding, (d) => d.amount_minor, (d) => d.currency, formatMoney)} hint={`${outstanding.length} confirmed ${outstanding.length === 1 ? "gift" : "gifts"}`} tone={outstanding.length ? "danger" : "ink"} />
+    </StatGrid>
   );
 }

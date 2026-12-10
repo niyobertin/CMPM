@@ -8,18 +8,26 @@ import { dataSource } from "../../data-source";
 import { Donation, DonationEvent, Notification, Student } from "../../entities";
 import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
+import { campaignTotals } from "../reports/reports.routes";
 import { canMove, changeDonationStatus } from "./lifecycle";
 import { enabledMethods, getProvider } from "./providers";
 import { paypackConfigFromEnv, verifyPaypackSignature } from "./providers/paypack";
 import { openCheckoutUrl, stripeConfigFromEnv, verifyStripeSignature } from "./providers/stripe";
 import { createDonation, donorView, findByReference, refreshDonation, startPayment } from "./service";
 import { signReference, verifyReference } from "./tokens";
-import { donationFilters, listDonations } from "./queries";
+import { allDonations, donationFilters, donationPage, listDonations, summarizeDonations } from "./queries";
+import { rateLimit } from "../../lib/rate-limit";
 
 export const publicDonationRoutes = Router();
 
 publicDonationRoutes.get("/donations/methods", (_request, response) => {
   response.json(enabledMethods());
+});
+
+/** Public: confirmed amount raised per campaign (totals only, never donors), for the progress bars on the Donate page. */
+publicDonationRoutes.get("/donations/campaign-totals", async (_request, response) => {
+  const rows = await campaignTotals();
+  response.json(rows.map(({ key, currency, total }) => ({ slug: key, currency, totalMinor: Number(total) })));
 });
 
 const extrasSchema = z.object({ locale: z.string().transform((v) => (isLocale(v) ? v : "en")), studentId: z.uuid().optional() });
@@ -31,7 +39,7 @@ async function requireSponsorableStudent(id: string): Promise<void> {
 }
 
 /** Creates the donation, starts the payment and returns the signed link to its status page. */
-publicDonationRoutes.post("/donations", requireInternalKey, async (request, response) => {
+publicDonationRoutes.post("/donations", requireInternalKey, rateLimit({ name: "donations", max: 10, windowMinutes: 10 }), async (request, response) => {
   const input = parse(donationSchema, request.body);
   const extras = parse(extrasSchema, request.body);
   if (extras.studentId) await requireSponsorableStudent(extras.studentId);
@@ -119,13 +127,19 @@ export const adminDonationRoutes = Router();
 const read = requirePermission("donations:read");
 const write = requirePermission("donations:write");
 
+/** One page of donations (?page=, ?pageSize=, ?sort=oldest) with the same filters as the summary. */
 adminDonationRoutes.get("/donations", read, async (request, response) => {
-  response.json(await listDonations(donationFilters(request.query)));
+  response.json(await listDonations(donationFilters(request.query), donationPage(request.query)));
+});
+
+/** Totals over every donation matching the filters, whatever page is shown. */
+adminDonationRoutes.get("/donations/summary", read, async (request, response) => {
+  response.json(await summarizeDonations(donationFilters(request.query)));
 });
 
 adminDonationRoutes.get("/donations.csv", read, async (request, response) => {
   const user = currentUser(request);
-  const rows = await listDonations(donationFilters(request.query), 10_000);
+  const rows = await allDonations(donationFilters(request.query));
   await audit({ userId: user.id, action: "export", entity: "donation", summary: `Exported ${rows.length} donations` });
   const header = ["reference", "date", "status", "amount", "currency", "method", "purpose", "campaign", "frequency", "donor", "organization", "email", "anonymous", "receipt", "test"];
   const lines = rows.map((d) => [d.reference, d.createdAt.toISOString(), d.status, d.amountMinor / (d.currency === "RWF" ? 1 : 100), d.currency, d.method, d.purpose, d.campaignSlug, d.frequency, d.donor?.name, d.donor?.organization, d.donor?.email, d.anonymous, d.receiptNumber, d.isTest]);

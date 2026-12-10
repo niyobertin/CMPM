@@ -1,5 +1,6 @@
 import { localizedSchema } from "@cmp/shared/validation";
 import type { LocalizedText } from "@cmp/shared/localized";
+import { imageUpload as rules } from "@cmp/shared/uploads";
 import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
@@ -10,10 +11,7 @@ import { ContentEntry, Media } from "../../entities";
 import { badRequest, notFound, param, parse } from "../../lib/http";
 import { readLocalImage, removeImage, storeImage } from "./storage";
 
-const MAX_BYTES = 10 * 1024 * 1024;
-const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif"];
-
-export const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_BYTES, files: 1 } });
+export const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: rules.maxBytes, files: rules.filesPerUpload } });
 const media = () => dataSource.getRepository(Media);
 
 /** Number of content entries whose data mentions `url`. */
@@ -23,7 +21,7 @@ async function usageCount(url: string): Promise<number> {
 
 export function checkImage(file: Express.Multer.File | undefined): Express.Multer.File {
   if (!file) throw badRequest("Choose a photo to upload.");
-  if (!ACCEPTED.includes(file.mimetype)) throw badRequest("Upload a JPG, PNG, WebP, AVIF or HEIC photo.");
+  if (!(rules.types as readonly string[]).includes(file.mimetype)) throw badRequest(`Upload a ${rules.formats} photo.`);
   return file;
 }
 

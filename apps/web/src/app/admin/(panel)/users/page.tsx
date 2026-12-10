@@ -1,4 +1,8 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { LogIn, ShieldCheck, UserCheck, UserX } from "lucide-react";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { applyListView } from "@/lib/list-view";
 import { requirePermission } from "@/auth/guard";
 import { roleDescriptions, roleLabels } from "@cmp/shared/permissions";
 import { listUsers, type StaffAccount } from "@/auth/users-store";
@@ -15,17 +19,19 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeS
 export default async function UsersPage() {
   const admin = await requirePermission("users:manage");
   const users = await listUsers();
+  await connection();
   return (
     <>
       <PageHeader title="Staff accounts" description="Who can sign in to the dashboard and what each person may do." actions={<NewUserButton />} />
+      <UserStats users={users} />
       <div className="space-y-6">
         <Panel>
           <ul className="divide-y divide-ink-100">
-            {users.map((user) => <UserRow key={user.id} user={user} isSelf={user.id === admin.id} />)}
+            {users.map((user, i) => <UserRow key={user.id} n={i + 1} user={user} isSelf={user.id === admin.id} />)}
           </ul>
         </Panel>
         <Panel title="Roles">
-          <dl className="grid gap-3 text-sm sm:grid-cols-2">
+          <dl className="grid gap-3 text-body sm:grid-cols-2">
             {roles.map((role) => (
               <div key={role}>
                 <dt className="font-semibold">{roleLabels[role]}</dt>
@@ -39,15 +45,29 @@ export default async function UsersPage() {
   );
 }
 
-function UserRow({ user, isSelf }: { user: StaffAccount; isSelf: boolean }) {
+function UserStats({ users }: { users: StaffAccount[] }) {
+  const active = users.filter((u) => u.active).length;
+  const recent = applyListView(users, { period: "month", sort: "newest" }, (u) => u.lastLoginAt).length;
+  return (
+    <StatGrid>
+      <StatCard icon={ShieldCheck} label="Staff accounts" value={users.length} />
+      <StatCard icon={UserCheck} label="Active" value={active} tone="sky" />
+      <StatCard icon={UserX} label="Deactivated" value={users.length - active} tone="ink" />
+      <StatCard icon={LogIn} label="Signed in this month" value={recent} tone="accent" />
+    </StatGrid>
+  );
+}
+
+function UserRow({ user, isSelf, n }: { user: StaffAccount; isSelf: boolean; n: number }) {
   return (
     <li className="flex flex-wrap items-center gap-4 py-3">
+      <span className="w-6 text-caption font-semibold text-ink-400 tabular-nums">{n}</span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">{user.name} {isSelf && <span className="text-xs font-normal text-ink-500">(you)</span>}</p>
-        <p className="text-sm text-ink-500">{user.email} · last sign-in {user.lastLoginAt ? dateFormat.format(new Date(user.lastLoginAt)) : "never"}</p>
+        <p className="font-semibold">{user.name} {isSelf && <span className="text-caption font-normal text-ink-500">(you)</span>}</p>
+        <p className="text-body text-ink-500">{user.email} · last sign-in {user.lastLoginAt ? dateFormat.format(new Date(user.lastLoginAt)) : "never"}</p>
       </div>
       <StatusBadge tone={user.active ? "active" : "inactive"}>{user.active ? "Active" : "Deactivated"}</StatusBadge>
-      <span className="text-sm font-semibold text-ink-700">{roleLabels[user.role]}</span>
+      <span className="text-body font-semibold text-ink-700">{roleLabels[user.role]}</span>
       {!isSelf && <EditUserButton id={user.id} name={user.name} role={user.role} active={user.active} />}
     </li>
   );

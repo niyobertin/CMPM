@@ -16,7 +16,8 @@ const listPath = (type: ContentType) => `/admin/content/${type}`;
 /** Creates or updates an entry from the editor form. Bound to `type` and `id` (null = new). The API validates. */
 export async function saveEntry(type: string, id: string | null, _state: ActionState, form: FormData): Promise<ActionState> {
   if (!isContentType(type)) return failure("Unknown content type.");
-  const status: EntryStatus = form.get("status") === "published" ? "published" : "draft";
+  // Named with "_" because a content field may itself be called "status" (programmes have one).
+  const status: EntryStatus = form.get("_entryStatus") === "published" ? "published" : "draft";
   const body = { slug: String(form.get("slug") ?? ""), status, data: readFields(form, resources[type].fields) };
 
   let created: AdminEntry | undefined;

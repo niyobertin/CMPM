@@ -1,6 +1,5 @@
 import type { FocusArea } from "@/content/types";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import type { BreadcrumbLabels } from "@/components/layout/breadcrumbs";
 
 type NavKey = keyof Dictionary["nav"];
 
@@ -44,6 +43,7 @@ export const mainNav: NavItem[] = [
   { href: "/contact", key: "contact" },
 ];
 
+
 export const footerExplore: NavItem[] = [
   { href: "/", key: "home" },
   { href: "/about", key: "about" },
@@ -55,6 +55,7 @@ export const footerExplore: NavItem[] = [
 
 export const footerInvolved: NavItem[] = [
   { href: "/donate", key: "donate" },
+  { href: "/campaigns", key: "campaigns" },
   { href: "/sponsor", key: "sponsor" },
   { href: "/events", key: "events" },
   { href: "/testimonials", key: "testimonials" },
@@ -65,6 +66,15 @@ export type NavLink = {
   label: string;
   children?: { href: string; label: string }[];
 };
+
+/** Suggested next stops on the 404 page. */
+export const notFoundLinks: NavItem[] = [
+  { href: "/programmes", key: "work" },
+  { href: "/sponsor", key: "sponsor" },
+  { href: "/campaigns", key: "campaigns" },
+  { href: "/news", key: "news" },
+  { href: "/contact", key: "contact" },
+];
 
 /** Resolves nav items to `{ href, label }` for the current dictionary. */
 export function withLabels(items: NavItem[], nav: Dictionary["nav"], focus?: Dictionary["focus"]): NavLink[] {
@@ -78,35 +88,4 @@ export function withLabels(items: NavItem[], nav: Dictionary["nav"], focus?: Dic
 function childLabel(child: NavChild, nav: Dictionary["nav"], focus?: Dictionary["focus"]): string {
   if (child.focus && focus) return focus[child.focus].title;
   return child.key ? nav[child.key] : child.href;
-}
-
-/** URL segment → breadcrumb label. Slugs and codes are not listed, so pages pass their own title instead. */
-export function breadcrumbLabels(t: Dictionary): BreadcrumbLabels {
-  const { nav, breadcrumb } = t;
-  return {
-    home: nav.home,
-    ariaLabel: breadcrumb.label,
-    segments: {
-      about: nav.about,
-      programmes: nav.work,
-      impact: nav.impact,
-      testimonials: nav.testimonials,
-      evangelism: nav.evangelism,
-      bertin: nav.bertin,
-      sponsor: nav.sponsorship,
-      news: nav.news,
-      events: nav.events,
-      gallery: nav.gallery,
-      contact: nav.contact,
-      donate: nav.donate,
-      child: breadcrumb.child,
-      my: t.portal.title,
-      reset: breadcrumb.reset,
-      receipt: breadcrumb.receipt,
-      "thank-you": breadcrumb.thankYou,
-      newsletter: breadcrumb.newsletter,
-      unsubscribe: breadcrumb.unsubscribe,
-    },
-    unlinked: ["child", "receipt", "thank-you", "newsletter"],
-  };
 }

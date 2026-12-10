@@ -6,6 +6,7 @@ import { audit } from "../../auth/audit";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { ContentEntry } from "../../entities";
+import { announceIfNew } from "../email/announce";
 import { param, parse } from "../../lib/http";
 import * as content from "./content.service";
 
@@ -15,7 +16,7 @@ export const publicContentRoutes = Router();
 publicContentRoutes.get("/content/:type", async (request, response) => {
   const type = content.contentType(param(request, "type"));
   const list = await content.listEntries(type, "published");
-  response.json(list.map(({ slug, sortOrder, data }) => ({ slug, sortOrder, data })));
+  response.json(list.map(({ slug, sortOrder, data, createdAt, updatedAt }) => ({ slug, sortOrder, data, createdAt, updatedAt })));
 });
 
 /** Staff: full CRUD. */
@@ -42,6 +43,7 @@ adminContentRoutes.post("/content/:type", write, async (request, response) => {
   const user = currentUser(request);
   const entry = await content.createEntry(type, { ...parse(saveSchema, request.body), userId: user.id });
   await audit({ userId: user.id, action: "create", entity: type, entityId: entry.id, summary: `Created ${resources[type].singular} “${content.entryTitle(type, entry.data)}” (${entry.status})` });
+  await announceIfNew(entry, user.id);
   response.status(201).json(entry);
 });
 
@@ -50,6 +52,7 @@ adminContentRoutes.put("/content/:type/:id", write, async (request, response) =>
   const user = currentUser(request);
   const entry = await content.updateEntry(type, param(request, "id"), { ...parse(saveSchema, request.body), userId: user.id });
   await audit({ userId: user.id, action: "update", entity: type, entityId: entry.id, summary: `Updated ${resources[type].singular} “${content.entryTitle(type, entry.data)}” (${entry.status})` });
+  await announceIfNew(entry, user.id);
   response.json(entry);
 });
 
@@ -61,6 +64,7 @@ adminContentRoutes.patch("/content/:type/:id/status", write, async (request, res
   await dataSource.getRepository(ContentEntry).update(entry.id, { status, updatedBy: user.id });
   const verb = status === "published" ? "Published" : "Unpublished";
   await audit({ userId: user.id, action: status === "published" ? "publish" : "unpublish", entity: type, entityId: entry.id, summary: `${verb} “${content.entryTitle(type, entry.data)}”` });
+  await announceIfNew({ ...entry, status }, user.id);
   response.status(204).end();
 });
 

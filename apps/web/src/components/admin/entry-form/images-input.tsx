@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import type { LocalizedPhoto } from "@cmp/shared/localized";
 import { buttonStyles } from "@/components/ui/button";
+import { imageUpload } from "@cmp/shared/uploads";
 import { MediaPicker } from "../media-picker";
 
 type ImagesInputProps = { id: string; name: string; value: LocalizedPhoto[] };
@@ -20,6 +21,7 @@ function move<T>(list: T[], from: number, to: number): T[] {
 export function ImagesInput({ id, name, value }: ImagesInputProps) {
   const [photos, setPhotos] = useState(value);
   const [picking, setPicking] = useState(false);
+  const isFull = photos.length >= imageUpload.maxGalleryPhotos;
 
   return (
     <div>
@@ -35,7 +37,7 @@ export function ImagesInput({ id, name, value }: ImagesInputProps) {
             </div>
           </li>
         ))}
-        <li>
+        {!isFull && <li>
           <button
             id={id}
             type="button"
@@ -44,8 +46,11 @@ export function ImagesInput({ id, name, value }: ImagesInputProps) {
           >
             <ImagePlus className="size-5" aria-hidden /> Add photo
           </button>
-        </li>
+        </li>}
       </ul>
+      <p className="mt-2 text-caption text-ink-500" aria-live="polite">
+        {photos.length} of {imageUpload.maxGalleryPhotos} photos{isFull && " — the gallery is full; remove one to add another"}
+      </p>
       <MediaPicker open={picking} onClose={() => setPicking(false)} onSelect={(item) => setPhotos([...photos, { src: item.url, alt: item.alt }])} />
     </div>
   );

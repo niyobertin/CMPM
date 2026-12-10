@@ -3,7 +3,7 @@
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { startTransition, useActionState, type FormEvent } from "react";
 import { giftCategories, giftDeliveries } from "@cmp/shared/donations/gift-validation";
-import { offerGift } from "@/app/[lang]/donate/gift-action";
+import { offerGift } from "@/app/[lang]/(site)/donate/gift-action";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { cn } from "@/lib/cn";

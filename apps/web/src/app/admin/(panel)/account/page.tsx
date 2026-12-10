@@ -15,7 +15,7 @@ export default async function AccountPage() {
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Your role">
           <p className="font-semibold">{roleLabels[user.role]}</p>
-          <p className="mt-1 text-sm text-ink-600">{roleDescriptions[user.role]}</p>
+          <p className="mt-1 text-body text-ink-600">{roleDescriptions[user.role]}</p>
         </Panel>
         <Panel title="Change password"><PasswordForm /></Panel>
       </div>

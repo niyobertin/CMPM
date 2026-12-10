@@ -3,6 +3,7 @@
 import { Heart, Package } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { PaymentMethod } from "@cmp/shared/enums";
+import type { CampaignOption } from "@/content/donations";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/ui/modal";
@@ -15,7 +16,7 @@ type DonateModalProps = {
   t: Dictionary["donation"];
   gift: Dictionary["gift"];
   methods: PaymentMethod[];
-  campaigns: { slug: string; title: string }[];
+  campaigns: CampaignOption[];
 };
 
 /** Matches /en/donate, /rw/donate?purpose=student… but not /en/donate/receipt/…. */

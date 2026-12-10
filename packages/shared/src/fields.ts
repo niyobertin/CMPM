@@ -10,9 +10,11 @@ type FieldBase = {
 export type Option = { value: string; label: string };
 
 export type FieldDef =
-  | (FieldBase & { kind: "text" | "date" | "url" })
+  | (FieldBase & { kind: "text" | "date" | "url" | "email" | "phone" })
   | (FieldBase & { kind: "number" })
-  | (FieldBase & { kind: "localized"; multiline?: boolean; rows?: number })
+  /** Start and optional end time, saved as "09:00" or "09:00 – 14:00". */
+  | (FieldBase & { kind: "timeRange" })
+  | (FieldBase & { kind: "localized"; multiline?: boolean; rows?: number; /** Formatted text (headings, lists, links) saved as HTML. */ rich?: boolean })
   | (FieldBase & { kind: "select"; options: readonly Option[] })
   | (FieldBase & { kind: "boolean" })
   | (FieldBase & { kind: "image" })

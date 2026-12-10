@@ -8,6 +8,8 @@ export const siteConfig = {
   url: "https://comfortmypeopleglobal.com",
   /** Comfort My People International logo (from comfortmypeople.org), white background made transparent. */
   logo: "/brand/cmpi-logo.png",
+  /** Same logo in white, for dark backgrounds (footer, dashboard sidebar). */
+  logoLight: "/brand/cmpi-logo-light.png",
   logoSize: { width: 654, height: 158 },
   charityNote: "Comfort My People Global · US 501(c)(3) public charity · EIN 83-1544513",
   // From comfortmypeople.org; confirm with the ministry before launch.

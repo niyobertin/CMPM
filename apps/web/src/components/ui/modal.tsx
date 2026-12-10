@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 import { cn } from "@/lib/cn";
 
 const sizes = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" };
@@ -36,7 +36,7 @@ export function Modal({ open, onClose, title, description, size = "md", children
   return (
     <dialog
       ref={dialog}
-      onClose={onClose}
+      onClose={onlyOwnEvent(onClose)}
       onClick={(event) => event.target === dialog.current && onClose()}
       aria-labelledby="modal-title"
       className={cn("m-auto w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-0 text-ink-900 shadow-2xl backdrop:bg-ink-950/50 backdrop:backdrop-blur-sm", sizes[size])}
@@ -57,4 +57,15 @@ export function Modal({ open, onClose, title, description, size = "md", children
       )}
     </dialog>
   );
+}
+
+/**
+ * React passes a nested dialog's `close` event up to every parent dialog's `onClose`
+ * (unlike the browser, where it does not bubble). Without this guard, closing the image
+ * picker inside a form modal would also close the form and lose what was typed.
+ */
+export function onlyOwnEvent(handler: () => void) {
+  return (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (event.target === event.currentTarget) handler();
+  };
 }

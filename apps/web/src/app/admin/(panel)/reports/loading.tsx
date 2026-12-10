@@ -1,1 +1,1 @@
-export { PageSkeleton as default } from "@/components/admin/skeletons";
+export { ReportsSkeleton as default } from "@/components/admin/page-skeletons";

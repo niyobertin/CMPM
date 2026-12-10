@@ -1,9 +1,10 @@
 import { cacheLife } from "next/cache";
 import { getPublishedEntries, type PublicEntry } from "@/cms/store";
-import { paragraphs, pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
+import { pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
 import { getLocale } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { toPhoto } from "./photo";
+import { toBodyHtml } from "./rich-text";
 import type { EventItem } from "./types";
 
 type EventData = {
@@ -21,7 +22,7 @@ function toEvent({ slug, data }: PublicEntry<EventData>, locale: Locale, today: 
     slug,
     title: pick(data.title, locale),
     summary: pick(data.summary, locale),
-    body: paragraphs(pick(data.body, locale)),
+    bodyHtml: toBodyHtml(pick(data.body, locale)),
     startsAt: data.startsAt,
     time: data.time,
     location: pick(data.location, locale),

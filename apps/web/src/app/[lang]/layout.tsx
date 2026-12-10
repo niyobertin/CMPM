@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { intlLocales, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
-import { BreadcrumbBar } from "@/components/layout/breadcrumb-trail";
 import { DonateModalHost } from "@/components/donate/donate-modal-host";
 import { Suspense } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { fontVariables } from "../fonts";
 import "../globals.css";
+import { Toaster } from "@/components/ui/toaster";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -38,16 +36,13 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           {t.nav.skipToContent}
         </a>
+        {/* Each route group adds its own frame: (site) the public header and footer, (portal) the sponsor app. */}
         <MotionProvider>
-          <SiteHeader />
-          <main id="content" className="flex-1">
-            <BreadcrumbBar />
-            {children}
-          </main>
-          <SiteFooter />
+          {children}
           <Suspense fallback={null}>
             <DonateModalHost />
           </Suspense>
+          <Toaster closeLabel={t.common.dismiss} />
         </MotionProvider>
       </body>
     </html>

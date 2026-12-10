@@ -4,7 +4,8 @@ import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 
-export type SelectOption = { value: string; label: string; hint?: string; disabled?: boolean };
+/** `short` replaces the label on the closed trigger (e.g. "RW" for Kinyarwanda); the list still shows `label`. */
+export type SelectOption = { value: string; label: string; short?: string; hint?: string; disabled?: boolean };
 
 type SelectProps = {
   name?: string;
@@ -21,12 +22,14 @@ type SelectProps = {
   className?: string;
   /** Extra classes for the button (e.g. room for an icon). */
   triggerClassName?: string;
+  /** Extra classes for the open list (e.g. wider than a compact trigger). */
+  listClassName?: string;
   /** Visual style: "admin" (dashboard inputs) or "site" (public forms). */
   tone?: "admin" | "site";
 };
 
 const triggerTones = {
-  admin: "min-h-10 rounded-lg border border-ink-200 bg-white px-3 py-2 text-sm",
+  admin: "min-h-10 rounded-lg border border-ink-200 bg-white px-3 py-2 text-body",
   site: "min-h-12 rounded-lg border border-ink-200 bg-white px-4 py-3 text-base",
 };
 
@@ -35,7 +38,7 @@ const triggerTones = {
  * Keyboard: Enter/Space/↓ opens, ↑/↓ move, Home/End, typing jumps to a matching option, Esc closes.
  * The value is submitted through a hidden input, which also fires an "input" event for inline validation.
  */
-export function Select({ name, options, value, defaultValue, onChange, placeholder = "Select…", id, invalid, disabled, className, triggerClassName, tone = "admin", ...aria }: SelectProps) {
+export function Select({ name, options, value, defaultValue, onChange, placeholder = "Select…", id, invalid, disabled, className, triggerClassName, listClassName, tone = "admin", ...aria }: SelectProps) {
   const [internal, setInternal] = useState(defaultValue ?? "");
   const current = value ?? internal;
   const [open, setOpen] = useState(false);
@@ -107,11 +110,11 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
           triggerClassName,
         )}
       >
-        <span className={cn("truncate", !selected && "text-ink-400")}>{selected?.label ?? placeholder}</span>
+        <span className={cn("truncate", !selected && "text-ink-400")}>{selected?.short ?? selected?.label ?? placeholder}</span>
         <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform over-hero:text-white/80", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-card-hover">
+        <ul id={listId} role="listbox" className={cn("absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-card-hover", listClassName)}>
           {options.map((option, index) => (
             <li
               key={option.value}

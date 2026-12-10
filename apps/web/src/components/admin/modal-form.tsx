@@ -7,6 +7,7 @@ import type { ActionState } from "@/app/admin/action-state";
 import { useInlineValidation, type Rules } from "@/components/forms/inline-validation";
 import { buttonStyles } from "@/components/ui/button";
 import { FormMessage } from "./form-message";
+import { useSuccessToast } from "@/components/ui/use-success-toast";
 
 type ModalFormProps = {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
@@ -26,6 +27,7 @@ export function ModalForm({ action, rules = {}, submitLabel, onDone, children }:
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, {});
   const { errors, formProps, validateAll } = useInlineValidation(rules, state.errors);
+  useSuccessToast(state);
 
   // Close once per successful save (not again when the parent re-renders).
   const handled = useRef(state);

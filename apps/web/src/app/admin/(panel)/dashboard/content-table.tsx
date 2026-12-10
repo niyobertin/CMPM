@@ -14,11 +14,11 @@ type Totals = Record<string, { published: number; draft: number }>;
 export function ContentTable({ totals }: { totals: Totals }) {
   return (
     <Panel className="p-0 sm:p-0">
-      <h2 className="px-6 pt-6 pb-4 text-2xl font-semibold text-ink-900">Website content</h2>
+      <h2 className="px-6 pt-6 pb-4 text-title font-bold text-ink-900">Website content</h2>
       <div className="overflow-x-auto px-3 pb-4 sm:px-5">
         <table className="w-full text-left">
           <thead>
-            <tr className="bg-brand-50 text-sm font-bold text-ink-900">
+            <tr className="bg-brand-50 text-body font-bold text-ink-900">
               <th className="rounded-l-xl px-4 py-3" colSpan={2}>Content type</th>
               <th className="px-4 py-3 text-center">Published</th>
               <th className="px-4 py-3 text-center">Drafts</th>
@@ -40,7 +40,7 @@ function Row({ type, totals }: { type: ContentType; totals?: { published: number
     <tr>
       <td className="w-10 py-3 pl-4"><Icon className="size-5 text-ink-500" aria-hidden /></td>
       <td className="py-3 pr-4 font-medium text-ink-900">{resources[type].label}</td>
-      <td className="px-4 py-3 text-center text-lg font-bold tabular-nums">{totals?.published ?? 0}</td>
+      <td className="px-4 py-3 text-center text-body font-bold tabular-nums">{totals?.published ?? 0}</td>
       <td className="px-4 py-3 text-center tabular-nums text-ink-600">{totals?.draft ?? 0}</td>
       <td className="px-4 py-3 text-center">
         <Link href={`/admin/content/${type}`} aria-label={`Manage ${resources[type].label}`}

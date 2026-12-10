@@ -32,6 +32,9 @@ Contrast rule: text must reach WCAG AA (4.5:1, or 3:1 for 24px+ text). White on
 - One family, DM Sans (as in the design reference), for `font-display` and `font-sans`. Headings `font-semibold`, tight tracking.
 - Body: 16px base, `leading-relaxed` for long text.
 - Scale: hero `text-4xl sm:text-5xl lg:text-6xl`, section title `text-3xl sm:text-4xl`, card title `text-lg`.
+- Dashboard (`/admin`) uses only five fluid sizes from `globals.css`, never `text-xs`…`text-4xl`:
+  `text-caption` 12px (badges, meta) · `text-body` 14→15px (everything else) · `text-title` 16→18px (panel titles) ·
+  `text-heading` 22→28px (page title) · `text-metric` 24→32px (stat numbers). They grow with screen width on their own; no `sm:` size overrides.
 - DM Sans (latin + latin-ext) covers French accents. Keep headings short — Kinyarwanda and French run ~30% longer than English.
 
 ## Layout and spacing
@@ -74,5 +77,6 @@ that matches its role and keep it under ~80 lines.
 ## Logo
 
 `/public/brand/cmpi-logo.png` (Comfort My People International: orange sun, blue lettering, transparent
-background, made from the logo on comfortmypeople.org). Render it through `<Logo />`,
-with no background or chip behind it. The only recolour allowed is the all-white version, shown while the header floats over a hero photo and on the dark footer (`isWhite`); never recolour it anywhere else.
+background, made from the logo on comfortmypeople.org) and `cmpi-logo-light.png` (all white) for dark
+backgrounds. Render it through `<Logo />` (`tone="light"` on the footer), with no background or chip behind it.
+The header shows it white while it floats over a hero photo; never recolour it anywhere else.

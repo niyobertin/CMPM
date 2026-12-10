@@ -18,3 +18,25 @@ the developer and **all need review** before launch.
 ## Approved
 
 _(move items here with reviewer name and date)_
+
+## Sponsor portal additions (Dec 2026)
+
+- [ ] `child.age … child.shareText` (filters, sharing, card amounts) in `fr`, `sw`, `rw`
+- [ ] `portal.statChildren … portal.statement` (incl. monthly, data request, yearly statement) (dashboard, sidebar groups, descriptions, sign-out dialog, payments, receipts, notifications, profile and security) in `fr`, `sw`, `rw`
+
+## Empty states and pagination (Dec 2026)
+
+- [ ] `nav.breadcrumb`, `common.dismiss` (toast close button), `empty.*` (titles and texts for empty lists) and `pagination.*` in `fr`, `sw`, `rw`
+
+## Campaigns page and sharing (Dec 2026)
+
+- [ ] `nav.campaigns`, `pages.campaigns.*` (page, home section, give button, share/copy link and share message) and `empty.campaigns` in `fr`, `sw`, `rw` — check that "Ubukangurambaga" is the word staff want for a fundraising campaign in Kinyarwanda
+
+## Header dropdown menu (Dec 2026)
+
+- [ ] `nav.programmes`, `nav.mainMenu`, `navMenu.groups.*` (About / Our Work / Updates) and `navMenu.descriptions.*` (one line under each menu link) in `fr`, `sw`, `rw` — in `sw` and `rw` especially; check the group names are not confused with the item names under them (e.g. rw "Ibyerekeye" vs "Abo turi bo")
+
+## Event and campaign announcement emails (Dec 2026)
+
+Lives in the API, not the web dictionaries: `apps/api/src/modules/email/announcement-email.ts` (`copy`).
+Needs review in fr, sw, rw: subject lines, intro sentence, button labels, "When" / "Where", "Or open this link:".

@@ -4,7 +4,7 @@ import { getLocale } from "@/i18n/dictionaries";
 import { toOptionalPhoto } from "./photo";
 import type { TeamMember } from "./types";
 
-type TeamData = { name: LocalizedText; role: LocalizedText; bio: LocalizedText; photo: LocalizedPhoto | null };
+type TeamData = { name: LocalizedText; role: LocalizedText; email?: string; phone?: string; photo: LocalizedPhoto | null };
 
 export async function getTeam(): Promise<TeamMember[]> {
   const [entries, locale] = await Promise.all([getPublishedEntries<TeamData>("team"), getLocale()]);
@@ -12,7 +12,8 @@ export async function getTeam(): Promise<TeamMember[]> {
     slug,
     name: pick(data.name, locale),
     role: pick(data.role, locale),
-    bio: pick(data.bio, locale),
+    email: data.email || undefined,
+    phone: data.phone || undefined,
     photo: toOptionalPhoto(data.photo, locale),
   }));
 }

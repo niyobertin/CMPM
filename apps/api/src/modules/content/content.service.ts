@@ -1,11 +1,12 @@
 import { isContentType, resources, type ContentType } from "@cmp/shared/resources";
 import type { EntryStatus } from "@cmp/shared/enums";
-import type { LocalizedText } from "@cmp/shared/localized";
+import { primaryText, type LocalizedText } from "@cmp/shared/localized";
 import { dataSchema, slugify, slugSchema } from "@cmp/shared/validation";
 import { Not } from "typeorm";
 import { dataSource } from "../../data-source";
 import { ContentEntry } from "../../entities";
 import { badRequest, isUuid, notFound, parse } from "../../lib/http";
+import { cleanRichFields } from "../../lib/rich-text";
 
 const entries = () => dataSource.getRepository(ContentEntry);
 
@@ -15,7 +16,7 @@ export function contentType(value: string): ContentType {
 }
 
 export function entryTitle(type: ContentType, data: Record<string, unknown>): string {
-  return (data[resources[type].titleField] as LocalizedText | undefined)?.en ?? "Untitled";
+  return primaryText(data[resources[type].titleField] as LocalizedText | undefined) || "Untitled";
 }
 
 export async function listEntries(type: ContentType, status?: EntryStatus) {
@@ -28,9 +29,11 @@ export async function getEntry(type: ContentType, id: string): Promise<ContentEn
   return entry;
 }
 
-/** Validates the data against the type's field definitions (the same rules as the admin form). */
+/** Cleans rich text, then validates the data against the type's field definitions (the same rules as the admin form). */
 export function validateData(type: ContentType, data: unknown): Record<string, unknown> {
-  return parse(dataSchema(resources[type].fields), data) as Record<string, unknown>;
+  const { fields } = resources[type];
+  const cleaned = data && typeof data === "object" ? cleanRichFields(fields, data as Record<string, unknown>) : data;
+  return parse(dataSchema(fields), cleaned) as Record<string, unknown>;
 }
 
 async function resolveSlug(type: ContentType, requested: string | undefined, title: string, exceptId?: string): Promise<string> {

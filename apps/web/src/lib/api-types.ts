@@ -31,6 +31,16 @@ export type DashboardSummary = {
 
 export type Donor = { id: string; type: string; name: string; organization: string | null; email: string | null; phone: string | null; locale: string };
 
+/** Totals over every donation matching the filters (GET /admin/donations/summary). */
+export type DonationSummary = {
+  count: number;
+  received: { currency: string; totalMinor: number; count: number }[];
+  pending: number;
+  failed: number;
+  /** Different donors behind the confirmed gifts. */
+  donors: number;
+};
+
 export type DonationRow = {
   id: string;
   reference: string;
@@ -94,6 +104,8 @@ export type Report = {
   byMethod: ReportRow[];
   byPurpose: ReportRow[];
   byCampaign: ReportRow[];
+  /** All-time confirmed cash per campaign, for progress against the goal. */
+  campaignTotals: ReportRow[];
   gifts: { key: string; count: string; estimated: string; received: string }[];
   pendingCount: number;
   byDonor: ReportRow[];
@@ -174,4 +186,4 @@ export type SettlementDetail = {
 
 export type OutstandingRow = { id: string; reference: string; provider: string; provider_reference: string | null; amount_minor: number; currency: string; confirmed_at: string };
 
-export type NewsletterCampaignRow = { id: string; subject: string; locale: string; status: string; recipients: number; delivered: number; failed: number; createdAt: string; sentAt: string | null };
+export type NewsletterCampaignRow = { id: string; subject: string; body: string; locale: string; status: string; recipients: number; delivered: number; failed: number; createdAt: string; sentAt: string | null; sentBy: string | null };

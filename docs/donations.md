@@ -22,7 +22,7 @@ Environment variable names only — values live in the hosting provider, never i
 | --- | --- | --- | --- | --- |
 | Paypack | MTN MoMo + Airtel Money | `PAYPACK_CLIENT_ID`, `PAYPACK_CLIENT_SECRET`, `PAYPACK_WEBHOOK_SECRET`, `PAYPACK_MODE` | Ministry finance | Pending account |
 | Stripe Checkout | Card gifts on Stripe's hosted page, confirmed automatically | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` on the API (docs/payments-and-sms.md) | Ministry | Needs Stripe account |
-| SMTP | Receipt emails, newsletter, sponsor sign-in links | `SMTP_URL`, `MAIL_FROM` | Ministry IT (CMPM-17) | Pending |
+| SMTP | Receipt emails, newsletter, sponsor sign-in links | `SMTP_HOST`/`SMTP_PORT`/`SMTP_SECURE`/`SMTP_USER`/`SMTP_PASS` (or `SMTP_URL`), `MAIL_FROM` | Ministry IT (CMPM-17) | Pending |
 | SMS (optional) | Receipt text to mobile-money donors | `AT_USERNAME`, `AT_API_KEY`, `SMS_SENDER_ID` | Other team | Out of scope |
 | Bank settlement data | Reconciliation | Paypack/Stripe statement CSV + bank reference | Ministry finance | Process agreed in finance guide |
 

@@ -1,35 +1,36 @@
 import { getPublishedEntries, type PublicEntry } from "@/cms/store";
-import { paragraphs, pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
+import { pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
 import { getLocale } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 import { toPhoto } from "./photo";
+import { toBodyHtml } from "./rich-text";
 import type { FocusArea, NewsPost } from "./types";
 
 type NewsData = {
   title: LocalizedText;
   excerpt: LocalizedText;
   body: LocalizedText;
-  publishedAt: string;
   focus: FocusArea;
   image: LocalizedPhoto;
   featured: boolean;
 };
 
-function toNewsPost({ slug, data }: PublicEntry<NewsData>, locale: Locale): NewsPost {
+function toNewsPost({ slug, data, createdAt, updatedAt }: PublicEntry<NewsData>, locale: Locale): NewsPost {
+  const written = createdAt ?? "";
   return {
     slug,
     title: pick(data.title, locale),
     excerpt: pick(data.excerpt, locale),
-    body: paragraphs(pick(data.body, locale)),
-    publishedAt: data.publishedAt,
+    bodyHtml: toBodyHtml(pick(data.body, locale)),
+    createdAt: written,
+    updatedAt: updatedAt ?? written,
     image: toPhoto(data.image, locale),
     focus: data.focus,
     featured: data.featured,
   };
 }
 
-/** Missing dates sort last instead of breaking the build on incomplete CMS data. */
-const byNewest = (a: NewsPost, b: NewsPost) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
+const byNewest = (a: NewsPost, b: NewsPost) => b.createdAt.localeCompare(a.createdAt);
 
 export async function getNewsPosts(limit?: number): Promise<NewsPost[]> {
   const [entries, locale] = await Promise.all([getPublishedEntries<NewsData>("news"), getLocale()]);

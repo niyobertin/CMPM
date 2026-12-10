@@ -1,6 +1,7 @@
 import { locales, type Locale } from "@/i18n/config";
-import type { LocalizedText } from "@cmp/shared/localized";
+import { primaryText, type LocalizedText } from "@cmp/shared/localized";
 import { inputClass } from "../controls";
+import { RichTextEditor } from "./rich-text-editor";
 
 type LocalizedInputProps = {
   id: string;
@@ -8,6 +9,7 @@ type LocalizedInputProps = {
   value?: LocalizedText;
   active: Locale;
   multiline?: boolean;
+  rich?: boolean;
   rows?: number;
   required?: boolean;
   label?: string;
@@ -15,28 +17,36 @@ type LocalizedInputProps = {
 };
 
 /**
- * One input per language; only the active language is visible but all are submitted.
- * Other languages show the English text as a placeholder (it is what visitors see until translated).
+ * One input per language. Only the language being written in is visible; the others stay in
+ * the form (hidden) so existing translations are kept when the entry is saved.
  */
-export function LocalizedInput({ id, name, value, active, multiline, rows = 3, required, label, invalid }: LocalizedInputProps) {
+export function LocalizedInput({ id, name, value, active, multiline, rich, rows = 3, required, label, invalid }: LocalizedInputProps) {
+  const fallback = primaryText(value);
   return locales.map((locale) => {
+    const isActive = locale === active;
+    const describedBy = isActive && invalid ? `${name}-error` : undefined;
     const props = {
-      id: locale === active ? id : undefined,
+      id: isActive ? id : undefined,
       name: `${name}.${locale}`,
       defaultValue: value?.[locale] ?? "",
-      placeholder: locale === "en" ? "" : value?.en ? `English: ${value.en.slice(0, 120)}` : "",
-      required: required && locale === "en",
+      placeholder: !value?.[locale] && fallback && !rich ? fallback.slice(0, 120) : "",
+      required: required && isActive,
       lang: locale,
-      "aria-label": locale === active ? undefined : `${label ?? name} (${locale})`,
+      "aria-label": isActive ? undefined : `${label ?? name} (${locale})`,
       "data-locale": locale,
-      "data-translatable": "",
-      "aria-invalid": locale === "en" && invalid ? true : undefined,
-      "aria-describedby": locale === "en" && invalid ? `${name}-error` : undefined,
+      "aria-invalid": isActive && invalid ? true : undefined,
+      "aria-describedby": describedBy,
       className: inputClass,
     };
     return (
-      <div key={locale} hidden={locale !== active}>
-        {multiline ? <textarea rows={rows} {...props} /> : <input type="text" {...props} />}
+      <div key={locale} hidden={!isActive}>
+        {rich ? (
+          <RichTextEditor id={props.id} name={props.name} defaultValue={props.defaultValue} lang={locale} label={props["aria-label"]} invalid={isActive && invalid} describedBy={describedBy} />
+        ) : multiline ? (
+          <textarea rows={rows} {...props} />
+        ) : (
+          <input type="text" {...props} />
+        )}
       </div>
     );
   });

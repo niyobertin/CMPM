@@ -19,7 +19,7 @@ const next: Record<string, { value: string; label: string }[]> = {
 
 export function GiftStatusForm({ status, quantity, action }: { status: string; quantity: number; action: Action }) {
   const options = next[status] ?? [];
-  if (options.length === 0) return <p className="text-sm text-ink-500">This gift is {status}.</p>;
+  if (options.length === 0) return <p className="text-body text-ink-500">This gift is {status}.</p>;
   return (
     <ModalButton label={<>Next step <ArrowRight className="size-4" aria-hidden /></>} title="Move the gift forward">
       {(close) => (
@@ -48,7 +48,7 @@ export function DistributionForm({ remaining, unit, action }: { remaining: numbe
     <ModalButton label={<><PackageCheck className="size-4" aria-hidden /> Record distribution</>} title="Record a distribution" description={`${remaining} ${unit} left to distribute.`}>
       {(close) => (
         <ModalForm action={action} submitLabel="Record" onDone={close}
-          rules={{ quantity: rules.number(1, remaining, `Between 1 and ${remaining}.`), recipient: rules.minLength(2, "Who received it?"), distributedOn: rules.required("Choose the date.") }}>
+          rules={{ quantity: rules.number(1, remaining, remaining === 1 ? `Only 1 ${unit} is left to give out.` : `Enter a number from 1 to ${remaining}: only ${remaining} ${unit} are left to give out.`), recipient: rules.minLength(2, "Who received it?"), distributedOn: rules.required("Choose the date.") }}>
           {(errors) => (
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField name="quantity" label={`Quantity (${unit})`} required error={errors.quantity}><input {...fieldAria("quantity", errors.quantity)} inputMode="numeric" className={inputClass} /></FormField>

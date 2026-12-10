@@ -2,6 +2,7 @@ import { isLocale } from "@cmp/shared/locales";
 import { Router } from "express";
 import { z } from "zod";
 import { requireInternalKey } from "../../auth/middleware";
+import { rateLimit } from "../../lib/rate-limit";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "../../auth/password";
 import { dataSource } from "../../data-source";
 import { Donor } from "../../entities";
@@ -20,6 +21,9 @@ const token = z.string().min(20).max(200);
  */
 export const sponsorAuthRoutes = Router();
 sponsorAuthRoutes.use("/sponsor", requireInternalKey);
+/** Sign-in, sign-up and password emails: limited per visitor to stop guessing and email floods. */
+const signInLimit = rateLimit({ name: "sponsor-auth", max: 10, windowMinutes: 10 });
+for (const path of ["/sponsor/register", "/sponsor/password-login", "/sponsor/login", "/sponsor/forgot", "/sponsor/reset"]) sponsorAuthRoutes.post(path, signInLimit);
 
 /** New account: saved unconfirmed, and a confirmation link is emailed. Existing accounts get a "you already have one" email. */
 sponsorAuthRoutes.post("/sponsor/register", async (request, response) => {

@@ -9,6 +9,7 @@ import { FieldError } from "@/components/forms/field-error";
 import { useInlineValidation } from "@/components/forms/inline-validation";
 import { buttonStyles } from "@/components/ui/button";
 import type { ImportState } from "../actions";
+import { useSuccessToast } from "@/components/ui/use-success-toast";
 
 type Props = { action: (state: ImportState, form: FormData) => Promise<ImportState> };
 
@@ -24,6 +25,7 @@ export function ImportForm({ action }: Props) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, {});
   const { errors, formProps, validateAll } = useInlineValidation(importRules);
+  useSuccessToast(state, "Import finished.");
   useEffect(() => {
     if (state.ok) router.refresh();
   }, [state, router]);
@@ -38,14 +40,14 @@ export function ImportForm({ action }: Props) {
   return (
     <form onSubmit={submit} {...formProps} className="space-y-4">
       <a href="/admin/students/template" download className={buttonStyles({ variant: "outline", size: "sm" })}><Download className="size-4" aria-hidden /> Download template</a>
-      <details className="text-sm text-ink-600"><summary className="cursor-pointer">Columns in the template</summary><ol className="mt-1 list-decimal pl-5">{importColumns.map((c) => <li key={c}>{c}</li>)}</ol></details>
+      <details className="text-body text-ink-600"><summary className="cursor-pointer">Columns in the template</summary><ol className="mt-1 list-decimal pl-5">{importColumns.map((c) => <li key={c}>{c}</li>)}</ol></details>
       <FormMessage state={state} />
       <div>
-        <input id="file" type="file" name="file" accept=".xlsx" aria-invalid={errors.file ? true : undefined} aria-describedby={errors.file ? "file-error" : undefined} className="block text-sm" />
+        <input id="file" type="file" name="file" accept=".xlsx" aria-invalid={errors.file ? true : undefined} aria-describedby={errors.file ? "file-error" : undefined} className="block text-body" />
         <FieldError name="file" message={errors.file} />
       </div>
       {state.rowErrors && state.rowErrors.length > 0 && (
-        <div className="rounded-lg bg-danger/5 p-3 text-sm">
+        <div className="rounded-lg bg-danger/5 p-3 text-body">
           <p className="font-semibold text-danger">Rows not imported:</p>
           <ul className="mt-1 list-disc pl-5">{state.rowErrors.map((e) => <li key={e.row}>Row {e.row}: {e.message}</li>)}</ul>
         </div>

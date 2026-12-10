@@ -1,6 +1,8 @@
 import type { Frequency } from "@cmp/shared/enums";
 import { currencies, currencyCodes, purposes, type Currency, type Purpose } from "@cmp/shared/donations/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import type { CampaignOption } from "@/content/donations";
+import { CampaignCard } from "./campaign-card";
 import { inputStyles } from "@/components/forms/field";
 import { Select } from "@/components/ui/select";
 import { Choice } from "./choice";
@@ -18,7 +20,7 @@ type AmountStepProps = {
   t: Dictionary["donation"];
   state: AmountState;
   update: (patch: Partial<AmountState>) => void;
-  campaigns: { slug: string; title: string }[];
+  campaigns: CampaignOption[];
   format: (amount: number, currency: Currency) => string;
   error?: string;
   /** Hide the purpose choice (gifts for one child). */
@@ -76,8 +78,14 @@ export function AmountStep({ t, state, update, campaigns, format, error, lockPur
             invalid={!state.campaign && Boolean(error)} options={campaigns.map((campaign) => ({ value: campaign.slug, label: campaign.title }))} />
         </div>
       )}
+      {state.purpose === "campaign" && <ChosenCampaign campaigns={campaigns} slug={state.campaign} t={t} />}
     </div>
   );
+}
+
+function ChosenCampaign({ campaigns, slug, t }: { campaigns: CampaignOption[]; slug: string; t: Dictionary["donation"] }) {
+  const campaign = campaigns.find((c) => c.slug === slug);
+  return campaign ? <CampaignCard campaign={campaign} t={t} /> : null;
 }
 
 function Group({ label, children, grid }: { label: string; children: React.ReactNode; grid?: boolean }) {

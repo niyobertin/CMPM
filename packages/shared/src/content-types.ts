@@ -7,7 +7,8 @@ export type Programme = {
   focus: FocusArea;
   title: string;
   summary: string;
-  body: string[];
+  /** Description as safe HTML (formatted text from the editor, or old plain text turned into paragraphs). */
+  bodyHtml: string;
   image: Photo;
   gallery: Photo[];
   location: string;
@@ -18,9 +19,11 @@ export type NewsPost = {
   slug: string;
   title: string;
   excerpt: string;
-  body: string[];
-  /** ISO date, e.g. "2026-11-20". */
-  publishedAt: string;
+  /** Article as safe HTML (formatted text from the editor, or old plain text turned into paragraphs). */
+  bodyHtml: string;
+  /** ISO timestamps: when the article was written and last changed. */
+  createdAt: string;
+  updatedAt: string;
   image: Photo;
   focus: FocusArea;
   featured?: boolean;
@@ -30,7 +33,8 @@ export type EventItem = {
   slug: string;
   title: string;
   summary: string;
-  body: string[];
+  /** Details as safe HTML (formatted text from the editor, or old plain text turned into paragraphs). */
+  bodyHtml: string;
   startsAt: string;
   time: string;
   location: string;
@@ -57,7 +61,9 @@ export type TeamMember = {
   slug: string;
   name: string;
   role: string;
-  bio: string;
+  /** Public contact details, when the person agreed to share them. */
+  email?: string;
+  phone?: string;
   /** Omit until the ministry sends a photo; the card shows initials instead. */
   photo?: Photo;
 };

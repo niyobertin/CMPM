@@ -8,14 +8,17 @@ import { currentUser, requireInternalKey, requirePermission } from "../../auth/m
 import { dataSource } from "../../data-source";
 import { Gift } from "../../entities";
 import { isUuid, notFound, param, parse } from "../../lib/http";
+import { alertStaffOfGiftOffer } from "./gift-alert";
 import { changeGiftStatus, createGift, distribute, getGift } from "./gifts.service";
+import { rateLimit } from "../../lib/rate-limit";
 
 export const publicGiftRoutes = Router();
 
-publicGiftRoutes.post("/gifts", requireInternalKey, async (request, response) => {
+publicGiftRoutes.post("/gifts", requireInternalKey, rateLimit({ name: "gifts", max: 5, windowMinutes: 10 }), async (request, response) => {
   const input = parse(giftSchema, request.body);
   const locale = isLocale(String(request.body.locale)) ? String(request.body.locale) : "en";
   const gift = await createGift(input, locale);
+  await alertStaffOfGiftOffer(gift, input.organization || input.name);
   response.status(201).json({ reference: gift.reference });
 });
 

@@ -1,10 +1,16 @@
 "use client";
 
+import { Images } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
 import type { GalleryPhoto, GalleryTag } from "@/content/types";
 import { cn } from "@/lib/cn";
+import { gridPageSizes } from "@/lib/pagination";
+import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PaginationBar, type PaginationLabels } from "@/components/ui/pagination-bar";
+import { usePagedItems } from "@/components/ui/use-paged-items";
 import { duration, ease } from "@/components/motion/tokens";
 import { Lightbox, type LightboxLabels } from "./lightbox";
 
@@ -15,17 +21,26 @@ type GalleryGridProps = {
   lightboxLabels: LightboxLabels;
   /** Omit to hide the filter bar. */
   filters?: { label: string; options: { value: Filter; label: string }[] };
+  /** Shown when a category has no photos, with a button back to every photo. */
+  emptyFilter?: { title: string; text: string; clear: string };
+  pagination?: PaginationLabels;
 };
 
 /** Photo grid with animated filtering and a lightbox. */
-export function GalleryGrid({ photos, lightboxLabels, filters }: GalleryGridProps) {
+export function GalleryGrid({ photos, lightboxLabels, filters, emptyFilter, pagination }: GalleryGridProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const visible = filter === "all" ? photos : photos.filter((photo) => photo.tag === filter);
+  const matching = filter === "all" ? photos : photos.filter((photo) => photo.tag === filter);
+  const { visible, pager, top } = usePagedItems(matching, { sizes: gridPageSizes, resetKey: filter });
 
   return (
     <>
       {filters && <FilterBar {...filters} value={filter} onChange={setFilter} />}
+      {matching.length === 0 && emptyFilter && (
+        <EmptyState icon={Images} title={emptyFilter.title} description={emptyFilter.text}
+          action={<button type="button" onClick={() => setFilter("all")} className={buttonStyles({ variant: "outline", className: "rounded-full" })}>{emptyFilter.clear}</button>} />
+      )}
+      <div ref={top} className="scroll-mt-28" />
       <motion.ul layout className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {visible.map((photo, index) => (
@@ -42,6 +57,7 @@ export function GalleryGrid({ photos, lightboxLabels, filters }: GalleryGridProp
           ))}
         </AnimatePresence>
       </motion.ul>
+      <PaginationBar {...pager} labels={pagination} tone="site" />
       <Lightbox photos={visible} index={openIndex} labels={lightboxLabels} onChange={setOpenIndex} />
     </>
   );

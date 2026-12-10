@@ -10,7 +10,7 @@ export async function CtaBand() {
   const t = await getDictionary();
   return (
     <section className="relative isolate overflow-hidden bg-brand-800 py-20">
-      <Image src={photos.crowdCelebrating.src} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-20" />
+      <Image src={photos.familyGroup.src} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-20" />
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
           <h2 className="text-3xl font-semibold text-white sm:text-4xl">{t.cta.title}</h2>

@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
 /* Header styles that apply only while it floats, transparent, over a page's hero photo (see HeaderShell). */
-/* Elements that give way when the page opens with a hero photo (e.g. the breadcrumb bar; the hero shows its own). */
-@custom-variant has-hero (&:where(body:has([data-hero]) *));
-
 @custom-variant over-hero (&:where(body:has([data-hero]) header:not([data-scrolled]), body:has([data-hero]) header:not([data-scrolled]) *));
 
 /* Design tokens — see .claude/skills/cmp-design-system */
@@ -54,6 +51,18 @@
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
 
+  /* Dashboard type scale: five sizes, each grows gently from a 360px phone to a 1440px screen. */
+  --text-caption: 0.75rem; /* 12px: badges, table meta, hints */
+  --text-caption--line-height: 1.4;
+  --text-body: clamp(0.875rem, 0.83rem + 0.19vw, 0.9375rem); /* 14 → 15px: all body text, tables, forms, nav */
+  --text-body--line-height: 1.5;
+  --text-title: clamp(1rem, 0.94rem + 0.28vw, 1.125rem); /* 16 → 18px: card and panel titles */
+  --text-title--line-height: 1.35;
+  --text-heading: clamp(1.375rem, 1.21rem + 0.74vw, 1.75rem); /* 22 → 28px: page titles */
+  --text-heading--line-height: 1.2;
+  --text-metric: clamp(1.5rem, 1.33rem + 0.74vw, 2rem); /* 24 → 32px: key numbers on stat cards */
+  --text-metric--line-height: 1.1;
+
   --shadow-card: 0 1px 2px rgb(26 36 30 / 0.05), 0 4px 16px rgb(26 36 30 / 0.05);
   --shadow-card-hover: 0 4px 8px rgb(26 36 30 / 0.07), 0 18px 40px rgb(26 36 30 / 0.12);
 
@@ -93,5 +102,114 @@
 
   ::selection {
     @apply bg-brand-100 text-ink-900;
+  }
+}
+
+/* Looping row (testimonials): two copies of the cards slide left by one copy's width, then repeat.
+   Paused while hovered, touched or focused. With reduced motion it becomes a row people swipe through. */
+@layer components {
+  .marquee {
+    @apply overflow-hidden;
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  }
+  .marquee-track {
+    @apply flex w-max;
+    animation: marquee var(--marquee-duration, 60s) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:active .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      @apply snap-x snap-mandatory overflow-x-auto;
+      mask-image: none;
+    }
+    .marquee-track {
+      animation: none;
+    }
+    .marquee-track > [aria-hidden="true"] {
+      @apply hidden;
+    }
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/* Formatted text from the rich text editor: the editor in the dashboard and articles on the site. */
+@layer components {
+  .rich-text > * + * {
+    @apply mt-4;
+  }
+  .rich-text > :first-child {
+    @apply mt-0;
+  }
+  .rich-text h2 {
+    @apply mt-8 leading-tight font-bold;
+    font-size: 1.4em;
+  }
+  .rich-text h3 {
+    @apply mt-6 leading-snug font-bold;
+    font-size: 1.15em;
+  }
+  .rich-text a {
+    @apply font-semibold text-brand-700 underline underline-offset-2;
+  }
+  .rich-text ul {
+    @apply list-disc pl-6;
+  }
+  .rich-text ol {
+    @apply list-decimal pl-6;
+  }
+  .rich-text li + li {
+    @apply mt-1;
+  }
+  .rich-text blockquote {
+    @apply border-l-4 border-accent-500 pl-4 text-ink-600 italic;
+  }
+  .rich-text hr {
+    @apply my-8 border-ink-100;
+  }
+  .rich-text code {
+    @apply rounded bg-ink-50 px-1 font-mono;
+    font-size: 0.9em;
+  }
+  .rich-text strong {
+    @apply font-bold text-ink-900;
+  }
+}
+
+/* Loading placeholders: grey shapes with a soft light wave sweeping across them, left to right.
+   Only `transform` animates, so it stays smooth on low-end phones. Reduced motion: a still shape. */
+@layer components {
+  .skeleton {
+    @apply relative isolate overflow-hidden bg-ink-100;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+    animation: skeleton-wave 1.6s ease-in-out infinite;
+  }
+  .skeleton-dark {
+    @apply bg-white/10;
+  }
+  .skeleton-dark::after {
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12), transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+      display: none;
+    }
+  }
+  @keyframes skeleton-wave {
+    to {
+      transform: translateX(100%);
+    }
   }
 }

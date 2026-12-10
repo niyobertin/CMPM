@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { fontVariables } from "../fonts";
 import "../globals.css";
+import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: { default: "Dashboard", template: `%s · ${siteConfig.shortName} admin` },
@@ -14,8 +15,9 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={fontVariables}>
-      <body className="min-h-screen bg-ink-50 text-ink-900">
+      <body className="min-h-screen bg-ink-50 text-body text-ink-900">
         <Suspense fallback={<LoadingScreen />}>{children}</Suspense>
+        <Toaster closeLabel="Dismiss" />
       </body>
     </html>
   );

@@ -18,8 +18,8 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center">
           <Image src={siteConfig.logo} alt={siteConfig.shortName} {...siteConfig.logoSize} priority className="h-12 w-auto" />
-          <h1 className="mt-4 text-xl font-semibold">Staff sign in</h1>
-          <p className="mt-1 text-sm text-ink-500">Manage the website content in all four languages.</p>
+          <h1 className="mt-4 text-heading font-extrabold">Staff sign in</h1>
+          <p className="mt-1 text-body text-ink-500">Manage the website content in all four languages.</p>
         </div>
         <div className="rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
           {hasApi() ? <LoginForm /> : <NoDatabase />}
@@ -31,7 +31,7 @@ export default function LoginPage() {
 
 function NoDatabase() {
   return (
-    <p className="text-sm text-ink-600">
+    <p className="text-body text-ink-600">
       The dashboard needs the API. Start <code className="rounded bg-ink-100 px-1">apps/api</code> and set{" "}
       <code className="rounded bg-ink-100 px-1">API_URL</code> in <code className="rounded bg-ink-100 px-1">apps/web/.env.local</code>.
     </p>

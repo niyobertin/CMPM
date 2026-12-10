@@ -7,7 +7,7 @@ Comfort My People (CMP) Ministries, Rwanda. Full scope and deadlines live in
 ## Repo layout
 
 ```
-apps/web        Next.js 16 frontend: public site /[lang] + staff dashboard /admin (no database access)
+apps/web        Next.js 16 frontend: public site /[lang] + sponsor portal /[lang]/sponsor/my + staff dashboard /admin (no database access)
 apps/api        Express 5 + TypeORM + PostgreSQL REST API (all data, auth, uploads, payments)
 packages/shared TypeScript shared by both: content definitions, validation, enums, seed content
 .claude/skills  agent skills — read the matching one before you start a task

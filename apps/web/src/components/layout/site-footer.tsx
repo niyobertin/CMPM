@@ -11,6 +11,7 @@ import { Container } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { Reveal } from "@/components/motion/reveal";
 import { Logo } from "./logo";
+import { SignInLinks } from "./sign-in-links";
 
 /** Deep green footer: brand, two link columns, contact with the newsletter form under it, and a copyright bar. */
 export async function SiteFooter() {
@@ -19,7 +20,7 @@ export async function SiteFooter() {
     <footer className="bg-brand-900 text-brand-50 print:hidden">
       <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-3">
-          <Logo isWhite />
+          <Logo tone="light" />
           <p className="max-w-xs text-sm leading-relaxed">{t.footer.mission}</p>
           <p className="max-w-xs border-l-2 border-accent-500 pl-3 text-sm leading-relaxed text-brand-100 italic">
             {t.home.scriptureText}
@@ -39,9 +40,12 @@ export async function SiteFooter() {
           <p>
             © <CopyrightYear /> {siteConfig.name}. {t.footer.rights} {siteConfig.charityNote}
           </p>
-          <a href="#top" className="inline-flex items-center gap-1 font-semibold text-white hover:text-accent-400">
-            {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
-          </a>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <SignInLinks t={t.footer} />
+            <a href="#top" className="inline-flex items-center gap-1 font-semibold text-white hover:text-accent-400">
+              {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
+            </a>
+          </div>
         </Container>
       </div>
     </footer>
