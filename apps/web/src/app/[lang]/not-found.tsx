@@ -23,8 +23,8 @@ export default async function NotFound() {
       <title>{`${copy.title} · ${siteConfig.shortName}`}</title>
       <Section tone="sand" className="text-center">
         <LostArt />
-        <p className="mt-6 font-display text-6xl font-extrabold text-brand-700 sm:text-7xl">404</p>
-        <h1 className="mt-2 text-3xl font-extrabold text-balance text-ink-900 sm:text-4xl">{copy.title}</h1>
+        <p className="mt-6 font-display text-6xl font-semibold text-brand-700 sm:text-7xl">404</p>
+        <h1 className="mt-2 text-3xl font-semibold text-balance text-ink-900 sm:text-4xl">{copy.title}</h1>
         <p className="mx-auto mt-4 max-w-md text-pretty text-ink-600">{copy.text}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <ButtonLink href="/">{copy.cta}</ButtonLink>

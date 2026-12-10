@@ -2,40 +2,64 @@
 
 import { useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
-import { cn } from "@/lib/cn";
-import { LinkForm, SignInForm, SignUpForm } from "./auth-forms";
+import { LinkButton, LinkForm, SignInForm, SignUpForm } from "./auth-forms";
 
 type Mode = "signIn" | "signUp" | "reset" | "link";
-type Props = { t: Dictionary["portal"]; locale: string; notice?: string };
+type T = Dictionary["portal"];
+type Props = { t: T; locale: string; notice?: string };
 
-/** Signed-out portal: Google, then tabs for signing in or creating an account. */
+/** Title and intro for each step, so the card always says what it is for. */
+function headingFor(mode: Mode, t: T): { title: string; intro: string } {
+  if (mode === "signUp") return { title: t.signUpTitle, intro: t.signUpIntro };
+  if (mode === "reset") return { title: t.forgot, intro: t.forgotIntro };
+  if (mode === "link") return { title: t.send, intro: t.linkIntro };
+  return { title: t.title, intro: t.signInIntro };
+}
+
+/** Signed-out portal card: sign in (default), create an account, or get an emailed link. */
 export function AccountPanel({ t, locale, notice }: Props) {
   const [mode, setMode] = useState<Mode>("signIn");
+  const { title, intro } = headingFor(mode, t);
+  const isAccountForm = mode === "signIn" || mode === "signUp";
   return (
-    <div className="space-y-5">
-      {notice && <p role="alert" className="rounded-lg bg-accent-500/10 px-3 py-2 text-sm text-accent-700">{notice}</p>}
-      <a href={`/${locale}/sponsor/my/google`} className="flex w-full items-center justify-center gap-3 rounded-lg border-2 border-ink-200 bg-white px-4 py-3 font-semibold text-ink-800 transition-colors hover:border-ink-300 hover:bg-ink-50">
-        <GoogleMark /> {t.google}
-      </a>
-      <p className="flex items-center gap-3 text-xs font-semibold text-ink-400 uppercase before:h-px before:flex-1 before:bg-ink-100 after:h-px after:flex-1 after:bg-ink-100">{t.or}</p>
-      {(mode === "signIn" || mode === "signUp") && <Tabs mode={mode} setMode={setMode} t={t} />}
-      {mode === "signIn" && <SignInForm t={t} locale={locale} onForgot={() => setMode("reset")} onLink={() => setMode("link")} />}
+    <div>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      <p className="mt-3 mb-8 text-lg leading-relaxed text-ink-600">{intro}</p>
+      {notice && <p role="alert" className="mb-5 rounded-lg bg-accent-500/10 px-3 py-2 text-sm text-accent-700">{notice}</p>}
+      {mode === "signIn" && <SignInForm t={t} locale={locale} onForgot={() => setMode("reset")} />}
       {mode === "signUp" && <SignUpForm t={t} />}
-      {(mode === "reset" || mode === "link") && <LinkForm kind={mode} t={t} onBack={() => setMode("signIn")} />}
+      {!isAccountForm && <LinkForm kind={mode} t={t} onBack={() => setMode("signIn")} />}
+      {isAccountForm && <OtherWays t={t} locale={locale} onLink={() => setMode("link")} />}
+      {isAccountForm && <SwitchPrompt mode={mode} t={t} setMode={setMode} />}
     </div>
   );
 }
 
-function Tabs({ mode, setMode, t }: { mode: Mode; setMode: (mode: Mode) => void; t: Dictionary["portal"] }) {
-  const tabs: [Mode, string][] = [["signIn", t.tabSignIn], ["signUp", t.tabSignUp]];
+/** "or" — Google, and a passwordless email link for people who prefer it. */
+function OtherWays({ t, locale, onLink }: { t: T; locale: string; onLink: () => void }) {
   return (
-    <div role="tablist" className="grid grid-cols-2 rounded-xl bg-sand-100 p-1">
-      {tabs.map(([value, label]) => (
-        <button key={value} type="button" role="tab" aria-selected={mode === value} onClick={() => setMode(value)} className={cn("rounded-lg py-2 text-sm font-semibold transition-colors", mode === value ? "bg-white text-ink-900 shadow-sm" : "text-ink-600 hover:text-ink-900")}>
-          {label}
-        </button>
-      ))}
+    <div className="mt-6 space-y-4">
+      <p className="flex items-center gap-4 text-sm text-ink-400 before:h-px before:flex-1 before:bg-ink-200 after:h-px after:flex-1 after:bg-ink-200">{t.or}</p>
+      <a href={`/${locale}/sponsor/my/google`} className="flex h-13 w-full items-center justify-center gap-3 rounded-lg border border-ink-200 bg-white px-4 text-lg font-semibold text-ink-800 transition-colors hover:border-ink-300 hover:bg-ink-50">
+        <GoogleMark /> {t.google}
+      </a>
+      <p className="text-center">
+        <LinkButton onClick={onLink}>{t.send}</LinkButton>
+      </p>
     </div>
+  );
+}
+
+/** "Don't have an account? Sign up" / "Already have an account? Sign in". */
+function SwitchPrompt({ mode, t, setMode }: { mode: Mode; t: T; setMode: (mode: Mode) => void }) {
+  const isSignIn = mode === "signIn";
+  return (
+    <p className="mt-6 border-t border-ink-100 pt-6 text-center text-lg text-ink-800">
+      {isSignIn ? t.noAccount : t.haveAccount}{" "}
+      <button type="button" onClick={() => setMode(isSignIn ? "signUp" : "signIn")} className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800">
+        {isSignIn ? t.signUpLink : t.signIn}
+      </button>
+    </p>
   );
 }
 

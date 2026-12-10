@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { LocalizedLink } from "./localized-link";
 
 const variants = {
-  donate: "bg-accent-600 text-white shadow-sm hover:bg-accent-700",
+  donate: "bg-accent-500 font-bold text-ink-950 shadow-sm hover:bg-accent-400",
   primary: "bg-brand-700 text-white shadow-sm hover:bg-brand-800",
   outline: "border-2 border-brand-700 text-brand-700 hover:bg-brand-50",
   light: "border-2 border-white/90 text-white hover:bg-white hover:text-ink-900",

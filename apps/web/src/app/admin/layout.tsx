@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { inter, jakarta } from "../fonts";
+import { fontVariables } from "../fonts";
 import "../globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 /** Root layout for the staff dashboard (English only; content is edited in all four languages). */
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="en" className={fontVariables}>
       <body className="min-h-screen bg-ink-50 text-body text-ink-900">
         <Suspense fallback={<LoadingScreen />}>{children}</Suspense>
         <Toaster closeLabel="Dismiss" />

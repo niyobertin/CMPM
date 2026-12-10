@@ -25,7 +25,7 @@ export default async function ContactPage() {
             <ContactDetails t={contact} />
           </Reveal>
           <Reveal delay={0.1} className="rounded-2xl border border-ink-100 bg-white p-6 shadow-card sm:p-8 lg:col-span-2">
-            <h2 className="text-2xl font-extrabold">{contact.formTitle}</h2>
+            <h2 className="text-2xl font-semibold">{contact.formTitle}</h2>
             <p className="mt-1 mb-6 text-ink-600">{contact.formIntro}</p>
             <ContactForm t={t.forms} />
           </Reveal>

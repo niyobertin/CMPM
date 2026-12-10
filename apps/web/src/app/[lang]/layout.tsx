@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { intlLocales, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
+import { DonateModalHost } from "@/components/donate/donate-modal-host";
+import { Suspense } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { inter, jakarta } from "../fonts";
+import { fontVariables } from "../fonts";
 import "../globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
@@ -26,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const [t, locale] = await Promise.all([getDictionary(), getLocale()]);
   return (
-    <html lang={locale} id="top" className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang={locale} id="top" className={fontVariables}>
       <body className="flex min-h-screen flex-col">
         <a
           href="#content"
@@ -37,6 +39,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         {/* Each route group adds its own frame: (site) the public header and footer, (portal) the sponsor app. */}
         <MotionProvider>
           {children}
+          <Suspense fallback={null}>
+            <DonateModalHost />
+          </Suspense>
           <Toaster closeLabel={t.common.dismiss} />
         </MotionProvider>
       </body>

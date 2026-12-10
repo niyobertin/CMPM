@@ -24,14 +24,14 @@ export function LanguageSwitcher({ current, label, compact, className }: Languag
 
   return (
     <div className={cn("relative inline-flex items-center", compact ? "w-28" : "w-40", className)}>
-      <Globe className="pointer-events-none absolute left-3 z-10 size-5 text-ink-500" aria-hidden />
+      <Globe className="pointer-events-none absolute left-3 z-10 size-5 text-ink-500 over-hero:text-white" aria-hidden />
       <Select
         value={current}
         onChange={handleChange}
         aria-label={label}
         options={locales.map((locale) => ({ value: locale, label: localeNames[locale], short: compact ? locale.toUpperCase() : undefined }))}
         className="w-full"
-        triggerClassName={cn("pl-9", compact ? "min-h-11 py-2 font-medium" : "min-h-9 py-1.5")}
+        triggerClassName={cn("pl-9 over-hero:border-white/40 over-hero:bg-transparent over-hero:text-white", compact ? "min-h-11 py-2 font-medium" : "min-h-9 py-1.5")}
         // The compact trigger only shows "RW"; the open list needs room for full names like "Ikinyarwanda".
         listClassName={compact ? "left-auto w-48" : undefined}
       />

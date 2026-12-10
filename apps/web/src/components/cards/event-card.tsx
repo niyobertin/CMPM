@@ -28,8 +28,8 @@ function DateBadge({ iso, locale }: { iso: string; locale: Locale }) {
   const { day, month } = dateBadgeParts(iso, locale);
   return (
     <time dateTime={iso} className="flex size-14 flex-col items-center justify-center rounded-lg bg-white text-center shadow-card">
-      <span className="font-display text-xl leading-none font-extrabold text-ink-900">{day}</span>
-      <span className="text-xs font-semibold text-accent-600 uppercase">{month}</span>
+      <span className="font-display text-xl leading-none font-semibold text-ink-900">{day}</span>
+      <span className="text-xs font-semibold text-accent-700 uppercase">{month}</span>
     </time>
   );
 }

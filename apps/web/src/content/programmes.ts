@@ -40,10 +40,6 @@ export async function getProgramme(slug: string): Promise<Programme | undefined>
   return (await getProgrammes()).find((programme) => programme.slug === slug);
 }
 
-export async function getProgrammeByFocus(focus: FocusArea): Promise<Programme | undefined> {
-  return (await getProgrammes()).find((programme) => programme.focus === focus);
-}
-
 export async function getProgrammeSlugs(): Promise<string[]> {
   return (await getPublishedEntries<ProgrammeData>("programmes")).map((entry) => entry.slug);
 }

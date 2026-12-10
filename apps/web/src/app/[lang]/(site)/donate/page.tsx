@@ -28,7 +28,7 @@ export default async function DonatePage() {
       <Section id="give">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-3">
-            <h2 className="text-3xl font-extrabold">{t.donation.formTitle}</h2>
+            <h2 className="text-3xl font-semibold">{t.donation.formTitle}</h2>
             <p className="mt-2 mb-6 text-lg text-ink-600">{t.donation.formIntro}</p>
             {/* The wizard reads ?purpose= and ?frequency= from the link that opened the page. */}
             <Suspense>
@@ -42,7 +42,7 @@ export default async function DonatePage() {
         <div className="mx-auto max-w-3xl">
           <div className="mb-6 flex flex-col items-center gap-4 text-center">
             <IconBadge icon={Package} className="size-16" />
-            <h2 className="text-3xl font-extrabold">{t.gift.title}</h2>
+            <h2 className="text-3xl font-semibold">{t.gift.title}</h2>
             <p className="text-lg text-ink-600">{t.gift.intro}</p>
           </div>
           <GiftForm t={t.gift} labels={t.donation} />
@@ -59,7 +59,7 @@ function PurposeList({ t }: PurposeListProps) {
   const purposes = Object.entries(t.pages.donate.purposes) as [keyof typeof purposeIcons, { title: string; text: string }][];
   return (
     <aside className="space-y-4 lg:col-span-2">
-      <h2 className="text-xl font-extrabold">{t.pages.donate.purposeTitle}</h2>
+      <h2 className="text-xl font-semibold">{t.pages.donate.purposeTitle}</h2>
       <ul className="space-y-3">
         {purposes.map(([key, purpose]) => (
           <li key={key} className="flex gap-4 rounded-xl border border-ink-100 bg-white p-4">

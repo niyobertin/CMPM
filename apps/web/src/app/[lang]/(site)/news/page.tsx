@@ -16,6 +16,7 @@ import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
+import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 import { trail } from "@/lib/trail";
 
@@ -32,10 +33,11 @@ export default async function NewsPage() {
 
   return (
     <>
-      <PageHero breadcrumbs={trail(t, t.nav.news)} title={news.title} intro={news.intro} image={photos.hillsideWave} />
+      <PageHero breadcrumbs={trail(t, t.nav.news)} title={news.title} intro={news.intro} image={photos.greetingChildren} />
       <Section>
         {featured ? <PostList featured={featured} rest={rest} locale={locale} t={t} /> : <SiteEmpty icon={Newspaper} title={t.empty.news.title} text={t.empty.news.text} actionLabel={t.empty.backHome} />}
       </Section>
+      <CtaBand />
     </>
   );
 }
@@ -74,7 +76,7 @@ function FeaturedPost({ post, locale, badge, cta }: FeaturedPostProps) {
         <time dateTime={post.createdAt} className="text-sm font-semibold text-brand-700">
           {formatDate(post.createdAt, locale)}
         </time>
-        <h2 className="mt-3 text-3xl font-extrabold">{post.title}</h2>
+        <h2 className="mt-3 text-3xl font-semibold">{post.title}</h2>
         <p className="mt-4 text-lg text-ink-600">{post.excerpt}</p>
         <LocalizedLink href={`/news/${post.slug}`} className={buttonStyles({ variant: "donate", className: "mt-8 self-start" })}>
           {cta} <ArrowRight className="size-4" aria-hidden />

@@ -2,12 +2,12 @@ import { normalizeRwandaPhone, toMinor } from "@cmp/shared/donations/config";
 import type { DonationInput } from "@cmp/shared/donations/validation";
 import { dataSource } from "../../data-source";
 import { Donation, DonationEvent } from "../../entities";
-import { readSettings } from "../settings/settings.routes";
+import { config } from "../../config";
 import { findOrCreateDonor } from "./donors";
 import { changeDonationStatus } from "./lifecycle";
 import { providerByName, type PaymentProvider } from "./providers";
 import type { NextStep } from "./providers/types";
-import { newReference } from "./tokens";
+import { newReference, signReference } from "./tokens";
 
 const donations = () => dataSource.getRepository(Donation);
 
@@ -43,6 +43,7 @@ export async function createDonation(input: DonationInput, extras: Extras, provi
       isTest: provider.isTest,
     });
     await manager.save(donation);
+    donation.donor = donor;
     await manager.insert(DonationEvent, { donationId: donation.id, status: "pending", source: "donor", note: "Donation form submitted" });
     return donation;
   });
@@ -64,7 +65,10 @@ export async function startPayment(donation: Donation, provider: PaymentProvider
       amountMinor: donation.amountMinor,
       currency: donation.currency,
       phone: donation.payerPhone ?? undefined,
-      description: "Donation to Comfort My People Ministries",
+      description: "Donation to Comfort My People International",
+      frequency: donation.frequency,
+      email: donation.donor?.email ?? undefined,
+      returnUrl: thankYouUrl(donation),
     });
     await donations().update(donation.id, { providerReference: result.providerReference });
     return result.next;
@@ -74,6 +78,13 @@ export async function startPayment(donation: Donation, provider: PaymentProvider
     return null;
   }
 }
+
+/** The donor's signed thank-you page, where hosted payment pages send them back. */
+export function thankYouUrl(donation: Donation): string {
+  const base = config.siteUrl.replace(/\/$/, "");
+  return `${base}/${donation.locale}/donate/thank-you/${donation.reference}?t=${signReference(donation.reference)}`;
+}
+
 
 export function findByReference(reference: string): Promise<Donation | null> {
   return donations().findOne({ where: { reference }, relations: { donor: true } });
@@ -87,8 +98,7 @@ function isRecheckable(donation: Donation, source: "provider" | "callback"): boo
 /** Re-checks a donation with its provider (never trusting callback bodies) and records the outcome. */
 export async function refreshDonation(donation: Donation, source: "provider" | "callback" = "provider"): Promise<Donation> {
   if (!isRecheckable(donation, source) || !donation.providerReference) return donation;
-  const { giving } = await readSettings();
-  const provider = providerByName(donation.provider, giving.cardDonationUrl);
+  const provider = providerByName(donation.provider);
   if (!provider) return donation;
 
   const status = await provider.checkStatus(donation.providerReference).catch(() => "pending" as const);

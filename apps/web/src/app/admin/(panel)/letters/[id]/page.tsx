@@ -7,7 +7,6 @@ import { requirePermission } from "@/auth/guard";
 import { getLetter, type Letter } from "@/cms/letters-store";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { SubmitButton } from "@/components/admin/submit-button";
 import { markLetterDeliveredAction } from "../actions";
 import { PrintButton } from "./print-button";
 import { ActionButton } from "@/components/admin/action-button";

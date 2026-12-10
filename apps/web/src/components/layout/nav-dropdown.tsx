@@ -1,73 +1,106 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { AnimatePresence } from "motion/react";
-import { useRef, useState } from "react";
-import type { HeaderNavEntry } from "@/config/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { NavLink } from "@/config/navigation";
 import { cn } from "@/lib/cn";
-import { NavDropdownPanel } from "./nav-dropdown-panel";
-import { ActiveMark, navItemClass } from "./nav-item";
-import { isActivePath } from "./nav-links";
+import { isActivePath } from "@/lib/nav";
+import { duration, ease } from "@/components/motion/tokens";
+import { LocalizedLink } from "@/components/ui/localized-link";
 
-type NavDropdownProps = {
-  group: Extract<HeaderNavEntry, { kind: "group" }>;
-  pathname: string;
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-};
+/** Top-level link that also opens a small submenu of its main sections. */
+export function NavDropdown({ link }: { link: NavLink }) {
+  const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const isActive = isActivePath(pathname, link.href) || Boolean(link.children?.some((child) => isActivePath(pathname, child.href)));
 
-/** One header group: a disclosure button and its panel of links. */
-export function NavDropdown({ group, pathname, isOpen, onOpenChange }: NavDropdownProps) {
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [focusFirstOnOpen, setFocusFirstOnOpen] = useState(false);
-  const panelId = `nav-menu-${group.id}`;
-  const isActive = group.items.some((item) => isActivePath(pathname, item.href));
-
-  function handleTriggerKeyDown(event: React.KeyboardEvent) {
-    if (!["Enter", " ", "ArrowDown"].includes(event.key)) return;
-    event.preventDefault();
-    if (isOpen && event.key !== "ArrowDown") return onOpenChange(false);
-    if (isOpen) return document.getElementById(panelId)?.querySelector("a")?.focus();
-    setFocusFirstOnOpen(true);
-    onOpenChange(true);
-  }
-
-  function handleClick() {
-    setFocusFirstOnOpen(false);
-    onOpenChange(!isOpen);
-  }
-
-  function handleKeyDown(event: React.KeyboardEvent) {
-    if (event.key !== "Escape" || !isOpen) return;
-    onOpenChange(false);
-    triggerRef.current?.focus();
-  }
-
-  // Tabbing out of the trigger and panel closes the menu.
-  function handleBlur(event: React.FocusEvent) {
-    if (isOpen && !event.currentTarget.contains(event.relatedTarget)) onOpenChange(false);
-  }
+  useCloseOnOutsideClick(isOpen, container, setIsOpen);
 
   return (
-    <div className="relative" onKeyDown={handleKeyDown} onBlur={handleBlur}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={handleClick}
-        onKeyDown={handleTriggerKeyDown}
-        className={navItemClass({ isActive, isOpen })}
-      >
-        {group.label}
-        <ChevronDown className={cn("size-4 transition-transform duration-200", isOpen && "rotate-180")} aria-hidden />
-        {isActive && !isOpen && <ActiveMark />}
-      </button>
+    <div
+      ref={container}
+      className="relative"
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node)) setIsOpen(false);
+      }}
+    >
+      <div className="flex items-center">
+        <LocalizedLink
+          href={link.href}
+          aria-current={isActive ? "page" : undefined}
+          className={cn(
+            "rounded-md px-2.5 py-2 text-base font-medium transition-colors",
+            isActive
+              ? "text-brand-700 over-hero:text-white"
+              : "text-ink-800 hover:text-brand-700 over-hero:text-white/85 over-hero:hover:text-white",
+          )}
+        >
+          {link.label}
+        </LocalizedLink>
+        <button
+          type="button"
+          aria-label={link.label}
+          aria-expanded={isOpen}
+          onClick={() => setIsOpen((open) => !open)}
+          className="-ml-1 inline-flex size-8 items-center justify-center rounded-md text-ink-600 transition-colors hover:text-brand-700 over-hero:text-white/85 focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:outline-none"
+        >
+          <ChevronDown className={cn("size-4 transition-transform duration-200", isOpen && "rotate-180")} aria-hidden />
+        </button>
+      </div>
       <AnimatePresence>
         {isOpen && (
-          <NavDropdownPanel id={panelId} items={group.items} pathname={pathname} autoFocus={focusFirstOnOpen} onNavigate={() => onOpenChange(false)} />
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: duration.fast, ease: ease.out }}
+            className="absolute top-full left-0 z-50 mt-2 w-64 rounded-xl border border-ink-100 bg-white p-2 shadow-card-hover"
+          >
+            {link.children?.map((child) => (
+              <LocalizedLink
+                key={child.href}
+                href={child.href}
+                className={cn(
+                  "block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActivePath(pathname, child.href)
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-ink-700 hover:bg-sand-50 hover:text-brand-700",
+                )}
+              >
+                {child.label}
+              </LocalizedLink>
+            ))}
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
   );
+}
+
+/** Close the menu when clicking anywhere else or pressing Escape. */
+function useCloseOnOutsideClick(
+  isOpen: boolean,
+  container: React.RefObject<HTMLDivElement | null>,
+  setIsOpen: (open: boolean) => void,
+) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointer = (event: MouseEvent) => {
+      if (!container.current?.contains(event.target as Node)) setIsOpen(false);
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointer);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handlePointer);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [isOpen, container, setIsOpen]);
 }

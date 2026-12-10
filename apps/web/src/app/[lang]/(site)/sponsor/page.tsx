@@ -1,4 +1,4 @@
-import { ShieldCheck, Users } from "lucide-react";
+import { Quote, ShieldCheck, Users } from "lucide-react";
 import { photos } from "@/content/photos";
 import { getPublicStudents } from "@/content/students";
 import { intlLocales } from "@/i18n/config";
@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { CardGrid } from "@/components/ui/card-grid";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { ChildrenBrowser } from "@/components/sponsorship/children-browser";
 import { PageHero } from "@/components/sections/page-hero";
@@ -47,7 +48,7 @@ export default async function SponsorPage() {
         <CardGrid>
           {sponsor.steps.map((step, index) => (
             <div key={step.title} className="h-full rounded-xl bg-sand-50 p-8">
-              <span className="font-display text-5xl font-extrabold text-accent-500">{index + 1}</span>
+              <span className="font-display text-5xl font-semibold text-accent-500">{index + 1}</span>
               <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
               <p className="mt-2 text-ink-600">{step.text}</p>
             </div>
@@ -57,10 +58,22 @@ export default async function SponsorPage() {
           <p className="inline-flex items-center gap-2 text-sm text-ink-600">
             <ShieldCheck className="size-4 text-brand-700" aria-hidden /> {sponsor.note}
           </p>
-          <ButtonLink href="/donate?purpose=student&frequency=monthly#give" variant="donate" size="lg">
+          <ButtonLink href="/sponsor#children" variant="donate" size="lg">
             {sponsor.cta}
           </ButtonLink>
         </div>
+      </Section>
+      <Section tone="sand">
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <Quote className="mx-auto size-8 text-accent-500" aria-hidden />
+          <blockquote className="mt-4 font-display text-2xl leading-snug font-semibold text-ink-900 sm:text-3xl">
+            “{t.home.sponsorQuote}”
+          </blockquote>
+          <p className="mt-4 text-sm font-semibold tracking-wide text-ink-500 uppercase">{t.home.sponsorQuoteBy}</p>
+          <ButtonLink href="/sponsor#children" variant="outline" className="mt-8">
+            {t.child.listTitle}
+          </ButtonLink>
+        </Reveal>
       </Section>
       <CtaBand />
     </>

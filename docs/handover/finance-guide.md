@@ -6,15 +6,16 @@
    `CMP-261208-7KQ4X`.
 2. **Mobile money (MTN / Airtel via Paypack):** the donor approves on their phone; the gift confirms
    by itself and a receipt is issued.
-3. **Card (PayPal):** the donor completes the gift on PayPal with the reference in the note. The gift stays
-   *pending* until you confirm it (below).
+3. **Card (Stripe):** the donor pays on Stripe's secure page; the gift confirms by itself and a receipt
+   is issued, like mobile money.
 4. Confirmed gifts get a sequential receipt number (R-000123). The donor sees a printable receipt; an
    email/SMS confirmation is sent when those services are connected.
 
-## Confirming card gifts
+## Refunds and manual changes
 
-Dashboard → Donations → filter *Pending* + channel *Card / PayPal* → open the donation →
-*Change status* → *Received*, enter the PayPal transaction ID and a note. The change is kept in the
+Card gifts confirm automatically. To refund one, refund it in the Stripe dashboard first, then
+Dashboard → Donations → open the donation → *Change status* → *Refunded / reversed*, enter the Stripe
+payment ID (`pi_…`) and a note. The change is kept in the
 donation history and the audit log. Use *Refunded / reversed* for refunds.
 
 ## Donations list and exports
@@ -42,7 +43,7 @@ per child, and in-kind gifts. *Excel (CSV)*, *Gifts (CSV)* and *Print / PDF*.
 
 ## Reconciliation
 
-When Paypack or PayPal pays out to the bank: Dashboard → Reconciliation → *Record settlement*.
+When Paypack or Stripe pays out to the bank: Dashboard → Reconciliation → *Record settlement*.
 Enter the bank reference, date, gross, fees and net (gross − fees must equal net) and attach the
 provider's transaction list as CSV (`reference, amount, fee`). Each line is marked:
 

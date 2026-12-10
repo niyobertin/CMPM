@@ -9,7 +9,7 @@ import { LocalizedLink } from "@/components/ui/localized-link";
 
 type Props = { student: StudentCard; t: Dictionary["child"]; intlLocale: string };
 
-const tones = { needs_sponsor: "bg-accent-600 text-white", partial: "bg-sky-100 text-ink-900", funded: "bg-success text-white" };
+const tones = { needs_sponsor: "bg-accent-700 text-white", partial: "bg-sky-100 text-ink-900", funded: "bg-success text-white" };
 
 /** Photo, first name, age, class, area and funding progress; the whole card opens the child's page. */
 export function ChildCard({ student, t, intlLocale }: Props) {
@@ -36,7 +36,7 @@ export function ChildCard({ student, t, intlLocale }: Props) {
           <span className="text-ink-500 tabular-nums">{percent}%</span>
         </p>
         {funding.status !== "funded" && <p className="mt-1 text-sm text-ink-700">{fill(t.stillNeeded, { amount: money(Math.max(goal - funding.received, 0)) })}</p>}
-        <span className="mt-4 inline-flex items-center justify-center rounded-lg bg-accent-600 px-4 py-2 text-sm font-semibold text-white transition group-hover:bg-accent-700">{t.sponsorCta}</span>
+        <span className="mt-4 inline-flex items-center justify-center rounded-lg bg-accent-500 px-4 py-2 text-sm font-bold text-ink-950 transition group-hover:bg-accent-400">{t.sponsorCta}</span>
       </div>
     </LocalizedLink>
   );

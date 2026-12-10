@@ -5,7 +5,7 @@ import { getNewsSlugs } from "@/content/news";
 import { getProgrammeSlugs } from "@/content/programmes";
 import { locales } from "@/i18n/config";
 
-const staticPaths = ["", "/about", "/programmes", "/impact", "/events", "/news", "/gallery", "/testimonials", "/donate", "/sponsor", "/contact"];
+const staticPaths = ["", "/about", "/programmes", "/impact", "/events", "/news", "/gallery", "/testimonials", "/evangelism", "/bertin", "/donate", "/sponsor", "/contact"];
 
 /** Every public page in all four languages, each listing its translations. */
 function entry(path: string): MetadataRoute.Sitemap[number] {

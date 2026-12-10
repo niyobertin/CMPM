@@ -24,8 +24,8 @@ export function SectionHeading({ title, eyebrow, intro, align = "left", action, 
       )}
     >
       <div className={cn("max-w-2xl", centered && "mx-auto")}>
-        {eyebrow && <p className="mb-2 text-sm font-semibold tracking-wider text-brand-700 uppercase">{eyebrow}</p>}
-        <h2 className="text-3xl font-extrabold sm:text-4xl">{title}</h2>
+        {eyebrow && <p className="mb-3 text-xs font-semibold tracking-widest text-brand-700 uppercase">{eyebrow}</p>}
+        <h2 className="text-3xl font-semibold sm:text-5xl">{title}</h2>
         {intro && <p className="mt-3 text-lg text-ink-600">{intro}</p>}
       </div>
       {action && <ActionLink {...action} />}

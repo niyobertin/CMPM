@@ -21,6 +21,9 @@ export async function generateStaticParams() {
   return slugParams(await getProgrammeSlugs());
 }
 
+/** The whole page depends on the slug, so let this route block instead of streaming an empty shell. */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/programmes/[slug]">) {
   const programme = await getProgramme((await params).slug);
   return programme ? pageMetadata(programme.title, programme.summary, programme.image.src) : {};

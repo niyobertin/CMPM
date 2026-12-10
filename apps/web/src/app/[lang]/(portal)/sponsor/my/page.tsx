@@ -38,8 +38,6 @@ async function Portal({ searchParams }: Props) {
   const notice = expired ? t.portal.expired : google === "off" ? t.portal.googleOff : google === "failed" ? t.portal.googleFailed : undefined;
   return (
     <AuthFrame t={t} locale={locale}>
-      <h1 className="text-3xl font-extrabold">{t.portal.title}</h1>
-      <p className="mt-2 mb-6 text-ink-600">{t.portal.intro}</p>
       <AccountPanel t={t.portal} locale={locale} notice={notice} />
     </AuthFrame>
   );

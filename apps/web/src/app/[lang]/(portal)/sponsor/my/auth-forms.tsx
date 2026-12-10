@@ -5,6 +5,7 @@ import { startTransition, useActionState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/forms/field";
+import { PasswordField } from "@/components/forms/password-field";
 import { FormExtras } from "@/components/forms/form-extras";
 import { rules, useInlineValidation, type Rules } from "@/components/forms/inline-validation";
 import { fill } from "@/lib/fill";
@@ -36,23 +37,22 @@ export function Sent({ children }: { children: React.ReactNode }) {
   return <p role="status" className="flex items-start gap-3 rounded-2xl bg-brand-50 p-5 text-brand-800"><MailCheck className="mt-0.5 size-5 shrink-0" aria-hidden /> {children}</p>;
 }
 
-const LinkButton = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
+export const LinkButton = ({ onClick, children }: { onClick: () => void; children: React.ReactNode }) => (
   <button type="button" onClick={onClick} className="text-sm font-semibold text-brand-700 hover:underline">{children}</button>
 );
 
-export function SignInForm({ t, locale, onForgot, onLink }: { t: T; locale: string; onForgot: () => void; onLink: () => void }) {
+/** The eye button's labels, from the portal dictionary. */
+const eye = (t: T) => ({ showLabel: t.showPassword, hideLabel: t.hidePassword });
+
+export function SignInForm({ t, locale, onForgot }: { t: T; locale: string; onForgot: () => void }) {
   const { state, pending, errors, formProps } = useAuthForm(passwordSignIn, { email: rules.email(t.invalidEmail), password: rules.required(t.passwordRequired) }, { email: t.invalidEmail });
   return (
-    <form {...formProps} className="space-y-4">
+    <form {...formProps} className="space-y-5">
       <input type="hidden" name="locale" value={locale} />
       <Field label={t.emailLabel} name="email" type="email" autoComplete="email" defaultValue={state.email} error={errors.email} />
-      <Field label={t.passwordLabel} name="password" type="password" autoComplete="current-password" error={errors.password} />
+      <PasswordField label={t.passwordLabel} autoComplete="current-password" error={errors.password} {...eye(t)} action={<LinkButton onClick={onForgot}>{t.forgot}</LinkButton>} />
       <Problem state={state} t={t} />
-      <Button type="submit" disabled={pending} className="w-full">{t.signIn}</Button>
-      <div className="flex flex-wrap justify-between gap-2">
-        <LinkButton onClick={onForgot}>{t.forgot}</LinkButton>
-        <LinkButton onClick={onLink}>{t.send}</LinkButton>
-      </div>
+      <Button type="submit" size="lg" disabled={pending} className="w-full">{t.signIn}</Button>
     </form>
   );
 }
@@ -62,16 +62,13 @@ export function SignUpForm({ t }: { t: T }) {
   const { state, pending, errors, formProps } = useAuthForm(register, { name: rules.minLength(2, t.nameRequired), email: rules.email(t.invalidEmail), password: rules.minLength(10, t.passwordShort) }, messages);
   if (state.status === "sent") return <Sent>{fill(t.signUpSent, { email: state.email ?? "" })}</Sent>;
   return (
-    <form {...formProps} className="relative space-y-4">
+    <form {...formProps} className="relative space-y-5">
       <FormExtras />
       <Field label={t.nameLabel} name="name" autoComplete="name" error={errors.name} />
       <Field label={t.emailLabel} name="email" type="email" autoComplete="email" error={errors.email} />
-      <div>
-        <Field label={t.passwordLabel} name="password" type="password" autoComplete="new-password" error={errors.password} />
-        {!errors.password && <p className="mt-1 text-xs text-ink-500">{t.passwordHint}</p>}
-      </div>
+      <PasswordField label={t.passwordLabel} autoComplete="new-password" error={errors.password} hint={t.passwordHint} {...eye(t)} />
       <Problem state={state} t={t} />
-      <Button type="submit" disabled={pending} className="w-full">{t.signUp}</Button>
+      <Button type="submit" size="lg" disabled={pending} className="w-full">{t.signUp}</Button>
     </form>
   );
 }
@@ -80,14 +77,13 @@ export function SignUpForm({ t }: { t: T }) {
 export function LinkForm({ kind, t, onBack }: { kind: "reset" | "link"; t: T; onBack: () => void }) {
   const { state, pending, errors, formProps } = useAuthForm(requestLink, { email: rules.email(t.invalidEmail) }, { email: t.invalidEmail });
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {state.status === "sent" ? <Sent>{t.sent}</Sent> : (
         <form {...formProps} className="relative space-y-4">
           <FormExtras />
           <input type="hidden" name="kind" value={kind} />
-          {kind === "reset" && <p className="text-sm text-ink-600">{t.forgotIntro}</p>}
           <Field label={t.emailLabel} name="email" type="email" autoComplete="email" error={errors.email} />
-          <Button type="submit" disabled={pending} className="w-full">{kind === "reset" ? t.sendReset : t.send}</Button>
+          <Button type="submit" size="lg" disabled={pending} className="w-full">{kind === "reset" ? t.sendReset : t.send}</Button>
         </form>
       )}
       <LinkButton onClick={onBack}>{t.backToSignIn}</LinkButton>
@@ -98,15 +94,12 @@ export function LinkForm({ kind, t, onBack }: { kind: "reset" | "link"; t: T; on
 export function ResetForm({ token, t, locale }: { token: string; t: T; locale: string }) {
   const { state, pending, errors, formProps } = useAuthForm(resetPassword, { password: rules.minLength(10, t.passwordShort) }, { password: t.passwordShort });
   return (
-    <form {...formProps} className="space-y-4">
+    <form {...formProps} className="space-y-5">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="token" value={token} />
-      <div>
-        <Field label={t.passwordLabel} name="password" type="password" autoComplete="new-password" error={errors.password} />
-        {!errors.password && <p className="mt-1 text-xs text-ink-500">{t.passwordHint}</p>}
-      </div>
+      <PasswordField label={t.passwordLabel} autoComplete="new-password" error={errors.password} hint={t.passwordHint} {...eye(t)} />
       <Problem state={state} t={t} />
-      <Button type="submit" disabled={pending} className="w-full">{t.resetButton}</Button>
+      <Button type="submit" size="lg" disabled={pending} className="w-full">{t.resetButton}</Button>
     </form>
   );
 }

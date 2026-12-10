@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     // Uploads from the dashboard live on Cloudinary; in development without Cloudinary the API serves them.
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
+      // Photos carried over from comfortmypeople.org.
+      { protocol: "https", hostname: "images.squarespace-cdn.com" },
       ...(isDev ? [{ protocol: "http" as const, hostname: "localhost", port: "4000" }] : []),
     ],
     // Only needed for the local API in development.

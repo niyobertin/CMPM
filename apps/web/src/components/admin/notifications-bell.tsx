@@ -65,7 +65,7 @@ function NotificationRow({ item }: { item: StaffNotification }) {
             {item.body && <span className="block truncate text-caption text-ink-500">{item.body}</span>}
             <span className="block text-caption text-ink-400">{timeAgo(item.createdAt)}</span>
           </span>
-          {!item.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-accent-600" aria-label="Unread" />}
+          {!item.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-accent-700" aria-label="Unread" />}
         </button>
       </form>
     </li>

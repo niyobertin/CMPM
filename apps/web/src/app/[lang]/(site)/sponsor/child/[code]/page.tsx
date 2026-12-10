@@ -9,9 +9,9 @@ import { intlLocales } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { formatDate } from "@/lib/format";
-import { DonationWizard } from "@/components/donate/donation-wizard";
 import { FundingProgress } from "@/components/sponsorship/funding-progress";
 import { ShareChild } from "@/components/sponsorship/share-child";
+import { SponsorChildButton } from "@/components/sponsorship/sponsor-child-button";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { ChildProfileSkeleton } from "@/components/sections/loading-skeletons";
@@ -51,26 +51,24 @@ async function Child({ params }: Props) {
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <Profile student={student} t={t.child} />
           <div className="space-y-6 rounded-3xl bg-white p-6 shadow-card sm:p-8">
-            <h1 className="text-3xl font-extrabold">{fill(t.child.title, { name: student.firstName })}</h1>
+            <h1 className="text-3xl font-semibold">{fill(t.child.title, { name: student.firstName })}</h1>
             <FundingProgress student={student} t={t.child} intlLocale={intlLocales[locale]} />
             <Needs student={student} t={t.child} intlLocale={intlLocales[locale]} />
+            <div className="space-y-3 border-t border-ink-100 pt-6">
+              <SponsorChildButton t={t.donation} methods={methods} studentId={student.id} label={fill(t.child.title, { name: student.firstName })} description={t.child.giveText} />
+              <p className="text-center text-sm text-ink-600">
+                <LocalizedLink href="/donate?purpose=student#give" className="font-semibold text-brand-700 hover:underline">{t.child.generalFund}</LocalizedLink>
+              </p>
+            </div>
             <ShareChild message={fill(t.child.shareText, { name: student.firstName })} t={t.child} />
           </div>
         </div>
       </Section>
-      <Section>
-        <div className="mx-auto max-w-2xl">
-          <h2 className="text-3xl font-extrabold">{fill(t.child.giveTitle, { name: student.firstName })}</h2>
-          <p className="mt-2 mb-6 text-lg text-ink-600">{t.child.giveText}</p>
-          <Suspense>
-            <DonationWizard t={t.donation} methods={methods} campaigns={[]} studentId={student.id} />
-          </Suspense>
-          <p className="mt-6 text-sm text-ink-600">
-            <LocalizedLink href="/donate?purpose=student#give" className="font-semibold text-brand-700 hover:underline">{t.child.generalFund}</LocalizedLink>
-          </p>
-        </div>
-        {student.updates.length > 0 && <Updates student={student} t={t} locale={locale} />}
-      </Section>
+      {student.updates.length > 0 && (
+        <Section>
+          <Updates student={student} t={t} locale={locale} />
+        </Section>
+      )}
     </>
   );
 }
@@ -121,7 +119,7 @@ function Needs({ student, t, intlLocale }: { student: PublicStudent; t: Dictiona
 function Updates({ student, t, locale }: { student: PublicStudent; t: Dictionary; locale: Parameters<typeof formatDate>[1] }) {
   return (
     <div className="mx-auto mt-16 max-w-2xl">
-      <h2 className="text-2xl font-extrabold">{t.child.updates}</h2>
+      <h2 className="text-2xl font-semibold">{t.child.updates}</h2>
       <ul className="mt-4 space-y-4">
         {student.updates.map((update) => (
           <li key={update.id} className="rounded-2xl border border-ink-100 p-5">

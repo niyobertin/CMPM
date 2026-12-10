@@ -1,8 +1,8 @@
 /** English labels for staff screens. */
-export const methodLabels: Record<string, string> = { card: "Card / PayPal", mtn_momo: "MTN MoMo", airtel_money: "Airtel Money" };
+export const methodLabels: Record<string, string> = { card: "Card (Stripe)", mtn_momo: "MTN MoMo", airtel_money: "Airtel Money" };
 
-/** Settlement providers: the payment methods plus PayPal for card payouts. */
-export const providerLabels: Record<string, string> = { ...methodLabels, paypal: "PayPal (card)" };
+/** Settlement providers: the payment methods plus Stripe for card payouts. */
+export const providerLabels: Record<string, string> = { ...methodLabels, stripe: "Stripe (card)" };
 
 export const purposeLabels: Record<string, string> = {
   general: "Where most needed",

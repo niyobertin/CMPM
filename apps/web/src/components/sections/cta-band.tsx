@@ -13,7 +13,7 @@ export async function CtaBand() {
       <Image src={photos.familyGroup.src} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-20" />
       <Container>
         <Reveal className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-extrabold text-white sm:text-4xl">{t.cta.title}</h2>
+          <h2 className="text-3xl font-semibold text-white sm:text-4xl">{t.cta.title}</h2>
           <p className="mt-4 text-lg text-brand-50">{t.cta.text}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/donate" variant="donate" size="lg">

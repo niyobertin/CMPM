@@ -25,8 +25,7 @@ export default async function ImpactPage() {
       <PageHero breadcrumbs={trail(t, t.nav.impact)}
         title={impact.title}
         intro={impact.intro}
-        image={photos.flourBags}
-        edgeColorClass="text-sand-100"
+        image={photos.crowdHills}
         actions={[
           { href: "/donate", label: t.nav.donate, variant: "donate" },
           { href: "/programmes", label: t.nav.work },

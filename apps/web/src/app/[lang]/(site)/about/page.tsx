@@ -1,21 +1,20 @@
-import { Ear, HandHeart, Handshake, Share2 } from "lucide-react";
-import Image from "next/image";
 import { photos } from "@/content/photos";
 import { getTeam } from "@/content/team";
 import { TeamCard } from "@/components/cards/team-card";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { CardGrid } from "@/components/ui/card-grid";
-import { IconBadge } from "@/components/ui/icon-badge";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
 import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 import { PartnersStrip } from "@/components/sections/partners-strip";
+import { PhotoCollage } from "@/components/sections/photo-collage";
+import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { trail } from "@/lib/trail";
 
-const valueIcons = [Ear, Share2, Handshake, HandHeart];
+const collage = [photos.motherAndBaby, photos.shoesGift, photos.childrenOutside, photos.foodJoy];
 
 export async function generateMetadata() {
   const t = await getDictionary();
@@ -30,34 +29,41 @@ export default async function AboutPage() {
       <PageHero breadcrumbs={trail(t, t.nav.about)}
         title={about.title}
         intro={about.intro}
-        image={photos.villageWalk}
+        image={photos.greetingChildren}
         actions={[
           { href: "/donate", label: t.nav.donate, variant: "donate" },
           { href: "/programmes", label: t.nav.work },
         ]}
       />
-      <Section>
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <Reveal className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-card-hover">
-            <Image src={photos.visitWithMothers.src} alt={photos.visitWithMothers.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+      <Section className="overflow-hidden">
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <Reveal className="space-y-8">
+            <div>
+              <p className="mb-4 text-xs font-semibold tracking-widest text-ink-900 uppercase">{t.home.visionEyebrow}</p>
+              <h2 className="text-4xl leading-tight font-semibold sm:text-5xl">{about.missionTitle}</h2>
+              <p className="mt-6 text-lg leading-relaxed text-ink-600">{about.missionText}</p>
+            </div>
+            <div className="border-l-2 border-brand-200 pl-6">
+              <h3 className="text-xl font-semibold">{about.purposeTitle}</h3>
+              <p className="mt-2 leading-relaxed text-ink-600">{about.purposeText}</p>
+              <p className="mt-5 font-display font-semibold text-ink-900">{t.home.scriptureText}</p>
+              <p className="mt-1 text-xs font-semibold tracking-widest text-ink-500 uppercase">{t.home.scriptureRef}</p>
+            </div>
           </Reveal>
-          <Reveal delay={0.15} className="space-y-8">
-            <TextBlock title={about.missionTitle} text={about.missionText} />
-            <TextBlock title={about.purposeTitle} text={about.purposeText} />
-          </Reveal>
+          <PhotoCollage photos={collage} />
         </div>
       </Section>
-      <Section tone="sand">
+      <Section>
         <SectionHeading title={about.valuesTitle} align="center" />
-        <CardGrid cols={4}>
+        <Stagger className="grid gap-px overflow-hidden rounded-3xl border border-ink-100 bg-ink-100 sm:grid-cols-2 lg:grid-cols-4">
           {about.values.map((value, index) => (
-            <div key={value.title} className="h-full rounded-xl bg-white p-6 shadow-card">
-              <IconBadge icon={valueIcons[index]} />
-              <h3 className="mt-4 text-lg font-bold">{value.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-600">{value.text}</p>
-            </div>
+            <StaggerItem key={value.title} className="bg-white p-8">
+              <span className="font-display text-4xl font-semibold text-brand-200">{String(index + 1).padStart(2, "0")}.</span>
+              <h3 className="mt-4 text-xl font-semibold">{value.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink-600">{value.text}</p>
+            </StaggerItem>
           ))}
-        </CardGrid>
+        </Stagger>
       </Section>
       {team.length > 0 && (
         <Section>
@@ -72,14 +78,5 @@ export default async function AboutPage() {
       <PartnersStrip />
       <CtaBand />
     </>
-  );
-}
-
-function TextBlock({ title, text }: { title: string; text: string }) {
-  return (
-    <div>
-      <h2 className="text-3xl font-extrabold">{title}</h2>
-      <p className="mt-4 text-lg leading-relaxed text-ink-600">{text}</p>
-    </div>
   );
 }

@@ -14,10 +14,15 @@ import { FieldError } from "@/components/forms/field-error";
 import { rules, useInlineValidation } from "@/components/forms/inline-validation";
 import { Select } from "@/components/ui/select";
 
-type GiftFormProps = { t: Dictionary["gift"]; labels: Dictionary["donation"] };
+type GiftFormProps = {
+  t: Dictionary["gift"];
+  labels: Dictionary["donation"];
+  /** Inside a modal: no card frame of its own. */
+  bare?: boolean;
+};
 
 /** In-kind gift offer (CMPM-10). Keeps what was typed if the API rejects a field. */
-export function GiftForm({ t, labels }: GiftFormProps) {
+export function GiftForm({ t, labels, bare = false }: GiftFormProps) {
   const [state, formAction, pending] = useActionState(offerGift, { status: "idle" });
   const e = t.fieldErrors;
   const { errors, formProps, validateAll } = useInlineValidation(
@@ -48,7 +53,7 @@ export function GiftForm({ t, labels }: GiftFormProps) {
   }
 
   return (
-    <form onSubmit={submit} {...formProps} className="relative grid gap-5 rounded-3xl bg-white p-5 shadow-card sm:grid-cols-2 sm:p-8">
+    <form onSubmit={submit} {...formProps} className={cn("relative grid gap-5 sm:grid-cols-2", !bare && "rounded-3xl bg-white p-5 shadow-card sm:p-8")}>
       <FormExtras />
       <Field label={t.category}>
         <Select tone="site" name="category" defaultValue="clothing" aria-label={t.category} options={giftCategories.map((category) => ({ value: category, label: t.categories[category] }))} />

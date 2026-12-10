@@ -1,4 +1,4 @@
-import { Children } from "react";
+import { Children, isValidElement } from "react";
 import { cn } from "@/lib/cn";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 
@@ -14,8 +14,8 @@ type CardGridProps = { children: React.ReactNode; cols?: keyof typeof columns; c
 export function CardGrid({ children, cols = 3, className }: CardGridProps) {
   return (
     <Stagger className={cn("grid gap-6", columns[cols], className)}>
-      {Children.map(children, (child) => (
-        <StaggerItem>{child}</StaggerItem>
+      {Children.map(children, (child, index) => (
+        <StaggerItem key={(isValidElement(child) && child.key) || index}>{child}</StaggerItem>
       ))}
     </Stagger>
   );

@@ -8,6 +8,8 @@ export function Container({ children, className }: BoxProps) {
 }
 
 const tones = {
+  /** The cream page background shows through, as in the reference. */
+  page: "",
   white: "bg-white",
   sand: "bg-sand-50",
   sky: "bg-sky-50",
@@ -17,7 +19,7 @@ const tones = {
 type SectionProps = BoxProps & { tone?: keyof typeof tones; id?: string };
 
 /** A full-width page band with standard vertical rhythm. */
-export function Section({ children, className, tone = "white", id }: SectionProps) {
+export function Section({ children, className, tone = "page", id }: SectionProps) {
   return (
     <section id={id} className={cn("py-16 sm:py-24", tones[tone], className)}>
       <Container>{children}</Container>

@@ -9,7 +9,7 @@ For the Ministry staff who will run the platform, and for whoever maintains it.
 | [Administrator guide](admin-guide.md) | Administrators: staff accounts, settings, audit, security |
 | [Verification checklist](verification-checklist.md) | Acceptance testing before sign-off |
 | [Operations runbook](../operations.md) | Backups, restore, deploys, secrets |
-| [Payments setup](../payments-and-sms.md) | Paypack, PayPal, optional receipt SMS |
+| [Payments setup](../payments-and-sms.md) | Paypack, Stripe, optional receipt SMS |
 
 ## Training plan (suggested: three 90-minute sessions)
 

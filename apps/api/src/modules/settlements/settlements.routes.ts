@@ -10,7 +10,7 @@ import { badRequest, isUuid, notFound, param, parse } from "../../lib/http";
 import { parseStatement, type StatementLine } from "./statement";
 
 const statementUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
-const providers = ["mtn_momo", "airtel_money", "paypal"] as const;
+const providers = ["mtn_momo", "airtel_money", "stripe"] as const;
 
 export type ItemStatus = "matched" | "amount_differs" | "no_donation";
 

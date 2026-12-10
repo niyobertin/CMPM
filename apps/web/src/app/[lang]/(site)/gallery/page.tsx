@@ -5,6 +5,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { Section } from "@/components/ui/layout";
+import { CtaBand } from "@/components/sections/cta-band";
 import { SiteEmpty } from "@/components/ui/site-empty";
 import { PageHero } from "@/components/sections/page-hero";
 import { trail } from "@/lib/trail";
@@ -39,6 +40,7 @@ export default async function GalleryPage() {
           <SiteEmpty icon={Images} {...t.empty.gallery} actionLabel={t.empty.backHome} />
         )}
       </Section>
+      <CtaBand />
     </>
   );
 }

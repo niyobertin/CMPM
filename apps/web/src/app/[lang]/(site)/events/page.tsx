@@ -10,6 +10,7 @@ import { PagedList } from "@/components/ui/paged-list";
 import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 import { trail } from "@/lib/trail";
 
@@ -40,6 +41,7 @@ export default async function EventsPage() {
         <SectionHeading title={events.past} intro={events.pastIntro} />
         {past.length > 0 ? <EventList events={past} locale={locale} moreLabel={t.common.readMore} t={t} /> : <SiteEmpty icon={History} {...t.empty.pastEvents} />}
       </Section>
+      <CtaBand />
     </>
   );
 }

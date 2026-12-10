@@ -63,7 +63,7 @@ function ReceiptDocument({ donation, t, locale }: { donation: DonorDonation; t: 
           <p>{siteConfig.charityNote}</p>
         </div>
       </header>
-      <h1 className="mt-6 text-2xl font-extrabold">{r.title}</h1>
+      <h1 className="mt-6 text-2xl font-semibold">{r.title}</h1>
       {donation.isTest && <p className="mt-2 text-sm font-semibold text-accent-700">{t.donation.status.testNotice}</p>}
       <dl className="mt-6 divide-y divide-ink-100">
         {rows.map(([label, value]) => (

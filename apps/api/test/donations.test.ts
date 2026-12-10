@@ -57,7 +57,7 @@ describe("donations", () => {
     const donation = await dataSource.getRepository(Donation).findOneByOrFail({ reference: created.body.reference });
     const noNote = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "succeeded", note: "" } });
     assert.equal(noNote.status, 400);
-    const ok = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "succeeded", note: "On PayPal statement", providerReference: "PAYPAL-1" } });
+    const ok = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "succeeded", note: "Seen in the Stripe dashboard", providerReference: "pi_test_1" } });
     assert.equal(ok.status, 204);
     const back = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "cancelled", note: "Mistake" } });
     assert.equal(back.status, 400);
@@ -71,12 +71,12 @@ describe("donations", () => {
       assert.equal(created.status, 201, JSON.stringify(created.body));
       return dataSource.getRepository(Donation).findOneByOrFail({ reference: created.body.reference });
     };
-    // Mobile money runs in sandbox here, which marks gifts as tests; treat these as real ones.
+    // Payments run in the simulator here, which marks gifts as tests; treat these as real ones.
     const real = async (donation: Donation) => (await dataSource.getRepository(Donation).update(donation.id, { isTest: false }), donation);
     const confirm = (id: string) => changeDonationStatus(id, { status: "succeeded", source: "callback" });
     await confirm((await real(await give("RWF", "20000"))).id);
     await confirm((await real(await give("RWF", "5000"))).id);
-    await confirm((await give("USD", "40")).id);
+    await confirm((await real(await give("USD", "40"))).id);
     await real(await give("RWF", "999000")); // still pending: never counted
     await confirm((await give("RWF", "777000")).id); // a sandbox test payment: never counted
 

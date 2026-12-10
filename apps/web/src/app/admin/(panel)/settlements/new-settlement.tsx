@@ -33,7 +33,7 @@ export type SettlementDefaults = { provider: string; currency: string; bankRefer
 export function SettlementFields({ errors, defaults, replacing }: { errors: Record<string, string>; defaults?: SettlementDefaults; replacing?: boolean }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <FormField name="provider" label="Provider"><Select id="provider" name="provider" defaultValue={defaults?.provider ?? "mtn_momo"} options={[{ value: "mtn_momo", label: "MTN MoMo" }, { value: "airtel_money", label: "Airtel Money" }, { value: "paypal", label: "PayPal (card)" }]} /></FormField>
+      <FormField name="provider" label="Provider"><Select id="provider" name="provider" defaultValue={defaults?.provider ?? "mtn_momo"} options={[{ value: "mtn_momo", label: "MTN MoMo" }, { value: "airtel_money", label: "Airtel Money" }, { value: "stripe", label: "Stripe (card)" }]} /></FormField>
       <FormField name="currency" label="Currency"><Select id="currency" name="currency" defaultValue={defaults?.currency ?? "RWF"} options={[{ value: "RWF", label: "RWF" }, { value: "USD", label: "USD" }]} /></FormField>
       <FormField name="bankReference" label="Bank statement reference" required error={errors.bankReference}><input {...fieldAria("bankReference", errors.bankReference)} defaultValue={defaults?.bankReference} className={inputClass} /></FormField>
       <FormField name="settledOn" label="Date received" required error={errors.settledOn}><input {...fieldAria("settledOn", errors.settledOn)} type="date" defaultValue={defaults?.settledOn} className={inputClass} /></FormField>

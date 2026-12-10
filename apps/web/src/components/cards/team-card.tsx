@@ -21,7 +21,7 @@ export function TeamCard({ member }: { member: TeamMember }) {
       </div>
       <div className="p-5">
         <h3 className="text-lg font-bold">{member.name}</h3>
-        <p className="text-sm font-semibold text-accent-600">{member.role}</p>
+        <p className="text-sm font-semibold text-accent-700">{member.role}</p>
         <Contacts member={member} />
       </div>
     </article>

@@ -24,7 +24,7 @@ export default async function TestimonialsPage() {
   const page = t.pages.testimonials;
   return (
     <>
-      <PageHero breadcrumbs={trail(t, t.nav.testimonials)} title={page.title} intro={page.intro} image={photos.mothersWithFlour2} edgeColorClass="text-sky-50" />
+      <PageHero breadcrumbs={trail(t, t.nav.testimonials)} title={page.title} intro={page.intro} image={photos.mothersAndChildren} />
       <Section tone="sky">
         <TestimonialMarquee testimonials={testimonials} label={page.title} showStory />
       </Section>

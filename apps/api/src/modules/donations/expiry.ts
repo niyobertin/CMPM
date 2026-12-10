@@ -8,7 +8,7 @@ import { refreshDonation } from "./service";
  * Mobile-money requests the donor never approved would otherwise stay "pending" forever.
  * After PENDING_EXPIRY_MINUTES (30 by default) we ask the provider one last time, then mark the gift
  * failed. "failed" may still become "succeeded", so a late confirmation from the provider is not lost.
- * Card gifts are left alone: finance confirms those by hand from the PayPal statement.
+ * Card gifts are left alone: Stripe expires unpaid Checkout sessions itself and its webhook records that.
  */
 export const expiryMinutes = () => Number(process.env.PENDING_EXPIRY_MINUTES) || 30;
 

@@ -45,7 +45,7 @@ export function GalleryGrid({ photos, lightboxLabels, filters, emptyFilter, pagi
         <AnimatePresence mode="popLayout">
           {visible.map((photo, index) => (
             <motion.li
-              key={photo.src}
+              key={`${photo.tag}-${photo.src}-${index}`}
               layout
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -95,12 +95,12 @@ function FilterBar({ label, options, value, onChange }: FilterBarProps) {
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "relative rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
-            value === option.value ? "border-accent-600 text-white" : "border-ink-200 text-ink-800 hover:border-brand-400",
+            "relative isolate rounded-full border px-4 py-1.5 text-sm font-semibold transition-colors",
+            value === option.value ? "border-accent-700 text-white" : "border-ink-200 text-ink-800 hover:border-brand-400",
           )}
         >
           {value === option.value && (
-            <motion.span layoutId="gallery-filter" className="absolute inset-0 -z-10 rounded-full bg-accent-600" />
+            <motion.span layoutId="gallery-filter" className="absolute inset-0 -z-10 rounded-full bg-accent-700" />
           )}
           {option.label}
         </button>

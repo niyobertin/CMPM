@@ -1,7 +1,11 @@
 import type { TeamMember } from "../content-types";
+import { photos } from "./photos";
 
-/**
- * No built-in leadership: staff add the real team in Dashboard → Team & leadership.
- * (Placeholder people here used to be copied into the database and shown on About Us.)
- */
-export const teamSeed: TeamMember[] = [];
+// Leadership as listed on comfortmypeople.org/our-team.
+// TODO(client): add contact details for anyone who agrees to share them.
+export const teamSeed: TeamMember[] = [
+  { slug: "willy-rumenera", name: "Willy Rumenera", role: "Founder", photo: photos.willy },
+  { slug: "tisha-boney", name: "Tisha Boney", role: "President", photo: photos.tisha },
+  { slug: "davis-mulz", name: "Davis Mulz", role: "Media Director", photo: photos.davis },
+  { slug: "shelby-van-brunt", name: "Shelby Van Brunt", role: "Assistant / Secretary", photo: photos.shelby },
+];
