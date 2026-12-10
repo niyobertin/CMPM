@@ -9,8 +9,9 @@ import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { duration, ease } from "@/components/motion/tokens";
+import { isActivePath } from "@/lib/nav";
+import type { NavLink } from "@/config/navigation";
 import { LanguageSwitcher } from "./language-switcher";
-import { isActivePath, type NavLink } from "./nav-links";
 
 type MobileNavProps = {
   links: NavLink[];
@@ -38,7 +39,7 @@ export function MobileNav({ links, locale, labels, className }: MobileNavProps) 
         onClick={() => setIsOpen(true)}
         aria-label={labels.open}
         aria-expanded={isOpen}
-        className="inline-flex size-10 items-center justify-center rounded-lg text-ink-900 hover:bg-ink-50"
+        className="inline-flex size-10 items-center justify-center rounded-lg text-ink-900 hover:bg-ink-50 over-hero:text-white over-hero:hover:bg-white/10"
       >
         <Menu className="size-6" aria-hidden />
       </button>
@@ -83,7 +84,7 @@ function Drawer({ children, onClose, closeLabel }: DrawerProps) {
       <motion.div
         role="dialog"
         aria-modal="true"
-        className="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col bg-white p-6 shadow-card-hover"
+        className="fixed inset-y-0 right-0 z-50 flex w-80 max-w-[85vw] flex-col overflow-y-auto bg-white p-6 shadow-card-hover"
         initial={{ x: "100%" }}
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
@@ -122,6 +123,22 @@ function DrawerLinks({ links, pathname }: { links: NavLink[]; pathname: string }
           >
             {link.label}
           </LocalizedLink>
+          {link.children && (
+            <div className="mt-1 mb-2 ml-3 space-y-0.5 border-l border-ink-100 pl-3">
+              {link.children.map((child) => (
+                <LocalizedLink
+                  key={child.href}
+                  href={child.href}
+                  className={cn(
+                    "block rounded-md px-3 py-2 text-sm font-medium",
+                    isActivePath(pathname, child.href) ? "text-brand-700" : "text-ink-600 hover:bg-sand-50 hover:text-brand-700",
+                  )}
+                >
+                  {child.label}
+                </LocalizedLink>
+              ))}
+            </div>
+          )}
         </motion.div>
       ))}
     </nav>

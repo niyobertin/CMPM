@@ -25,7 +25,7 @@ async function Reset({ searchParams }: Props) {
   const [{ token }, t, locale] = await Promise.all([searchParams, getDictionary(), getLocale()]);
   return (
     <div className="mx-auto max-w-lg rounded-3xl bg-white p-6 shadow-card sm:p-8">
-      <h1 className="mb-6 text-3xl font-extrabold">{t.portal.resetTitle}</h1>
+      <h1 className="mb-6 text-3xl font-semibold">{t.portal.resetTitle}</h1>
       <ResetForm token={token ?? ""} t={t.portal} locale={locale} />
     </div>
   );

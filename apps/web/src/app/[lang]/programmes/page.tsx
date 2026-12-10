@@ -29,7 +29,7 @@ export default async function ProgrammesPage() {
           { href: "/impact", label: t.nav.impact },
         ]}
       />
-      <FocusAreas t={t.focus} />
+      <FocusAreas t={t.focus} moreLabel={t.common.learnMore} />
       <Section tone="sand">
         <SectionHeading title={work.projectsTitle} />
         <CardGrid cols={4}>

@@ -20,7 +20,7 @@ initials for each line. "Test mode" lines use Paypack development mode / the SMS
 | --- | --- | --- |
 | 7 | Mobile money gift (test mode): approve on the phone → thank-you page updates by itself → receipt with receipt number | |
 | 8 | Mobile money gift declined on the phone → "didn't go through" page, donation marked failed | |
-| 9 | Card gift: reference shown, PayPal opens; Finance confirms it → receipt available | |
+| 9 | Card gift (Stripe test card 4242 4242 4242 4242): Stripe Checkout opens, payment returns to the thank-you page, gift shows *received* → receipt available | |
 | 10 | Anonymous and organisation gifts are recorded as such | |
 | 11 | Monthly giving is offered only by card | |
 | 12 | In-kind offer → approve → receive → two distributions → remaining quantity is correct | |

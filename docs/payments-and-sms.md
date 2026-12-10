@@ -30,10 +30,39 @@ status wording (`successful` / `success` are both accepted), and the Airtel prov
 Alternatives already in the code (used only when Paypack is not configured): direct MTN MoMo
 (`MTN_MOMO_*`) and Airtel (`AIRTEL_*`) adapters.
 
-## Card: existing PayPal page
+## Card: Stripe Checkout
 
-Unchanged by contract. Donors get a CMP reference and complete the gift on PayPal; Finance confirms each
-gift in Dashboard → Donations → Change status after checking the PayPal statement.
+Card gifts (US dollars) go through Stripe Checkout: https://docs.stripe.com/payments/checkout.
+After the donor fills in the donation form, they are sent to Stripe's secure payment page (Visa,
+Mastercard, Apple Pay / Google Pay where available) and then back to our thank-you page. Our site
+never sees the card number.
+
+1. The Ministry needs a **Stripe account** in its own name (https://dashboard.stripe.com/register),
+   with its bank account added for payouts.
+2. Developers → API keys: copy the **secret key** (`sk_test_…` while testing, `sk_live_…` when live).
+3. Developers → Webhooks → *Add endpoint*: URL `https://<api-domain>/api/v1/payments/stripe/webhook`,
+   events `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `checkout.session.async_payment_failed`, `checkout.session.expired`. Copy its **signing secret** (`whsec_…`).
+4. Set on the API server and restart:
+   ```
+   STRIPE_SECRET_KEY=sk_test_…
+   STRIPE_WEBHOOK_SECRET=whsec_…
+   ```
+
+How it works: the donation is recorded as *pending* with its CMP reference, and the API opens a Checkout
+Session for exactly that amount (the reference is stored on the session and the payment). When the donor
+returns, the thank-you page asks the API, which asks **Stripe** whether the session is paid, and only then
+marks the gift received (receipt email queued). The webhook does the same for donors who close their
+browser early: its signature is checked, but the status still comes from Stripe's API, never from the
+webhook body. Expired sessions become *failed*. A donor who left the payment page can go back to it from
+the thank-you page while the session is open. With a `sk_test_` key, card gifts are flagged as tests.
+
+Without `STRIPE_SECRET_KEY`, the card option is not offered (in development, `PAYMENTS_SIMULATOR=1`
+simulates it).
+
+Monthly gifts open a Stripe **subscription**: the first payment is recorded and confirmed as above. Later
+monthly charges appear in the Stripe dashboard but are not added here automatically; reconcile them from
+Stripe. Refunds are made in Stripe, then recorded in Dashboard → Donations → *Change status*.
 
 ## Donation receipt SMS (optional)
 
@@ -52,4 +81,4 @@ SMS_SENDER_ID=CMP      # once approved; empty uses the provider's default sender
 | Paypack merchant account + application | Ministry finance | Pending |
 | Paypack webhook (development, then production) | Developer | Pending account |
 | SMS account for receipt texts (optional) | Ministry | Pending |
-| PayPal API access (automatic card confirmation, optional) | Ministry | Pending |
+| Stripe account + secret key + webhook signing secret (card gifts) | Ministry | Pending |

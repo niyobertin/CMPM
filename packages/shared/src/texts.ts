@@ -9,7 +9,6 @@ export const textGroups: TextGroup[] = [
     id: "home",
     label: "Home page",
     texts: [
-      { key: "home.heroEyebrow", label: "Hero: small heading" },
       { key: "home.heroTitle", label: "Hero: title" },
       { key: "home.heroText", label: "Hero: text", multiline: true },
       { key: "home.statsTitle", label: "Impact numbers: heading" },

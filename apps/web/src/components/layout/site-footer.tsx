@@ -9,60 +9,66 @@ import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Container } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
-import { WaveEdge } from "@/components/ui/wave-edge";
+import { Reveal } from "@/components/motion/reveal";
 import { Logo } from "./logo";
 
+/** Deep green footer: brand, two link columns, contact with the newsletter form under it, and a copyright bar. */
 export async function SiteFooter() {
   const [t, contact, social] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social")]);
   return (
-    <footer className="relative bg-ink-900 text-ink-100 print:hidden">
-      <WaveEdge colorClass="text-ink-900" />
-      <Container className="grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-4">
-          <Logo />
-          <p className="max-w-xs text-sm leading-relaxed text-ink-200">{t.footer.mission}</p>
-        </div>
-        <FooterColumn title={t.footer.explore} links={withLabels(footerExplore, t.nav)} />
-        <FooterColumn title={t.footer.involved} links={withLabels(footerInvolved, t.nav)} />
-        <div className="space-y-6">
-          <ContactColumn title={t.footer.connect} contactLabel={t.nav.contact} contact={contact} />
+    <footer className="bg-brand-900 text-brand-50 print:hidden">
+      <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-3">
+          <Logo isWhite />
+          <p className="max-w-xs text-sm leading-relaxed">{t.footer.mission}</p>
+          <p className="max-w-xs border-l-2 border-accent-500 pl-3 text-sm leading-relaxed text-brand-100 italic">
+            {t.home.scriptureText}
+            <span className="mt-1 block text-xs font-semibold tracking-wide text-brand-200 not-italic uppercase">{t.home.scriptureRef}</span>
+          </p>
           <SocialLinks title={t.footer.followUs} social={social} />
+        </div>
+        <FooterColumn title={t.footer.explore} links={withLabels(footerExplore, t.nav)} className="lg:col-span-2" />
+        <FooterColumn title={t.footer.involved} links={withLabels(footerInvolved, t.nav)} className="lg:col-span-2" />
+        <div className="space-y-10 lg:col-span-5">
+          <ContactColumn title={t.footer.connect} contactLabel={t.nav.contact} contact={contact} />
           <NewsletterBlock t={t.footer} />
         </div>
       </Container>
-      <Container className="flex flex-col gap-3 border-t border-white/10 py-5 text-xs text-ink-200 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          © <CopyrightYear /> {siteConfig.name}. {t.footer.rights} {siteConfig.charityNote}
-        </p>
-        <a href="#top" className="inline-flex items-center gap-1 font-semibold hover:text-white">
-          {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
-        </a>
-      </Container>
+      <div className="border-t border-white/10">
+        <Container className="flex flex-col gap-3 py-6 text-xs text-brand-100 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © <CopyrightYear /> {siteConfig.name}. {t.footer.rights} {siteConfig.charityNote}
+          </p>
+          <a href="#top" className="inline-flex items-center gap-1 font-semibold text-white hover:text-accent-400">
+            {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
+          </a>
+        </Container>
+      </div>
     </footer>
   );
 }
 
-/** Newsletter sign-up, shown under the contact details. */
+/** Compact newsletter sign-up that sits under the contact details. */
 function NewsletterBlock({ t }: { t: Dictionary["footer"] }) {
   return (
-    <div>
-      <h2 className="mb-1 text-base font-bold text-white">{t.newsletterTitle}</h2>
-      <p className="mb-3 line-clamp-2 text-sm text-ink-200">{t.newsletterText}</p>
+    <Reveal className="max-w-md">
+      <h2 className="text-lg font-semibold text-white">{t.newsletterTitle}</h2>
+      <p className="mt-2 mb-4 line-clamp-2 text-sm leading-relaxed text-brand-100">{t.newsletterText}</p>
       <NewsletterForm labels={t} />
-    </div>
+    </Reveal>
   );
 }
 
 type FooterLink = { href: string; label: string };
 
-function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) {
+function FooterColumn({ title, links, className }: { title: string; links: FooterLink[]; className?: string }) {
   return (
-    <div>
-      <h2 className="mb-4 text-base font-bold text-white">{title}</h2>
-      <ul className="space-y-2 text-sm">
+    <div className={className}>
+      <h2 className="mb-4 text-lg font-semibold text-white">{title}</h2>
+      <ul className="space-y-2.5 text-sm">
         {links.map((link) => (
           <li key={link.href}>
-            <LocalizedLink href={link.href} className="text-ink-200 transition-colors hover:text-white">
+            <LocalizedLink href={link.href} className="transition-colors hover:text-accent-400">
               {link.label}
             </LocalizedLink>
           </li>
@@ -77,24 +83,24 @@ type ContactColumnProps = { title: string; contactLabel: string; contact: Contac
 function ContactColumn({ title, contactLabel, contact }: ContactColumnProps) {
   return (
     <div>
-      <h2 className="mb-4 text-base font-bold text-white">{title}</h2>
-      <ul className="space-y-3 text-sm text-ink-200">
+      <h2 className="mb-4 text-lg font-semibold text-white">{title}</h2>
+      <ul className="space-y-3 text-sm">
         {contact.usOffice && <ContactItem icon={MapPin}>{contact.usOffice}</ContactItem>}
         {contact.rwandaOffice && <ContactItem icon={MapPin}>{contact.rwandaOffice}</ContactItem>}
         {contact.phone && (
           <ContactItem icon={Phone}>
-            <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="hover:text-white">
+            <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} className="hover:text-accent-400">
               {contact.phone}
             </a>
           </ContactItem>
         )}
         <ContactItem icon={Mail}>
           {contact.email ? (
-            <a href={`mailto:${contact.email}`} className="break-all hover:text-white">
+            <a href={`mailto:${contact.email}`} className="break-all hover:text-accent-400">
               {contact.email}
             </a>
           ) : (
-            <LocalizedLink href="/contact" className="hover:text-white">
+            <LocalizedLink href="/contact" className="hover:text-accent-400">
               {contactLabel}
             </LocalizedLink>
           )}
@@ -126,7 +132,6 @@ function SocialLinks({ title, social }: { title: string; social: SocialSettings 
   if (links.length === 0) return null;
   return (
     <nav aria-label={title}>
-      <h2 className="mb-2 text-base font-bold text-white">{title}</h2>
       <ul className="flex flex-wrap gap-2 text-sm">
         {links.map((key) => (
           <li key={key}>
@@ -134,7 +139,7 @@ function SocialLinks({ title, social }: { title: string; social: SocialSettings 
               href={social[key]}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block rounded-full border border-white/20 px-3 py-1 text-ink-100 transition-colors hover:border-white hover:text-white"
+              className="inline-block rounded-full border border-white/20 px-3 py-1 transition-colors hover:border-accent-400 hover:text-accent-400"
             >
               {socialNames[key]}
             </a>

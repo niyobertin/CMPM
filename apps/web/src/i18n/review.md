@@ -6,6 +6,10 @@ the developer and **all need review** before launch.
 
 ## Needs review
 
+- [ ] `home.*` in `fr.ts`, `sw.ts`, `rw.ts` — rewritten for the redesign (hero, highlights, sponsorship, give banner, sponsor stories, scripture verse); check Bible wording against the translation the ministry uses
+- [ ] `pages.about.missionText` in `fr.ts`, `sw.ts`, `rw.ts` — now the CMPI mission statement (plus `footer.mission`)
+- [ ] `nav.evangelism`, `nav.bertin`, `pages.evangelism.*`, `pages.bertin.*` in `fr.ts`, `sw.ts`, `rw.ts` — new pages
+- [ ] `breadcrumb.*`, `donation.giveMoney`, `donation.giveGift` in `fr.ts`, `sw.ts`, `rw.ts` — breadcrumbs and the donate popup tabs
 - [ ] `fr.ts` — whole file
 - [ ] `sw.ts` — whole file
 - [ ] `rw.ts` — whole file (pay attention to the mission statement and the

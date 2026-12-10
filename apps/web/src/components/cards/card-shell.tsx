@@ -19,12 +19,12 @@ export function CardShell({ href, image, children, badge, className }: CardShell
     <LocalizedLink
       href={href}
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-ink-100 bg-white shadow-card",
+        "group flex h-full flex-col rounded-2xl border border-ink-100 bg-white p-3",
         "transition duration-300 hover:-translate-y-1 hover:shadow-card-hover",
         className,
       )}
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-ink-100">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-ink-100">
         <Image
           src={image.src}
           alt={image.alt}
@@ -34,17 +34,17 @@ export function CardShell({ href, image, children, badge, className }: CardShell
         />
         {badge && <div className="absolute top-3 left-3">{badge}</div>}
       </div>
-      <div className="flex flex-1 flex-col p-5">{children}</div>
+      <div className="flex flex-1 flex-col px-3 pt-5 pb-3">{children}</div>
     </LocalizedLink>
   );
 }
 
-/** Orange "Read more →" line pinned to the bottom of a card. */
+/** "Read more →" line pinned to the bottom of a card. */
 export function CardMore({ label }: { label: string }) {
   return (
-    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-accent-600">
+    <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-ink-900">
       {label}
-      <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+      <ArrowRight className="size-4 text-brand-600 transition-transform group-hover:translate-x-1" aria-hidden />
     </span>
   );
 }

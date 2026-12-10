@@ -57,7 +57,7 @@ describe("donations", () => {
     const donation = await dataSource.getRepository(Donation).findOneByOrFail({ reference: created.body.reference });
     const noNote = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "succeeded", note: "" } });
     assert.equal(noNote.status, 400);
-    const ok = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "succeeded", note: "On PayPal statement", providerReference: "PAYPAL-1" } });
+    const ok = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "succeeded", note: "Seen in the Stripe dashboard", providerReference: "pi_test_1" } });
     assert.equal(ok.status, 204);
     const back = await call(`/admin/donations/${donation.id}/status`, { method: "POST", token: finance, body: { status: "cancelled", note: "Mistake" } });
     assert.equal(back.status, 400);

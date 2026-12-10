@@ -4,7 +4,10 @@ import { useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 
-/** Sticky header frame that gains a shadow and blur once the page scrolls. */
+/**
+ * Sticky header frame. On pages that open with a hero photo it starts transparent
+ * (the `over-hero:` variant in globals.css), then turns white with a shadow once the page scrolls.
+ */
 export function HeaderShell({ children }: { children: React.ReactNode }) {
   const { scrollY } = useScroll();
   const [isScrolled, setIsScrolled] = useState(false);
@@ -12,9 +15,10 @@ export function HeaderShell({ children }: { children: React.ReactNode }) {
 
   return (
     <header
+      data-scrolled={isScrolled ? "" : undefined}
       className={cn(
         "sticky top-0 z-40 transition-[background-color,box-shadow] duration-300 print:hidden",
-        isScrolled ? "bg-white/90 shadow-card backdrop-blur-md" : "bg-white",
+        isScrolled ? "bg-white/95 shadow-card backdrop-blur-md" : "bg-white over-hero:bg-transparent",
       )}
     >
       {children}

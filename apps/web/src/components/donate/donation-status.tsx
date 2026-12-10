@@ -1,4 +1,4 @@
-import { CheckCircle2, ExternalLink, Receipt, Smartphone, TriangleAlert } from "lucide-react";
+import { CheckCircle2, CreditCard, Receipt, Smartphone, TriangleAlert } from "lucide-react";
 import { formatMoney } from "@cmp/shared/donations/config";
 import type { DonorDonation } from "@/content/donation-view";
 import { intlLocales, type Locale } from "@/i18n/config";
@@ -9,7 +9,7 @@ import { StatusPoller } from "./status-poller";
 
 type Props = { donation: DonorDonation; token: string; t: Dictionary["donation"]; locale: Locale };
 
-/** Thank-you page body: pending (phone or PayPal), succeeded or failed. */
+/** Thank-you page body: pending (phone or card), succeeded or failed. */
 export function DonationStatusCard({ donation, token, t, locale }: Props) {
   const amount = formatMoney(donation.amountMinor, donation.currency, intlLocales[locale]);
   return (
@@ -43,14 +43,15 @@ function StatusBody({ donation, token, t, amount }: Omit<Props, "locale"> & { am
   if (donation.method === "card") {
     return (
       <>
-        <Headline icon={ExternalLink} tone="text-brand-600" title={t.status.pendingCardTitle} text={fill(t.status.pendingCardText, { reference: donation.reference })} />
-        <ButtonLink href={donation.cardDonationUrl} variant="donate" size="lg">{t.status.openPaypal}</ButtonLink>
+        <Headline icon={CreditCard} tone="text-brand-600" title={t.status.pendingCardTitle} text={t.status.pendingCardText} />
+        <StatusPoller reference={donation.reference} token={token} label={t.status.checking} />
+        {donation.checkoutUrl && <ButtonLink href={donation.checkoutUrl} variant="outline">{t.status.resumePayment}</ButtonLink>}
       </>
     );
   }
   return (
     <>
-      <Headline icon={Smartphone} tone="text-accent-600" title={t.status.pendingPhoneTitle} text={fill(t.status.pendingPhoneText, { phone: donation.payerPhone ?? "" })} />
+      <Headline icon={Smartphone} tone="text-accent-700" title={t.status.pendingPhoneTitle} text={fill(t.status.pendingPhoneText, { phone: donation.payerPhone ?? "" })} />
       <StatusPoller reference={donation.reference} token={token} label={t.status.checking} />
     </>
   );
@@ -60,7 +61,7 @@ function Headline({ icon: Icon, tone, title, text }: { icon: typeof CheckCircle2
   return (
     <div className="space-y-3">
       <Icon className={`mx-auto size-14 ${tone}`} strokeWidth={1.5} aria-hidden />
-      <h1 className="text-3xl font-extrabold">{title}</h1>
+      <h1 className="text-3xl font-semibold">{title}</h1>
       <p className="text-lg text-ink-600">{text}</p>
     </div>
   );

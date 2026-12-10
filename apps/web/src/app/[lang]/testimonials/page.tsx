@@ -21,8 +21,9 @@ export default async function TestimonialsPage() {
   const page = t.pages.testimonials;
   return (
     <>
-      <PageHero title={page.title} intro={page.intro} image={photos.mothersAndChildren} edgeColorClass="text-sky-50" />
+      <PageHero title={page.title} intro={page.intro} image={photos.mothersAndChildren} />
       <Section tone="sky">
+        <SectionHeading title={t.home.testimonialsTitle} intro={t.home.testimonialsIntro} align="center" />
         <CardGrid cols={2}>
           {testimonials.map((testimonial) => (
             <TestimonialCard key={testimonial.slug} testimonial={testimonial} showStory />

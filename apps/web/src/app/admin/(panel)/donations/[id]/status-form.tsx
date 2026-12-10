@@ -26,13 +26,13 @@ export function DonationStatusForm({ status, action }: Props) {
   const options = choices[status] ?? [];
   if (options.length === 0) return <p className="text-sm text-ink-500">No further changes are possible for a {status} donation.</p>;
   return (
-    <ModalButton label={<><RefreshCw className="size-4" aria-hidden /> Change status</>} title="Change donation status" description="Card gifts are confirmed here after checking the PayPal statement.">
+    <ModalButton label={<><RefreshCw className="size-4" aria-hidden /> Change status</>} title="Change donation status" description="Card and mobile money gifts confirm automatically; use this for refunds or anything the provider could not report.">
       {(close) => (
         <ModalForm action={action} submitLabel="Save status" onDone={close} rules={{ note: rules.minLength(3, "Explain the change (for the audit trail).") }}>
           {(errors) => (
             <>
               <FormField name="status" label="New status"><Select id="status" name="status" options={options} defaultValue={options[0].value} /></FormField>
-              <FormField name="providerReference" label="Provider reference" help="e.g. the PayPal transaction ID"><input id="providerReference" name="providerReference" className={inputClass} /></FormField>
+              <FormField name="providerReference" label="Provider reference" help="e.g. the Stripe payment ID (pi_…)"><input id="providerReference" name="providerReference" className={inputClass} /></FormField>
               <FormField name="note" label="Note" required error={errors.note}><textarea {...fieldAria("note", errors.note)} rows={3} placeholder="Why, and where you checked it" className={inputClass} /></FormField>
             </>
           )}

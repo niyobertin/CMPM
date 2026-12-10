@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 
 const tones = {
   brand: "bg-brand-50 text-brand-700",
-  accent: "bg-accent-50 text-accent-600",
+  accent: "bg-accent-50 text-accent-700",
   sky: "bg-sky-100 text-ink-800",
 } as const;
 

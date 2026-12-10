@@ -16,6 +16,9 @@ export async function generateStaticParams() {
   return (await getEventSlugs()).map((slug) => ({ slug }));
 }
 
+/** The whole page depends on the slug, so let this route block instead of streaming an empty shell. */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/events/[slug]">) {
   const event = await getEvent((await params).slug);
   return event ? pageMetadata(event.title, event.summary, event.image.src) : {};

@@ -51,7 +51,7 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
 function BrandCard() {
   return (
     <Link href="/admin" className="m-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-card">
-      <Image src={siteConfig.logo} alt="" width={852} height={544} className="h-11 w-auto" priority />
+      <Image src={siteConfig.logo} alt="" {...siteConfig.logoSize} className="h-8 w-auto" priority />
       <span className="text-base leading-tight font-bold text-ink-900">{siteConfig.shortName}</span>
     </Link>
   );

@@ -17,7 +17,8 @@ export type DonorDonation = {
   confirmedAt: string | null;
   createdAt: string;
   donorName: string | null;
-  cardDonationUrl: string;
+  /** Stripe Checkout page to finish a card gift, while it is still open. */
+  checkoutUrl: string | null;
 };
 
 export async function getDonorDonation(reference: string, token: string | undefined): Promise<DonorDonation | null> {

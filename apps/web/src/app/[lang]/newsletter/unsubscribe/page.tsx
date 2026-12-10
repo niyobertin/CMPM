@@ -25,7 +25,7 @@ async function Unsubscribe({ searchParams }: Props) {
   const [{ e = "", t: token = "" }, t] = await Promise.all([searchParams, getDictionary()]);
   return (
     <>
-      <h1 className="mb-4 text-2xl font-extrabold">{t.newsletter.unsubscribeTitle}</h1>
+      <h1 className="mb-4 text-2xl font-semibold">{t.newsletter.unsubscribeTitle}</h1>
       {e && token ? <UnsubscribeForm email={e} token={token} t={t.newsletter} /> : <p className="text-danger">{t.newsletter.invalid}</p>}
     </>
   );

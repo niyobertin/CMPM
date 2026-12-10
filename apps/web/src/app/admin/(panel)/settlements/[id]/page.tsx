@@ -30,7 +30,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
         {[["Gross", money(s.grossMinor)], ["Fees", money(s.feesMinor)], ["Net to bank", money(s.netMinor)], ["Statement lines", money(s.linesTotal)], ["Gross − lines", money(s.difference)]].map(([label, value]) => (
           <div key={label} className={cn("rounded-2xl border bg-white p-5 shadow-card", label === "Gross − lines" && s.difference !== 0 ? "border-danger" : "border-ink-100")}>
             <p className="text-sm font-semibold text-ink-600">{label}</p>
-            <p className="mt-1 text-2xl font-extrabold tabular-nums">{value}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
           </div>
         ))}
       </div>

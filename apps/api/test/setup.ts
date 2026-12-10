@@ -9,4 +9,4 @@ process.env.DONATION_SECRET = "test-donation-secret";
 process.env.PAYMENTS_SIMULATOR = "1";
 process.env.SMS_SIMULATOR = "0";
 process.env.MAIL_PREVIEW_DIR = ".mail-test";
-for (const key of ["PAYPACK_CLIENT_ID", "MTN_MOMO_SUBSCRIPTION_KEY", "AIRTEL_CLIENT_ID", "CLOUDINARY_URL", "SMTP_URL", "AT_USERNAME"]) delete process.env[key];
+for (const key of ["PAYPACK_CLIENT_ID", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "MTN_MOMO_SUBSCRIPTION_KEY", "AIRTEL_CLIENT_ID", "CLOUDINARY_URL", "SMTP_URL", "AT_USERNAME"]) delete process.env[key];

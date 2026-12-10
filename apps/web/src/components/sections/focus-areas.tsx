@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import type { FocusArea } from "@/content/types";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { focusIcons } from "@/components/ui/focus-icons";
@@ -14,21 +15,22 @@ const areas: { focus: FocusArea; slug: string }[] = [
   { focus: "learning", slug: "learning-support" },
 ];
 
-/** "Our blueprint": the four focus areas as linked cards. */
-export function FocusAreas({ t }: { t: Dictionary["focus"] }) {
+/** "Our work": the four focus areas as panels of one bordered card, like the reference's highlights. */
+export function FocusAreas({ t, moreLabel }: { t: Dictionary["focus"]; moreLabel: string }) {
   return (
     <Section>
       <SectionHeading eyebrow={t.eyebrow} title={t.title} intro={t.intro} align="center" />
-      <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <Stagger className="grid gap-px overflow-hidden rounded-3xl border border-ink-100 bg-ink-100 sm:grid-cols-2 lg:grid-cols-4">
         {areas.map(({ focus, slug }) => (
-          <StaggerItem key={focus}>
-            <LocalizedLink
-              href={`/programmes/${slug}`}
-              className="group flex h-full flex-col gap-4 rounded-xl border border-ink-100 bg-white p-6 shadow-card transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card-hover"
-            >
+          <StaggerItem key={focus} className="bg-white">
+            <LocalizedLink href={`/programmes/${slug}`} className="group flex h-full flex-col gap-4 p-8 transition-colors hover:bg-sand-50">
               <IconBadge icon={focusIcons[focus]} tone={focus === "light" ? "accent" : "brand"} className="transition-transform duration-300 group-hover:scale-110" />
-              <h3 className="text-lg font-bold">{t[focus].title}</h3>
-              <p className="text-sm leading-relaxed text-ink-600">{t[focus].text}</p>
+              <h3 className="text-xl font-semibold">{t[focus].title}</h3>
+              <p className="leading-relaxed text-ink-600">{t[focus].text}</p>
+              <span className="mt-auto inline-flex items-center gap-1.5 pt-2 font-semibold text-ink-900">
+                {moreLabel}
+                <ArrowRight className="size-4 text-brand-600 transition-transform group-hover:translate-x-1" aria-hidden />
+              </span>
             </LocalizedLink>
           </StaggerItem>
         ))}

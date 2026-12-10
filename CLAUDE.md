@@ -31,7 +31,7 @@ Each app keeps its own dependencies; `@cmp/shared` is plain TypeScript (zod only
 ## Docs
 
 - `docs/operations.md` — backups (`ops/backup.sh`), restore check (`ops/restore-check.sh`), deploys, secrets
-- `docs/payments-and-sms.md` — Paypack (MTN + Airtel), PayPal, optional receipt SMS (bulk SMS is handled outside this platform)
+- `docs/payments-and-sms.md` — Paypack (MTN + Airtel), Stripe (cards), optional receipt SMS (bulk SMS is handled outside this platform)
 - `docs/handover/` — staff, finance and admin guides, verification checklist
 - `docs/deploy.md` — Vercel (web), Render (API + Postgres, `render.yaml`), domain, CI
 - `docs/donations.md` — donation settings, provider access, open decisions
@@ -52,7 +52,7 @@ Each app keeps its own dependencies; `@cmp/shared` is plain TypeScript (zod only
 - The web app never touches the database; every rule is enforced in the API (permissions, validation, audit).
 - Schema changes: edit an entity, generate a TypeORM migration, list it in `migrations/index.ts`.
 - Four locales on every public page: `en`, `fr`, `sw`, `rw`. No hard-coded UI text.
-- The amber/orange **Donate** call to action is visible on every screen, mobile included.
+- The gold (`accent-500`) **Donate** call to action is visible on every screen, mobile included.
 - Mobile first: most donors use low-end Android phones on 3G.
 - Short functions, small components, one job each (see `cmp-code-style`).
 - This Next.js version differs from older ones: check `apps/web/node_modules/next/dist/docs/` before using an API you are unsure of.

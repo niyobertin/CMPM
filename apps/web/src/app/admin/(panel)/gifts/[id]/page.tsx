@@ -66,7 +66,7 @@ function Stock({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
       <p className="text-sm font-semibold text-ink-600">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold">{value}</p>
+      <p className="mt-1 text-2xl font-semibold">{value}</p>
     </div>
   );
 }

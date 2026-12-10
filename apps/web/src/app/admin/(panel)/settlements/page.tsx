@@ -11,7 +11,7 @@ import { NewSettlementButton } from "./new-settlement";
 
 export const metadata: Metadata = { title: "Reconciliation" };
 
-const providerLabels: Record<string, string> = { ...methodLabels, paypal: "PayPal (card)" };
+const providerLabels: Record<string, string> = { ...methodLabels, stripe: "Stripe (card)" };
 
 export default async function SettlementsPage() {
   const user = await requirePermission("donations:read");

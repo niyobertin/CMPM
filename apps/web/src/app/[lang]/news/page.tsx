@@ -15,6 +15,7 @@ import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
+import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateMetadata() {
@@ -30,7 +31,7 @@ export default async function NewsPage() {
 
   return (
     <>
-      <PageHero title={news.title} intro={news.intro} image={photos.hillsAndBananas} />
+      <PageHero title={news.title} intro={news.intro} image={photos.greetingChildren} />
       <Section>
         <FeaturedPost post={featured} locale={locale} badge={news.featured} cta={news.readArticle} />
         <SectionHeading title={news.latest} className="mt-16" />
@@ -40,6 +41,7 @@ export default async function NewsPage() {
           ))}
         </CardGrid>
       </Section>
+      <CtaBand />
     </>
   );
 }
@@ -57,7 +59,7 @@ function FeaturedPost({ post, locale, badge, cta }: FeaturedPostProps) {
         <time dateTime={post.publishedAt} className="text-sm font-semibold text-brand-700">
           {formatDate(post.publishedAt, locale)}
         </time>
-        <h2 className="mt-3 text-3xl font-extrabold">{post.title}</h2>
+        <h2 className="mt-3 text-3xl font-semibold">{post.title}</h2>
         <p className="mt-4 text-lg text-ink-600">{post.excerpt}</p>
         <LocalizedLink href={`/news/${post.slug}`} className={buttonStyles({ variant: "donate", className: "mt-8 self-start" })}>
           {cta} <ArrowRight className="size-4" aria-hidden />

@@ -108,7 +108,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
         )}
       >
         <span className={cn("truncate", !selected && "text-ink-400")}>{selected?.label ?? placeholder}</span>
-        <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform", open && "rotate-180")} aria-hidden />
+        <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform over-hero:text-white/80", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
         <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-card-hover">

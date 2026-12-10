@@ -13,7 +13,7 @@ export function StepIndicator({ labels, current }: { labels: string[]; current: 
             <span
               className={cn(
                 "grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold transition-colors",
-                done ? "bg-brand-600 text-white" : active ? "bg-accent-600 text-white" : "bg-ink-100 text-ink-500",
+                done ? "bg-brand-600 text-white" : active ? "bg-accent-700 text-white" : "bg-ink-100 text-ink-500",
               )}
             >
               {done ? <Check className="size-4" aria-hidden /> : index + 1}

@@ -38,7 +38,7 @@ export async function MessagesPanel() {
 export function PanelTitle({ title, href, link }: { title: string; href: string; link: string }) {
   return (
     <div className="mb-4 flex items-center justify-between gap-4">
-      <h2 className="text-xl font-extrabold text-ink-900">{title}</h2>
+      <h2 className="text-xl font-semibold text-ink-900">{title}</h2>
       <Link href={href} className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:underline">
         {link} <ArrowRight className="size-4" aria-hidden />
       </Link>

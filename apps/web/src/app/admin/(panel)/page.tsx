@@ -45,7 +45,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 function TitleRow({ canWrite }: { canWrite: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-      <h1 className="text-3xl font-extrabold text-ink-900 sm:text-4xl">Dashboard</h1>
+      <h1 className="text-3xl font-semibold text-ink-900 sm:text-4xl">Dashboard</h1>
       {canWrite && (
         <>
           <span className="hidden h-10 w-0.5 bg-ink-200 sm:block" aria-hidden />

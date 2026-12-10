@@ -23,14 +23,14 @@ export function LanguageSwitcher({ current, label, className }: LanguageSwitcher
 
   return (
     <div className={cn("relative inline-flex w-40 items-center", className)}>
-      <Globe className="pointer-events-none absolute left-2.5 z-10 size-4 text-ink-500" aria-hidden />
+      <Globe className="pointer-events-none absolute left-2.5 z-10 size-4 text-ink-500 over-hero:text-white" aria-hidden />
       <Select
         value={current}
         onChange={handleChange}
         aria-label={label}
         options={locales.map((locale) => ({ value: locale, label: localeNames[locale] }))}
         className="w-full"
-        triggerClassName="min-h-9 py-1.5 pl-8"
+        triggerClassName="min-h-9 py-1.5 pl-8 over-hero:border-white/40 over-hero:bg-transparent over-hero:text-white"
       />
     </div>
   );

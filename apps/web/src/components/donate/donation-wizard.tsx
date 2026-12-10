@@ -23,6 +23,10 @@ type WizardProps = {
   campaigns: { slug: string; title: string }[];
   /** Set on a child's page: the gift goes to that child (purpose fixed to student sponsorship). */
   studentId?: string;
+  /** Start values from the link that opened the donate modal (?purpose=, ?frequency=, ?campaign=); defaults to the page URL. */
+  query?: URLSearchParams;
+  /** Inside a modal: no card frame of its own. */
+  bare?: boolean;
 };
 
 const fieldStep: Record<string, number> = { amount: 0, currency: 0, campaign: 0, purpose: 0, name: 1, email: 1, organization: 1, method: 2, phone: 2 };
@@ -36,10 +40,10 @@ function initialAmount(lang: string, search: URLSearchParams, forStudent: boolea
 }
 
 /** Three steps (amount, details, payment) in one form; the API does the real validation. */
-export function DonationWizard({ t, methods, campaigns, studentId }: WizardProps) {
+export function DonationWizard({ t, methods, campaigns, studentId, query, bare = false }: WizardProps) {
   const { lang } = useParams<{ lang: string }>();
   const search = useSearchParams();
-  const [amount, setAmount] = useState(() => initialAmount(lang, search, Boolean(studentId)));
+  const [amount, setAmount] = useState(() => initialAmount(lang, query ?? search, Boolean(studentId)));
   const [donorType, setDonorType] = useState<DonorType>("individual");
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [step, setStep] = useState(0);
@@ -78,7 +82,7 @@ export function DonationWizard({ t, methods, campaigns, studentId }: WizardProps
   }
 
   return (
-    <form onSubmit={submit} {...inline.formProps} className="relative rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-8">
+    <form onSubmit={submit} {...inline.formProps} className={bare ? "relative" : "relative rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-8"}>
       <FormExtras />
       <input type="hidden" name="amount" value={Number.isFinite(value) ? value : ""} />
       {studentId && <input type="hidden" name="studentId" value={studentId} />}

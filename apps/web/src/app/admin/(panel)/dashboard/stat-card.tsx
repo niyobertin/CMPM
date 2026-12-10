@@ -12,7 +12,7 @@ export function StatCard({ icon: Icon, label, value, href }: StatCardProps) {
       </span>
       <span className="min-w-0">
         <span className="block text-base leading-tight font-semibold text-ink-800">{label}</span>
-        <span className="mt-1 block text-4xl font-extrabold text-ink-900 tabular-nums">{value}</span>
+        <span className="mt-1 block text-4xl font-semibold text-ink-900 tabular-nums">{value}</span>
       </span>
     </>
   );

@@ -4,13 +4,11 @@ import { impactFigures, servingSince } from "./seed/community";
 export type ImpactSettings = { students: number | null; families: number | null; projects: number | null; servingSince: number };
 export type ContactSettings = { email: string; phone: string; usOffice: string; rwandaOffice: string; mapUrl: string };
 export type SocialSettings = { facebook: string; youtube: string; instagram: string; x: string };
-export type GivingSettings = { cardDonationUrl: string };
 
 export type SettingsMap = {
   impact: ImpactSettings;
   contact: ContactSettings;
   social: SocialSettings;
-  giving: GivingSettings;
 };
 export type SettingsKey = keyof SettingsMap;
 
@@ -46,8 +44,14 @@ const contact: SettingsGroup<"contact"> = {
     { name: "rwandaOffice", label: "Rwanda office address", kind: "text" },
     { name: "mapUrl", label: "Google Maps link", kind: "url", help: "Share link of the ministry's Google Business Profile." },
   ],
-  // TODO(client): confirm the Rwanda office address, phone and public email.
-  defaults: { email: "", phone: "", usOffice: "1255 Hidalgo Dr, Laramie, WY 82072, USA", rwandaOffice: "", mapUrl: "" },
+  // From comfortmypeople.org; the ministry can update these in Settings.
+  defaults: {
+    email: "tisha.boney2017@gmail.com",
+    phone: "(918) 864-2924",
+    usOffice: "1041 2nd St, Mid America Industrial Park, Pryor, OK 74361, USA",
+    rwandaOffice: "",
+    mapUrl: "",
+  },
 };
 
 const social: SettingsGroup<"social"> = {
@@ -60,20 +64,17 @@ const social: SettingsGroup<"social"> = {
     { name: "instagram", label: "Instagram", kind: "url" },
     { name: "x", label: "X (Twitter)", kind: "url" },
   ],
-  // TODO(client): add the Ministry's social page URLs.
-  defaults: { facebook: "", youtube: "", instagram: "", x: "" },
+  // From comfortmypeople.org; the ministry can update these in Settings.
+  defaults: {
+    facebook: "https://www.facebook.com/Comfort-My-People-238205029549505",
+    youtube: "",
+    instagram: "https://www.instagram.com/comfortmypeoplerwanda/",
+    x: "https://twitter.com/CMP_Ministry",
+  },
 };
 
-const giving: SettingsGroup<"giving"> = {
-  key: "giving",
-  label: "Giving",
-  description: "Where the “Give by card” button sends donors (the existing authorised card gateway).",
-  fields: [{ name: "cardDonationUrl", label: "Card / PayPal donation link", kind: "url", required: true }],
-  /** Existing card gateway, kept unchanged per contract. */
-  defaults: { cardDonationUrl: "https://www.paypal.com/us/fundraiser/charity/3526118" },
-};
 
-export const settingsGroups = { impact, contact, social, giving } as const;
+export const settingsGroups = { impact, contact, social } as const;
 export const settingsKeys = Object.keys(settingsGroups) as SettingsKey[];
 
 export function isSettingsKey(value: string): value is SettingsKey {

@@ -78,7 +78,7 @@ function Total({ label, value, sub }: { label: string; value: string; sub: strin
   return (
     <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
       <p className="text-sm font-semibold text-ink-600">{label}</p>
-      <p className="mt-1 text-3xl font-extrabold tabular-nums">{value}</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p>
       <p className="text-xs text-ink-500">{sub}</p>
     </div>
   );

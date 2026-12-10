@@ -80,7 +80,7 @@ export default async function DonationPage({ params }: { params: Promise<{ id: s
             )}
           </Panel>
           {can(user.role, "donations:write") && (
-            <Panel title="Change status" description="Card gifts are confirmed here after checking the PayPal statement.">
+            <Panel title="Change status" description="Card and mobile money gifts confirm automatically; use this for refunds or anything the provider could not report.">
               <DonationStatusForm status={d.status} action={changeDonationStatusAction.bind(null, d.id)} />
             </Panel>
           )}

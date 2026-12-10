@@ -11,7 +11,7 @@ import { NavLinks } from "./nav-links";
 
 export async function SiteHeader() {
   const [t, locale] = await Promise.all([getDictionary(), getLocale()]);
-  const links = withLabels(mainNav, t.nav);
+  const links = withLabels(mainNav, t.nav, t.focus);
   const mobileLabels = { open: t.nav.openMenu, close: t.nav.closeMenu, language: t.nav.language };
 
   return (

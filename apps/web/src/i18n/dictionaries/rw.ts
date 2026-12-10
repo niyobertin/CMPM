@@ -10,6 +10,11 @@ export const rw: Dictionary = {
     home: "Ahabanza",
     about: "Abo turi bo",
     work: "Ibikorwa byacu",
+    projects: "Imishinga",
+    media: "Itangazamakuru",
+    sponsorship: "Gahunda yo gufasha abana",
+    evangelism: "Ivugabutumwa",
+    bertin: "Inkuru ya Bertin",
     impact: "Umusaruro",
     events: "Ibirori",
     news: "Amakuru",
@@ -22,6 +27,15 @@ export const rw: Dictionary = {
     closeMenu: "Funga urutonde",
     language: "Ururimi",
     skipToContent: "Jya ku bikubiyemo",
+  },
+  breadcrumb: {
+    label: "Inzira y'urupapuro",
+    child: "Umwirondoro w'umwana",
+    reset: "Guhindura ijambo ry'ibanga",
+    receipt: "Inyemezabwishyu",
+    thankYou: "Murakoze",
+    newsletter: "Ibaruwa y'amakuru",
+    unsubscribe: "Kwikuramo",
   },
   common: {
     readMore: "Soma byinshi",
@@ -58,34 +72,70 @@ export const rw: Dictionary = {
     },
   },
   home: {
-    heroEyebrow: "Comfort My People Ministries · Rwanda",
-    heroTitle: "Twubaka ibyiringiro, umuryango ku wundi",
+    heroTitle: "Gushoboza igisekuru",
     heroText:
-      "Dufasha imiryango yo mu Rwanda kuva mu kubaho nabi ikagera ku iterambere binyuze mu icumbi, amazi, urumuri n'uburezi.",
+      "Tuzana ibyiringiro muri Yesu Kristo ku bana n'imiryango yo mu Rwanda binyuze mu mazi meza, uburezi, amazu atekanye n'ubwisungane mu kwivuza.",
     heroPrimary: "Tanga inkunga",
-    heroSecondary: "Reba ibikorwa byacu",
-    statsTitle: "Ibyiringiro bibarika",
+    highlights: {
+      sponsor: {
+        title: "Guhindura ubuzima",
+        text: "Ku madolari 35 ku kwezi, umwana ufashijwe abona ishuri, ubwisungane mu kwivuza n'ibyangombwa by'ibanze.",
+        cta: "Fasha umwana",
+      },
+      evangelism: {
+        title: "Ivugabutumwa",
+        text: "Abaterankunga bacu badushoboza kuba amaboko n'ibirenge bya Yesu, dusangiza ibiryo, imyenda n'inkweto mu midugudu.",
+        cta: "Reba ibikorwa byacu",
+      },
+      donate: {
+        title: "Inkunga",
+        text: "Buri nkunga izana ihumure kandi ifasha umuryango kuva mu kubaho nabi ugana ku iterambere.",
+        cta: "Tanga uyu munsi",
+      },
+    },
+    impactEyebrow: "Umusaruro wacu",
+    statsTitle: "Umusaruro twagezeho hamwe",
+    impactText:
+      "Inyuma ya buri mubare hari umwana uri mu ishuri, umuryango uba mu nzu itekanye cyangwa umudugudu wateraniye gusangira ibiryo n'ubutumwa bwiza bwa Yesu.",
     stats: {
       students: "Abanyeshuri bafashijwe kwiga",
       families: "Imiryango yafashijwe",
       projects: "Imishinga yarangiye",
       years: "Imyaka y'umurimo",
     },
+    giveTitle: "Gira icyo uhindura",
+    giveText:
+      "Inkunga yawe iha imiryango yo mu Rwanda ibyiringiro muri Yesu Kristo binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza.",
     visionEyebrow: "Abo turi bo",
-    visionTitle: "Kuva mu kubaho nabi ugana ku iterambere",
+    visionTitle: "Intego yacu: ibyiringiro kuri buri mwana n'umuryango",
     visionText:
-      "Icyerekezo cyacu ni ukubona imiryango iva mu kubaho nabi ikagera ku iterambere. Dufatanyije n'abafatanyabikorwa bo mu gihugu, twumva imiryango, dushakira hamwe ibisubizo kandi tugendana nayo tugana ku mpinduka irambye.",
+      "Comfort My People ni umurimo uzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango ukorera, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza.",
+    visionText2: "Duha ubushobozi igisekuru kugira ngo kibe icyo Imana yagihamagariye kuba cyo.",
     visionCta: "Soma amateka yacu",
+    sponsorEyebrow: "Fatanya natwe",
+    sponsorTitle: "Amadolari 35 ku kwezi ashobora guhindura amateka y'umwana",
+    sponsorText:
+      "Gufasha umwana bimuha ubwisungane mu kwivuza, uburezi bwiza n'ibyangombwa bya buri munsi. Wakira amakuru n'amabaruwa, kandi ushobora gusura umwana ufasha.",
+    sponsorQuote: "Gufasha umwana binyigisha kwicisha bugufi.",
+    sponsorQuoteBy: "Breann, umuterankunga",
+    sponsorCta: "Fasha umwana",
+    storiesTitle: "Inkuru z'ubuzima bwahindutse",
+    storiesIntro: "Abaterankunga barasobanura uko umwana umwe, n'uruzinduko rumwe, byahinduye byose.",
+    stories: {
+      bertin: {
+        title: "Inkuru ya Bertin",
+        text: "Mu rugendo rwe rwa mbere mu Rwanda mu 2014, umuterankunga yahuye na Bertin w'imyaka ibiri mu kigo cy'imfubyi. Ubu ari mu muryango we, yiga, afite ibiryo, imyenda n'ubwisungane mu kwivuza, ku madolari 35 ku kwezi.",
+      },
+      marie: {
+        title: "Marie Ange na Kevin",
+        text: "Mu rugendo rw'ivugabutumwa mu 2021, umushyitsi yahisemo gufasha Marie Ange w'imyaka itanu ku ishuri rya CMP. Nyuma y'umwaka yafashije undi mukobwa muto, Kevin, nyuma amenya ko ari abavandimwe.",
+      },
+    },
     newsTitle: "Amakuru mashya",
-    testimonialsTitle: "Ubuhamya",
+    testimonialsTitle: "Inkuru z'impinduka",
     testimonialsIntro: "Imiryango dukorera, mu magambo yayo bwite.",
-  },
-  give: {
-    title: "Uburyo bwo gutanga",
-    intro: "Fatanya natwe kugeza icumbi, amazi, urumuri n'uburezi ku miryango myinshi mu Rwanda.",
-    donate: "Tanga inkunga",
-    sponsor: "Gufasha umunyeshuri",
-    inKind: "Gutanga ibikoresho",
+    scriptureText: "“Nimuhumurize, nimuhumurize ubwoko bwanjye, ni ko Imana yanyu ivuga.”",
+    scriptureRef: "Yesaya 40:1",
   },
   partners: {
     title: "Abafatanyabikorwa bacu",
@@ -98,12 +148,34 @@ export const rw: Dictionary = {
     secondary: "Twandikire",
   },
   pages: {
+    evangelism: {
+      title: "Ivugabutumwa",
+      intro: "Kuba amaboko n'ibirenge bya Yesu mu midugudu yo mu Rwanda.",
+      eyebrow: "Ibikorwa mu midugudu",
+      heading: "Gusangiza urukundo rwa Yesu mu bikorwa",
+      text: "Ku nkunga y'abaterankunga bacu, amatsinda ya CMPI asura imidugudu kugira ngo ageze ku bantu ubutumwa bwiza kandi yite ku byo bakeneye koko. Buri gikorwa kizanira imiryango ikennye ibiryo, imyenda n'inkweto.",
+      text2: "Abana bafashwa akenshi baza kudufasha gutanga impano no kwakira abaturanyi babo.",
+      galleryTitle: "Amafoto y'ibikorwa byacu",
+    },
+    bertin: {
+      title: "Inkuru ya Bertin",
+      intro: "Uko uruzinduko rumwe mu kigo cy'imfubyi mu Rwanda rwatangije umubano w'ubuzima bwose.",
+      eyebrow: "Ubuhamya bw'umuterankunga",
+      heading: "Umutima wa kibyeyi ku mwana wo mu Rwanda",
+      paragraphs: [
+        "Kuva akiri muto, umuterankunga wa Bertin yumvaga ahamagariwe kujya muri Afurika. Mu 2014 yakoze urugendo rwe rwa mbere mu Rwanda ari kumwe na Teen Challenge yo muri Oklahoma, bafasha kubakira inzu umupfakazi warokotse jenoside, bategura ibiterane kandi basura ibigo by'imfubyi.",
+        "Mu kigo kimwe yahahuriye na Bertin w'imyaka ibiri, ahita yumva amukunze nk'umwana we. Nyina yari arwaye ntiyashoboraga kumwitaho icyo gihe. Ikigo kimaze gufunga, politiki y'u Rwanda yo gusubiza abana mu miryango yabo yatumye Bertin asubira iwabo, kandi ubu nyina ameze neza.",
+        "Binyuze muri Comfort My People, amadolari 35 ku kwezi afasha Bertin kuva icyo gihe. Mbere ntiyigaga uko bikwiye; ubu arakura neza, afite ibyo kurya, ubwisungane mu kwivuza n'imyenda.",
+        "Yiyita nyina wo mu buryo bw'umwuka, ashimira kuba umwe mu bagize umurimo wubaka ubwami bw'Imana, umwana umwe ku wundi.",
+      ],
+      cta: "Fasha umwana nka Bertin",
+    },
     about: {
       title: "Abo turi bo",
       intro: "Abo turi bo, ibyo duharanira, n'uburyo dukorera imiryango yo mu Rwanda.",
       missionTitle: "Inshingano yacu",
       missionText:
-        "Kumenya, guha agaciro, gutera inkunga no guha ubushobozi igisekuru gishya cy'abagore, abana n'urubyiruko b'u Rwanda — abakene, abagizweho ingaruka na SIDA n'abarokotse jenoside — tubakura mu bibazo by'ubukungu, imibereho n'amarangamutima tukabageza ku buzima bw'ubwisanzure, amahoro, umusaruro n'ibyiringiro.",
+        "Comfort My People International (CMPI) ni umuryango udaharanira inyungu uzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango mu bihugu biri mu nzira y'amajyambere, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza. Duha ubushobozi buri gisekuru kugira ngo kibe icyo Imana yagihamagariye kuba cyo.",
       purposeTitle: "Impamvu yacu",
       purposeText:
         "Ububabare bw'intambara na jenoside yakorewe Abatutsi mu 1994 buracyagira ingaruka ku buzima bwa benshi. Twizera ko gukira kugera ku mitima binyuze mu rukundo n'Ijambo ry'Imana, bigaragarira mu kwita ku miryango mu bikorwa.",
@@ -173,7 +245,7 @@ export const rw: Dictionary = {
       stepsTitle: "Uko gufasha umunyeshuri bikorwa",
       steps: [
         { title: "Hitamo umunyeshuri", text: "Hitamo umwana utegereje umufasha, cyangwa ureke minisiteri iguhuze na we." },
-        { title: "Tanga buri kwezi", text: "Inkunga yawe yishyura amafaranga y'ishuri, ibikoresho, impuzankano n'ingendo." },
+        { title: "Tanga buri kwezi", text: "Guhera ku madolari 35 ku kwezi, inkunga yawe yishyura ishuri, ubwisungane mu kwivuza n'ibyangombwa by'ibanze." },
         { title: "Kurikirana urugendo rwe", text: "Wakira amanota y'igihembwe, amafoto n'amakuru umwaka wose." },
       ],
       cta: "Ba umufasha",
@@ -190,7 +262,7 @@ export const rw: Dictionary = {
         emergency: { title: "Ubutabazi bwihuse", text: "Ubufasha bwihuse ku miryango iri mu bibazo." },
       },
       methodsTitle: "Uburyo bwo gutanga",
-      card: { title: "Ikarita cyangwa PayPal", text: "Tanga kuri murandasi mu mutekano aho uri hose ku isi.", cta: "Tanga ukoresheje ikarita" },
+      card: { title: "Ikarita", text: "Tanga kuri murandasi mu mutekano aho uri hose ku isi.", cta: "Tanga ukoresheje ikarita" },
       momo: { title: "MTN Mobile Money", text: "Emeza kwishyura kuri telefoni yawe ukoresheje PIN yawe." },
       airtel: { title: "Airtel Money", text: "Ishyura ukoresheje konti iyo ari yo yose ya Airtel Money mu Rwanda." },
       inKind: {
@@ -242,7 +314,7 @@ export const rw: Dictionary = {
     error: "Andika amazina yawe, imeyili nyayo n'ubutumwa.",
   },
   footer: {
-    mission: "Twubaka imiryango ikomeye ifite ibyiringiro mu Rwanda binyuze mu icumbi, amazi, urumuri n'uburezi.",
+    mission: "Kuzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza.",
     explore: "Sura",
     involved: "Gira uruhare",
     connect: "Twandikire",
@@ -258,6 +330,8 @@ export const rw: Dictionary = {
   },
   donation: {
     formTitle: "Tanga inkunga",
+    giveMoney: "Tanga amafaranga",
+    giveGift: "Tanga impano y'ibintu",
     formIntro: "Hitamo amafaranga n'uburyo bwo gutanga. Bifata hafi umunota umwe.",
     steps: {
       amount: "Amafaranga",
@@ -293,12 +367,12 @@ export const rw: Dictionary = {
     message: "Ubutumwa ku ikipe (si ngombwa)",
     method: "Uburyo bwo kwishyura",
     methods: {
-      card: "Ikarita cyangwa PayPal",
+      card: "Ikarita (Visa, Mastercard…)",
       mtn_momo: "MTN Mobile Money",
       airtel_money: "Airtel Money",
     },
     methodHints: {
-      card: "Ishyura mu mutekano kuri PayPal. Inkunga y'ikarita ni mu madolari y'Amerika.",
+      card: "Ishyura mu mutekano ukoresheje Stripe. Inkunga y'ikarita ni mu madolari y'Amerika.",
       mtn_momo: "Emeza ubusabe ukoresheje PIN ya MoMo.",
       airtel_money: "Emeza ubusabe ukoresheje PIN ya Airtel Money.",
     },
@@ -309,7 +383,7 @@ export const rw: Dictionary = {
     back: "Subira inyuma",
     submit: "Tanga {amount}",
     submitting: "Birimo gukorwa…",
-    monthlyNote: "Inkunga ya buri kwezi ishyirwaho kuri PayPal; ushobora kuyihagarika igihe icyo ari cyo cyose.",
+    monthlyNote: "Inkunga ya buri kwezi y'ikarita ikurwa na Stripe buri kwezi. Twandikire niba ushaka kuyihagarika igihe icyo ari cyo cyose.",
     secureNote: "Ubwishyu bwawe bujya ku utanga serivisi ako kanya. Ntitubona nimero y'ikarita yawe cyangwa PIN.",
     errors: {
       amount: "Andika amafaranga ari mu rugero rwemewe.",
@@ -326,9 +400,9 @@ export const rw: Dictionary = {
     status: {
       pendingPhoneTitle: "Emeza ubwishyu kuri telefoni yawe",
       pendingPhoneText: "Twohereje ubusabe bwo kwishyura kuri {phone}. Andika PIN yawe wemeze. Iyi paji irihindura ubwayo.",
-      pendingCardTitle: "Rangiza inkunga yawe kuri PayPal",
-      pendingCardText: "Andika nimero yawe y'icyitegererezo {reference} mu butumwa bwa PayPal kugira ngo tumenye inkunga yawe tukoherereze inyemezabwishyu.",
-      openPaypal: "Komeza kuri PayPal",
+      pendingCardTitle: "Turarangiza kwishyura kwawe ukoresheje ikarita",
+      pendingCardText: "Turimo kwemeza ubwishyu bwawe kuri Stripe. Iyi paji yivugurura ubwayo.",
+      resumePayment: "Garuka ku kwishyura mu mutekano",
       succeededTitle: "Murakoze!",
       succeededText: "Inkunga yawe ya {amount} yakiriwe. Inyemezabwishyu iri mu nzira.",
       failedTitle: "Ubwishyu ntibwakunze",
@@ -412,7 +486,6 @@ export const rw: Dictionary = {
       funded: "Yafashijwe byuzuye",
     },
     updates: "Amakuru mashya",
-    giveTitle: "Fasha {name}",
     giveText: "Amafaranga yose afasha. Ntukeneye konti.",
     share: "Sangiza iyi paji",
     copy: "Koporora umurongo",

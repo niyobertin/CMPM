@@ -25,7 +25,6 @@ export default async function ImpactPage() {
         title={impact.title}
         intro={impact.intro}
         image={photos.crowdHills}
-        edgeColorClass="text-sand-100"
         actions={[
           { href: "/donate", label: t.nav.donate, variant: "donate" },
           { href: "/programmes", label: t.nav.work },

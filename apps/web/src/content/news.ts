@@ -28,7 +28,8 @@ function toNewsPost({ slug, data }: PublicEntry<NewsData>, locale: Locale): News
   };
 }
 
-const byNewest = (a: NewsPost, b: NewsPost) => b.publishedAt.localeCompare(a.publishedAt);
+/** Missing dates sort last instead of breaking the build on incomplete CMS data. */
+const byNewest = (a: NewsPost, b: NewsPost) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "");
 
 export async function getNewsPosts(limit?: number): Promise<NewsPost[]> {
   const [entries, locale] = await Promise.all([getPublishedEntries<NewsData>("news"), getLocale()]);

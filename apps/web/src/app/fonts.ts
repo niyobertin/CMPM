@@ -1,4 +1,6 @@
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 
-export const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-export const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+/** One family for headings and body keeps the download small on 3G. */
+const dmSans = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-dm-sans", display: "swap" });
+
+export const fontVariables = dmSans.variable;

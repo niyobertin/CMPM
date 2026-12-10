@@ -8,6 +8,7 @@ import { EventCard } from "@/components/cards/event-card";
 import { CardGrid } from "@/components/ui/card-grid";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateMetadata() {
@@ -37,6 +38,7 @@ export default async function EventsPage() {
         <SectionHeading title={events.past} intro={events.pastIntro} />
         <EventList events={past} locale={locale} moreLabel={t.common.readMore} />
       </Section>
+      <CtaBand />
     </>
   );
 }

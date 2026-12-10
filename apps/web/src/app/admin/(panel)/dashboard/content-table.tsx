@@ -14,7 +14,7 @@ type Totals = Record<string, { published: number; draft: number }>;
 export function ContentTable({ totals }: { totals: Totals }) {
   return (
     <Panel className="p-0 sm:p-0">
-      <h2 className="px-6 pt-6 pb-4 text-2xl font-extrabold text-ink-900">Website content</h2>
+      <h2 className="px-6 pt-6 pb-4 text-2xl font-semibold text-ink-900">Website content</h2>
       <div className="overflow-x-auto px-3 pb-4 sm:px-5">
         <table className="w-full text-left">
           <thead>

@@ -2,38 +2,36 @@ import { getImpactStats } from "@/content/community";
 import type { ImpactStat } from "@/content/types";
 import { intlLocales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
-import { cn } from "@/lib/cn";
 import { Container } from "@/components/ui/layout";
 import { CountUp } from "@/components/motion/count-up";
+import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { GiveBanner } from "./give-banner";
 
-type ImpactStatsProps = {
-  /** Pull the card up over the hero above it (home page). */
-  overlap?: boolean;
-};
-
-/** White card of impact counters; figures count up when scrolled into view. */
-export async function ImpactStats({ overlap = false }: ImpactStatsProps) {
+/** White impact band: heading beside a short text, four counters split by rules, then the green giving banner. */
+export async function ImpactStats() {
   const [t, locale, stats] = await Promise.all([getDictionary(), getLocale(), getImpactStats()]);
   return (
-    <section className={cn("relative z-10 bg-sand-100", overlap ? "pb-12" : "py-12")}>
+    <section className="bg-white py-16 sm:py-24">
       <Container>
-        <h2 className="sr-only">{t.home.statsTitle}</h2>
-        <Stagger
-          className={cn(
-            "grid grid-cols-2 gap-6 rounded-2xl bg-white p-6 shadow-card sm:p-8 lg:grid-cols-4",
-            overlap && "-translate-y-10",
-          )}
-        >
+        <Reveal className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-20">
+          <div>
+            <p className="mb-4 text-xs font-semibold tracking-widest text-ink-900 uppercase">{t.home.impactEyebrow}</p>
+            <h2 className="text-4xl leading-tight font-semibold sm:text-5xl">{t.home.statsTitle}</h2>
+          </div>
+          <p className="leading-relaxed text-ink-600">{t.home.impactText}</p>
+        </Reveal>
+        <Stagger className="mt-14 grid grid-cols-2 gap-y-10 lg:grid-cols-4 lg:divide-x lg:divide-ink-100">
           {stats.map((stat) => (
-            <StaggerItem key={stat.key}>
-              <p className="font-display text-3xl font-extrabold text-brand-800 sm:text-4xl">
+            <StaggerItem key={stat.key} className="px-4 text-center">
+              <p className="font-display text-4xl font-semibold text-ink-900 sm:text-5xl">
                 <StatValue stat={stat} locale={intlLocales[locale]} />
               </p>
-              <p className="mt-1 text-sm text-ink-600">{t.home.stats[stat.key]}</p>
+              <p className="mt-2 text-sm text-ink-600">{t.home.stats[stat.key]}</p>
             </StaggerItem>
           ))}
         </Stagger>
+        <GiveBanner t={t.home} />
       </Container>
     </section>
   );

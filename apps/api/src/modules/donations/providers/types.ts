@@ -7,6 +7,11 @@ export type PaymentRequest = {
   /** Rwanda MSISDN (2507XXXXXXXX) for mobile money. */
   phone?: string;
   description: string;
+  frequency: "once" | "monthly";
+  /** Donor's email, prefilled on hosted payment pages. */
+  email?: string;
+  /** Our thank-you page for this gift; hosted payment pages send the donor back here. */
+  returnUrl: string;
 };
 
 export type NextStep =

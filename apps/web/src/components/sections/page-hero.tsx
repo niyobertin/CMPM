@@ -2,6 +2,7 @@ import type { Photo } from "@/content/types";
 import { ButtonLink, type ButtonVariant } from "@/components/ui/button";
 import { Container } from "@/components/ui/layout";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { BreadcrumbTrail } from "@/components/layout/breadcrumb-trail";
 import { HeroBackdrop } from "./hero-backdrop";
 
 export type HeroAction = { href: string; label: string; variant?: ButtonVariant };
@@ -13,28 +14,29 @@ type PageHeroProps = {
   actions?: HeroAction[];
   /** Small line above the title, e.g. a date or category. */
   eyebrow?: string;
-  /** Colour of the section right below, so the curved edge blends in. Default white. */
-  edgeColorClass?: string;
 };
 
-/** Photo banner with a dark overlay and curved bottom edge, used at the top of every inner page. */
-export function PageHero({ title, intro, image, actions = [], eyebrow, edgeColorClass }: PageHeroProps) {
+/** Photo banner with a dark overlay under the floating header, used at the top of every inner page. */
+export function PageHero({ title, intro, image, actions = [], eyebrow }: PageHeroProps) {
   return (
-    <section className="relative isolate overflow-hidden bg-black">
-      <HeroBackdrop image={image} edgeColorClass={edgeColorClass} />
-      <Container className="pt-20 pb-24 sm:pt-28 sm:pb-36">
-        <Stagger onMount className="max-w-2xl text-white">
+    <section data-hero className="relative isolate -mt-20 overflow-hidden bg-black">
+      <HeroBackdrop image={image} />
+      <Container className="pt-40 pb-20 sm:pt-48 sm:pb-28">
+        <Stagger onMount className="max-w-3xl text-white">
+          <StaggerItem>
+            <BreadcrumbTrail current={title} tone="light" className="mb-6" />
+          </StaggerItem>
           {eyebrow && (
             <StaggerItem>
-              <p className="mb-3 text-sm font-semibold tracking-wider text-accent-400 uppercase">{eyebrow}</p>
+              <p className="mb-3 text-sm font-semibold tracking-widest text-accent-400 uppercase">{eyebrow}</p>
             </StaggerItem>
           )}
           <StaggerItem>
-            <h1 className="text-4xl font-extrabold text-white sm:text-5xl lg:text-6xl">{title}</h1>
+            <h1 className="text-4xl font-semibold text-white sm:text-6xl lg:text-7xl">{title}</h1>
           </StaggerItem>
           {intro && (
             <StaggerItem>
-              <p className="mt-4 text-lg text-ink-100 sm:text-xl">{intro}</p>
+              <p className="mt-5 max-w-2xl text-lg text-white/85">{intro}</p>
             </StaggerItem>
           )}
           {actions.length > 0 && (

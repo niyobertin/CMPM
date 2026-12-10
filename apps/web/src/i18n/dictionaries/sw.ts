@@ -10,6 +10,11 @@ export const sw: Dictionary = {
     home: "Nyumbani",
     about: "Kuhusu Sisi",
     work: "Kazi Yetu",
+    projects: "Miradi",
+    media: "Habari na picha",
+    sponsorship: "Mpango wa ufadhili",
+    evangelism: "Uinjilisti",
+    bertin: "Hadithi ya Bertin",
     impact: "Matokeo",
     events: "Matukio",
     news: "Habari",
@@ -22,6 +27,15 @@ export const sw: Dictionary = {
     closeMenu: "Funga menyu",
     language: "Lugha",
     skipToContent: "Ruka hadi maudhui",
+  },
+  breadcrumb: {
+    label: "Njia ya ukurasa",
+    child: "Wasifu wa mtoto",
+    reset: "Weka upya nenosiri",
+    receipt: "Risiti",
+    thankYou: "Asante",
+    newsletter: "Jarida",
+    unsubscribe: "Jiondoe",
   },
   common: {
     readMore: "Soma zaidi",
@@ -58,34 +72,70 @@ export const sw: Dictionary = {
     },
   },
   home: {
-    heroEyebrow: "Comfort My People Ministries · Rwanda",
-    heroTitle: "Kujenga matumaini, familia moja kwa wakati",
+    heroTitle: "Kuwezesha kizazi",
     heroText:
-      "Tunasaidia jamii za Rwanda kutoka kuishi kwa shida hadi kustawi kwa kutoa makazi, maji, mwanga na elimu.",
+      "Tunaleta matumaini kupitia Yesu Kristo kwa watoto na familia za Rwanda kwa maji safi, elimu, nyumba salama na bima ya afya.",
     heroPrimary: "Changia sasa",
-    heroSecondary: "Tazama kazi yetu",
-    statsTitle: "Matumaini yanayohesabika",
+    highlights: {
+      sponsor: {
+        title: "Kubadilisha maisha",
+        text: "Kwa $35 kwa mwezi, mtoto anayefadhiliwa anapata shule, bima ya afya na mahitaji ya msingi.",
+        cta: "Mfadhili mtoto",
+      },
+      evangelism: {
+        title: "Uinjilisti",
+        text: "Wafadhili wetu hutufanya kuwa mikono na miguu ya Yesu, tukigawa chakula, nguo na viatu vijijini.",
+        cta: "Tazama kazi yetu",
+      },
+      donate: {
+        title: "Mchango",
+        text: "Kila mchango huleta faraja na kusaidia familia kutoka kuishi kwa shida hadi kustawi.",
+        cta: "Changia leo",
+      },
+    },
+    impactEyebrow: "Matokeo yetu",
+    statsTitle: "Matokeo tuliyoyafikia pamoja",
+    impactText:
+      "Nyuma ya kila namba kuna mtoto darasani, familia chini ya paa salama au kijiji kilichokusanyika kushiriki chakula na habari njema ya Yesu.",
     stats: {
       students: "Wanafunzi waliofadhiliwa",
       families: "Familia zilizosaidiwa",
       projects: "Miradi iliyokamilika",
       years: "Miaka ya huduma",
     },
-    visionEyebrow: "Sisi ni nani",
-    visionTitle: "Kutoka kuishi kwa shida hadi kustawi",
+    giveTitle: "Leta mabadiliko",
+    giveText:
+      "Mchango wako huzipa familia za Rwanda matumaini katika Yesu Kristo kupitia maji safi, elimu, nyumba na bima ya afya.",
+    visionEyebrow: "Kuhusu sisi",
+    visionTitle: "Dhamira yetu: matumaini kwa kila mtoto na familia",
     visionText:
-      "Maono yetu ni kuona jamii zikitoka kuishi kwa shida hadi kustawi. Pamoja na washirika wa ndani, tunasikiliza familia, tunatafuta suluhisho pamoja na kutembea nao kuelekea mabadiliko ya kudumu.",
+      "Comfort My People ni huduma inayoleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia inayohudumia, kwa maji safi, elimu, nyumba na bima ya afya.",
+    visionText2: "Tunakiandaa na kukiwezesha kizazi kuwa yote ambayo Mungu amekiitia kuwa.",
     visionCta: "Soma hadithi yetu",
+    sponsorEyebrow: "Shiriki nasi",
+    sponsorTitle: "$35 kwa mwezi inaweza kubadilisha hadithi ya mtoto",
+    sponsorText:
+      "Ufadhili humpa mtoto bima ya afya, elimu bora na mahitaji ya kila siku. Unapokea taarifa na barua, na unaweza kumtembelea mtoto unayemsaidia.",
+    sponsorQuote: "Kuwa mfadhili kunanifundisha unyenyekevu.",
+    sponsorQuoteBy: "Breann, mfadhili",
+    sponsorCta: "Mfadhili mtoto",
+    storiesTitle: "Hadithi za maisha yaliyobadilika",
+    storiesIntro: "Wafadhili wanasimulia jinsi mtoto mmoja, na ziara moja, vilivyobadilisha kila kitu.",
+    stories: {
+      bertin: {
+        title: "Hadithi ya Bertin",
+        text: "Katika safari yake ya kwanza Rwanda mwaka 2014, mfadhili alikutana na Bertin, mwenye miaka miwili, katika kituo cha watoto yatima. Leo yuko nyumbani na familia yake, anasoma, ana chakula, nguo na bima ya afya, kwa $35 kwa mwezi.",
+      },
+      marie: {
+        title: "Marie Ange na Kevin",
+        text: "Katika safari ya kimisheni mwaka 2021, mgeni alichagua kumfadhili Marie Ange, mwenye miaka mitano, katika shule ya CMP. Mwaka mmoja baadaye alimfadhili msichana mwingine, Kevin, kisha akagundua kuwa ni dada.",
+      },
+    },
     newsTitle: "Habari mpya",
-    testimonialsTitle: "Shuhuda",
+    testimonialsTitle: "Hadithi za mabadiliko",
     testimonialsIntro: "Familia tunazohudumia, kwa maneno yao wenyewe.",
-  },
-  give: {
-    title: "Njia za kuchangia",
-    intro: "Shirikiana nasi kuleta makazi, maji, mwanga na elimu kwa familia nyingi zaidi nchini Rwanda.",
-    donate: "Changia sasa",
-    sponsor: "Ufadhili",
-    inKind: "Michango ya vitu",
+    scriptureText: "“Farijini, farijini watu wangu, asema Mungu wenu.”",
+    scriptureRef: "Isaya 40:1",
   },
   partners: {
     title: "Washirika wetu",
@@ -98,12 +148,34 @@ export const sw: Dictionary = {
     secondary: "Wasiliana nasi",
   },
   pages: {
+    evangelism: {
+      title: "Uinjilisti",
+      intro: "Kuwa mikono na miguu ya Yesu katika vijiji vya Rwanda.",
+      eyebrow: "Huduma vijijini",
+      heading: "Kushiriki upendo wa Yesu kwa vitendo",
+      text: "Kwa msaada wa wafadhili wetu, timu za CMPI hutembelea vijiji kushiriki habari njema na kushughulikia mahitaji halisi. Kila huduma huleta chakula, nguo na viatu kwa familia zenye uhitaji.",
+      text2: "Watoto wanaofadhiliwa mara nyingi huungana nasi, wakisaidia kugawa zawadi na kuwakaribisha majirani zao.",
+      galleryTitle: "Matukio kutoka huduma zetu",
+    },
+    bertin: {
+      title: "Hadithi ya Bertin",
+      intro: "Jinsi ziara moja katika kituo cha watoto yatima Rwanda ilivyoanzisha uhusiano wa maisha.",
+      eyebrow: "Ushuhuda wa mfadhili",
+      heading: "Moyo wa mama kwa mvulana wa Rwanda",
+      paragraphs: [
+        "Tangu utotoni, mfadhili wa Bertin alihisi wito wa kwenda Afrika. Mwaka 2014 alisafiri kwa mara ya kwanza Rwanda pamoja na Teen Challenge ya Oklahoma, akisaidia kujenga nyumba ya mjane aliyenusurika mauaji ya kimbari, kuandaa mikutano ya injili na kutembelea vituo vya watoto yatima.",
+        "Katika kituo kimoja alikutana na Bertin, mwenye miaka miwili, na mara moja akahisi uhusiano wa mama na mwana. Mama yake alikuwa mgonjwa na hakuweza kumtunza wakati huo. Kituo kilipofungwa, sera ya Rwanda ya kuwarudisha watoto kwa familia zao ilimrudisha Bertin nyumbani, na sasa mama yake yuko salama.",
+        "Kupitia Comfort My People, $35 kwa mwezi imemfadhili Bertin tangu wakati huo. Elimu yake ilikuwa ndogo; sasa anakua na kustawi, akiwa na chakula, bima ya afya na nguo.",
+        "Anajiita mama yake wa kiroho, akishukuru kuwa sehemu ya huduma inayojenga ufalme wa Mungu, mtoto mmoja kwa wakati.",
+      ],
+      cta: "Mfadhili mtoto kama Bertin",
+    },
     about: {
       title: "Kuhusu Sisi",
       intro: "Sisi ni nani, tunasimamia nini, na jinsi tunavyohudumia jamii za Rwanda.",
       missionTitle: "Dhamira yetu",
       missionText:
-        "Kutambua, kuthamini, kutia moyo na kuwezesha kizazi kipya cha wanawake, watoto na vijana wa Rwanda — maskini, walioathiriwa na VVU na manusura wa mauaji ya kimbari — kuwatoa katika shida za kiuchumi, kijamii na kihisia kuelekea maisha ya uhuru, amani, tija na matumaini.",
+        "Comfort My People International (CMPI) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya. Tunakiandaa na kukiwezesha kila kizazi kuwa yote ambayo Mungu amekiitia kuwa.",
       purposeTitle: "Kusudi letu",
       purposeText:
         "Uchungu wa vita na mauaji ya kimbari ya 1994 bado unagusa maisha mengi. Tunaamini uponyaji hufikia mioyo kupitia upendo na Neno la Mungu, unaoonyeshwa kwa huduma ya vitendo kwa familia.",
@@ -173,7 +245,7 @@ export const sw: Dictionary = {
       stepsTitle: "Jinsi ufadhili unavyofanya kazi",
       steps: [
         { title: "Chagua mwanafunzi", text: "Chagua mtoto anayesubiri mfadhili, au huduma ikuunganishe naye." },
-        { title: "Changia kila mwezi", text: "Mchango wako unalipia ada, vifaa, sare na usafiri." },
+        { title: "Changia kila mwezi", text: "Kuanzia $35 kwa mwezi, mchango wako unalipia shule, bima ya afya na mahitaji ya msingi." },
         { title: "Fuatilia safari yake", text: "Pokea ripoti za muhula, picha na taarifa mwaka mzima." },
       ],
       cta: "Kuwa mfadhili",
@@ -190,7 +262,7 @@ export const sw: Dictionary = {
         emergency: { title: "Msaada wa dharura", text: "Msaada wa haraka kwa familia zinazokabiliwa na shida." },
       },
       methodsTitle: "Jinsi ya kuchangia",
-      card: { title: "Kadi au PayPal", text: "Changia mtandaoni kwa usalama ukiwa popote duniani.", cta: "Changia kwa kadi" },
+      card: { title: "Kadi", text: "Changia mtandaoni kwa usalama ukiwa popote duniani.", cta: "Changia kwa kadi" },
       momo: { title: "MTN Mobile Money", text: "Thibitisha malipo kwenye simu yako kwa PIN yako." },
       airtel: { title: "Airtel Money", text: "Lipa kutoka akaunti yoyote ya Airtel Money nchini Rwanda." },
       inKind: {
@@ -242,7 +314,7 @@ export const sw: Dictionary = {
     error: "Tafadhali andika jina lako, barua pepe sahihi na ujumbe.",
   },
   footer: {
-    mission: "Kujenga jamii imara zenye matumaini nchini Rwanda kwa kutoa makazi, maji, mwanga na elimu.",
+    mission: "Kuleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia, kwa maji safi, elimu, nyumba na bima ya afya.",
     explore: "Gundua",
     involved: "Shiriki",
     connect: "Mawasiliano",
@@ -258,6 +330,8 @@ export const sw: Dictionary = {
   },
   donation: {
     formTitle: "Toa mchango",
+    giveMoney: "Toa pesa",
+    giveGift: "Toa zawadi ya vitu",
     formIntro: "Chagua kiasi na njia ya kutoa. Inachukua karibu dakika moja.",
     steps: {
       amount: "Kiasi",
@@ -293,12 +367,12 @@ export const sw: Dictionary = {
     message: "Ujumbe kwa timu (si lazima)",
     method: "Njia ya malipo",
     methods: {
-      card: "Kadi au PayPal",
+      card: "Kadi (Visa, Mastercard…)",
       mtn_momo: "MTN Mobile Money",
       airtel_money: "Airtel Money",
     },
     methodHints: {
-      card: "Lipa kwa usalama kupitia PayPal. Michango ya kadi ni kwa dola za Marekani.",
+      card: "Lipa kwa usalama kupitia Stripe. Michango ya kadi ni kwa dola za Marekani.",
       mtn_momo: "Thibitisha ombi kwa PIN yako ya MoMo.",
       airtel_money: "Thibitisha ombi kwa PIN yako ya Airtel Money.",
     },
@@ -309,7 +383,7 @@ export const sw: Dictionary = {
     back: "Rudi",
     submit: "Toa {amount}",
     submitting: "Inashughulikiwa…",
-    monthlyNote: "Michango ya kila mwezi huwekwa kupitia PayPal; unaweza kuisimamisha wakati wowote.",
+    monthlyNote: "Michango ya kila mwezi kwa kadi hukatwa na Stripe kila mwezi. Wasiliana nasi kuisimamisha wakati wowote.",
     secureNote: "Malipo yako huenda moja kwa moja kwa mtoa huduma. Hatuoni namba ya kadi wala PIN yako.",
     errors: {
       amount: "Tafadhali weka kiasi kilicho ndani ya kiwango kinachoruhusiwa.",
@@ -326,9 +400,9 @@ export const sw: Dictionary = {
     status: {
       pendingPhoneTitle: "Thibitisha malipo kwenye simu yako",
       pendingPhoneText: "Tumetuma ombi la malipo kwa {phone}. Weka PIN yako kuthibitisha. Ukurasa huu utajisasisha.",
-      pendingCardTitle: "Kamilisha mchango wako kwenye PayPal",
-      pendingCardText: "Tafadhali andika namba yako ya kumbukumbu {reference} kwenye maelezo ya PayPal ili tuweze kuutambua mchango wako na kukutumia risiti.",
-      openPaypal: "Endelea kwenda PayPal",
+      pendingCardTitle: "Tunakamilisha malipo yako ya kadi",
+      pendingCardText: "Tunathibitisha malipo yako na Stripe. Ukurasa huu utajisasisha wenyewe.",
+      resumePayment: "Rudi kwenye malipo salama",
       succeededTitle: "Asante!",
       succeededText: "Mchango wako wa {amount} umepokelewa. Risiti inakuja.",
       failedTitle: "Malipo hayakufanikiwa",
@@ -412,7 +486,6 @@ export const sw: Dictionary = {
       funded: "Amedhaminiwa kikamilifu",
     },
     updates: "Habari mpya",
-    giveTitle: "Mchangie {name}",
     giveText: "Kiasi chochote kinasaidia. Huhitaji akaunti.",
     share: "Shiriki ukurasa huu",
     copy: "Nakili kiungo",

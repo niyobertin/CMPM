@@ -12,7 +12,7 @@ Environment variable names only — values live in the hosting provider, never i
 | Minimum / maximum | RWF 500–50,000,000; USD 1–100,000 | same file (confirm Paypack's minimum) |
 | Purposes | Where most needed, Sponsor a student, Specific project, Emergency relief, Campaign | same file + translations |
 | Campaigns | None yet | Dashboard → Campaigns |
-| Monthly giving | Card only (PayPal handles recurring) | `methodCapabilities` in the config |
+| Monthly giving | Card only (Stripe subscriptions) | `methodCapabilities` in the config |
 | Receipt wording | "No goods or services were provided…" + 501(c)(3) note | translations (`donation.receipt`) |
 | Ministry approvers | Finance role confirms card gifts and settlements | Dashboard → Staff accounts |
 
@@ -21,11 +21,10 @@ Environment variable names only — values live in the hosting provider, never i
 | Provider | Purpose | Variables | Owner | Status |
 | --- | --- | --- | --- | --- |
 | Paypack | MTN MoMo + Airtel Money | `PAYPACK_CLIENT_ID`, `PAYPACK_CLIENT_SECRET`, `PAYPACK_WEBHOOK_SECRET`, `PAYPACK_MODE` | Ministry finance | Pending account |
-| PayPal fundraiser | Card gifts (existing page, unchanged) | Dashboard → Site settings → Giving (`https://www.paypal.com/us/fundraiser/charity/3526118`) | Ministry | Live |
-| PayPal API (optional) | Automatic card confirmation | not implemented until access is granted | Ministry | Not requested |
+| Stripe Checkout | Card gifts on Stripe's hosted page, confirmed automatically | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` on the API (docs/payments-and-sms.md) | Ministry | Needs Stripe account |
 | SMTP | Receipt emails, newsletter, sponsor sign-in links | `SMTP_URL`, `MAIL_FROM` | Ministry IT (CMPM-17) | Pending |
 | SMS (optional) | Receipt text to mobile-money donors | `AT_USERNAME`, `AT_API_KEY`, `SMS_SENDER_ID` | Other team | Out of scope |
-| Bank settlement data | Reconciliation | Paypack/PayPal statement CSV + bank reference | Ministry finance | Process agreed in finance guide |
+| Bank settlement data | Reconciliation | Paypack/Stripe statement CSV + bank reference | Ministry finance | Process agreed in finance guide |
 
 ## Test fixtures
 

@@ -18,6 +18,8 @@ export const intlLocales: Record<Locale, string> = {
   en: "en-GB",
   fr: "fr-FR",
   sw: "sw-KE",
-  rw: "rw-RW",
+  // Node's ICU knows Kinyarwanda but browsers fall back to English, which made
+  // server and client render different numbers/dates. en-RW keeps them identical.
+  rw: "en-RW",
 };
 

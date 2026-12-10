@@ -6,9 +6,12 @@ import { api, ApiError, hasApi } from "@/lib/api";
 import { isBot, readLocale } from "@/lib/form-data";
 
 export type DonateState = { error?: string; fields?: Record<string, string> };
-type Created = { reference: string; token: string };
+type Created = { reference: string; token: string; next: { type: "redirect"; url: string } | { type: "approve_on_phone" } | null };
 
-/** Sends the donation to the API (which validates, records it and starts the payment), then opens its status page. */
+/**
+ * Sends the donation to the API (which validates, records it and starts the payment). Card gifts
+ * then go to Stripe Checkout, which returns the donor to the status page; mobile money opens it directly.
+ */
 export async function donate(_state: DonateState, form: FormData): Promise<DonateState> {
   if (isBot(form) || !hasApi()) return { error: "unavailable" };
   const locale = readLocale(form);
@@ -19,6 +22,7 @@ export async function donate(_state: DonateState, form: FormData): Promise<Donat
     if (error instanceof ApiError && error.status === 400) return { error: "generic", fields: error.fields };
     throw error;
   }
+  if (created.next?.type === "redirect") redirect(created.next.url);
   redirect(`/${locale}/donate/thank-you/${created.reference}?t=${created.token}`);
 }
 

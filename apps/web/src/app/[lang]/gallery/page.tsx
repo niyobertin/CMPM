@@ -4,6 +4,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { GalleryGrid } from "@/components/gallery/gallery-grid";
 import { Section } from "@/components/ui/layout";
+import { CtaBand } from "@/components/sections/cta-band";
 import { PageHero } from "@/components/sections/page-hero";
 
 export async function generateMetadata() {
@@ -32,6 +33,7 @@ export default async function GalleryPage() {
       <Section>
         <GalleryGrid photos={galleryPhotos} filters={filters} lightboxLabels={gallery} />
       </Section>
+      <CtaBand />
     </>
   );
 }

@@ -21,6 +21,9 @@ export async function startApi(): Promise<void> {
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
 }
 
+/** Base URL of the running test API, for requests that aren't JSON. */
+export const apiBase = () => base;
+
 export async function stopApi(): Promise<void> {
   await new Promise((resolve) => server?.close(resolve));
   await dataSource.destroy();

@@ -38,7 +38,7 @@ async function Portal({ searchParams }: Props) {
     const notice = expired ? t.portal.expired : google === "off" ? t.portal.googleOff : google === "failed" ? t.portal.googleFailed : undefined;
     return (
       <div className="mx-auto max-w-lg rounded-3xl bg-white p-6 shadow-card sm:p-8">
-        <h1 className="text-3xl font-extrabold">{t.portal.title}</h1>
+        <h1 className="text-3xl font-semibold">{t.portal.title}</h1>
         <p className="mt-2 mb-6 text-ink-600">{t.portal.intro}</p>
         <AccountPanel t={t.portal} locale={locale} notice={notice} />
       </div>
@@ -51,7 +51,7 @@ function Dashboard({ portal, t, locale }: { portal: SponsorPortal; t: Dictionary
   return (
     <div className="mx-auto max-w-5xl space-y-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold">{fill(t.portal.hello, { name: portal.name })}</h1>
+        <h1 className="text-3xl font-semibold">{fill(t.portal.hello, { name: portal.name })}</h1>
         <form action={sponsorSignOut}>
           <input type="hidden" name="locale" value={locale} />
           <button className="inline-flex items-center gap-2 text-sm font-semibold text-ink-600 hover:text-ink-900"><LogOut className="size-4" aria-hidden /> {t.portal.signOut}</button>

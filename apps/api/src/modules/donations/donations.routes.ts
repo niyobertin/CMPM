@@ -8,10 +8,10 @@ import { dataSource } from "../../data-source";
 import { Donation, DonationEvent, Notification, Student } from "../../entities";
 import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
-import { readSettings } from "../settings/settings.routes";
 import { canMove, changeDonationStatus } from "./lifecycle";
 import { enabledMethods, getProvider } from "./providers";
 import { paypackConfigFromEnv, verifyPaypackSignature } from "./providers/paypack";
+import { openCheckoutUrl, stripeConfigFromEnv, verifyStripeSignature } from "./providers/stripe";
 import { createDonation, donorView, findByReference, refreshDonation, startPayment } from "./service";
 import { signReference, verifyReference } from "./tokens";
 import { donationFilters, listDonations } from "./queries";
@@ -35,8 +35,7 @@ publicDonationRoutes.post("/donations", requireInternalKey, async (request, resp
   const input = parse(donationSchema, request.body);
   const extras = parse(extrasSchema, request.body);
   if (extras.studentId) await requireSponsorableStudent(extras.studentId);
-  const { giving } = await readSettings();
-  const provider = enabledMethods().includes(input.method) ? getProvider(input.method, giving.cardDonationUrl) : null;
+  const provider = enabledMethods().includes(input.method) ? getProvider(input.method) : null;
   if (!provider) throw new HttpError(400, "This payment method isn't available yet.", { method: "unavailable" });
 
   const donation = await createDonation(input, extras, provider);
@@ -50,8 +49,36 @@ publicDonationRoutes.get("/donations/:reference", async (request, response) => {
   if (!verifyReference(reference, String(request.query.t ?? ""))) throw notFound();
   const donation = await findByReference(reference);
   if (!donation) throw notFound();
-  const { giving } = await readSettings();
-  response.json({ ...donorView(await refreshDonation(donation)), cardDonationUrl: giving.cardDonationUrl });
+  const fresh = await refreshDonation(donation);
+  response.json({ ...donorView(fresh), checkoutUrl: await resumableCheckout(fresh) });
+});
+
+/** A card donor who left Stripe Checkout early can go back to it while the session is open. */
+async function resumableCheckout(donation: Donation): Promise<string | null> {
+  const stripe = stripeConfigFromEnv();
+  if (!stripe || donation.provider !== "stripe" || donation.status !== "pending" || !donation.providerReference) return null;
+  return openCheckoutUrl(stripe, donation.providerReference);
+}
+
+/** Checkout events that can change a gift's status; Stripe sends others too, which we ignore. */
+const stripeEvents = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired"]);
+
+/**
+ * Stripe webhook. The signature is checked on the raw body; then the session's status is fetched
+ * from Stripe itself before anything changes (refreshDonation), so a forged body can't confirm a gift.
+ */
+publicDonationRoutes.post("/payments/stripe/webhook", async (request, response) => {
+  const stripe = stripeConfigFromEnv();
+  const raw = (request as typeof request & { rawBody?: Buffer }).rawBody ?? Buffer.from("");
+  if (!stripe?.webhookSecret || !verifyStripeSignature(raw, request.get("stripe-signature"), stripe.webhookSecret)) {
+    response.status(400).json({ error: "Invalid signature" });
+    return;
+  }
+  const event = request.body as { type?: string; data?: { object?: { id?: string } } };
+  const sessionId = stripeEvents.has(event.type ?? "") ? event.data?.object?.id : undefined;
+  const donation = sessionId ? await dataSource.getRepository(Donation).findOne({ where: { provider: "stripe", providerReference: sessionId }, relations: { donor: true } }) : null;
+  if (donation) await refreshDonation(donation, "callback");
+  response.status(200).json({ received: true });
 });
 
 /** Paypack checks the URL with HEAD before sending webhooks. */
@@ -122,7 +149,7 @@ const manualSchema = z.object({
   providerReference: z.string().trim().max(120).optional(),
 });
 
-/** Finance confirms card gifts from the PayPal statement, or records failures and refunds. */
+/** Finance records refunds, failures or a confirmation the provider couldn't report. */
 adminDonationRoutes.post("/donations/:id/status", write, async (request, response) => {
   const user = currentUser(request);
   const id = param(request, "id");

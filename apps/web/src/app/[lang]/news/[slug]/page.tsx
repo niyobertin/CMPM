@@ -15,6 +15,9 @@ export async function generateStaticParams() {
   return (await getNewsSlugs()).map((slug) => ({ slug }));
 }
 
+/** The whole page depends on the slug, so let this route block instead of streaming an empty shell. */
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/news/[slug]">) {
   const post = await getNewsPost((await params).slug);
   return post ? pageMetadata(post.title, post.excerpt, post.image.src) : {};
@@ -62,7 +65,7 @@ function RelatedPosts({ title, posts, moreLabel }: RelatedPostsProps) {
               </div>
               <div>
                 <p className="font-semibold text-ink-900 group-hover:text-brand-700">{post.title}</p>
-                <p className="mt-1 text-sm font-semibold text-accent-600">{moreLabel} →</p>
+                <p className="mt-1 text-sm font-semibold text-accent-700">{moreLabel} →</p>
               </div>
             </LocalizedLink>
           </li>
