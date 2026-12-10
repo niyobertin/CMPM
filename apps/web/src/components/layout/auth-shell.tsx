@@ -13,7 +13,7 @@ type AuthShellProps = {
 
 /**
  * Sign-in screens (sponsors and staff): a quiet bar with the logo and a way back to the website,
- * then one centred card on the cream page.
+ * then one centred card on the off-white page.
  */
 export function AuthShell({ homeHref, backLabel, actions, children }: AuthShellProps) {
   return (

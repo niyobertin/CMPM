@@ -9,7 +9,7 @@ import { HeroBackdrop } from "./hero-backdrop";
 /** Full-height home banner under the floating header: slow photo zoom, centred headline staggered in. */
 export function HomeHero({ t }: { t: Dictionary["home"] }) {
   return (
-    <section data-hero className="relative isolate -mt-20 flex min-h-screen items-center overflow-hidden bg-black">
+    <section data-hero className="relative isolate -mt-20 flex min-h-screen items-center overflow-hidden bg-brand-950">
       <HeroBackdrop image={photos.childrenGathering} decorative={false} />
       {/* Bottom padding leaves room for the highlight cards that overlap the hero. */}
       <Container className="pt-40 pb-48 sm:pb-56">

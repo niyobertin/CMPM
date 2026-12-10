@@ -6,7 +6,7 @@ import type SMTPTransport from "nodemailer/lib/smtp-transport";
 export type Email = { to: string; subject: string; html: string; text: string; headers?: Record<string, string> };
 export type SendResult = { ok: true } | { ok: false; error: string };
 
-const from = () => process.env.MAIL_FROM || "Comfort My People Ministries <no-reply@comfortmypeopleglobal.com>";
+const from = () => process.env.MAIL_FROM || "Comfort My People International <no-reply@comfortmypeopleglobal.com>";
 const previewDir = () => path.resolve(process.cwd(), process.env.MAIL_PREVIEW_DIR || ".mail");
 
 let transporter: Transporter | null = null;

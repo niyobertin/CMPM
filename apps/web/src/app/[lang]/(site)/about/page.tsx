@@ -57,7 +57,7 @@ export default async function AboutPage() {
         <Stagger className="grid gap-px overflow-hidden rounded-3xl border border-ink-100 bg-ink-100 sm:grid-cols-2 lg:grid-cols-4">
           {about.values.map((value, index) => (
             <StaggerItem key={value.title} className="bg-white p-8">
-              <span className="font-display text-4xl font-semibold text-brand-200">{String(index + 1).padStart(2, "0")}.</span>
+              <span className="font-display text-4xl font-semibold text-brand-400">{String(index + 1).padStart(2, "0")}.</span>
               <h3 className="mt-4 text-xl font-semibold">{value.title}</h3>
               <p className="mt-2 leading-relaxed text-ink-600">{value.text}</p>
             </StaggerItem>

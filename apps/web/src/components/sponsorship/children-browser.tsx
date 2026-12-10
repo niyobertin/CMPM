@@ -85,7 +85,7 @@ function StatusChips({ active, onChange, t }: StatusChipsProps) {
           type="button"
           aria-pressed={status === active}
           onClick={() => onChange(status)}
-          className={cn("rounded-full border px-4 py-2 text-sm font-semibold transition", status === active ? "border-brand-700 bg-brand-700 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-brand-500")}
+          className={cn("rounded-full border px-4 py-2 text-sm font-semibold transition", status === active ? "border-accent-700 bg-accent-700 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-brand-500")}
         >
           {status === "all" ? t.allChildren : t.statuses[status]}
         </button>

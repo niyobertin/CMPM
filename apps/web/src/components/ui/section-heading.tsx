@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Reveal } from "@/components/motion/reveal";
+import { spacing } from "@/lib/spacing";
 import { LocalizedLink } from "./localized-link";
 
 type SectionHeadingProps = {
@@ -18,15 +19,17 @@ export function SectionHeading({ title, eyebrow, intro, align = "left", action, 
   return (
     <Reveal
       className={cn(
-        "mb-10 flex flex-col gap-4 sm:mb-12",
+        spacing.sectionHeadingMargin,
+        "flex flex-col",
+        spacing.sectionHeadingGap,
         centered ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between",
         className,
       )}
     >
-      <div className={cn("max-w-2xl", centered && "mx-auto")}>
-        {eyebrow && <p className="mb-3 text-xs font-semibold tracking-widest text-brand-700 uppercase">{eyebrow}</p>}
+      <div className={cn("flex max-w-2xl flex-col", spacing.sectionHeadingGap, centered && "mx-auto items-center")}>
+        {eyebrow && <p className="text-xs font-semibold tracking-widest text-brand-700 uppercase">{eyebrow}</p>}
         <h2 className="text-3xl font-semibold sm:text-5xl">{title}</h2>
-        {intro && <p className="mt-3 text-lg text-ink-600">{intro}</p>}
+        {intro && <p className="text-lg text-ink-600">{intro}</p>}
       </div>
       {action && <ActionLink {...action} />}
     </Reveal>
@@ -37,7 +40,7 @@ function ActionLink({ href, label }: { href: string; label: string }) {
   return (
     <LocalizedLink
       href={href}
-      className="group inline-flex shrink-0 items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-800"
+      className={cn("group inline-flex shrink-0 items-center font-semibold text-brand-700 hover:text-brand-800", spacing.inlineGap)}
     >
       {label}
       <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />

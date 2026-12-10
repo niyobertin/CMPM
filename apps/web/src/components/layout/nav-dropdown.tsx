@@ -10,10 +10,13 @@ import { isActivePath } from "@/lib/nav";
 import { duration, ease } from "@/components/motion/tokens";
 import { LocalizedLink } from "@/components/ui/localized-link";
 
+/** Grace period so the pointer can travel from the label to the submenu. */
+const CLOSE_DELAY = 150;
+
 /** Top-level link that also opens a small submenu of its main sections. */
 export function NavDropdown({ link }: { link: NavLink }) {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, setIsOpen, open, closeSoon } = useHoverMenu();
   const container = useRef<HTMLDivElement>(null);
   const isActive = isActivePath(pathname, link.href) || Boolean(link.children?.some((child) => isActivePath(pathname, child.href)));
 
@@ -23,8 +26,8 @@ export function NavDropdown({ link }: { link: NavLink }) {
     <div
       ref={container}
       className="relative"
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
+      onMouseEnter={open}
+      onMouseLeave={closeSoon}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) setIsOpen(false);
       }}
@@ -37,7 +40,7 @@ export function NavDropdown({ link }: { link: NavLink }) {
             "rounded-md px-2.5 py-2 text-base font-medium transition-colors",
             isActive
               ? "text-brand-700 over-hero:text-white"
-              : "text-ink-800 hover:text-brand-700 over-hero:text-white/85 over-hero:hover:text-white",
+              : "text-ink-900 hover:text-brand-600 over-hero:text-white/85 over-hero:hover:text-white",
           )}
         >
           {link.label}
@@ -59,7 +62,7 @@ export function NavDropdown({ link }: { link: NavLink }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: duration.fast, ease: ease.out }}
-            className="absolute top-full left-0 z-50 mt-2 w-64 rounded-xl border border-ink-100 bg-white p-2 shadow-card-hover"
+            className="absolute top-full left-0 z-50 mt-2 w-64 rounded-xl border border-ink-100 bg-white p-2 shadow-card-hover before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']"
           >
             {link.children?.map((child) => (
               <LocalizedLink
@@ -80,6 +83,36 @@ export function NavDropdown({ link }: { link: NavLink }) {
       </AnimatePresence>
     </div>
   );
+}
+
+/** Open on hover; delay closing so crossing the gap to the submenu keeps it open. */
+function useHoverMenu() {
+  const [isOpen, setIsOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  return {
+    isOpen,
+    setIsOpen,
+    open: () => {
+      cancelClose();
+      setIsOpen(true);
+    },
+    closeSoon: () => {
+      cancelClose();
+      closeTimer.current = setTimeout(() => setIsOpen(false), CLOSE_DELAY);
+    },
+  };
 }
 
 /** Close the menu when clicking anywhere else or pressing Escape. */

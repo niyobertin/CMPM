@@ -74,7 +74,7 @@ function MessageCard({ message, n }: { message: ContactMessage; n: number }) {
         <div className="mt-3 space-y-3 border-t border-ink-100 pt-3 text-body">
           <p className="whitespace-pre-line text-ink-800">{message.message}</p>
           <p className="text-ink-600">
-            <a href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${subjectLabel(message.subject)} (CMP Ministries)`)}`} className="font-semibold text-brand-700 hover:underline">{message.email}</a>
+            <a href={`mailto:${message.email}?subject=${encodeURIComponent(`Re: ${subjectLabel(message.subject)} (CMP International)`)}`} className="font-semibold text-brand-700 hover:underline">{message.email}</a>
             {message.phone && <> · <a href={`tel:${message.phone}`} className="hover:underline">{message.phone}</a></>}
             <span className="ml-2 text-caption uppercase">Language: {message.locale}</span>
           </p>

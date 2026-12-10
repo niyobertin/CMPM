@@ -3,8 +3,8 @@
  * Source: comfortmypeopleglobal.com. TODO(api): move to admin Settings.
  */
 export const siteConfig = {
-  name: "Comfort My People Ministries",
-  shortName: "CMP Ministries",
+  name: "Comfort My People International",
+  shortName: "CMP International",
   url: "https://comfortmypeopleglobal.com",
   /** Comfort My People International logo (from comfortmypeople.org), white background made transparent. */
   logo: "/brand/cmpi-logo.png",

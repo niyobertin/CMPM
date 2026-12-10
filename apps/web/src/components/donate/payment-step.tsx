@@ -2,6 +2,8 @@ import { CreditCard, ShieldCheck, Smartphone } from "lucide-react";
 import type { Frequency, PaymentMethod } from "@cmp/shared/enums";
 import { methodCapabilities, type Currency } from "@cmp/shared/donations/config";
 import type { Dictionary } from "@/i18n/dictionaries";
+import { cn } from "@/lib/cn";
+import { spacing } from "@/lib/spacing";
 import { inputStyles } from "@/components/forms/field";
 import { FieldError } from "@/components/forms/field-error";
 import { Choice } from "./choice";
@@ -27,10 +29,10 @@ export function isMethodUsable(method: PaymentMethod, enabled: PaymentMethod[], 
 export function PaymentStep({ t, enabled, method, setMethod, currency, frequency, errors }: PaymentStepProps) {
   const needsPhone = method ? methodCapabilities[method].needsPhone : false;
   return (
-    <div className="space-y-5">
+    <div className={spacing.formSectionSpace}>
       <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold text-ink-800">{t.method}</legend>
-        <div className="grid gap-3">
+        <legend className={cn(spacing.formFieldMargin, "text-sm font-semibold text-ink-800")}>{t.method}</legend>
+        <div className={cn("grid", spacing.formGroupGap)}>
           {allMethods.map((option) => {
             const usable = isMethodUsable(option, enabled, currency, frequency);
             const Icon = icons[option];
@@ -46,7 +48,7 @@ export function PaymentStep({ t, enabled, method, setMethod, currency, frequency
       </fieldset>
       {needsPhone && (
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-ink-800">{t.momoPhone}</span>
+          <span className={cn(spacing.formFieldMargin, "block text-sm font-semibold text-ink-800")}>{t.momoPhone}</span>
           <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t.momoPhoneHint} aria-invalid={Boolean(errors.phone) || undefined} aria-describedby={errors.phone ? "phone-error" : undefined} className={inputStyles} />
           <FieldError name="phone" message={errors.phone ? t.errors.phone : undefined} />
         </label>

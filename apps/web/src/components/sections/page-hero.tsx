@@ -22,7 +22,7 @@ type PageHeroProps = {
 /** Photo banner with a dark overlay under the floating header, used at the top of every inner page. */
 export function PageHero({ title, intro, image, actions = [], eyebrow, breadcrumbs }: PageHeroProps) {
   return (
-    <section data-hero className="relative isolate -mt-20 overflow-hidden bg-black">
+    <section data-hero className="relative isolate -mt-20 overflow-hidden bg-brand-950">
       <HeroBackdrop image={image} />
       <Container className="pt-40 pb-20 sm:pt-48 sm:pb-28">
         <Stagger onMount className="max-w-3xl text-white">

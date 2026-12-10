@@ -37,7 +37,7 @@ function NavItem({ link }: { link: NavLink }) {
         "relative rounded-md px-3 py-2 text-base font-medium transition-colors",
         isActive
           ? "text-brand-700 over-hero:text-white"
-          : "text-ink-800 hover:text-brand-700 over-hero:text-white/85 over-hero:hover:text-white",
+          : "text-ink-900 hover:text-brand-600 over-hero:text-white/85 over-hero:hover:text-white",
       )}
     >
       {link.label}

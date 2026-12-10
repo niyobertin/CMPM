@@ -7,6 +7,7 @@ import { offerGift } from "@/app/[lang]/(site)/donate/gift-action";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { cn } from "@/lib/cn";
+import { spacing } from "@/lib/spacing";
 import { Button } from "@/components/ui/button";
 import { FormExtras } from "@/components/forms/form-extras";
 import { inputStyles } from "@/components/forms/field";
@@ -53,7 +54,16 @@ export function GiftForm({ t, labels, bare = false }: GiftFormProps) {
   }
 
   return (
-    <form onSubmit={submit} {...formProps} className={cn("relative grid gap-5 sm:grid-cols-2", !bare && "rounded-3xl bg-white p-5 shadow-card sm:p-8")}>
+    <form
+      onSubmit={submit}
+      {...formProps}
+      className={cn(
+        "relative grid sm:grid-cols-2",
+        spacing.formGroupGap,
+        !bare && "rounded-3xl bg-white shadow-card",
+        !bare && spacing.formPadding,
+      )}
+    >
       <FormExtras />
       <Field label={t.category}>
         <Select tone="site" name="category" defaultValue="clothing" aria-label={t.category} options={giftCategories.map((category) => ({ value: category, label: t.categories[category] }))} />
@@ -104,7 +114,7 @@ export function GiftForm({ t, labels, bare = false }: GiftFormProps) {
 
 function Field({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <label className={cn("flex flex-col gap-1.5", wide && "sm:col-span-2")}>
+    <label className={cn("flex flex-col", spacing.formFieldGap, wide && "sm:col-span-2")}>
       <span className="text-sm font-semibold text-ink-800">{label}</span>
       {children}
     </label>

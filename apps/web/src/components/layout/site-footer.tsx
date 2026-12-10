@@ -13,7 +13,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { Logo } from "./logo";
 import { SignInLinks } from "./sign-in-links";
 
-/** Deep green footer: brand, two link columns, contact with the newsletter form under it, and a copyright bar. */
+/** Navy footer: brand, two link columns, contact with the newsletter form under it, and a copyright bar. */
 export async function SiteFooter() {
   const [t, contact, social] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social")]);
   return (

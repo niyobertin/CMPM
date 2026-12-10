@@ -20,28 +20,28 @@ type Copy = { events: KindCopy; campaigns: KindCopy; when: string; where: string
 // TODO(i18n): fr/sw/rw wording awaits the ministry reviewer (listed in apps/web/src/i18n/review.md).
 const copy: Record<Locale, Copy> = {
   en: {
-    events: { subject: "New event: {title}", intro: "You are invited to a new event from Comfort My People Ministries.", cta: "See the event details" },
+    events: { subject: "New event: {title}", intro: "You are invited to a new event from Comfort My People International.", cta: "See the event details" },
     campaigns: { subject: "New campaign: {title}", intro: "We have launched a new campaign and would love your support.", cta: "Support this campaign" },
     when: "When",
     where: "Where",
     orOpen: "Or open this link:",
   },
   fr: {
-    events: { subject: "Nouvel événement : {title}", intro: "Vous êtes invité(e) à un nouvel événement de Comfort My People Ministries.", cta: "Voir les détails" },
+    events: { subject: "Nouvel événement : {title}", intro: "Vous êtes invité(e) à un nouvel événement de Comfort My People International.", cta: "Voir les détails" },
     campaigns: { subject: "Nouvelle campagne : {title}", intro: "Nous lançons une nouvelle campagne et comptons sur votre soutien.", cta: "Soutenir cette campagne" },
     when: "Quand",
     where: "Où",
     orOpen: "Ou ouvrez ce lien :",
   },
   sw: {
-    events: { subject: "Tukio jipya: {title}", intro: "Umealikwa kwenye tukio jipya la Comfort My People Ministries.", cta: "Angalia maelezo ya tukio" },
+    events: { subject: "Tukio jipya: {title}", intro: "Umealikwa kwenye tukio jipya la Comfort My People International.", cta: "Angalia maelezo ya tukio" },
     campaigns: { subject: "Kampeni mpya: {title}", intro: "Tumezindua kampeni mpya na tungependa msaada wako.", cta: "Saidia kampeni hii" },
     when: "Lini",
     where: "Wapi",
     orOpen: "Au fungua kiungo hiki:",
   },
   rw: {
-    events: { subject: "Igikorwa gishya: {title}", intro: "Turagutumiye mu gikorwa gishya cya Comfort My People Ministries.", cta: "Reba ibisobanuro by'igikorwa" },
+    events: { subject: "Igikorwa gishya: {title}", intro: "Turagutumiye mu gikorwa gishya cya Comfort My People International.", cta: "Reba ibisobanuro by'igikorwa" },
     campaigns: { subject: "Ubukangurambaga bushya: {title}", intro: "Twatangije ubukangurambaga bushya kandi twifuza inkunga yanyu.", cta: "Shyigikira ubu bukangurambaga" },
     when: "Ryari",
     where: "Hehe",

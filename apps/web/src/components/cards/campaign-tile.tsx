@@ -17,7 +17,7 @@ export function CampaignTile({ campaign, t, giveLabel, share }: CampaignTileProp
         {campaign.image ? (
           <Image src={campaign.image.src} alt={campaign.image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
         ) : (
-          <Megaphone aria-hidden className="absolute inset-0 m-auto size-14 text-brand-200" />
+          <Megaphone aria-hidden className="absolute inset-0 m-auto size-14 text-brand-400" />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">

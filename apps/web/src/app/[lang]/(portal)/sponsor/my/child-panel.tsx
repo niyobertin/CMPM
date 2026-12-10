@@ -41,7 +41,7 @@ function ChildHeader({ child, t, locale }: { child: SponsoredChild; t: Dictionar
   return (
     <div className="flex gap-4 p-5">
       <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-brand-50">
-        {child.photoUrl ? <Image src={child.photoUrl} alt={child.fullName} fill sizes="80px" className="object-cover" /> : <UserRound className="absolute inset-0 m-auto size-10 text-brand-200" aria-hidden />}
+        {child.photoUrl ? <Image src={child.photoUrl} alt={child.fullName} fill sizes="80px" className="object-cover" /> : <UserRound className="absolute inset-0 m-auto size-10 text-brand-400" aria-hidden />}
       </div>
       <div className="min-w-0">
         <h3 className="text-lg font-bold">{child.fullName}</h3>

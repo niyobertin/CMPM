@@ -34,7 +34,7 @@ type HighlightPanelProps = { number: number; href: string; copy: { title: string
 function HighlightPanel({ number, href, copy }: HighlightPanelProps) {
   return (
     <LocalizedLink href={href} className="group flex h-full flex-col p-8 transition-colors hover:bg-sand-50 sm:p-10">
-      <span className="font-display text-4xl font-semibold text-brand-200 transition-colors group-hover:text-brand-500">
+      <span className="font-display text-4xl font-semibold text-brand-400 transition-colors group-hover:text-brand-600">
         {String(number).padStart(2, "0")}.
       </span>
       <h2 className="mt-4 text-2xl font-semibold">{copy.title}</h2>

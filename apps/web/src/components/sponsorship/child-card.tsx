@@ -23,7 +23,7 @@ export function ChildCard({ student, t, intlLocale }: Props) {
         {student.photoUrl ? (
           <Image src={student.photoUrl} alt={student.firstName} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />
         ) : (
-          <UserRound aria-hidden className="absolute inset-0 m-auto size-20 text-brand-200" />
+          <UserRound aria-hidden className="absolute inset-0 m-auto size-20 text-brand-400" />
         )}
         <span className={cn("absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold", tones[funding.status])}>{t.statuses[funding.status]}</span>
       </div>

@@ -2,7 +2,7 @@ import type { Dictionary } from "./en";
 
 export const fr: Dictionary = {
   meta: {
-    title: "Comfort My People Ministries",
+    title: "Comfort My People International",
     description:
       "Bâtir des communautés fortes et pleines d'espoir au Rwanda, une famille à la fois, grâce à l'abri, l'eau, la lumière et l'éducation.",
   },
@@ -156,8 +156,8 @@ export const fr: Dictionary = {
     visionEyebrow: "Qui sommes-nous",
     visionTitle: "Notre mission : l'espérance pour chaque enfant et chaque famille",
     visionText:
-      "Comfort My People est un ministère qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille qu'il sert, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie.",
-    visionText2: "Nous équipons et fortifions une génération pour qu'elle devienne tout ce que Dieu l'appelle à être.",
+      "Comfort My People International (CMPI) est une organisation à but non lucratif qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille des pays en développement, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie.",
+    visionText2: "CMPI équipe et autonomise les générations pour qu'elles deviennent tout ce que Dieu les a appelées à être.",
     visionCta: "Lire notre histoire",
     sponsorEyebrow: "Agir avec nous",
     sponsorTitle: "35 $ par mois peuvent changer l'histoire d'un enfant",
@@ -222,7 +222,7 @@ export const fr: Dictionary = {
       intro: "Qui nous sommes, nos valeurs et notre manière de servir les communautés au Rwanda.",
       missionTitle: "Notre mission",
       missionText:
-        "Comfort My People International (CMPI) est une organisation à but non lucratif qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille des pays en développement, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie. Nous équipons et fortifions chaque génération pour qu'elle devienne tout ce que Dieu l'appelle à être.",
+        "Comfort My People International (CMPI) est une organisation à but non lucratif qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille des pays en développement, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie. CMPI équipe et autonomise les générations pour qu'elles deviennent tout ce que Dieu les a appelées à être.",
       purposeTitle: "Notre raison d'être",
       purposeText:
         "La douleur de la guerre et du génocide de 1994 marque encore de nombreuses vies. Nous croyons que la guérison atteint les cœurs par l'amour et la Parole de Dieu, exprimés par un soin concret des familles.",
@@ -258,7 +258,7 @@ export const fr: Dictionary = {
       intro: "Les appels en cours. Donnez à l'un d'eux ou partagez-le avec des amis qui peuvent aider.",
       sectionTitle: "Campagnes en cours",
       give: "Donner à cette campagne",
-      share: { share: "Partager", copyLink: "Copier le lien", copied: "Lien copié", text: "Aidez-nous à atteindre notre objectif pour « {title} » avec Comfort My People Ministries :" },
+      share: { share: "Partager", copyLink: "Copier le lien", copied: "Lien copié", text: "Aidez-nous à atteindre notre objectif pour « {title} » avec Comfort My People International :" },
     },
     events: {
       title: "Événements et activités",
@@ -291,6 +291,7 @@ export const fr: Dictionary = {
     testimonials: {
       title: "Témoignages",
       intro: "Histoires des communautés que nous servons au Rwanda.",
+      moreTitle: "Autres témoignages",
       storiesTitle: "Histoires de la communauté",
       storiesIntro: "De vraies histoires qui montrent comment l'abri, l'eau, la lumière et l'éducation changent le quotidien.",
     },
@@ -566,7 +567,7 @@ export const fr: Dictionary = {
     share: "Partager",
     copyLink: "Copier le lien",
     copied: "Lien copié",
-    shareText: "Aidez {name} à rester à l'école avec Comfort My People Ministries :",
+    shareText: "Aidez {name} à rester à l'école avec Comfort My People International :",
   },
   newsletter: {
     unsubscribeTitle: "Se désabonner de notre lettre d'information",

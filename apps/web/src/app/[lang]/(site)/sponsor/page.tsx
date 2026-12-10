@@ -48,7 +48,7 @@ export default async function SponsorPage() {
         <CardGrid>
           {sponsor.steps.map((step, index) => (
             <div key={step.title} className="h-full rounded-xl bg-sand-50 p-8">
-              <span className="font-display text-5xl font-semibold text-accent-500">{index + 1}</span>
+              <span className="font-display text-5xl font-semibold text-accent-600">{index + 1}</span>
               <h3 className="mt-4 text-xl font-bold">{step.title}</h3>
               <p className="mt-2 text-ink-600">{step.text}</p>
             </div>
@@ -65,7 +65,7 @@ export default async function SponsorPage() {
       </Section>
       <Section tone="sand">
         <Reveal className="mx-auto max-w-3xl text-center">
-          <Quote className="mx-auto size-8 text-accent-500" aria-hidden />
+          <Quote className="mx-auto size-8 text-accent-600" aria-hidden />
           <blockquote className="mt-4 font-display text-2xl leading-snug font-semibold text-ink-900 sm:text-3xl">
             “{t.home.sponsorQuote}”
           </blockquote>

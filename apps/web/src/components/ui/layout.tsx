@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { spacing } from "@/lib/spacing";
 
 type BoxProps = { children: React.ReactNode; className?: string };
 
@@ -8,7 +9,7 @@ export function Container({ children, className }: BoxProps) {
 }
 
 const tones = {
-  /** The cream page background shows through, as in the reference. */
+  /** The off-white page background shows through, as in the reference. */
   page: "",
   white: "bg-white",
   sand: "bg-sand-50",
@@ -21,7 +22,7 @@ type SectionProps = BoxProps & { tone?: keyof typeof tones; id?: string };
 /** A full-width page band with standard vertical rhythm. */
 export function Section({ children, className, tone = "page", id }: SectionProps) {
   return (
-    <section id={id} className={cn("py-16 sm:py-24", tones[tone], className)}>
+    <section id={id} className={cn(spacing.sectionY, tones[tone], className)}>
       <Container>{children}</Container>
     </section>
   );

@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { startTransition, useActionState, type FormEvent } from "react";
 import { sendContactMessage, type ContactState } from "@/app/[lang]/(site)/contact/actions";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { cn } from "@/lib/cn";
+import { spacing } from "@/lib/spacing";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Field, inputStyles } from "./field";
@@ -33,13 +35,13 @@ export function ContactForm({ t }: { t: Dictionary["forms"] }) {
   if (state.status === "success") return <SuccessMessage text={t.success} />;
 
   return (
-    <form onSubmit={submit} {...formProps} className="relative grid gap-5 sm:grid-cols-2">
+    <form onSubmit={submit} {...formProps} className={cn("relative grid sm:grid-cols-2", spacing.formGroupGap)}>
       <FormExtras />
       <Field label={t.name} name="name" required autoComplete="name" error={errors.name} />
       <Field label={t.email} name="email" type="email" required autoComplete="email" error={errors.email} />
       <Field label={t.phone} name="phone" type="tel" autoComplete="tel" />
       <SubjectSelect t={t} />
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
+      <div className={cn("flex flex-col sm:col-span-2", spacing.formFieldGap)}>
         <label htmlFor="message" className="text-sm font-semibold text-ink-800">{t.message}</label>
         <textarea id="message" name="message" required rows={5} aria-invalid={errors.message ? true : undefined} aria-describedby={errors.message ? "message-error" : undefined} className={inputStyles} />
         <FieldError name="message" message={errors.message} />
@@ -59,7 +61,7 @@ export function ContactForm({ t }: { t: Dictionary["forms"] }) {
 
 function SubjectSelect({ t }: { t: Dictionary["forms"] }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={cn("flex flex-col", spacing.formFieldGap)}>
       <span id="subject-label" className="text-sm font-semibold text-ink-800">{t.subject}</span>
       <Select tone="site" name="subject" defaultValue="general" aria-label={t.subject} options={Object.entries(t.subjects).map(([value, label]) => ({ value, label }))} />
     </div>

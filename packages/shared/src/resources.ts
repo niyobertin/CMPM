@@ -113,6 +113,7 @@ const testimonials: ResourceDef = {
   singular: "testimonial",
   description: "Approved stories from the families the ministry serves. Publish only with their consent.",
   titleField: "name",
+  publicPath: (slug) => `/testimonials/${slug}`,
   fields: [
     { name: "name", label: "Name", kind: "localized", required: true, help: "Usually the same in every language." },
     { name: "role", label: "Who they are", kind: "localized", required: true, help: "For example “Homeowner” or “Widow and mother”." },

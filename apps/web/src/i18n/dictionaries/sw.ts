@@ -2,7 +2,7 @@ import type { Dictionary } from "./en";
 
 export const sw: Dictionary = {
   meta: {
-    title: "Comfort My People Ministries",
+    title: "Comfort My People International",
     description:
       "Kujenga jamii imara zenye matumaini nchini Rwanda, familia moja baada ya nyingine, kupitia makazi, maji, mwanga na elimu.",
   },
@@ -156,8 +156,8 @@ export const sw: Dictionary = {
     visionEyebrow: "Kuhusu sisi",
     visionTitle: "Dhamira yetu: matumaini kwa kila mtoto na familia",
     visionText:
-      "Comfort My People ni huduma inayoleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia inayohudumia, kwa maji safi, elimu, nyumba na bima ya afya.",
-    visionText2: "Tunakiandaa na kukiwezesha kizazi kuwa yote ambayo Mungu amekiitia kuwa.",
+      "Comfort My People International (CMPI) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya.",
+    visionText2: "CMPI hukiandaa na kukiwezesha vizazi kuwa yote ambayo Mungu amekiitia kuwa.",
     visionCta: "Soma hadithi yetu",
     sponsorEyebrow: "Shiriki nasi",
     sponsorTitle: "$35 kwa mwezi inaweza kubadilisha hadithi ya mtoto",
@@ -222,7 +222,7 @@ export const sw: Dictionary = {
       intro: "Sisi ni nani, tunasimamia nini, na jinsi tunavyohudumia jamii za Rwanda.",
       missionTitle: "Dhamira yetu",
       missionText:
-        "Comfort My People International (CMPI) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya. Tunakiandaa na kukiwezesha kila kizazi kuwa yote ambayo Mungu amekiitia kuwa.",
+        "Comfort My People International (CMPI) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya. CMPI hukiandaa na kukiwezesha vizazi kuwa yote ambayo Mungu amekiitia kuwa.",
       purposeTitle: "Kusudi letu",
       purposeText:
         "Uchungu wa vita na mauaji ya kimbari ya 1994 bado unagusa maisha mengi. Tunaamini uponyaji hufikia mioyo kupitia upendo na Neno la Mungu, unaoonyeshwa kwa huduma ya vitendo kwa familia.",
@@ -258,7 +258,7 @@ export const sw: Dictionary = {
       intro: "Maombi yanayoendelea sasa. Changia mojawapo, au ishiriki na marafiki wanaoweza kusaidia.",
       sectionTitle: "Kampeni zinazoendelea",
       give: "Changia kampeni hii",
-      share: { share: "Shiriki", copyLink: "Nakili kiungo", copied: "Kiungo kimenakiliwa", text: "Tusaidie kufikia lengo letu la “{title}” pamoja na Comfort My People Ministries:" },
+      share: { share: "Shiriki", copyLink: "Nakili kiungo", copied: "Kiungo kimenakiliwa", text: "Tusaidie kufikia lengo letu la “{title}” pamoja na Comfort My People International:" },
     },
     events: {
       title: "Matukio na Shughuli",
@@ -291,6 +291,7 @@ export const sw: Dictionary = {
     testimonials: {
       title: "Shuhuda",
       intro: "Hadithi kutoka kwa jamii tunazohudumia nchini Rwanda.",
+      moreTitle: "Shuhuda zaidi",
       storiesTitle: "Hadithi za jamii",
       storiesIntro: "Hadithi halisi zinazoonyesha jinsi makazi, maji, mwanga na elimu vinavyobadilisha maisha ya kila siku.",
     },
@@ -566,7 +567,7 @@ export const sw: Dictionary = {
     share: "Shiriki",
     copyLink: "Nakili kiungo",
     copied: "Kiungo kimenakiliwa",
-    shareText: "Msaidie {name} aendelee na shule kupitia Comfort My People Ministries:",
+    shareText: "Msaidie {name} aendelee na shule kupitia Comfort My People International:",
   },
   newsletter: {
     unsubscribeTitle: "Jiondoe kwenye jarida letu",

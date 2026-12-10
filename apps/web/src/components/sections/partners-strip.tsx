@@ -48,7 +48,7 @@ function PartnerImage({ partner }: { partner: Partner }) {
       {partner.logo ? (
         <Image src={partner.logo} alt="" fill sizes="(min-width: 1024px) 240px, 45vw" className="object-contain grayscale transition duration-300 group-hover:grayscale-0" />
       ) : (
-        <Handshake aria-hidden className="absolute inset-0 m-auto size-12 text-brand-200 sm:size-16" />
+        <Handshake aria-hidden className="absolute inset-0 m-auto size-12 text-brand-400 sm:size-16" />
       )}
     </div>
   );

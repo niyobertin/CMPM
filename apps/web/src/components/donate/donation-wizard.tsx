@@ -9,7 +9,9 @@ import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/don
 import { intlLocales, isLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { CampaignOption } from "@/content/donations";
+import { cn } from "@/lib/cn";
 import { fill } from "@/lib/fill";
+import { spacing } from "@/lib/spacing";
 import { Button } from "@/components/ui/button";
 import { FormExtras } from "@/components/forms/form-extras";
 import { rules, useInlineValidation } from "@/components/forms/inline-validation";
@@ -67,6 +69,16 @@ export function DonationWizard({ t, methods, campaigns, studentId, query, bare =
   const errors = inline.errors;
   const stepFields = [[], ["name", "email", "organization"], ["phone"]];
 
+  const updateAmount = (patch: Partial<AmountState>) =>
+    setAmount((current) => {
+      const next = { ...current, ...patch };
+      if (current.currency !== next.currency) {
+        next.custom = "";
+        next.preset = null;
+      }
+      return next.currency === "RWF" ? { ...next, frequency: "once" } : next;
+    });
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!inline.validateFields(event.currentTarget, stepFields[step])) return;
@@ -83,13 +95,17 @@ export function DonationWizard({ t, methods, campaigns, studentId, query, bare =
   }
 
   return (
-    <form onSubmit={submit} {...inline.formProps} className={bare ? "relative" : "relative rounded-3xl border border-ink-100 bg-white p-5 shadow-card sm:p-8"}>
+    <form
+      onSubmit={submit}
+      {...inline.formProps}
+      className={cn("relative", !bare && "rounded-3xl border border-ink-100 bg-white shadow-card", !bare && spacing.formPadding)}
+    >
       <FormExtras />
       <input type="hidden" name="amount" value={Number.isFinite(value) ? value : ""} />
       {studentId && <input type="hidden" name="studentId" value={studentId} />}
       <StepIndicator labels={[t.steps.amount, t.steps.details, t.steps.payment]} current={step} />
       <div hidden={step !== 0}>
-        <AmountStep t={t} lockPurpose={Boolean(studentId)} state={amount} update={(patch) => setAmount({ ...amount, ...patch })} campaigns={campaigns} format={format} error={errors.amount ?? errors.campaign} />
+        <AmountStep t={t} lockPurpose={Boolean(studentId)} state={amount} update={updateAmount} campaigns={campaigns} format={format} error={errors.amount ?? errors.campaign} />
       </div>
       <div hidden={step !== 1}>
         <DetailsStep t={t} donorType={donorType} setDonorType={setDonorType} errors={errors} />
@@ -98,7 +114,7 @@ export function DonationWizard({ t, methods, campaigns, studentId, query, bare =
         <PaymentStep t={t} enabled={methods} method={method} setMethod={setMethod} currency={amount.currency} frequency={amount.frequency} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
       </div>
       {state.error && !state.fields && <p role="alert" className="mt-4 text-sm font-medium text-danger">{t.errors[state.error as keyof typeof t.errors] ?? t.errors.generic}</p>}
-      <div className="mt-8 flex items-center justify-between gap-3">
+      <div className={cn(spacing.formActionsMargin, "flex items-center justify-between", spacing.formInlineGap)}>
         {step > 0 ? (
           <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="size-4" aria-hidden /> {t.back}</Button>
         ) : <span />}

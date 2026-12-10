@@ -16,7 +16,7 @@ export function TeamCard({ member }: { member: TeamMember }) {
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <UserRound aria-hidden className="absolute inset-0 m-auto size-14 text-brand-200" />
+          <UserRound aria-hidden className="absolute inset-0 m-auto size-14 text-brand-400" />
         )}
       </div>
       <h3 className="mt-5 text-lg font-bold">{member.name}</h3>

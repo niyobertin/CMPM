@@ -8,7 +8,7 @@ export function layout(body: string, footer = ""): string {
   return `<!doctype html><html><body style="margin:0;background:#f6f4ef;font-family:Arial,Helvetica,sans-serif;color:#0b2340">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#1f6b2b;padding:20px 24px;color:#ffffff;font-size:18px;font-weight:bold">Comfort My People Ministries</td></tr>
+<tr><td style="background:#1f6b2b;padding:20px 24px;color:#ffffff;font-size:18px;font-weight:bold">Comfort My People International</td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:1.6">${body}</td></tr>
 <tr><td style="padding:16px 24px;background:#f6f4ef;font-size:12px;color:#5b6b7f">Comfort My People Global · US 501(c)(3) · EIN 83-1544513${footer ? `<br>${footer}` : ""}</td></tr>
 </table></td></tr></table></body></html>`;

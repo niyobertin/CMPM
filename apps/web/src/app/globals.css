@@ -3,49 +3,57 @@
 /* Header styles that apply only while it floats, transparent, over a page's hero photo (see HeaderShell). */
 @custom-variant over-hero (&:where(body:has([data-hero]) header:not([data-scrolled]), body:has([data-hero]) header:not([data-scrolled]) *));
 
-/* Design tokens — see .claude/skills/cmp-design-system */
+/* Design tokens — see .claude/skills/cmp-design-system
+   Reference palette: navy #06264A, orange #F58200, white #FFFFFF,
+   off-white #FAFAFA, pale blue #EAF2FC, light grey #E5E7EB. */
 @theme {
-  /* Ministry green from comfortmypeople.org (#379868 = brand-500). 700+ is AA with white text. */
-  --color-brand-50: #eef7f2;
-  --color-brand-100: #d5ece0;
-  --color-brand-200: #acd8c1;
-  --color-brand-300: #7fc09f;
-  --color-brand-400: #56aa80;
-  --color-brand-500: #379868;
-  --color-brand-600: #2f875b;
-  --color-brand-700: #2a7a52;
-  --color-brand-800: #226242;
-  --color-brand-900: #1b4d34;
+  /* Navy scale (#06264a = brand-700) — headings, nav, footer and primary buttons.
+     700+ is AA with white text; 500 is the focus ring. */
+  --color-brand-50: #eaf2fc;
+  --color-brand-100: #d8e7f8;
+  --color-brand-200: #b4cfef;
+  --color-brand-300: #86aedf;
+  --color-brand-400: #5686c4;
+  --color-brand-500: #2d62a2;
+  --color-brand-600: #174680;
+  --color-brand-700: #06264a;
+  --color-brand-800: #05203f;
+  --color-brand-900: #041a33;
+  --color-brand-950: #04152a;
 
-  /* Ministry gold from comfortmypeople.org (#bd962b = accent-500) — Donate.
-     Gold buttons carry ink-950 text (6:1); accent-700 is the AA colour for gold text on white. */
-  --color-accent-50: #fbf6e8;
-  --color-accent-100: #f5e9c6;
-  --color-accent-400: #d1ae4a;
-  --color-accent-500: #bd962b;
-  --color-accent-600: #a07e1f;
-  --color-accent-700: #8f6f14;
+  /* Orange scale (#f58200 = accent-500) — calls to action, selected options, accent icons.
+     Orange buttons carry ink-950 (navy) text at 5.8:1; accent-700 is the AA colour for
+     white text and for orange text on white. accent-600 is for large display text/icons only. */
+  --color-accent-50: #fef3e5;
+  --color-accent-100: #fde3c4;
+  --color-accent-400: #f79c33;
+  --color-accent-500: #f58200;
+  --color-accent-600: #c96b00;
+  --color-accent-700: #a55800;
 
-  /* Deep green-charcoal — text, footer, hero overlays */
-  --color-ink-50: #f4f6f4;
-  --color-ink-100: #e4e8e5;
-  --color-ink-200: #cdd4cf;
-  --color-ink-400: #7d8a82;
-  --color-ink-500: #5f6b64;
-  --color-ink-600: #4b5750;
-  --color-ink-700: #36423b;
-  --color-ink-800: #26312b;
-  --color-ink-900: #1a241e;
-  --color-ink-950: #101a14;
+  /* Cool navy-grey neutrals — body text and dark surfaces. Headings are navy (ink-900). */
+  --color-ink-50: #f7f8fa;
+  --color-ink-100: #e5e7eb;
+  --color-ink-200: #d1d5db;
+  --color-ink-300: #b6bec9;
+  --color-ink-400: #667085;
+  --color-ink-500: #556070;
+  --color-ink-600: #445064;
+  --color-ink-700: #344054;
+  --color-ink-800: #1d2939;
+  --color-ink-900: #06264a;
+  --color-ink-950: #04152a;
 
-  /* Cream bands (as in the design reference) and a soft green tint */
-  --color-sand-50: #f7f9f1;
-  --color-sand-100: #eef1e4;
-  --color-sky-50: #f0f6f2;
-  --color-sky-100: #dcebe2;
+  /* Off-white page background (#fafafa) and pale blue information tint (#eaf2fc) */
+  --color-sand-50: #fafafa;
+  --color-sand-100: #f1f3f6;
+  --color-sky-50: #eaf2fc;
+  --color-sky-100: #d8e7f8;
+  --color-sky-700: #0e3f75;
 
-  --color-success: #2e8b57;
-  --color-warning: #b98500;
+  /* Status colours stay distinct from the orange call to action. */
+  --color-success: #217a4b;
+  --color-warning: #966b00;
   --color-danger: #c0392b;
 
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
@@ -63,8 +71,8 @@
   --text-metric: clamp(1.5rem, 1.33rem + 0.74vw, 2rem); /* 24 → 32px: key numbers on stat cards */
   --text-metric--line-height: 1.1;
 
-  --shadow-card: 0 1px 2px rgb(26 36 30 / 0.05), 0 4px 16px rgb(26 36 30 / 0.05);
-  --shadow-card-hover: 0 4px 8px rgb(26 36 30 / 0.07), 0 18px 40px rgb(26 36 30 / 0.12);
+  --shadow-card: 0 1px 2px rgb(6 38 74 / 0.05), 0 4px 16px rgb(6 38 74 / 0.05);
+  --shadow-card-hover: 0 4px 8px rgb(6 38 74 / 0.07), 0 18px 40px rgb(6 38 74 / 0.12);
 
   --animate-ken-burns: ken-burns 18s ease-out both;
 

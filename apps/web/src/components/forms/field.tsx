@@ -1,3 +1,5 @@
+import { cn } from "@/lib/cn";
+import { spacing } from "@/lib/spacing";
 import { FieldError } from "./field-error";
 
 export const inputStyles =
@@ -10,7 +12,7 @@ type FieldProps = React.ComponentProps<"input"> & { label: string; name: string;
 /** Labelled text input with its inline error. */
 export function Field({ label, error, name, ...inputProps }: FieldProps) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={cn("flex flex-col", spacing.formFieldGap)}>
       <label htmlFor={name} className="text-sm font-semibold text-ink-800">{label}</label>
       <input
         id={name}

@@ -22,7 +22,7 @@ export async function NotificationsBell({ portal, t, locale }: NotificationsBell
     <LocalizedLink href="/sponsor/my?tab=notifications" className="relative grid size-11 place-items-center rounded-full text-ink-700 transition-colors hover:bg-ink-50">
       <Bell className="size-6" aria-hidden />
       <span className="sr-only">{t.nav.notifications}</span>
-      {count > 0 && <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-accent-600 px-1 text-caption font-bold text-white">{count}</span>}
+      {count > 0 && <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-accent-700 px-1 text-caption font-bold text-white">{count}</span>}
     </LocalizedLink>
   );
 }

@@ -3,7 +3,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/motion/reveal";
 
-/** Green call-to-give strip that closes the impact band, as in the reference. */
+/** Navy call-to-give strip that closes the impact band, as in the reference. */
 export function GiveBanner({ t }: { t: Dictionary["home"] }) {
   return (
     <Reveal className="mt-16 flex flex-col gap-6 rounded-2xl bg-brand-700 p-8 text-white sm:p-12 lg:flex-row lg:items-center lg:justify-between">

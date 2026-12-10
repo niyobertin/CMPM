@@ -5,8 +5,9 @@ import { getProgrammes } from "@/content/programmes";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { StoryCard } from "@/components/cards/story-card";
-import { TestimonialMarquee } from "@/components/sections/testimonial-marquee";
+import { TestimonialCard } from "@/components/cards/testimonial-card";
 import { PagedList } from "@/components/ui/paged-list";
+import { ShowMoreGrid } from "@/components/ui/show-more-grid";
 import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -26,7 +27,16 @@ export default async function TestimonialsPage() {
     <>
       <PageHero breadcrumbs={trail(t, t.nav.testimonials)} title={page.title} intro={page.intro} image={photos.mothersAndChildren} />
       <Section tone="sky">
-        <TestimonialMarquee testimonials={testimonials} label={page.title} showStory />
+        <ShowMoreGrid moreLabel={page.moreTitle}>
+          {testimonials.map((testimonial) => (
+            <TestimonialCard
+              key={testimonial.slug}
+              testimonial={testimonial}
+              href={`/testimonials/${testimonial.slug}`}
+              moreLabel={t.common.readMore}
+            />
+          ))}
+        </ShowMoreGrid>
       </Section>
       <Section>
         <SectionHeading title={page.storiesTitle} intro={page.storiesIntro} align="center" />

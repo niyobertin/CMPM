@@ -86,7 +86,7 @@ function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"
         {student.photoUrl ? (
           <Image src={student.photoUrl} alt={student.firstName} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
         ) : (
-          <UserRound aria-hidden className="absolute inset-0 m-auto size-24 text-brand-200" />
+          <UserRound aria-hidden className="absolute inset-0 m-auto size-24 text-brand-400" />
         )}
       </div>
       <dl className="flex flex-wrap gap-x-6 gap-y-2">

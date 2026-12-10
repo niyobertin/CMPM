@@ -129,11 +129,11 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
               }}
               className={cn(
                 "flex cursor-pointer items-start gap-2 rounded-lg px-3 py-2 text-sm",
-                index === active && "bg-brand-50",
+                index === active && "bg-accent-50",
                 option.disabled && "cursor-not-allowed opacity-40",
               )}
             >
-              <Check className={cn("mt-0.5 size-4 shrink-0 text-brand-600", option.value !== current && "invisible")} aria-hidden />
+              <Check className={cn("mt-0.5 size-4 shrink-0 text-accent-700", option.value !== current && "invisible")} aria-hidden />
               <span>
                 <span className="block font-medium text-ink-900">{option.label}</span>
                 {option.hint && <span className="block text-xs text-ink-500">{option.hint}</span>}

@@ -22,8 +22,8 @@ export function HeroBackdrop({ image, decorative = true }: HeroBackdropProps) {
         sizes="100vw"
         className="-z-10 object-cover motion-safe:animate-ken-burns"
       />
-      <div className="absolute inset-0 -z-10 bg-black/55" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-brand-950/70" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-brand-950/55 to-transparent" />
     </>
   );
 }

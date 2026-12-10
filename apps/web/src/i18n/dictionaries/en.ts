@@ -1,7 +1,7 @@
 /** English — source of truth. Other locales must match this shape. */
 export const en = {
   meta: {
-    title: "Comfort My People Ministries",
+    title: "Comfort My People International",
     description:
       "Building strong, hope-filled communities in Rwanda, one family at a time, through shelter, water, light and learning.",
   },
@@ -155,8 +155,8 @@ export const en = {
     visionEyebrow: "About us",
     visionTitle: "Our mission: hope for every child and family",
     visionText:
-      "Comfort My People is a ministry bringing hope through Jesus Christ to every child and family it serves, through clean water, education, homes and health insurance.",
-    visionText2: "We equip and empower a generation to become all that God has called them to be.",
+      "Comfort My People International (CMPI) is a nonprofit organization bringing hope through Jesus Christ to every child and family through clean water, education, homes, and health insurance to developing nations.",
+    visionText2: "CMPI equips and empowers generations to be all that God has called them to be.",
     visionCta: "Read more",
     sponsorEyebrow: "Get involved",
     sponsorTitle: "$35 a month can change a child's story",
@@ -221,7 +221,7 @@ export const en = {
       intro: "Who we are, what we stand for, and how we serve communities in Rwanda.",
       missionTitle: "Our mission",
       missionText:
-        "Comfort My People International (CMPI) is a nonprofit bringing hope through Jesus Christ to every child and family in developing nations, through clean water, education, homes and health insurance. We equip and empower each generation to become all that God has called them to be.",
+        "Comfort My People International (CMPI) is a nonprofit organization bringing hope through Jesus Christ to every child and family through clean water, education, homes, and health insurance to developing nations. CMPI equips and empowers generations to be all that God has called them to be.",
       purposeTitle: "Our purpose",
       purposeText:
         "The pain of the 1994 war and genocide still touches many lives. We believe healing reaches hearts through love and God's Word, shown in practical care for families.",
@@ -257,7 +257,7 @@ export const en = {
       intro: "Appeals running now. Give to one, or share it with friends who can help.",
       sectionTitle: "Ongoing campaigns",
       give: "Give to this campaign",
-      share: { share: "Share", copyLink: "Copy link", copied: "Link copied", text: "Help us reach our goal for “{title}” with Comfort My People Ministries:" },
+      share: { share: "Share", copyLink: "Copy link", copied: "Link copied", text: "Help us reach our goal for “{title}” with Comfort My People International:" },
     },
     events: {
       title: "Events & Activities",
@@ -290,6 +290,7 @@ export const en = {
     testimonials: {
       title: "Testimonials",
       intro: "Stories from the communities we serve in Rwanda.",
+      moreTitle: "More testimonies",
       storiesTitle: "Community stories",
       storiesIntro: "Real stories that show how shelter, water, light and learning change everyday life.",
     },
@@ -565,7 +566,7 @@ export const en = {
     share: "Share",
     copyLink: "Copy link",
     copied: "Link copied",
-    shareText: "Help {name} stay in school with Comfort My People Ministries:",
+    shareText: "Help {name} stay in school with Comfort My People International:",
   },
   newsletter: {
     unsubscribeTitle: "Unsubscribe from our newsletter",

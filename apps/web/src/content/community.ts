@@ -29,6 +29,14 @@ export async function getTestimonials(): Promise<Testimonial[]> {
   }));
 }
 
+export async function getTestimonial(slug: string): Promise<Testimonial | undefined> {
+  return (await getTestimonials()).find((testimonial) => testimonial.slug === slug);
+}
+
+export async function getTestimonialSlugs(): Promise<string[]> {
+  return (await getTestimonials()).map((testimonial) => testimonial.slug);
+}
+
 export async function getPartners(): Promise<Partner[]> {
   const [entries, locale] = await Promise.all([getPublishedEntries<PartnerData>("partners"), getLocale()]);
   return entries.map(({ data }) => ({ name: pick(data.name, locale), url: data.url, logo: data.logo?.src || undefined }));

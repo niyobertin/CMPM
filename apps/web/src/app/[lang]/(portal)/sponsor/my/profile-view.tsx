@@ -56,7 +56,7 @@ function ProfileHero({ portal, t, locale }: PartProps) {
     <section className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
       <div className="h-24 bg-gradient-to-r from-brand-800 via-brand-700 to-brand-500" aria-hidden />
       <div className="flex flex-col gap-4 px-5 pb-6 sm:flex-row sm:items-end sm:px-6">
-        <span className="-mt-12 grid size-24 shrink-0 place-items-center rounded-full border-4 border-white bg-accent-600 text-3xl font-extrabold text-white shadow-card">{initials(portal.name)}</span>
+        <span className="-mt-12 grid size-24 shrink-0 place-items-center rounded-full border-4 border-white bg-accent-700 text-3xl font-extrabold text-white shadow-card">{initials(portal.name)}</span>
         <div className="min-w-0 flex-1">
           <h2 className="text-heading font-extrabold break-words">{portal.name}</h2>
           <p className="text-body break-words text-ink-600">{portal.email}</p>

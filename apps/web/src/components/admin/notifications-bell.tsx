@@ -28,7 +28,7 @@ export function NotificationsBell({ feed }: { feed: NotificationFeed }) {
     <div ref={root} className="relative">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="true" aria-label={label} title={label} className="relative rounded-full p-2 text-ink-600 transition-colors hover:bg-ink-50 hover:text-ink-900">
         <Bell className="size-6" aria-hidden />
-        <span className={cn("absolute top-1 right-1 grid place-items-center rounded-full ring-2 ring-white", feed.unread > 0 ? "h-4 min-w-4 bg-accent-600 px-1 text-caption leading-none font-bold text-white" : "size-2.5 bg-brand-500")}>
+        <span className={cn("absolute top-1 right-1 grid place-items-center rounded-full ring-2 ring-white", feed.unread > 0 ? "h-4 min-w-4 bg-accent-700 px-1 text-caption leading-none font-bold text-white" : "size-2.5 bg-brand-500")}>
           {feed.unread > 0 ? (feed.unread > 9 ? "9+" : feed.unread) : null}
         </span>
       </button>
