@@ -56,6 +56,28 @@ authRoutes.get("/me", requireAuth, (request, response) => {
   response.json(currentUser(request));
 });
 
+const profileSchema = z.object({
+  name: z.string().trim().min(2, "Enter your name.").max(120),
+  email: z.email("Enter a valid email.").trim().toLowerCase(),
+  phone: z.string().trim().max(40).optional().transform((v) => v || null),
+  jobTitle: z.string().trim().max(120).optional().transform((v) => v || null),
+  /** Needed only when the email changes: it is how you sign in. */
+  current: z.string().optional(),
+});
+
+/** Staff update their own name, email, phone and job title. Role and status stay with administrators. */
+authRoutes.patch("/me", requireAuth, async (request, response) => {
+  const user = currentUser(request);
+  const { current, ...profile } = parse(profileSchema, request.body);
+  if (profile.email !== user.email) {
+    if (!current || !(await checkCredentials(user.email, current))) throw badRequest("Enter your current password to change your email.");
+    if (await users().existsBy({ email: profile.email })) throw badRequest("A staff account with this email already exists.");
+  }
+  await users().update(user.id, profile);
+  await audit({ userId: user.id, action: "update", entity: "user", entityId: user.id, summary: `${user.name} updated their profile` });
+  response.json({ ...user, ...profile });
+});
+
 const passwordSchema = z.object({ current: z.string(), next: z.string().min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters.`).max(200) });
 
 /** Changes the password and signs out every other device. Returns a fresh token. */

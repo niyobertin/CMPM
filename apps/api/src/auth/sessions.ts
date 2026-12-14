@@ -8,7 +8,7 @@ const SESSION_DAYS = 7;
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 const sessions = () => dataSource.getRepository(Session);
 
-export type StaffUser = Pick<User, "id" | "name" | "email" | "role">;
+export type StaffUser = Pick<User, "id" | "name" | "email" | "role" | "phone" | "jobTitle">;
 
 /** Starts a session and returns the bearer token (only its hash is stored). */
 export async function createSession(userId: string): Promise<{ token: string; expiresAt: Date }> {
@@ -33,6 +33,6 @@ export async function userForToken(token: string): Promise<StaffUser | null> {
     relations: { user: true },
   });
   if (!session) return null;
-  const { id, name, email, role } = session.user;
-  return { id, name, email, role };
+  const { id, name, email, role, phone, jobTitle } = session.user;
+  return { id, name, email, role, phone, jobTitle };
 }

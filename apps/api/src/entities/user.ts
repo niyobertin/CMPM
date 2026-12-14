@@ -9,6 +9,8 @@ export class User {
   @Column({ type: "text" }) name: string;
   @Column({ type: "text", default: "editor" }) role: Role;
   @Column({ name: "password_hash", type: "text", select: false }) passwordHash: string;
+  @Column({ type: "text", nullable: true }) phone: string | null;
+  @Column({ name: "job_title", type: "text", nullable: true }) jobTitle: string | null;
   @Column({ type: "boolean", default: true }) active: boolean;
   @Column({ name: "last_login_at", type: "timestamptz", nullable: true }) lastLoginAt: Date | null;
   @CreatedAt() createdAt: Date;

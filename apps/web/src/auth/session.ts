@@ -5,7 +5,7 @@ import { cache } from "react";
 import { api, ApiError, hasApi } from "@/lib/api";
 import { SESSION_COOKIE_NAME } from "./cookie";
 
-export type StaffUser = { id: string; name: string; email: string; role: Role };
+export type StaffUser = { id: string; name: string; email: string; role: Role; phone?: string | null; jobTitle?: string | null };
 
 /** The API session token from the httpOnly cookie, if any. */
 export async function sessionToken(): Promise<string | undefined> {

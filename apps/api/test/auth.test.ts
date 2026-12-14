@@ -65,4 +65,28 @@ describe("staff sign-in and permissions", () => {
     const ownPassword = await call(`/admin/users/${self.id}`, { method: "PATCH", token: admin, body: { password: "Another-password-123" } });
     assert.equal(ownPassword.status, 400); // your own password goes through My account
   });
+
+  test("staff update their own profile, and need their password to change their email", async () => {
+    const token = await staff("editor", "profile-owner@test.local");
+    const patch = (body: object) => call("/auth/me", { method: "PATCH", token, body });
+    const base = { name: "Profile Owner", email: "profile-owner@test.local" };
+
+    const saved = await patch({ ...base, name: "Renamed Owner", phone: "0788 000 000", jobTitle: "Field officer" });
+    assert.equal(saved.status, 200);
+    const me = await call("/auth/me", { token });
+    assert.deepEqual([me.body.name, me.body.phone, me.body.jobTitle], ["Renamed Owner", "0788 000 000", "Field officer"]);
+
+    assert.equal((await patch({ ...base, email: "moved@test.local" })).status, 400); // no password
+    assert.equal((await patch({ ...base, email: "moved@test.local", current: "wrong-password" })).status, 400);
+    assert.equal((await patch({ ...base, email: "admin@test.local", current: PASSWORD })).status, 400); // taken
+    assert.equal((await patch({ ...base, email: "moved@test.local", current: PASSWORD })).status, 200);
+    assert.equal((await call("/auth/login", { method: "POST", body: { email: "moved@test.local", password: PASSWORD } })).status, 200);
+
+    const cleared = await call("/auth/me", { method: "PATCH", token, body: { name: "Renamed Owner", email: "moved@test.local", phone: "", jobTitle: "" } });
+    assert.equal(cleared.status, 200);
+    assert.equal((await call("/auth/me", { token })).body.phone, null);
+    const role = await call("/auth/me", { method: "PATCH", token, body: { name: "Renamed Owner", email: "moved@test.local", role: "admin" } });
+    assert.equal((await call("/auth/me", { token })).body.role, "editor"); // role can't be self-assigned
+    assert.equal(role.status, 200);
+  });
 });
