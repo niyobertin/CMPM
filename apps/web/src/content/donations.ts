@@ -23,9 +23,9 @@ export type CampaignOption = {
   title: string;
   summary: string;
   image?: Photo;
-  /** Confirmed money raised, e.g. "RWF 120,000". */
+  /** Confirmed money raised, e.g. "US$1,200.00". */
   raised: string;
-  /** The goal, e.g. "RWF 3,000,000", when one is set. */
+  /** The goal, e.g. "US$3,000.00", when one is set. */
   goal: string | null;
   /** 0–100, when a goal is set. */
   percent: number | null;
@@ -58,7 +58,7 @@ async function getCampaignTotals(): Promise<CampaignTotal[]> {
 }
 
 function toCampaignOption(slug: string, data: CampaignData, totals: CampaignTotal[], locale: Locale, today: string): CampaignOption {
-  const currency = (data.currency && data.currency in currencies ? data.currency : "RWF") as Currency;
+  const currency = (data.currency && data.currency in currencies ? data.currency : "USD") as Currency;
   const raisedMinor = totals.find((t) => t.slug === slug && t.currency === currency)?.totalMinor ?? 0;
   const goalMinor = data.goal ? toMinor(data.goal, currency) : null;
   const money = (minor: number) => formatMoney(minor, currency, intlLocales[locale]);

@@ -9,6 +9,8 @@ type ModalButtonProps = {
   title: string;
   description?: string;
   size?: "sm" | "md" | "lg" | "xl";
+  /** "right" opens the form as a side panel instead of a centred dialog. */
+  placement?: "center" | "right";
   variant?: ButtonVariant;
   buttonSize?: ButtonSize;
   className?: string;
@@ -19,7 +21,7 @@ type ModalButtonProps = {
 };
 
 /** A button that opens its form in a modal. */
-export function ModalButton({ label, title, description, size, variant = "primary", buttonSize = "sm", className, ariaLabel, children }: ModalButtonProps) {
+export function ModalButton({ label, title, description, size, placement, variant = "primary", buttonSize = "sm", className, ariaLabel, children }: ModalButtonProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
@@ -27,7 +29,7 @@ export function ModalButton({ label, title, description, size, variant = "primar
       <button type="button" aria-label={ariaLabel} onClick={() => setOpen(true)} className={buttonStyles({ variant, size: buttonSize, className })}>
         {label}
       </button>
-      <Modal open={open} onClose={close} title={title} description={description} size={size}>
+      <Modal open={open} onClose={close} title={title} description={description} size={size} placement={placement}>
         {children(close)}
       </Modal>
     </>

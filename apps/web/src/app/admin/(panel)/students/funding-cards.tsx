@@ -1,5 +1,5 @@
 import { Coins } from "lucide-react";
-import { formatMoney } from "@cmp/shared/donations/config";
+import { formatMoney, usdCentsOf } from "@cmp/shared/donations/config";
 import { Panel } from "@/components/admin/panel";
 
 type FundingOverviewProps = { receivedUsd: number; monthlyUsd: number };
@@ -26,7 +26,8 @@ export function FundingOverview({ receivedUsd, monthlyUsd }: FundingOverviewProp
 
 /** Money given to "any child", not yet allocated to one. */
 export function GeneralFundCard({ totals }: { totals: { currency: string; total: number }[] }) {
-  const amounts = totals.length > 0 ? totals.map((t) => formatMoney(t.total, t.currency)) : [formatMoney(0, "RWF")];
+  // Every currency is shown as one USD figure.
+  const amounts = [formatMoney(totals.reduce((sum, t) => sum + usdCentsOf(t.total, t.currency), 0), "USD")];
   return (
     <Panel title="General sponsorship fund">
       <div className="flex items-center gap-5">

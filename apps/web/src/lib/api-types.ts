@@ -126,6 +126,19 @@ export type StudentRow = {
   className: string;
   location: string;
   birthYear: number | null;
+  /** YYYY-MM-DD. */
+  dateOfBirth: string | null;
+  gender: string;
+  /** Family details are for staff only. */
+  fatherName: string;
+  motherName: string;
+  siblings: number | null;
+  familyInfo: string;
+  favoriteSubject: string;
+  favoriteColour: string;
+  favoriteFood: string;
+  favoriteGame: string;
+  dream: string;
   background: string;
   /** Monthly sponsorship amount, in USD cents. */
   goalMinor: number;

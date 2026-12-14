@@ -16,15 +16,19 @@ export function newCode(): string {
 /** Staff enter whole US dollars; the amount is stored in cents like every other amount. */
 const goalMinorOf = (monthlyAmountUsd: number) => Math.round(monthlyAmountUsd * 100);
 
+/** A full date of birth is the more exact fact: the birth year follows it. */
+const withBirthYear = <T extends { dateOfBirth: string | null; birthYear: number | null }>(profile: T): T =>
+  profile.dateOfBirth ? { ...profile, birthYear: Number(profile.dateOfBirth.slice(0, 4)) } : profile;
+
 export async function createStudent(input: StudentInput, userId: string | null): Promise<Student> {
   const { monthlyAmountUsd, ...profile } = input;
-  return students().save(students().create({ ...profile, goalMinor: goalMinorOf(monthlyAmountUsd), code: newCode(), createdBy: userId }));
+  return students().save(students().create({ ...withBirthYear(profile), goalMinor: goalMinorOf(monthlyAmountUsd), code: newCode(), createdBy: userId }));
 }
 
 export async function updateStudent(id: string, input: StudentInput): Promise<Student> {
   const student = await findStudent(id);
   const { monthlyAmountUsd, ...profile } = input;
-  Object.assign(student, { ...profile, goalMinor: goalMinorOf(monthlyAmountUsd), published: input.published && input.consent });
+  Object.assign(student, { ...withBirthYear(profile), goalMinor: goalMinorOf(monthlyAmountUsd), published: input.published && input.consent });
   return students().save(student);
 }
 

@@ -15,6 +15,8 @@ type ModalProps = {
   title: string;
   description?: string;
   size?: keyof typeof sizes;
+  /** "right" slides the dialog in from the side as a full-height panel (long forms); the default is centred. */
+  placement?: "center" | "right";
   children: ReactNode;
 };
 
@@ -22,7 +24,8 @@ type ModalProps = {
  * Accessible dialog built on the native <dialog>: focus is trapped and returned,
  * Esc closes, clicking the backdrop closes, and the page behind cannot scroll.
  */
-export function Modal({ open, onClose, title, description, size = "md", children }: ModalProps) {
+export function Modal({ open, onClose, title, description, size = "md", placement = "center", children }: ModalProps) {
+  const side = placement === "right";
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -45,10 +48,14 @@ export function Modal({ open, onClose, title, description, size = "md", children
       onClose={onlyOwnEvent(onClose)}
       onClick={(event) => event.target === dialog.current && onClose()}
       aria-labelledby="modal-title"
-      className={cn("m-auto w-[calc(100vw-1.5rem)] rounded-2xl bg-white p-0 text-ink-900 shadow-2xl backdrop:bg-ink-950/50 backdrop:backdrop-blur-sm", sizes[size])}
+      className={cn(
+        "bg-white p-0 text-ink-900 shadow-2xl backdrop:bg-ink-950/50 backdrop:backdrop-blur-sm",
+        side ? "panel-in my-0 mr-0 ml-auto h-dvh max-h-dvh w-full rounded-l-2xl" : "m-auto w-[calc(100vw-1.5rem)] rounded-2xl",
+        sizes[size],
+      )}
     >
       {open && (
-        <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+        <div className={cn("flex flex-col", side ? "h-dvh" : "max-h-[calc(100dvh-2rem)]")}>
           <header className="flex items-start gap-4 border-b border-ink-100 px-6 py-4">
             <div className="min-w-0 flex-1">
               <h2 id="modal-title" className="text-lg font-bold">{title}</h2>

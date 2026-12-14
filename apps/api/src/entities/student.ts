@@ -13,6 +13,21 @@ export class Student {
   @Column({ type: "text", default: "" }) location: string;
   @Column({ name: "birth_year", type: "integer", nullable: true }) birthYear: number | null;
   @Column({ type: "text", default: "" }) background: string;
+  /** Full date of birth; `birthYear` is kept in step with it. */
+  @Column({ name: "date_of_birth", type: "date", nullable: true }) dateOfBirth: string | null;
+  /** "F", "M" or empty. Staff only. */
+  @Column({ type: "text", default: "" }) gender: string;
+  /** Family details: staff only, never sent to the public. */
+  @Column({ name: "father_name", type: "text", default: "" }) fatherName: string;
+  @Column({ name: "mother_name", type: "text", default: "" }) motherName: string;
+  @Column({ type: "integer", nullable: true }) siblings: number | null;
+  @Column({ name: "family_info", type: "text", default: "" }) familyInfo: string;
+  /** About the child: shown on the public page with the guardian's consent. */
+  @Column({ name: "favorite_subject", type: "text", default: "" }) favoriteSubject: string;
+  @Column({ name: "favorite_colour", type: "text", default: "" }) favoriteColour: string;
+  @Column({ name: "favorite_food", type: "text", default: "" }) favoriteFood: string;
+  @Column({ name: "favorite_game", type: "text", default: "" }) favoriteGame: string;
+  @Column({ type: "text", default: "" }) dream: string;
   /** Monthly sponsorship amount, in USD cents. */
   @Column({ name: "goal_minor", type: "integer", default: 0 }) goalMinor: number;
   @Column({ name: "photo_url", type: "text", nullable: true }) photoUrl: string | null;

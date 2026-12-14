@@ -76,6 +76,12 @@
 
   --animate-ken-burns: ken-burns 18s ease-out both;
 
+  /* Side panels (long admin forms) slide in from the right. */
+  @keyframes panel-in {
+    from { transform: translateX(2rem); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+
   @keyframes ken-burns {
     from {
       transform: scale(1.12);
@@ -219,5 +225,12 @@
     to {
       transform: translateX(100%);
     }
+  }
+}
+
+@layer components {
+  .panel-in[open] { animation: panel-in 0.22s ease-out; }
+  @media (prefers-reduced-motion: reduce) {
+    .panel-in[open] { animation: none; }
   }
 }

@@ -31,7 +31,7 @@ function stateOf(entry: AdminEntry, endsOn: string | null, today: string): Campa
 
 export function campaignFacts(entry: AdminEntry, summary: DonationSummary): CampaignFacts {
   const data = entry.data as CampaignData;
-  const currency = (data.currency && data.currency in currencies ? data.currency : "RWF") as Currency;
+  const currency = (data.currency && data.currency in currencies ? data.currency : "USD") as Currency;
   const endsOn = data.endsOn || null;
   const today = kigaliToday();
   const state = stateOf(entry, endsOn, today);

@@ -7,6 +7,7 @@ import { inputClass } from "@/components/admin/controls";
 import { fieldAria, FormField } from "@/components/admin/form-field";
 import { ModalForm } from "@/components/admin/modal-form";
 import { rules } from "@/components/forms/inline-validation";
+import { RWF_PER_USD } from "@cmp/shared/sponsorship";
 import { ModalButton } from "@/components/ui/modal-button";
 import { Select } from "@/components/ui/select";
 import { StudentForm } from "../student-form";
@@ -15,22 +16,24 @@ type Action = (state: ActionState, form: FormData) => Promise<ActionState>;
 
 export function EditStudentButton({ student, action }: { student: StudentRow; action: Action }) {
   return (
-    <ModalButton label={<><Pencil className="size-4" aria-hidden /> Edit profile</>} title={`Edit ${student.fullName}`} size="lg" variant="outline">
+    <ModalButton label={<><Pencil className="size-4" aria-hidden /> Edit profile</>} title={`Edit ${student.fullName}`} size="lg" placement="right" variant="outline">
       {(close) => <StudentForm student={student} action={action} onDone={close} />}
     </ModalButton>
   );
 }
 
-export function AllocateButton({ action, available }: { action: Action; available: number }) {
-  const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "RWF", maximumFractionDigits: 0 }).format(available);
+export function AllocateButton({ action, availableRwf }: { action: Action; availableRwf: number }) {
+  // The fund is held in RWF, but staff work in US dollars: round down so an amount never exceeds what is there.
+  const available = Math.floor((availableRwf * 100) / RWF_PER_USD) / 100;
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(available);
   return (
     <ModalButton label={<><HandCoins className="size-4" aria-hidden /> Allocate from fund</>} title="Allocate from the sponsorship fund" description={`${money} available in the general fund.`} variant="outline">
       {(close) => (
         <ModalForm action={action} submitLabel="Allocate" onDone={close}
-          rules={{ amount: rules.number(100, available, `Enter between RWF 100 and ${money}.`), note: rules.minLength(3, "Say what it pays for.") }}>
+          rules={{ amount: rules.number(1, available, `Enter between $1 and ${money}.`), note: rules.minLength(3, "Say what it pays for.") }}>
           {(errors) => (
             <>
-              <FormField name="amount" label="Amount (RWF)" required error={errors.amount}><input {...fieldAria("amount", errors.amount)} inputMode="numeric" className={inputClass} /></FormField>
+              <FormField name="amount" label="Amount (USD)" required error={errors.amount}><input {...fieldAria("amount", errors.amount)} inputMode="decimal" className={inputClass} /></FormField>
               <FormField name="note" label="What it pays for" required error={errors.note}><input {...fieldAria("note", errors.note)} placeholder="e.g. Term 2 school fees" className={inputClass} /></FormField>
             </>
           )}

@@ -12,6 +12,12 @@ export type PublicStudent = {
   className: string;
   location: string;
   background: string;
+  /** What the child likes: shown with the guardian's consent. Family details never reach the public site. */
+  favoriteSubject: string;
+  favoriteColour: string;
+  favoriteFood: string;
+  favoriteGame: string;
+  dream: string;
   goalMinor: number;
   photoUrl: string | null;
   funding: { received: number; donations: number; status: FundingStatus };

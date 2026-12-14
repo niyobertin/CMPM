@@ -97,10 +97,7 @@ const campaigns: ResourceDef = {
       label: "Goal currency",
       kind: "select",
       required: true,
-      options: [
-        { value: "RWF", label: "RWF" },
-        { value: "USD", label: "USD" },
-      ],
+      options: [{ value: "USD", label: "USD" }],
     },
     { name: "startsOn", label: "Start date", kind: "date", help: "Optional. Before this date the campaign is listed as Upcoming and can't be given to yet." },
     { name: "endsOn", label: "End date", kind: "date", help: "After this date the campaign is no longer offered and moves to Completed." },

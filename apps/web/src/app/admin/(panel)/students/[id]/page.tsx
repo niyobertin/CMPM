@@ -2,8 +2,7 @@ import { Download, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
-import { formatMoney } from "@cmp/shared/donations/config";
-import { usdCentsFromRwf } from "@cmp/shared/sponsorship";
+import { formatMoney, usdCentsOf } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
 import { isUuid } from "@/cms/admin-store";
 import { getStudent, getStudentRecords } from "@/cms/sponsorship-store";
@@ -25,14 +24,9 @@ export const metadata = { title: "Child profile" };
 const siteBase = process.env.NODE_ENV === "production" ? siteConfig.url : "http://localhost:3000";
 const usd = (amount: number) => formatMoney(amount, "USD");
 
-/** A gift in the currency it was paid in, plus its USD value when it arrived in RWF (sponsorship is tracked in USD). */
+/** A gift in US dollars, whatever it was paid in (sponsorship is tracked in USD). */
 function Amount({ amountMinor, currency }: { amountMinor: number; currency: string }) {
-  return (
-    <span className="font-semibold tabular-nums">
-      {formatMoney(amountMinor, currency)}
-      {currency !== "USD" && <span className="ml-1 text-caption font-normal text-ink-500">≈ {usd(usdCentsFromRwf(amountMinor))}</span>}
-    </span>
-  );
+  return <span className="font-semibold tabular-nums">{usd(usdCentsOf(amountMinor, currency))}</span>;
 }
 
 export default async function StudentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
@@ -54,7 +48,7 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
       />
       <div className="mb-6 flex flex-wrap gap-2">
         {canWrite && <EditStudentButton student={s} action={saveStudentAction.bind(null, s.id)} />}
-        {canFund && <AllocateButton action={allocateAction.bind(null, s.id, s.code)} available={records.fundAvailableRwf} />}
+        {canFund && <AllocateButton action={allocateAction.bind(null, s.id, s.code)} availableRwf={records.fundAvailableRwf} />}
         {canWrite && <ProgressButton action={addProgressAction.bind(null, s.id, s.code)} />}
         {canWrite && <DocumentButton action={uploadDocumentAction.bind(null, s.id)} />}
         {canWrite && <UpdateButton action={addUpdateAction.bind(null, s.id, s.code)} />}
@@ -64,6 +58,25 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
           <FundingPanel s={s} records={records} />
           <ProgressPanel s={s} records={records} canWrite={canWrite} />
           <DocumentsPanel s={s} records={records} canWrite={canWrite} />
+          <Panel title="Family and about" description="Family details are staff only. The favourites and dream are shown on the public page.">
+            <dl className="grid gap-x-6 gap-y-3 text-body sm:grid-cols-2">
+              {[
+                ["Date of birth", s.dateOfBirth ? longDate(s.dateOfBirth) : s.birthYear ? String(s.birthYear) : ""],
+                ["Gender", s.gender === "F" ? "Female" : s.gender === "M" ? "Male" : ""],
+                ["Father", s.fatherName],
+                ["Mother", s.motherName],
+                ["Siblings", s.siblings === null ? "" : String(s.siblings)],
+                ["Family information", s.familyInfo],
+                ["Favorite subject", s.favoriteSubject],
+                ["Favorite colour", s.favoriteColour],
+                ["Favorite food", s.favoriteFood],
+                ["Favorite game", s.favoriteGame],
+                ["Dream", s.dream],
+              ].map(([label, value]) => (
+                <div key={label}><dt className="text-caption text-ink-500 uppercase">{label}</dt><dd className="font-semibold">{value || "—"}</dd></div>
+              ))}
+            </dl>
+          </Panel>
           <Panel title="Background">
             <p className="whitespace-pre-line text-body text-ink-700">{s.background || "—"}</p>
             <p className="mt-3 text-caption text-ink-500">Consent: {s.consent ? "recorded" : "not recorded"} · {s.published ? "Public" : "Not public"}</p>

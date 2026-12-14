@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPaymentMethods } from "@/content/donations";
 import { getPublicStudent, type PublicStudent } from "@/content/students";
-import { rwfFromUsdCents } from "@cmp/shared/sponsorship";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { intlLocales } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
@@ -93,13 +92,41 @@ function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"
       <dl className="flex flex-wrap gap-x-6 gap-y-2">
         {facts.map(([label, value]) => <div key={label}><dt className="text-xs text-ink-500 uppercase">{label}</dt><dd className="font-semibold">{value}</dd></div>)}
       </dl>
-      {student.background && (
+      <About student={student} t={t} />
+      <p className="text-xs text-ink-500">{t.privacy}</p>
+    </div>
+  );
+}
+
+/** "About {name}": a sentence from the age and grade, what the child likes, their dream and the family story. Only fields that are filled in appear. */
+function About({ student, t }: { student: PublicStudent; t: Dictionary["child"] }) {
+  const { firstName, age, className, background, dream } = student;
+  const intro = age && className ? t.aboutAgeGrade : age ? t.aboutAge : className ? t.aboutGrade : "";
+  const favorites = [
+    [t.favSubject, student.favoriteSubject],
+    [t.favColour, student.favoriteColour],
+    [t.favFood, student.favoriteFood],
+    [t.favGame, student.favoriteGame],
+  ].filter(([, value]) => value);
+  if (!intro && favorites.length === 0 && !dream && !background) return null;
+  return (
+    <div className="space-y-4">
+      <h2 className="text-xl font-bold">{fill(t.story, { name: firstName })}</h2>
+      {intro && <p className="leading-relaxed text-ink-700">{fill(intro, { name: firstName, age: String(age ?? ""), grade: className })}</p>}
+      {favorites.length > 0 && (
         <div>
-          <h2 className="text-xl font-bold">{fill(t.story, { name: student.firstName })}</h2>
-          <p className="mt-2 whitespace-pre-line leading-relaxed text-ink-700">{student.background}</p>
+          <h3 className="mb-2 text-sm font-semibold text-ink-500 uppercase">{t.favoritesTitle}</h3>
+          <dl className="grid grid-cols-2 gap-3">
+            {favorites.map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-white p-3 shadow-card"><dt className="text-xs text-ink-500">{label}</dt><dd className="font-semibold">{value}</dd></div>
+            ))}
+          </dl>
         </div>
       )}
-      <p className="text-xs text-ink-500">{t.privacy}</p>
+      {dream && (
+        <p className="rounded-xl bg-accent-500/10 p-4 text-accent-800"><span className="text-xs font-semibold uppercase">{t.dreamLabel}</span><span className="mt-0.5 block text-lg font-semibold">{dream}</span></p>
+      )}
+      {background && <p className="whitespace-pre-line leading-relaxed text-ink-700">{background}</p>}
     </div>
   );
 }
@@ -107,12 +134,10 @@ function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"
 function MonthlyAmount({ student, t, intlLocale }: { student: PublicStudent; t: Dictionary["child"]; intlLocale: string }) {
   if (student.goalMinor <= 0) return null;
   const usd = formatMoney(student.goalMinor, "USD", intlLocale);
-  const rwf = formatMoney(rwfFromUsdCents(student.goalMinor), "RWF", intlLocale);
   return (
     <div>
       <h2 className="mb-2 font-bold">{t.monthlyAmount}</h2>
       <p className="text-2xl font-semibold tabular-nums">{usd}</p>
-      <p className="mt-1 text-sm text-ink-600">{fill(t.mobileMoneyAmount, { amount: rwf })}</p>
     </div>
   );
 }

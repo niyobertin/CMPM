@@ -28,7 +28,7 @@ export function CampaignProgress({ campaigns, totals }: { campaigns: AdminEntry[
 
 function CampaignRow({ campaign, totals }: { campaign: AdminEntry; totals: ReportRow[] }) {
   const data = campaign.data as CampaignData;
-  const currency = (data.currency && data.currency in currencies ? data.currency : "RWF") as Currency;
+  const currency = (data.currency && data.currency in currencies ? data.currency : "USD") as Currency;
   const raised = totals.reduce((total, row) => total + usdMinor(Number(row.total), row.currency), 0);
   const gifts = totals.reduce((total, row) => total + Number(row.count), 0);
   const goal = data.goal ? usdMinor(toMinor(data.goal, currency), currency) : 0;

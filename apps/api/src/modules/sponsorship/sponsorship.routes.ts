@@ -44,6 +44,18 @@ export function ageFrom(birthYear: number | null, year = new Date().getFullYear(
   return age >= 0 && age <= MAX_CHILD_AGE ? age : null;
 }
 
+/** Exact age from the date of birth (YYYY-MM-DD) when staff recorded one, otherwise from the birth year. */
+export function ageOf(student: { dateOfBirth: string | null; birthYear: number | null }, today = new Date()): number | null {
+  if (!student.dateOfBirth) return ageFrom(student.birthYear, today.getFullYear());
+  const [year, month, day] = student.dateOfBirth.split("-").map(Number);
+  let age = today.getFullYear() - year;
+  if (today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day)) age -= 1;
+  return age >= 0 && age <= MAX_CHILD_AGE ? age : null;
+}
+
+/** What a child says about themselves: shown on the public page with the guardian's consent. Family details never leave staff screens. */
+const aboutFields = ({ favoriteSubject, favoriteColour, favoriteFood, favoriteGame, dream }: Student) => ({ favoriteSubject, favoriteColour, favoriteFood, favoriteGame, dream });
+
 /** Public codes are 6–20 lowercase letters and digits (see newCode); anything else is not a child. */
 const isStudentCode = (code: string) => /^[a-z0-9]{6,20}$/.test(code);
 
@@ -55,8 +67,8 @@ publicSponsorshipRoutes.get("/students/:code", async (request, response) => {
   if (!student) throw notFound();
   const [withFunding] = await studentsWithFunding([student]);
   const news = await updates().find({ where: { studentId: student.id }, order: { createdAt: "DESC" }, take: 10 });
-  const { id, code, fullName, birthYear, className, location, background, goalMinor, photoUrl, funding } = withFunding;
-  response.json({ id, code, firstName: publicFirstName(fullName), age: ageFrom(birthYear), className, location, background, goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
+  const { id, code, fullName, className, location, background, goalMinor, photoUrl, funding } = withFunding;
+  response.json({ id, code, firstName: publicFirstName(fullName), age: ageOf(withFunding), className, location, background, ...aboutFields(withFunding), goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
 });
 
 /** Children shown on the public Sponsor page: published, with guardian consent; those still needing help first. */
@@ -66,7 +78,10 @@ publicSponsorshipRoutes.get("/students", async (_request, response) => {
   response.json(
     list
       .sort((a, b) => order[a.funding.status] - order[b.funding.status])
-      .map(({ id, code, fullName, birthYear, className, location, background, goalMinor, photoUrl, funding }) => ({ id, code, firstName: publicFirstName(fullName), age: ageFrom(birthYear), className, location, background, goalMinor, photoUrl, funding })),
+      .map((student) => {
+        const { id, code, fullName, className, location, background, goalMinor, photoUrl, funding } = student;
+        return { id, code, firstName: publicFirstName(fullName), age: ageOf(student), className, location, background, goalMinor, photoUrl, funding };
+      }),
   );
 });
 
@@ -105,16 +120,19 @@ adminSponsorshipRoutes.get("/students/template.xlsx", read, async (_request, res
 
 adminSponsorshipRoutes.post("/students/import", write, spreadsheet.single("file"), async (request, response) => {
   const user = currentUser(request);
-  if (!request.file || !/\.xlsx$/i.test(request.file.originalname)) throw badRequest("Upload the filled-in .xlsx template.");
-  const { students: rows, errors } = await readStudentWorkbook(request.file.buffer);
+  if (!request.file || !/\.xlsx$/i.test(request.file.originalname)) throw badRequest("Upload the filled-in .xlsx file.");
+  // Registers often have no amount column, so the form asks for one monthly amount that applies to every child without their own.
+  const defaultAmount = Number(request.body?.monthlyAmountUsd) || 0;
+  const { students: rows, errors, warnings } = await readStudentWorkbook(request.file.buffer);
   const created = [];
   for (const { row, input } of rows) {
-    const result = studentSchema.safeParse(input);
+    const result = studentSchema.safeParse({ ...input, monthlyAmountUsd: input.monthlyAmountUsd || defaultAmount });
     if (!result.success) errors.push({ row, message: result.error.issues[0].message });
     else created.push(await createStudent(result.data, user.id));
   }
   await audit({ userId: user.id, action: "import", entity: "student", summary: `Imported ${created.length} students from ${request.file.originalname} (${errors.length} rows skipped)` });
-  response.status(201).json({ created: created.length, errors: errors.sort((a, b) => a.row - b.row) });
+  const byRow = (a: { row: number }, b: { row: number }) => a.row - b.row;
+  response.status(201).json({ created: created.length, errors: errors.sort(byRow), warnings: warnings.sort(byRow) });
 });
 
 adminSponsorshipRoutes.post("/students", write, async (request, response) => {

@@ -22,14 +22,34 @@ export function fundingStatus(received: number, goal: number): FundingStatus {
   return goal > 0 && received >= goal ? "funded" : "partial";
 }
 
+const text = (max: number) => z.string().trim().max(max).default("");
+const nullableInt = (min: number, max: number) =>
+  z.union([z.coerce.number().int().min(min).max(max), z.literal(""), z.null()]).optional().transform((v) => (v === "" || v === undefined || v === null ? null : v));
+
 /** A student profile as staff edit it. The monthly amount is in whole US dollars. */
 export const studentSchema = z.object({
   fullName: z.string().trim().min(2, "Enter the child's name.").max(120),
-  school: z.string().trim().max(160).default(""),
-  className: z.string().trim().max(60).default(""),
-  location: z.string().trim().max(160).default(""),
-  birthYear: z.union([z.coerce.number().int().min(1990).max(2030), z.literal("")]).optional().transform((v) => (v === "" || v === undefined ? null : v)),
-  background: z.string().trim().max(4000).default(""),
+  school: text(160),
+  className: text(60),
+  location: text(160),
+  birthYear: nullableInt(1990, 2030),
+  /** YYYY-MM-DD. When given, the birth year follows it. */
+  dateOfBirth: z.union([z.iso.date("Use a date like 2012-01-31."), z.literal(""), z.null()]).optional()
+    .refine((v) => !v || (v >= "1990-01-01" && v <= "2030-12-31"), "Enter a birth date between 1990 and 2030.")
+    .transform((v) => v || null),
+  gender: z.enum(["", "F", "M"]).default(""),
+  /** Family details are for staff only and are never shown on the public page. */
+  fatherName: text(120),
+  motherName: text(120),
+  siblings: nullableInt(0, 30),
+  familyInfo: text(2000),
+  /** Shown publicly (first name only) once the guardian has consented. */
+  favoriteSubject: text(80),
+  favoriteColour: text(80),
+  favoriteFood: text(80),
+  favoriteGame: text(80),
+  dream: text(120),
+  background: text(4000),
   monthlyAmountUsd: z.coerce.number().min(1, "Enter the monthly amount in US dollars.").max(100_000),
   consent: z.boolean().default(false),
   published: z.boolean().default(false),
@@ -37,14 +57,23 @@ export const studentSchema = z.object({
 
 export type StudentInput = z.infer<typeof studentSchema>;
 
-/** Columns of the Excel import template, in order. */
+/** Columns of the Excel template, in order. The importer reads columns by their heading, so a sheet with
+ * extra columns (like a CMPI number, which the system assigns itself), a different order or blank rows above the heading also works. */
 export const importColumns = [
-  "Full name",
-  "School",
-  "Class",
-  "Location",
-  "Birth year",
-  "Family background",
-  "Monthly amount (USD)",
-  "Guardian consent (yes/no)",
+  "Names",
+  "DOB",
+  "Gender",
+  "Father name",
+  "Mother name",
+  "Siblings",
+  "Family information",
+  "School grade",
+  "Favorite subject",
+  "Favorite colour",
+  "Favorite food",
+  "Favorite game",
+  "Dream",
 ] as const;
+
+/** Optional extra columns the importer also understands. */
+export const optionalImportColumns = ["School", "Location", "Family background", "Monthly amount (USD)", "Guardian consent (yes/no)"] as const;

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
-import { formatMoney } from "@cmp/shared/donations/config";
+import { formatMoney, usdCentsOf } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
 import { isUuid } from "@/cms/admin-store";
 import { getGift } from "@/cms/giving-store";
@@ -33,7 +33,7 @@ export default async function GiftPage({ params }: { params: Promise<{ id: strin
           <Panel title="Gift">
             <p className="font-semibold capitalize">{g.category}</p>
             <p className="mt-1 whitespace-pre-line text-ink-700">{g.description}</p>
-            <p className="mt-3 text-body text-ink-600">Delivery: {g.delivery.replace("_", " ")} · For: {g.intendedFor ?? "—"} · Estimated value: {g.estimatedValueMinor === null ? "—" : formatMoney(g.estimatedValueMinor, g.currency)}</p>
+            <p className="mt-3 text-body text-ink-600">Delivery: {g.delivery.replace("_", " ")} · For: {g.intendedFor ?? "—"} · Estimated value: {g.estimatedValueMinor === null ? "—" : formatMoney(usdCentsOf(g.estimatedValueMinor, g.currency), "USD")}</p>
           </Panel>
           <Panel title="Distributions">
             {g.distributions.length === 0 ? <p className="text-body text-ink-500">Nothing distributed yet.</p> : (

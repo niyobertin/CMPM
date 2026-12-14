@@ -10,7 +10,7 @@ import { UrlPagination } from "@/components/ui/url-pagination";
 import { EmptyRow } from "@/components/admin/empty-list";
 import type { GiftRow } from "@/lib/api-types";
 import { giftStatuses } from "@cmp/shared/enums";
-import { formatMoney } from "@cmp/shared/donations/config";
+import { formatMoney, usdCentsOf } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
 import { listGifts } from "@/cms/giving-store";
 import { PageHeader } from "@/components/admin/page-header";
@@ -47,7 +47,7 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
                 <td className="px-4 py-3">{g.donor.organization ?? g.donor.name}</td>
                 <td className="px-4 py-3"><span className="capitalize">{g.category}</span>: {g.quantity} {g.unit}</td>
                 <td className="px-4 py-3 tabular-nums">{g.receivedQuantity}</td>
-                <td className="px-4 py-3 tabular-nums">{g.estimatedValueMinor === null ? "—" : formatMoney(g.estimatedValueMinor, g.currency)}</td>
+                <td className="px-4 py-3 tabular-nums">{g.estimatedValueMinor === null ? "—" : formatMoney(usdCentsOf(g.estimatedValueMinor, g.currency), "USD")}</td>
                 <td className="px-4 py-3"><StatusBadge tone={g.status}>{g.status}</StatusBadge></td>
               </tr>
             ))}

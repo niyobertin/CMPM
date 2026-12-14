@@ -1,5 +1,6 @@
 "use server";
 
+import { RWF_PER_USD } from "@cmp/shared/sponsorship";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminApi } from "@/auth/admin-api";
@@ -17,6 +18,17 @@ function readStudent(form: FormData) {
     className: form.get("className"),
     location: form.get("location"),
     birthYear: form.get("birthYear") ?? "",
+    dateOfBirth: form.get("dateOfBirth") ?? "",
+    gender: form.get("gender") ?? "",
+    fatherName: form.get("fatherName") ?? "",
+    motherName: form.get("motherName") ?? "",
+    siblings: form.get("siblings") ?? "",
+    familyInfo: form.get("familyInfo") ?? "",
+    favoriteSubject: form.get("favoriteSubject") ?? "",
+    favoriteColour: form.get("favoriteColour") ?? "",
+    favoriteFood: form.get("favoriteFood") ?? "",
+    favoriteGame: form.get("favoriteGame") ?? "",
+    dream: form.get("dream") ?? "",
     background: form.get("background"),
     monthlyAmountUsd: Number(form.get("monthlyAmountUsd") || 0),
     consent: form.get("consent") === "on",
@@ -72,18 +84,19 @@ export async function deleteStudentAction(id: string): Promise<void> {
   redirect("/admin/students");
 }
 
-export type ImportState = ActionState & { created?: number; rowErrors?: { row: number; message: string }[] };
+export type ImportState = ActionState & { created?: number; rowErrors?: { row: number; message: string }[]; rowWarnings?: { row: number; message: string }[] };
 
 export async function importStudentsAction(_state: ImportState, form: FormData): Promise<ImportState> {
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose the filled-in .xlsx file." };
   const body = new FormData();
   body.set("file", file);
+  body.set("monthlyAmountUsd", String(form.get("monthlyAmountUsd") ?? ""));
   try {
-    const result = await adminApi<{ created: number; errors: { row: number; message: string }[] }>("/students/import", { method: "POST", body });
+    const result = await adminApi<{ created: number; errors: { row: number; message: string }[]; warnings: { row: number; message: string }[] }>("/students/import", { method: "POST", body });
     updateTag(studentsTag);
     revalidatePath("/admin/students");
-    return { ok: true, message: `Imported ${result.created} children.`, created: result.created, rowErrors: result.errors };
+    return { ok: true, message: `Imported ${result.created} children.`, created: result.created, rowErrors: result.errors, rowWarnings: result.warnings };
   } catch (error) {
     if (error instanceof ApiError && error.status < 500) return { ok: false, message: error.message };
     throw error;
@@ -101,8 +114,13 @@ function recordAction(path: (id: string) => string, method: "POST" = "POST") {
     });
 }
 
+/** Staff type US dollars; the general fund is held in RWF, so the amount is converted at the published rate. */
 export async function allocateAction(id: string, code: string, state: ActionState, form: FormData) {
-  return recordAction((sid) => `/students/${sid}/allocations`)(id, code, state, form);
+  const usd = Number(String(form.get("amount") ?? "").replace(/[^\d.]/g, ""));
+  const converted = new FormData();
+  converted.set("amount", String(Math.round(usd * RWF_PER_USD)));
+  converted.set("note", String(form.get("note") ?? ""));
+  return recordAction((sid) => `/students/${sid}/allocations`)(id, code, state, converted);
 }
 
 export async function addProgressAction(id: string, code: string, state: ActionState, form: FormData) {
