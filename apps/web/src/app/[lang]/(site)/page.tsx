@@ -17,7 +17,7 @@ export default async function HomePage() {
     <>
       <HomeHero t={t.home} />
       <HighlightCards t={t.home.highlights} />
-      <VisionBand t={t.home} />
+      <VisionBand t={t} />
       <ImpactStats />
       <SponsorSpotlight t={t.home} />
       <FocusAreas />

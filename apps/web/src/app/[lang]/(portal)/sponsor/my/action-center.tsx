@@ -18,7 +18,7 @@ function actionsFor(portal: SponsorPortal, t: Dictionary["portal"], locale: Loca
   if (pending) actions.push({ id: "pending", icon: Clock, tone: "bg-warning/10 text-warning", title: t.actions.pendingTitle, text: fill(t.actions.pendingText, { count: pending }), href: "/sponsor/my?tab=payments", cta: t.actions.review });
   for (const child of portal.children) {
     const left = child.goalMinor - child.funding.received;
-    if (left > 0 && child.code) actions.push({ id: child.id, icon: HeartHandshake, tone: "bg-accent-100 text-accent-700", title: fill(t.actions.childTitle, { name: child.fullName }), text: fill(t.actions.childText, { amount: formatMoney(left, "RWF", intlLocales[locale]) }), href: `/sponsor/child/${child.code}#give`, cta: t.actions.give });
+    if (left > 0 && child.code) actions.push({ id: child.id, icon: HeartHandshake, tone: "bg-accent-100 text-accent-700", title: fill(t.actions.childTitle, { name: child.fullName }), text: fill(t.actions.childText, { amount: formatMoney(left, "USD", intlLocales[locale]) }), href: `/sponsor/child/${child.code}#give`, cta: t.actions.give });
   }
   return actions;
 }

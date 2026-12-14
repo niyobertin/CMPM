@@ -1,4 +1,3 @@
-import { formatMoney } from "@cmp/shared/donations/config";
 import { Receipt } from "lucide-react";
 import { intlLocales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -8,6 +7,7 @@ import type { SponsorGift } from "@/lib/sponsor-session";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { PagedList } from "@/components/ui/paged-list";
+import { formatGift } from "./portal-format";
 
 type PaymentsListProps = { gifts: SponsorGift[]; t: Dictionary; locale: Locale };
 
@@ -28,7 +28,7 @@ function PaymentRow({ gift, t, locale }: { gift: SponsorGift; t: Dictionary; loc
     <li className="flex flex-wrap items-start gap-x-4 gap-y-2 py-3 text-body">
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-2">
-          <span className="text-base font-bold tabular-nums">{formatMoney(gift.amountMinor, gift.currency, intlLocales[locale])}</span>
+          <span className="text-base font-bold tabular-nums">{formatGift(gift, intlLocales[locale])}</span>
           <StatusBadge tone={gift.status}>{t.portal.paymentStatuses[gift.status]}</StatusBadge>
           {gift.frequency === "monthly" && <StatusBadge tone="approved">{t.portal.monthly}</StatusBadge>}
         </p>

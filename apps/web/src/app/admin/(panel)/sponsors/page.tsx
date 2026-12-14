@@ -24,7 +24,7 @@ export default async function SponsorsPage({ searchParams }: Props) {
   const recent = applyListView(sponsors.filter((s) => s.lastLoginAt), { period: "month", sort: "newest" }, (s) => s.lastLoginAt ?? s.createdAt);
   return (
     <>
-      <PageHeader title="Sponsor accounts" description="People who created an account on the sponsor portal. Gifts are matched to an account by email." />
+      <PageHeader title="Sponsor accounts" />
       <StatGrid>
         <StatCard icon={Users} label="Accounts" value={sponsors.length} />
         <StatCard icon={HeartHandshake} label="Supporting a child" value={sponsors.filter((s) => s.children > 0).length} tone="accent" />

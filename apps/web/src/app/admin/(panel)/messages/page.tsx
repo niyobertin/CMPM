@@ -36,7 +36,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <PageHeader title="Contact messages" description="Enquiries sent from the Contact page. Reply by email; mark them read or archive them when handled." />
+      <PageHeader title="Contact messages" />
       <StatGrid>
         <StatCard icon={MessageSquare} label="Messages" value={inPeriod.length} />
         <StatCard icon={Inbox} label="New" value={count("new")} tone={count("new") ? "accent" : "ink"} />

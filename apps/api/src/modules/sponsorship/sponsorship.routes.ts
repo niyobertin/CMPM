@@ -55,8 +55,8 @@ publicSponsorshipRoutes.get("/students/:code", async (request, response) => {
   if (!student) throw notFound();
   const [withFunding] = await studentsWithFunding([student]);
   const news = await updates().find({ where: { studentId: student.id }, order: { createdAt: "DESC" }, take: 10 });
-  const { id, code, fullName, birthYear, className, location, background, needs, goalMinor, photoUrl, funding } = withFunding;
-  response.json({ id, code, firstName: publicFirstName(fullName), age: ageFrom(birthYear), className, location, background, needs, goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
+  const { id, code, fullName, birthYear, className, location, background, goalMinor, photoUrl, funding } = withFunding;
+  response.json({ id, code, firstName: publicFirstName(fullName), age: ageFrom(birthYear), className, location, background, goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
 });
 
 /** Children shown on the public Sponsor page: published, with guardian consent; those still needing help first. */
@@ -66,7 +66,7 @@ publicSponsorshipRoutes.get("/students", async (_request, response) => {
   response.json(
     list
       .sort((a, b) => order[a.funding.status] - order[b.funding.status])
-      .map(({ code, fullName, birthYear, className, location, goalMinor, photoUrl, funding }) => ({ code, firstName: publicFirstName(fullName), age: ageFrom(birthYear), className, location, goalMinor, photoUrl, funding })),
+      .map(({ id, code, fullName, birthYear, className, location, background, goalMinor, photoUrl, funding }) => ({ id, code, firstName: publicFirstName(fullName), age: ageFrom(birthYear), className, location, background, goalMinor, photoUrl, funding })),
   );
 });
 
@@ -91,8 +91,8 @@ adminSponsorshipRoutes.get("/students", read, async (_request, response) => {
       partial: sum("partial"),
       funded: sum("funded"),
       published: list.filter((s) => s.published).length,
-      receivedRwf: list.reduce((total, s) => total + s.funding.received, 0),
-      goalRwf: list.reduce((total, s) => total + s.goalMinor, 0),
+      receivedUsd: list.reduce((total, s) => total + s.funding.received, 0),
+      monthlyUsd: list.reduce((total, s) => total + s.goalMinor, 0),
     },
     generalFund: await generalFund(),
     fundAvailableRwf: await availableFundRwf(),

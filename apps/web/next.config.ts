@@ -19,6 +19,24 @@ const nextConfig: NextConfig = {
     // Only needed for the local API in development.
     dangerouslyAllowLocalIP: isDev,
   },
+  async headers() {
+    const common = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ];
+    return [
+      { source: "/:path*", headers: common },
+      // The dashboard must never be embedded in another site (clickjacking).
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

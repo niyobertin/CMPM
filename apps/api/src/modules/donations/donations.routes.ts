@@ -83,9 +83,10 @@ publicDonationRoutes.post("/payments/stripe/webhook", async (request, response) 
     return;
   }
   const event = request.body as { type?: string; data?: { object?: { id?: string } } };
-  const sessionId = stripeEvents.has(event.type ?? "") ? event.data?.object?.id : undefined;
+  const eventType = event.type ?? "";
+  const sessionId = stripeEvents.has(eventType) ? event.data?.object?.id : undefined;
   const donation = sessionId ? await dataSource.getRepository(Donation).findOne({ where: { provider: "stripe", providerReference: sessionId }, relations: { donor: true } }) : null;
-  if (donation) await refreshDonation(donation, "callback");
+  if (donation) await refreshDonation(donation, "callback", eventType);
   response.status(200).json({ received: true });
 });
 

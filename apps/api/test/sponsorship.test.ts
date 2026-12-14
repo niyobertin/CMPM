@@ -1,6 +1,7 @@
 import "./setup";
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
+import { paymentMethods } from "@cmp/shared/enums";
 import { dataSource } from "../src/data-source";
 import { Donation } from "../src/entities";
 import { changeDonationStatus } from "../src/modules/donations/lifecycle";
@@ -13,7 +14,7 @@ const child = {
   location: "Kigali",
   birthYear: 2015,
   background: "Lives with grandmother.",
-  needs: [{ category: "school_fees", label: "", amount: 60000 }, { category: "food", label: "", amount: 40000 }],
+  monthlyAmountUsd: 20,
   consent: false,
   published: true,
 };
@@ -39,7 +40,7 @@ describe("child sponsorship", () => {
     const created = await call("/admin/students", { method: "POST", token: editor, body: child });
     assert.equal(created.status, 201);
     ({ id, code } = created.body);
-    assert.equal(created.body.goalMinor, 100000);
+    assert.equal(created.body.goalMinor, 2000);
     const updated = await call(`/admin/students/${id}`, { method: "PUT", token: editor, body: child });
     assert.equal(updated.body.published, false);
     assert.equal((await call(`/students/${code}`)).status, 404);
@@ -71,8 +72,24 @@ describe("child sponsorship", () => {
     assert.equal((await call(`/admin/students/${id}/allocations`, { method: "POST", token: finance, body: { amount: 20000, note: "Term fees" } })).status, 201);
 
     const page = await call(`/students/${code}`);
-    assert.equal(page.body.funding.received, 50000);
-    assert.equal(page.body.funding.status, "partial");
+    assert.equal(page.body.funding.received, 3572);
+    assert.equal(page.body.funding.status, "funded");
+  });
+
+  test("RWF child gifts support every enabled payment method, including cards", async () => {
+    for (const method of paymentMethods) {
+      const created = await call("/donations", {
+        method: "POST",
+        headers: INTERNAL,
+        body: { ...validDonation, currency: "RWF", amount: "500", frequency: "once", method, purpose: "student", studentId: id },
+      });
+      assert.equal(created.status, 201, `${method}: ${JSON.stringify(created.body)}`);
+      const donation = await dataSource.getRepository(Donation).findOneByOrFail({ reference: created.body.reference });
+      assert.equal(donation.currency, "RWF");
+      assert.equal(donation.amountMinor, 500);
+      assert.equal(donation.method, method);
+      assert.equal(donation.studentId, id);
+    }
   });
 
   test("editors cannot allocate money; documents need a staff session", async () => {

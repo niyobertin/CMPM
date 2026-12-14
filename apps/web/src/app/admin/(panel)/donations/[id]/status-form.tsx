@@ -26,7 +26,7 @@ export function DonationStatusForm({ status, action }: Props) {
   const options = choices[status] ?? [];
   if (options.length === 0) return <p className="text-body text-ink-500">No further changes are possible for a {status} donation.</p>;
   return (
-    <ModalButton label={<><RefreshCw className="size-4" aria-hidden /> Change status</>} title="Change donation status" description="Card and mobile money gifts confirm automatically; use this for refunds or anything the provider could not report.">
+    <ModalButton label={<><RefreshCw className="size-4" aria-hidden /> Change status</>} title="Change donation status" description="Paid/failed payments normally confirm automatically by webhook. Received / Failed here are reconciliation fallbacks; other options cover refunds or anything the provider could not report.">
       {(close) => (
         <ModalForm action={action} submitLabel="Save status" onDone={close} rules={{ note: rules.minLength(3, "Explain the change (for the audit trail).") }}>
           {(errors) => (

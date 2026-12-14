@@ -24,7 +24,6 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
       <PageHeader
         eyebrow={<span className="font-semibold">Sponsorship</span>}
         title="Children"
-        description="Manage sponsorship profiles and track funding."
         actions={can(user.role, "sponsorship:write") && <StudentsHeaderActions />}
       />
       <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -34,11 +33,15 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         <StatCard icon={UserCheck} label="Fully sponsored" value={stats.funded} />
       </div>
       <div className="mb-6 grid gap-5 lg:grid-cols-[3fr_2fr]">
-        <FundingOverview receivedRwf={stats.receivedRwf} goalRwf={stats.goalRwf} />
+        <FundingOverview receivedUsd={stats.receivedUsd} monthlyUsd={stats.monthlyUsd} />
         <GeneralFundCard totals={generalFund} />
       </div>
-      <ListControls params={params} shown={students.length} total={all.length} manualOrder dateLabel="added" />
-      <ChildrenTable students={students} />
+      <ChildrenTable
+        students={students}
+        controls={
+          <ListControls params={params} shown={students.length} total={all.length} manualOrder dateLabel="added" />
+        }
+      />
     </>
   );
 }

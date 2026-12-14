@@ -30,7 +30,7 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <PageHeader title="In-kind gifts" description="Offers from the Donate page. Approve, receive, then record each distribution. Estimated values are never counted as cash." />
+      <PageHeader title="In-kind gifts" />
       <GiftStats gifts={inPeriod} />
       <ListControls params={params} statuses={giftStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} shown={gifts.length} total={inPeriod.length} dateLabel="offered" />
       <div className="overflow-x-auto rounded-2xl border border-ink-100 bg-white shadow-card">

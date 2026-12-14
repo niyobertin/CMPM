@@ -5,15 +5,15 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import type { SponsorGift } from "@/lib/sponsor-session";
 import { Panel } from "@/components/admin/panel";
-import { confirmedGifts, mainCurrency } from "./portal-format";
+import { confirmedGifts, giftUsd, mainCurrency } from "./portal-format";
 
 const MONTHS = 12;
 const monthKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kigali", year: "numeric", month: "2-digit" });
 
 type Month = { key: string; label: string; amount: number };
 
-/** The last twelve months, oldest first, with what was given in each (one currency). */
-function givingByMonth(gifts: SponsorGift[], currency: string, locale: Locale): Month[] {
+/** The last twelve months, oldest first, with what was given in each (USD). */
+function givingByMonth(gifts: SponsorGift[], locale: Locale): Month[] {
   const label = new Intl.DateTimeFormat(intlLocales[locale], { timeZone: "Africa/Kigali", month: "short" });
   const now = new Date();
   const months = Array.from({ length: MONTHS }, (_, index) => {
@@ -22,7 +22,7 @@ function givingByMonth(gifts: SponsorGift[], currency: string, locale: Locale): 
   });
   for (const gift of gifts) {
     const month = months.find((m) => m.key === monthKey.format(new Date(gift.createdAt)));
-    if (month && gift.currency === currency) month.amount += gift.amountMinor;
+    if (month) month.amount += giftUsd(gift);
   }
   return months;
 }
@@ -36,7 +36,7 @@ export async function GivingChart({ gifts, t, locale, className }: GivingChartPr
   if (!currency) return null;
   await io(); // the months depend on today's date, so this is worked out per request
 
-  const months = givingByMonth(confirmed, currency, locale);
+  const months = givingByMonth(confirmed, locale);
   const peak = Math.max(...months.map((m) => m.amount), 1);
   return (
     <Panel title={t.chartTitle} description={fill(t.chartCurrency, { currency })} className={className}>

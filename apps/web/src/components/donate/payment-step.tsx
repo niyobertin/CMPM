@@ -15,6 +15,8 @@ type PaymentStepProps = {
   setMethod: (method: PaymentMethod) => void;
   currency: Currency;
   frequency: Frequency;
+  /** What the donor's phone shows when mobile money charges the USD gift in RWF. */
+  momoNote: string | null;
   errors: Record<string, string>;
 };
 
@@ -26,7 +28,7 @@ export function isMethodUsable(method: PaymentMethod, enabled: PaymentMethod[], 
   return enabled.includes(method) && capability.currencies.includes(currency) && capability.frequencies.includes(frequency);
 }
 
-export function PaymentStep({ t, enabled, method, setMethod, currency, frequency, errors }: PaymentStepProps) {
+export function PaymentStep({ t, enabled, method, setMethod, currency, frequency, momoNote, errors }: PaymentStepProps) {
   const needsPhone = method ? methodCapabilities[method].needsPhone : false;
   return (
     <div className={spacing.formSectionSpace}>
@@ -34,16 +36,18 @@ export function PaymentStep({ t, enabled, method, setMethod, currency, frequency
         <legend className={cn(spacing.formFieldMargin, "text-sm font-semibold text-ink-800")}>{t.method}</legend>
         <div className={cn("grid", spacing.formGroupGap)}>
           {allMethods.map((option) => {
-            const usable = isMethodUsable(option, enabled, currency, frequency);
+            // Every method takes the USD gift; mobile money charges the converted RWF amount.
+            const selectable = enabled.includes(option) && methodCapabilities[option].currencies.includes(currency) && methodCapabilities[option].frequencies.includes(frequency);
             const Icon = icons[option];
             return (
-              <Choice key={option} name="method" value={option} checked={method === option} disabled={!usable} onChange={() => setMethod(option)}
-                hint={usable ? t.methodHints[option] : enabled.includes(option) ? t.unavailable : t.errors.unavailable}>
+              <Choice key={option} name="method" value={option} checked={method === option} disabled={!selectable} onChange={() => setMethod(option)}
+                hint={!selectable ? (enabled.includes(option) ? t.unavailable : t.errors.unavailable) : t.methodHints[option]}>
                 <span className="flex items-center gap-2"><Icon className="size-4" aria-hidden /> {t.methods[option]}</span>
               </Choice>
             );
           })}
         </div>
+        {momoNote && <p className="mt-3 rounded-lg bg-ink-50 p-3 text-sm text-ink-700">{momoNote}</p>}
         {errors.method && <p role="alert" className="mt-1 text-sm font-medium text-danger">{t.errors[errors.method as keyof typeof t.errors] ?? t.errors.method}</p>}
       </fieldset>
       {needsPhone && (

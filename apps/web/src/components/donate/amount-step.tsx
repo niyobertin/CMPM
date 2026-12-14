@@ -1,5 +1,5 @@
 import type { Frequency } from "@cmp/shared/enums";
-import { currencies, currencyCodes, purposes, type Currency, type Purpose } from "@cmp/shared/donations/config";
+import { currencies, purposes, type Currency, type Purpose } from "@cmp/shared/donations/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { CampaignOption } from "@/content/donations";
 import { CampaignCard } from "./campaign-card";
@@ -34,24 +34,14 @@ export function AmountStep({ t, state, update, campaigns, format, error, lockPur
   const visiblePurposes = purposes.filter((purpose) => purpose !== "campaign" || campaigns.length > 0);
   return (
     <div className={spacing.formSectionSpace}>
-      <div className={cn("grid sm:grid-cols-2", spacing.formGroupGap)}>
-        <Group label={t.frequency}>
-          {(["once", "monthly"] as const).map((frequency) => (
-            <Choice key={frequency} name="frequency" value={frequency} checked={state.frequency === frequency} className="flex-1" radio borderless
-              onChange={() => update(frequencyChanged(frequency))}>
-              {t.frequencies[frequency]}
-            </Choice>
-          ))}
-        </Group>
-        <Group label={t.currency}>
-          {currencyCodes.map((currency) => (
-            <Choice key={currency} name="currency" value={currency} checked={state.currency === currency} className="flex-1" radio borderless
-              onChange={() => update(currencyChanged(currency))}>
-              {currency}
-            </Choice>
-          ))}
-        </Group>
-      </div>
+      <Group label={t.frequency}>
+        {(["once", "monthly"] as const).map((frequency) => (
+          <Choice key={frequency} name="frequency" value={frequency} checked={state.frequency === frequency} className="flex-1" radio borderless
+            onChange={() => update({ frequency })}>
+            {t.frequencies[frequency]}
+          </Choice>
+        ))}
+      </Group>
       <Group label={t.amount} grid>
         {limits.presets.map((preset) => (
           <Choice key={preset} name="preset" value={String(preset)} checked={state.preset === preset} className="text-lg" radio borderless
@@ -62,7 +52,7 @@ export function AmountStep({ t, state, update, campaigns, format, error, lockPur
       </Group>
       <label className="block">
         <span className={cn(spacing.formFieldMargin, "block text-sm font-semibold text-ink-800")}>{t.otherAmount} ({state.currency})</span>
-        <input type="number" inputMode="decimal" min={limits.min} max={limits.max} step={state.currency === "RWF" ? 1 : 0.01}
+        <input type="number" inputMode="decimal" min={limits.min} max={limits.max} step="0.01"
           value={state.custom} onChange={(e) => update({ custom: e.target.value, preset: null })} aria-invalid={Boolean(error) || undefined} className={inputStyles} />
         {error && <span role="alert" className="mt-1 block text-sm font-medium text-danger">{error}</span>}
       </label>
@@ -88,21 +78,6 @@ export function AmountStep({ t, state, update, campaigns, format, error, lockPur
 function ChosenCampaign({ campaigns, slug, t }: { campaigns: CampaignOption[]; slug: string; t: Dictionary["donation"] }) {
   const campaign = campaigns.find((c) => c.slug === slug);
   return campaign ? <CampaignCard campaign={campaign} t={t} /> : null;
-}
-
-/** Monthly gifts are card gifts in USD. */
-function frequencyChanged(frequency: Frequency): Partial<AmountState> {
-  return frequency === "monthly" ? { frequency, currency: "USD", preset: null } : { frequency };
-}
-
-/** Switching currency invalidates entered amounts; one-time gifts are the only RWF mode. */
-function currencyChanged(currency: Currency): Partial<AmountState> {
-  return {
-    currency,
-    custom: "",
-    preset: null,
-    ...(currency === "RWF" ? { frequency: "once" as const } : {}),
-  };
 }
 
 function Group({ label, children, grid }: { label: string; children: React.ReactNode; grid?: boolean }) {

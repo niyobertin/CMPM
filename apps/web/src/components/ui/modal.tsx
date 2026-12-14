@@ -6,6 +6,9 @@ import { cn } from "@/lib/cn";
 
 const sizes = { sm: "max-w-md", md: "max-w-xl", lg: "max-w-3xl", xl: "max-w-5xl" };
 
+/** How many dialogs are currently open, so a nested one closing doesn't unlock the page behind. */
+let openDialogs = 0;
+
 type ModalProps = {
   open: boolean;
   onClose: () => void;
@@ -27,9 +30,12 @@ export function Modal({ open, onClose, title, description, size = "md", children
     if (!element) return;
     if (open && !element.open) element.showModal();
     if (!open && element.open) element.close();
-    document.documentElement.style.overflow = open ? "hidden" : "";
+    // Dialogs stack (a gift form over a child profile), so only the last one to close frees the page.
+    if (open) openDialogs += 1;
+    document.documentElement.style.overflow = openDialogs > 0 ? "hidden" : "";
     return () => {
-      document.documentElement.style.overflow = "";
+      if (open) openDialogs -= 1;
+      document.documentElement.style.overflow = openDialogs > 0 ? "hidden" : "";
     };
   }, [open]);
 

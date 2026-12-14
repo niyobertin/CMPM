@@ -24,7 +24,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const { shown, page, pageSize, offset } = pageFromParams(events, params);
   return (
     <>
-      <PageHeader title="Audit log" description="The latest 300 sign-ins and changes, newest first (Kigali time)." />
+      <PageHeader title="Audit log" />
       <StatGrid>
         <StatCard icon={History} label="Events" value={events.length} />
         <StatCard icon={LogIn} label="Sign-ins" value={signIns} tone="sky" />

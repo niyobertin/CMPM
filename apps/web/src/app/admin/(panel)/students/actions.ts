@@ -2,7 +2,6 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { needCategories, type Need } from "@cmp/shared/sponsorship";
 import { adminApi } from "@/auth/admin-api";
 import { studentTag, studentsTag } from "@/content/students";
 import { ApiError } from "@/lib/api";
@@ -12,11 +11,6 @@ import { fromApi } from "../../from-api";
 type Saved = { id: string; code: string };
 
 function readStudent(form: FormData) {
-  const needs: Need[] = needCategories.map((category) => ({
-    category,
-    label: String(form.get(`need.${category}.label`) ?? ""),
-    amount: Number(form.get(`need.${category}.amount`) || 0),
-  }));
   return {
     fullName: form.get("fullName"),
     school: form.get("school"),
@@ -24,7 +18,7 @@ function readStudent(form: FormData) {
     location: form.get("location"),
     birthYear: form.get("birthYear") ?? "",
     background: form.get("background"),
-    needs,
+    monthlyAmountUsd: Number(form.get("monthlyAmountUsd") || 0),
     consent: form.get("consent") === "on",
     published: form.get("published") === "on",
   };

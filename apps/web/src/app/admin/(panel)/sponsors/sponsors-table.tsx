@@ -1,13 +1,16 @@
-import { formatMoney } from "@cmp/shared/donations/config";
 import { HeartHandshake } from "lucide-react";
 import { EmptyRow } from "@/components/admin/empty-list";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatusBadge } from "@/components/admin/status-badge";
 import type { SponsorAccountRow } from "@/cms/sponsors-store";
+import { formatGiftUsd, usdMinor } from "../donations/format";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Africa/Kigali" });
 const day = (value: string | null) => (value ? dateFormat.format(new Date(value)) : "—");
-const given = (row: SponsorAccountRow) => row.given.map((g) => formatMoney(g.amountMinor, g.currency, "en-GB")).join(" · ") || "—";
+const given = (row: SponsorAccountRow) => {
+  const cents = row.given.reduce((total, g) => total + usdMinor(g.amountMinor, g.currency), 0);
+  return cents > 0 ? formatGiftUsd(cents, "USD") : "—";
+};
 
 type SponsorsTableProps = { sponsors: SponsorAccountRow[]; offset?: number; filtered?: boolean };
 

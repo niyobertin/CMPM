@@ -22,7 +22,7 @@ export default async function UsersPage() {
   await connection();
   return (
     <>
-      <PageHeader title="Staff accounts" description="Who can sign in to the dashboard and what each person may do." actions={<NewUserButton />} />
+      <PageHeader title="Staff accounts" actions={<NewUserButton />} />
       <UserStats users={users} />
       <div className="space-y-6">
         <Panel>

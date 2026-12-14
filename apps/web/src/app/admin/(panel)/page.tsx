@@ -4,27 +4,41 @@ import { can } from "@cmp/shared/permissions";
 import { requireUser } from "@/auth/guard";
 import { getDashboard } from "@/cms/admin-store";
 import { buttonStyles } from "@/components/ui/button";
+import { StatCard } from "@/components/admin/stat-card";
 import { ActivityPanel } from "./dashboard/activity-panel";
 import { ContentTable } from "./dashboard/content-table";
+import { DonationDashboard } from "./dashboard/donation-dashboard";
 import { MessagesPanel } from "./dashboard/messages-panel";
-import { StatCard } from "@/components/admin/stat-card";
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+type Params = Record<string, string | undefined>;
+
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<Params & { denied?: string }> }) {
   const user = await requireUser();
-  const [{ denied }, summary] = await Promise.all([searchParams, getDashboard()]);
+  const params = await searchParams;
+  const denied = params.denied;
+
+  if (can(user.role, "donations:read")) {
+    return (
+      <>
+        {denied && <DeniedBanner />}
+        <DonationDashboard params={params} />
+      </>
+    );
+  }
+  return <GeneralDashboard canWrite={can(user.role, "content:write")} canInbox={can(user.role, "inbox:read")} canAudit={can(user.role, "audit:read")} denied={Boolean(denied)} />;
+}
+
+/** Original content dashboard for roles without donation access. */
+async function GeneralDashboard({ canWrite, canInbox, canAudit, denied }: { canWrite: boolean; canInbox: boolean; canAudit: boolean; denied: boolean }) {
+  const summary = await getDashboard();
   const totals = Object.values(summary.content);
-  const published = totals.reduce((sum, t) => sum + t.published, 0);
-  const drafts = totals.reduce((sum, t) => sum + t.draft, 0);
-  const canInbox = can(user.role, "inbox:read");
+  const published = totals.reduce((sum, total) => sum + total.published, 0);
+  const drafts = totals.reduce((sum, total) => sum + total.draft, 0);
 
   return (
     <div className="space-y-8">
-      <TitleRow canWrite={can(user.role, "content:write")} />
-      {denied && (
-        <p role="alert" className="flex items-center gap-2 rounded-xl bg-accent-500/10 px-4 py-3 text-body font-semibold text-accent-700">
-          <ShieldAlert className="size-4" aria-hidden /> Your role doesn’t include that page. Ask an administrator if you need access.
-        </p>
-      )}
+      <TitleRow canWrite={canWrite} />
+      {denied && <DeniedBanner />}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={FileText} label="Published items" value={published} href="/admin/content/news" />
         <StatCard icon={Layers} label="Drafts" value={drafts} />
@@ -35,10 +49,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <ContentTable totals={summary.content} />
         <div className="space-y-6">
           {canInbox && <MessagesPanel />}
-          {can(user.role, "audit:read") && <ActivityPanel />}
+          {canAudit && <ActivityPanel />}
         </div>
       </div>
     </div>
+  );
+}
+
+function DeniedBanner() {
+  return (
+    <p role="alert" className="mb-6 flex items-center gap-2 rounded-xl bg-accent-500/10 px-4 py-3 text-body font-semibold text-accent-700">
+      <ShieldAlert className="size-4" aria-hidden /> Your role doesn’t include that page. Ask an administrator if you need access.
+    </p>
   );
 }
 

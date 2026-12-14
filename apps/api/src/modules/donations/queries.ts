@@ -9,6 +9,8 @@ export type DonationSummary = {
   /** Every donation matching the filters (not only the page shown). */
   count: number;
   received: { currency: string; totalMinor: number; count: number }[];
+  /** Confirmed donations in any currency. */
+  successful: number;
   pending: number;
   failed: number;
   /** Different donors behind the confirmed gifts. */
@@ -65,14 +67,16 @@ export function listDonations(filters: DonationFilters, page: DonationPage = { p
 
 /** Totals over every matching donation, computed by the database so they never depend on the page size. */
 export async function summarizeDonations(filters: DonationFilters): Promise<DonationSummary> {
-  const [counts, received] = await Promise.all([
-    filtered(filters)
-      .select("count(*)::int", "count")
+  const overviewFilters = { ...filters, status: undefined };
+  const [matching, overview, received] = await Promise.all([
+    filtered(filters).select("count(*)::int", "count").getRawOne<{ count: number }>(),
+    filtered(overviewFilters)
+      .select("count(*) FILTER (WHERE d.status = 'succeeded')::int", "successful")
       .addSelect("count(*) FILTER (WHERE d.status = 'pending')::int", "pending")
       .addSelect("count(*) FILTER (WHERE d.status IN ('failed', 'cancelled'))::int", "failed")
       .addSelect("count(DISTINCT d.donor_id) FILTER (WHERE d.status = 'succeeded')::int", "donors")
-      .getRawOne<{ count: number; pending: number; failed: number; donors: number }>(),
-    filtered(filters)
+      .getRawOne<{ successful: number; pending: number; failed: number; donors: number }>(),
+    filtered(overviewFilters)
       .andWhere("d.status = 'succeeded'")
       .select("d.currency", "currency")
       .addSelect("sum(d.amount_minor)::bigint::text", "totalMinor")
@@ -81,10 +85,11 @@ export async function summarizeDonations(filters: DonationFilters): Promise<Dona
       .getRawMany<{ currency: string; totalMinor: string; count: number }>(),
   ]);
   return {
-    count: counts?.count ?? 0,
-    pending: counts?.pending ?? 0,
-    failed: counts?.failed ?? 0,
-    donors: counts?.donors ?? 0,
+    count: matching?.count ?? 0,
+    successful: overview?.successful ?? 0,
+    pending: overview?.pending ?? 0,
+    failed: overview?.failed ?? 0,
+    donors: overview?.donors ?? 0,
     received: received.map((row) => ({ currency: row.currency, totalMinor: Number(row.totalMinor), count: row.count })),
   };
 }

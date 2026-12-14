@@ -1,4 +1,3 @@
-import { formatMoney } from "@cmp/shared/donations/config";
 import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
@@ -9,7 +8,7 @@ import { formatDate } from "@/lib/format";
 import type { SponsorGift, SponsorPortal } from "@/lib/sponsor-session";
 import { PrintButton } from "@/components/donate/print-button";
 import { LocalizedLink } from "@/components/ui/localized-link";
-import { confirmedGifts, formatTotals, totalsOf } from "../portal-format";
+import { confirmedGifts, formatGift, formatTotals, totalsOf } from "../portal-format";
 
 type StatementProps = { portal: SponsorPortal; year: string; t: Dictionary; locale: Locale };
 
@@ -59,7 +58,7 @@ function GiftTable({ gifts, t, locale }: { gifts: SponsorGift[]; t: Dictionary; 
               <td className="py-2 pr-4 whitespace-nowrap">{formatDate(gift.createdAt, locale)}</td>
               <td className="py-2 pr-4">{gift.forChild ?? purposes[gift.purpose] ?? gift.purpose}</td>
               <td className="py-2 pr-4 whitespace-nowrap">{gift.receiptNumber ? `R-${String(gift.receiptNumber).padStart(6, "0")}` : gift.reference}</td>
-              <td className="py-2 text-right font-semibold whitespace-nowrap tabular-nums">{formatMoney(gift.amountMinor, gift.currency, intlLocales[locale])}</td>
+              <td className="py-2 text-right font-semibold whitespace-nowrap tabular-nums">{formatGift(gift, intlLocales[locale])}</td>
             </tr>
           ))}
         </tbody>

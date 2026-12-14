@@ -1,24 +1,21 @@
 import { Coins } from "lucide-react";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { Panel } from "@/components/admin/panel";
-import { FundingBar } from "./funding-bar";
 
-type FundingOverviewProps = { receivedRwf: number; goalRwf: number };
+type FundingOverviewProps = { receivedUsd: number; monthlyUsd: number };
 
-/** Total received against the total goal for every child. */
-export function FundingOverview({ receivedRwf, goalRwf }: FundingOverviewProps) {
+/** Money received for every child and what their monthly amounts add up to (USD cents). */
+export function FundingOverview({ receivedUsd, monthlyUsd }: FundingOverviewProps) {
   const figures = [
-    { label: "received", value: receivedRwf },
-    { label: "target", value: goalRwf },
-    { label: "remaining", value: Math.max(0, goalRwf - receivedRwf) },
+    { label: "received", value: receivedUsd },
+    { label: "monthly total", value: monthlyUsd },
   ];
   return (
     <Panel title="Funding overview">
-      <FundingBar received={receivedRwf} goal={goalRwf} size="lg" />
-      <dl className="mt-4 grid grid-cols-3 divide-x divide-ink-200">
+      <dl className="grid grid-cols-2 divide-x divide-ink-200">
         {figures.map((f) => (
           <div key={f.label} className="px-2 first:pl-2 sm:px-6 sm:first:pl-2">
-            <dd className="font-bold text-ink-900 tabular-nums">{formatMoney(f.value, "RWF")}</dd>
+            <dd className="font-bold text-ink-900 tabular-nums">{formatMoney(f.value, "USD")}</dd>
             <dt className="text-body text-ink-500">{f.label}</dt>
           </div>
         ))}

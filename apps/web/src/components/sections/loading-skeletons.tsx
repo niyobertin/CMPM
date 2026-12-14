@@ -15,13 +15,37 @@ export function ChildProfileSkeleton() {
           </div>
           <div className="space-y-6 rounded-3xl bg-white p-6 shadow-card sm:p-8">
             <Bone className="h-9 w-3/4" />
-            <Bone className="h-3 w-full rounded-full" />
-            <div className="flex justify-between"><Bone className="h-4 w-28" /><Bone className="h-4 w-20" /></div>
-            <div className="space-y-3">{[0, 1, 2].map((i) => <Bone key={i} className="h-12 w-full rounded-xl" />)}</div>
+            <div className="space-y-2"><Bone className="h-3 w-28" /><Bone className="h-8 w-32" /><Bone className="h-3 w-40" /></div>
+            <Bone className="h-12 w-full rounded-xl" />
             <div className="flex gap-2">{[0, 1, 2].map((i) => <Bone key={i} className="size-10 rounded-full" />)}</div>
           </div>
         </div>
       </Section>
+    </SkeletonScreen>
+  );
+}
+
+/** The home sponsorship section: heading, intro and a row of child cards. */
+export function SponsorStudentsSkeleton({ count = 5 }: { count?: number }) {
+  return (
+    <SkeletonScreen label={null}>
+      <div className="mx-auto mb-10 max-w-2xl space-y-4 text-center">
+        <Bone className="mx-auto h-9 w-3/4" />
+        <TextLines lines={2} />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 xl:grid-cols-5">
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="overflow-hidden rounded-2xl border border-ink-100 bg-white p-3">
+            <Bone className="aspect-[4/3] w-full rounded-xl" />
+            <div className="space-y-2 p-2">
+              <Bone className="h-5 w-2/3" />
+              <Bone className="h-3 w-1/2" />
+              <Bone className="h-4 w-24" />
+              <Bone className="h-11 w-full rounded-lg" />
+            </div>
+          </div>
+        ))}
+      </div>
     </SkeletonScreen>
   );
 }

@@ -5,11 +5,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPaymentMethods } from "@/content/donations";
 import { getPublicStudent, type PublicStudent } from "@/content/students";
+import { rwfFromUsdCents } from "@cmp/shared/sponsorship";
+import { formatMoney } from "@cmp/shared/donations/config";
 import { intlLocales } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { formatDate } from "@/lib/format";
-import { FundingProgress } from "@/components/sponsorship/funding-progress";
 import { ShareChild } from "@/components/sponsorship/share-child";
 import { SponsorChildButton } from "@/components/sponsorship/sponsor-child-button";
 import { Section } from "@/components/ui/layout";
@@ -52,10 +53,10 @@ async function Child({ params }: Props) {
           <Profile student={student} t={t.child} />
           <div className="space-y-6 rounded-3xl bg-white p-6 shadow-card sm:p-8">
             <h1 className="text-3xl font-semibold">{fill(t.child.title, { name: student.firstName })}</h1>
-            <FundingProgress student={student} t={t.child} intlLocale={intlLocales[locale]} />
-            <Needs student={student} t={t.child} intlLocale={intlLocales[locale]} />
+            <MonthlyAmount student={student} t={t.child} intlLocale={intlLocales[locale]} />
             <div className="space-y-3 border-t border-ink-100 pt-6">
-              <SponsorChildButton t={t.donation} methods={methods} studentId={student.id} label={fill(t.child.title, { name: student.firstName })} description={t.child.giveText} />
+              <SponsorChildButton t={t.donation} methods={methods} studentId={student.id} amountMinor={student.goalMinor} label={fill(t.child.title, { name: student.firstName })}
+                description={`${formatMoney(student.goalMinor, "USD", intlLocales[locale])} · ${t.child.giveText}`} />
               <p className="text-center text-sm text-ink-600">
                 <LocalizedLink href="/donate?purpose=student#give" className="font-semibold text-brand-700 hover:underline">{t.child.generalFund}</LocalizedLink>
               </p>
@@ -103,15 +104,15 @@ function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"
   );
 }
 
-function Needs({ student, t, intlLocale }: { student: PublicStudent; t: Dictionary["child"]; intlLocale: string }) {
-  if (student.needs.length === 0) return null;
-  const money = new Intl.NumberFormat(intlLocale, { style: "currency", currency: "RWF", maximumFractionDigits: 0 });
+function MonthlyAmount({ student, t, intlLocale }: { student: PublicStudent; t: Dictionary["child"]; intlLocale: string }) {
+  if (student.goalMinor <= 0) return null;
+  const usd = formatMoney(student.goalMinor, "USD", intlLocale);
+  const rwf = formatMoney(rwfFromUsdCents(student.goalMinor), "RWF", intlLocale);
   return (
     <div>
-      <h2 className="mb-2 font-bold">{t.needs}</h2>
-      <ul className="divide-y divide-ink-100 text-sm">
-        {student.needs.map((need) => <li key={need.category + need.label} className="flex justify-between py-2"><span>{need.label}</span><span className="font-semibold tabular-nums">{money.format(need.amount)}</span></li>)}
-      </ul>
+      <h2 className="mb-2 font-bold">{t.monthlyAmount}</h2>
+      <p className="text-2xl font-semibold tabular-nums">{usd}</p>
+      <p className="mt-1 text-sm text-ink-600">{fill(t.mobileMoneyAmount, { amount: rwf })}</p>
     </div>
   );
 }

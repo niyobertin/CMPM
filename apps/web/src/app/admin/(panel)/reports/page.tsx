@@ -12,6 +12,7 @@ import { Panel } from "@/components/admin/panel";
 import { PrintButton } from "@/components/donate/print-button";
 import { buttonStyles } from "@/components/ui/button";
 import { methodLabels, purposeLabels } from "../giving-labels";
+import { formatGiftUsd, monthlyUsdRows, usdRows } from "../donations/format";
 import { CampaignProgress, campaignNamer } from "./campaign-progress";
 import { TrendChart } from "./trend-chart";
 
@@ -29,7 +30,6 @@ export default async function ReportsPage({ searchParams }: Props) {
     <>
       <PageHeader
         title="Reports"
-        description="Confirmed cash gifts (tests excluded), per currency. In-kind gifts show estimated values only."
         actions={
           <div className="flex gap-2 print:hidden">
             <a href={`/admin/donations/export${filterQuery({ ...params, status: "succeeded" }, ["from", "to", "status"])}`} download className={buttonStyles({ variant: "outline", size: "sm" })}>
@@ -42,19 +42,20 @@ export default async function ReportsPage({ searchParams }: Props) {
           </div>
         }
       />
-      <form className="mb-6 flex flex-wrap items-end gap-3 print:hidden">
-        <label className="text-body font-semibold">From <input type="date" name="from" defaultValue={params.from} className={inputClass} /></label>
-        <label className="text-body font-semibold">To <input type="date" name="to" defaultValue={params.to} className={inputClass} /></label>
-        <button className={buttonStyles({ size: "sm" })}>Apply</button>
+      <form className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
+        <label className="flex items-center gap-1.5 text-caption font-semibold text-ink-600">From <input type="date" name="from" defaultValue={params.from} className={`${inputClass} h-10 w-40`} /></label>
+        <label className="flex items-center gap-1.5 text-caption font-semibold text-ink-600">To <input type="date" name="to" defaultValue={params.to} className={`${inputClass} h-10 w-40`} /></label>
+        <button className={buttonStyles({ size: "sm", className: "h-10" })}>Apply</button>
       </form>
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {report.totals.map((row) => <Total key={row.currency} label={`Total ${row.currency}`} value={formatMoney(Number(row.total), row.currency)} sub={`${row.count} gifts`} />)}
-        {report.totals.length === 0 && <Total label="Total" value="—" sub="No confirmed gifts in this period" />}
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {report.totals.length > 0 && usdRows(report.totals).map((row) => (
+          <Total key={row.key} label="Total (USD)" value={formatGiftUsd(Number(row.total), "USD")} sub={`${row.count} gifts`} />
+        ))}
+        {report.totals.length === 0 && <Total label="Total (USD)" value="—" sub="No confirmed gifts in this period" />}
         <Total label="Awaiting confirmation" value={String(report.pendingCount)} sub="Pending donations (all dates)" />
       </div>
-      <div className="mb-6 grid gap-6 lg:grid-cols-2">
-        <Panel title="Trend: RWF per month"><TrendChart rows={report.byMonth} currency="RWF" /></Panel>
-        <Panel title="Trend: USD per month"><TrendChart rows={report.byMonth} currency="USD" /></Panel>
+      <div className="mb-6">
+        <Panel title="Trend: USD per month"><TrendChart rows={monthlyUsdRows(report.byMonth)} currency="USD" /></Panel>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Breakdown title="Top donors" rows={report.byDonor} label={(key) => key ?? "—"} />
@@ -68,7 +69,7 @@ export default async function ReportsPage({ searchParams }: Props) {
           <table className="w-full text-body">
             <thead className="text-left text-caption text-ink-500 uppercase"><tr><th className="py-2">Status</th><th>Gifts</th><th>Received qty</th><th className="text-right">Estimated (RWF)</th></tr></thead>
             <tbody className="divide-y divide-ink-100">
-              {report.gifts.map((g) => <tr key={g.key}><td className="py-2 capitalize">{g.key}</td><td>{g.count}</td><td>{g.received}</td><td className="text-right tabular-nums">{formatMoney(Number(g.estimated), "RWF")}</td></tr>)}
+              {report.gifts.map((g) => <tr key={g.key}><td className="py-2 capitalize">{g.key}</td><td>{g.count}</td><td>{g.received}</td><td className="text-right tabular-nums">{formatGiftUsd(Number(g.estimated), "RWF")}</td></tr>)}
             </tbody>
           </table>
           {report.gifts.length === 0 && <p className="py-4 text-body text-ink-500">No gifts yet.</p>}
@@ -89,27 +90,28 @@ function Total({ label, value, sub }: { label: string; value: string; sub: strin
 }
 
 function Breakdown({ title, rows, label }: { title: string; rows: ReportRow[]; label: (key: string | null) => string }) {
+  const usd = usdRows(rows);
   return (
     <Panel title={title}>
       <table className="w-full text-body">
         <tbody className="divide-y divide-ink-100">
-          {rows.map((row) => (
+          {usd.map((row) => (
             <tr key={`${row.key}-${row.currency}`}>
               <td className="py-2">{label(row.key)}</td>
               <td className="py-2 text-ink-500">{row.count}</td>
-              <td className="py-2 text-right font-semibold tabular-nums">{formatMoney(Number(row.total), row.currency)}</td>
+              <td className="py-2 text-right font-semibold tabular-nums">{formatGiftUsd(Number(row.total), "USD")}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      {rows.length === 0 && <p className="py-4 text-body text-ink-500">No confirmed gifts.</p>}
+      {usd.length === 0 && <p className="py-4 text-body text-ink-500">No confirmed gifts.</p>}
     </Panel>
   );
 }
 
 function ChildBreakdown({ rows }: { rows: { key: string; goal: string; gifts: string; allocated: string }[] }) {
   return (
-    <Panel title="Sponsored children (RWF)">
+    <Panel title="Sponsored children (USD)">
       <table className="w-full text-body">
         <thead className="text-left text-caption text-ink-500 uppercase"><tr><th className="py-2">Child</th><th className="text-right">Gifts</th><th className="text-right">From fund</th><th className="text-right">Goal</th><th className="text-right">%</th></tr></thead>
         <tbody className="divide-y divide-ink-100">
@@ -119,9 +121,9 @@ function ChildBreakdown({ rows }: { rows: { key: string; goal: string; gifts: st
             return (
               <tr key={row.key}>
                 <td className="py-2">{row.key}</td>
-                <td className="text-right tabular-nums">{formatMoney(Number(row.gifts), "RWF")}</td>
-                <td className="text-right tabular-nums">{formatMoney(Number(row.allocated), "RWF")}</td>
-                <td className="text-right tabular-nums">{formatMoney(goal, "RWF")}</td>
+                <td className="text-right tabular-nums">{formatMoney(Number(row.gifts), "USD")}</td>
+                <td className="text-right tabular-nums">{formatMoney(Number(row.allocated), "USD")}</td>
+                <td className="text-right tabular-nums">{formatMoney(goal, "USD")}</td>
                 <td className="text-right font-semibold tabular-nums">{goal > 0 ? Math.min(100, Math.round((received / goal) * 100)) : 0}%</td>
               </tr>
             );

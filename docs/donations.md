@@ -7,7 +7,7 @@ Environment variable names only — values live in the hosting provider, never i
 
 | Decision | Current setting | Where to change |
 | --- | --- | --- |
-| Currencies | RWF (mobile money), USD (card) | `packages/shared/src/donations/config.ts` |
+| Currencies | RWF + USD; mobile money in RWF; card in RWF or USD | `packages/shared/src/donations/config.ts` |
 | Preset amounts | RWF 5,000 / 10,000 / 25,000 / 50,000; USD 25 / 50 / 100 / 250 | same file |
 | Minimum / maximum | RWF 500–50,000,000; USD 1–100,000 | same file (confirm Paypack's minimum) |
 | Purposes | Where most needed, Sponsor a student, Specific project, Emergency relief, Campaign | same file + translations |

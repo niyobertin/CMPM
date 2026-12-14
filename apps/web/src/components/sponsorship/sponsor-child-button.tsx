@@ -12,13 +12,15 @@ type SponsorChildButtonProps = {
   t: Dictionary["donation"];
   methods: PaymentMethod[];
   studentId: string;
+  /** The child's monthly amount in USD cents: the gift is fixed to it (no amount choices). */
+  amountMinor: number;
   /** "Sponsor Aline" — used for the button and the dialog title. */
   label: string;
   description: string;
 };
 
-/** The child's main call to action: opens the three-step gift form for this child in a dialog. */
-export function SponsorChildButton({ t, methods, studentId, label, description }: SponsorChildButtonProps) {
+/** The child's main call to action: opens the gift form for that child's fixed monthly amount. */
+export function SponsorChildButton({ t, methods, studentId, amountMinor, label, description }: SponsorChildButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
@@ -28,7 +30,7 @@ export function SponsorChildButton({ t, methods, studentId, label, description }
       </Button>
       <Modal open={isOpen} onClose={() => setIsOpen(false)} title={label} description={description} size="lg">
         <Suspense>
-          <DonationWizard t={t} methods={methods} campaigns={[]} studentId={studentId} bare />
+          <DonationWizard t={t} methods={methods} campaigns={[]} studentId={studentId} fixedAmountUsd={amountMinor} bare />
         </Suspense>
       </Modal>
     </>

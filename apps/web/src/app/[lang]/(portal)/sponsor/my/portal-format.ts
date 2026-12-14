@@ -1,24 +1,26 @@
-import { formatMoney } from "@cmp/shared/donations/config";
+import { formatMoney, usdCentsOf } from "@cmp/shared/donations/config";
 import type { MoneyTotal, SponsorGift } from "@/lib/sponsor-session";
 
-/** Totals per currency of a list of gifts. */
+/** Every gift is shown to sponsors in USD; RWF gifts are converted at the published rate. */
+export const giftUsd = (gift: SponsorGift) => usdCentsOf(gift.amountMinor, gift.currency);
+
+/** A gift as `US$40.00`. */
+export const formatGift = (gift: SponsorGift, intlLocale: string) =>
+  formatMoney(giftUsd(gift), "USD", intlLocale);
+
+/** One USD total for a list of gifts. */
 export function totalsOf(gifts: SponsorGift[]): MoneyTotal[] {
-  const totals = new Map<string, number>();
-  for (const gift of gifts) totals.set(gift.currency, (totals.get(gift.currency) ?? 0) + gift.amountMinor);
-  return [...totals].map(([currency, amountMinor]) => ({ currency, amountMinor }));
+  const amountMinor = gifts.reduce((total, gift) => total + giftUsd(gift), 0);
+  return amountMinor > 0 ? [{ currency: "USD", amountMinor }] : [];
 }
 
-/** "RWF 50,000 + US$40": currencies are listed side by side, never converted or added. */
+/** `US$120.00` for the totals above. */
 export function formatTotals(totals: MoneyTotal[], intlLocale: string): string {
-  return totals.map((total) => formatMoney(total.amountMinor, total.currency, intlLocale)).join(" + ");
+  return totals.map((total) => formatMoney(total.amountMinor, total.currency, intlLocale)).join(" + ") || formatMoney(0, "USD", intlLocale);
 }
 
-/** The currency the sponsor gives in most often, used for the giving chart. */
-export function mainCurrency(gifts: SponsorGift[]): string | null {
-  const counts = new Map<string, number>();
-  for (const gift of gifts) counts.set(gift.currency, (counts.get(gift.currency) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-}
+/** The currency the sponsor's giving is shown in; always USD. */
+export const mainCurrency = (gifts: SponsorGift[]): string | null => (gifts.length > 0 ? "USD" : null);
 
 export const confirmedGifts = (gifts: SponsorGift[]) => gifts.filter((gift) => gift.status === "succeeded");
 

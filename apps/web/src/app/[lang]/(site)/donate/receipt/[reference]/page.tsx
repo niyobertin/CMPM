@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
-import { formatMoney } from "@cmp/shared/donations/config";
+import { formatUsd } from "@cmp/shared/donations/config";
 import { siteConfig } from "@/config/site";
 import { getDonorDonation, type DonorDonation } from "@/content/donation-view";
 import { intlLocales, type Locale } from "@/i18n/config";
@@ -48,7 +48,7 @@ function ReceiptDocument({ donation, t, locale }: { donation: DonorDonation; t: 
     [r.number, `R-${String(donation.receiptNumber).padStart(6, "0")}`],
     [r.date, formatDate(donation.confirmedAt ?? donation.createdAt, locale)],
     [r.donor, donation.donorName ?? "—"],
-    [r.amount, formatMoney(donation.amountMinor, donation.currency, intlLocales[locale])],
+    [r.amount, formatUsd(donation.amountMinor, donation.currency, intlLocales[locale])],
     [r.method, t.donation.methods[donation.method]],
     [r.purpose, t.donation.purposes[donation.purpose as keyof typeof t.donation.purposes] ?? donation.purpose],
     [r.frequency, t.donation.frequencies[donation.frequency]],

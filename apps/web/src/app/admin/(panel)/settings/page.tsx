@@ -14,7 +14,7 @@ export default async function SettingsPage() {
   const values = settingsKeys.map((key) => all[key]);
   return (
     <>
-      <PageHeader title="Site settings" description="Organisation details used across the website." />
+      <PageHeader title="Site settings" />
       <div className="space-y-6">
         {settingsKeys.map((key, index) => {
           const group = settingsGroups[key];

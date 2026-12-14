@@ -1,19 +1,17 @@
 import { z } from "zod";
 
-/** What a child's sponsorship pays for. Amounts are in RWF. */
-export const needCategories = ["school_fees", "materials", "uniform", "food", "health", "other"] as const;
-export type NeedCategory = (typeof needCategories)[number];
+/**
+ * Sponsorship money is tracked in US dollars (cents). Card gifts arrive in USD;
+ * RWF gifts (mobile money) and fund allocations are converted at one published rate.
+ * TODO(client): move `RWF_PER_USD` to Settings once the ministry confirms a rate.
+ */
+export const RWF_PER_USD = 1_400;
 
-export const needLabels: Record<NeedCategory, string> = {
-  school_fees: "School fees",
-  materials: "School materials",
-  uniform: "Uniform & shoes",
-  food: "Food",
-  health: "Health",
-  other: "Other",
-};
+/** RWF → USD cents, for mobile money gifts and allocations. */
+export const usdCentsFromRwf = (rwf: number) => Math.round((rwf * 100) / RWF_PER_USD);
 
-export type Need = { category: NeedCategory; label: string; amount: number };
+/** USD cents → whole RWF, shown beside the USD sponsorship amount. */
+export const rwfFromUsdCents = (cents: number) => Math.round((cents / 100) * RWF_PER_USD);
 
 export const fundingStatuses = ["needs_sponsor", "partial", "funded"] as const;
 export type FundingStatus = (typeof fundingStatuses)[number];
@@ -24,13 +22,7 @@ export function fundingStatus(received: number, goal: number): FundingStatus {
   return goal > 0 && received >= goal ? "funded" : "partial";
 }
 
-export const needSchema = z.object({
-  category: z.enum(needCategories),
-  label: z.string().trim().max(120).default(""),
-  amount: z.coerce.number().int().min(0).max(100_000_000),
-});
-
-/** A student profile as staff edit it. */
+/** A student profile as staff edit it. The monthly amount is in whole US dollars. */
 export const studentSchema = z.object({
   fullName: z.string().trim().min(2, "Enter the child's name.").max(120),
   school: z.string().trim().max(160).default(""),
@@ -38,7 +30,7 @@ export const studentSchema = z.object({
   location: z.string().trim().max(160).default(""),
   birthYear: z.union([z.coerce.number().int().min(1990).max(2030), z.literal("")]).optional().transform((v) => (v === "" || v === undefined ? null : v)),
   background: z.string().trim().max(4000).default(""),
-  needs: z.array(needSchema).max(20).default([]),
+  monthlyAmountUsd: z.coerce.number().min(1, "Enter the monthly amount in US dollars.").max(100_000),
   consent: z.boolean().default(false),
   published: z.boolean().default(false),
 });
@@ -53,11 +45,6 @@ export const importColumns = [
   "Location",
   "Birth year",
   "Family background",
-  "School fees (RWF)",
-  "School materials (RWF)",
-  "Uniform & shoes (RWF)",
-  "Food (RWF)",
-  "Health (RWF)",
-  "Other needs (RWF)",
+  "Monthly amount (USD)",
   "Guardian consent (yes/no)",
 ] as const;

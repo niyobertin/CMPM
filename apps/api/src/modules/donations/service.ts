@@ -1,5 +1,6 @@
 import { normalizeRwandaPhone, toMinor } from "@cmp/shared/donations/config";
 import type { DonationInput } from "@cmp/shared/donations/validation";
+import { rwfFromUsdCents } from "@cmp/shared/sponsorship";
 import { dataSource } from "../../data-source";
 import { Donation, DonationEvent } from "../../entities";
 import { config } from "../../config";
@@ -59,11 +60,13 @@ async function uniqueReference(): Promise<string> {
 
 /** Asks the provider to start the payment. A provider error marks the donation failed. */
 export async function startPayment(donation: Donation, provider: PaymentProvider): Promise<NextStep | null> {
+  // Every gift is recorded in USD. Mobile money providers still charge in whole RWF.
+  const charge = donation.method === "card" || donation.currency === "RWF" ? { amountMinor: donation.amountMinor, currency: donation.currency } : { amountMinor: rwfFromUsdCents(donation.amountMinor), currency: "RWF" };
   try {
     const result = await provider.initiate({
       reference: donation.reference,
-      amountMinor: donation.amountMinor,
-      currency: donation.currency,
+      amountMinor: charge.amountMinor,
+      currency: charge.currency,
       phone: donation.payerPhone ?? undefined,
       description: "Donation to Comfort My People International",
       frequency: donation.frequency,
@@ -96,12 +99,12 @@ function isRecheckable(donation: Donation, source: "provider" | "callback"): boo
 }
 
 /** Re-checks a donation with its provider (never trusting callback bodies) and records the outcome. */
-export async function refreshDonation(donation: Donation, source: "provider" | "callback" = "provider"): Promise<Donation> {
+export async function refreshDonation(donation: Donation, source: "provider" | "callback" = "provider", eventType?: string): Promise<Donation> {
   if (!isRecheckable(donation, source) || !donation.providerReference) return donation;
   const provider = providerByName(donation.provider);
   if (!provider) return donation;
 
-  const status = await provider.checkStatus(donation.providerReference).catch(() => "pending" as const);
+  const status = await provider.checkStatus(donation.providerReference, eventType).catch(() => "pending" as const);
   if (status === "pending" || status === donation.status) return donation;
   const note = status === "succeeded" ? "Confirmed by the payment provider" : "Declined or cancelled at the payment provider";
   await changeDonationStatus(donation.id, { status, source, note });

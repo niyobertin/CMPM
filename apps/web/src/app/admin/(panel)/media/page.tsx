@@ -32,7 +32,6 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
     <MediaProvider initial={[]}>
       <PageHeader
         title="Media library"
-        description="Photos you can use anywhere on the website. Uploads are resized and location data is removed automatically."
         actions={canWrite && <UploadButton />}
       />
       <StatGrid>

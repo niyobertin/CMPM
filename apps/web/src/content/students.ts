@@ -1,4 +1,4 @@
-import type { Need, FundingStatus } from "@cmp/shared/sponsorship";
+import type { FundingStatus } from "@cmp/shared/sponsorship";
 import { cacheLife, cacheTag } from "next/cache";
 import { api, ApiError, hasApi } from "@/lib/api";
 
@@ -12,7 +12,6 @@ export type PublicStudent = {
   className: string;
   location: string;
   background: string;
-  needs: Need[];
   goalMinor: number;
   photoUrl: string | null;
   funding: { received: number; donations: number; status: FundingStatus };
@@ -35,7 +34,7 @@ export async function getPublicStudent(code: string): Promise<PublicStudent | nu
   }
 }
 
-export type StudentCard = Pick<PublicStudent, "code" | "firstName" | "age" | "className" | "location" | "goalMinor" | "photoUrl" | "funding">;
+export type StudentCard = Pick<PublicStudent, "id" | "code" | "firstName" | "age" | "className" | "location" | "background" | "goalMinor" | "photoUrl" | "funding">;
 
 export const studentsTag = "students";
 

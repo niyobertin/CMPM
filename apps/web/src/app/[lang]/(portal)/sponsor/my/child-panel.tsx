@@ -5,7 +5,6 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { formatDate } from "@/lib/format";
 import type { SponsoredChild } from "@/lib/sponsor-session";
-import { FundingProgress } from "@/components/sponsorship/funding-progress";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { ChildLetters } from "./child-letters";
 import { LetterButton } from "./letter-button";
@@ -22,7 +21,6 @@ export function ChildPanel({ child, t, locale }: ChildPanelProps) {
         <LetterButton studentId={child.id} childName={child.fullName} locale={locale} t={t.portal} />
       </div>
       <div className="space-y-4 px-5 pb-5">
-        <FundingProgress student={child} t={t.child} intlLocale={intlLocales[locale]} />
         <ChildLetters letters={child.letters} t={t.portal} locale={locale} />
         {child.updates.map((update) => (
           <div key={update.id} className="rounded-xl bg-sand-50 p-3 text-sm">

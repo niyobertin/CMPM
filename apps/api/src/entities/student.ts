@@ -1,4 +1,3 @@
-import type { Need } from "@cmp/shared/sponsorship";
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { CreatedAt, UpdatedAt, UuidPk } from "./columns";
 
@@ -14,8 +13,7 @@ export class Student {
   @Column({ type: "text", default: "" }) location: string;
   @Column({ name: "birth_year", type: "integer", nullable: true }) birthYear: number | null;
   @Column({ type: "text", default: "" }) background: string;
-  @Column({ type: "jsonb", default: () => "'[]'" }) needs: Need[];
-  /** Goal in RWF (sum of needs). */
+  /** Monthly sponsorship amount, in USD cents. */
   @Column({ name: "goal_minor", type: "integer", default: 0 }) goalMinor: number;
   @Column({ name: "photo_url", type: "text", nullable: true }) photoUrl: string | null;
   @Column({ name: "photo_key", type: "text", nullable: true }) photoKey: string | null;

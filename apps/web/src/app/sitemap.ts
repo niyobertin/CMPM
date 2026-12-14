@@ -3,7 +3,7 @@ import { siteConfig } from "@/config/site";
 import { getEventSlugs } from "@/content/events";
 import { getNewsSlugs } from "@/content/news";
 import { getProgrammeSlugs } from "@/content/programmes";
-import { locales } from "@/i18n/config";
+import { siteLocales } from "@/i18n/config";
 
 const staticPaths = ["", "/about", "/programmes", "/impact", "/events", "/news", "/gallery", "/testimonials", "/evangelism", "/bertin", "/donate", "/sponsor", "/contact"];
 
@@ -12,7 +12,7 @@ function entry(path: string): MetadataRoute.Sitemap[number] {
   const url = (locale: string) => `${siteConfig.url}/${locale}${path}`;
   return {
     url: url("en"),
-    alternates: { languages: Object.fromEntries(locales.map((locale) => [locale, url(locale)])) },
+    alternates: { languages: Object.fromEntries(siteLocales.map((locale) => [locale, url(locale)])) },
   };
 }
 

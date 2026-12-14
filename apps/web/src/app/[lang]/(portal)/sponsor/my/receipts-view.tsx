@@ -1,4 +1,3 @@
-import { formatMoney } from "@cmp/shared/donations/config";
 import { Download, FileText, ReceiptText } from "lucide-react";
 import { intlLocales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -8,7 +7,7 @@ import type { SponsorGift } from "@/lib/sponsor-session";
 import { Panel } from "@/components/admin/panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LocalizedLink } from "@/components/ui/localized-link";
-import { confirmedGifts, formatTotals, totalsOf } from "./portal-format";
+import { confirmedGifts, formatGift, formatTotals, totalsOf } from "./portal-format";
 import type { ViewProps } from "./portal-views";
 
 /** Confirmed gifts grouped by year, newest first. */
@@ -41,7 +40,7 @@ export function ReceiptsView({ portal, t, locale }: ViewProps) {
 function ReceiptRow({ gift, t, locale }: { gift: SponsorGift; t: Dictionary["portal"]; locale: Locale }) {
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 text-body">
-      <span className="font-semibold tabular-nums">{formatMoney(gift.amountMinor, gift.currency, intlLocales[locale])}</span>
+      <span className="font-semibold tabular-nums">{formatGift(gift, intlLocales[locale])}</span>
       <span className="text-ink-600">{formatDate(gift.createdAt, locale)}</span>
       {gift.receiptNumber && <span className="text-ink-500">{fill(t.receiptNumber, { number: gift.receiptNumber })}</span>}
       {gift.receiptToken && (

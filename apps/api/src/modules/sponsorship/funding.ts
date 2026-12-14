@@ -1,4 +1,4 @@
-import { fundingStatus, type FundingStatus } from "@cmp/shared/sponsorship";
+import { fundingStatus, RWF_PER_USD, type FundingStatus } from "@cmp/shared/sponsorship";
 import { dataSource } from "../../data-source";
 
 export type Funding = { received: number; donations: number; status: FundingStatus };
@@ -8,19 +8,22 @@ const countedDonations = () =>
   process.env.PAYMENTS_SIMULATOR === "1" ? "status = 'succeeded'" : "status = 'succeeded' AND is_test = false";
 
 /**
- * Confirmed RWF received per student: direct gifts plus allocations from the general fund.
- * (Other currencies are reported in donations, not mixed in here.)
+ * Confirmed money received per student, in USD cents: direct gifts (USD as-is, RWF converted)
+ * plus allocations from the general fund (RWF, converted).
  */
 export async function fundingByStudent(ids: string[]): Promise<Map<string, { received: number; donations: number }>> {
   if (ids.length === 0) return new Map();
   const rows: { student_id: string; received: string; donations: string }[] = await dataSource.query(
     `SELECT student_id, sum(amount)::text AS received, sum(gifts)::text AS donations FROM (
-       SELECT student_id, amount_minor AS amount, 1 AS gifts FROM donations
-       WHERE ${countedDonations()} AND currency = 'RWF' AND student_id = ANY($1)
+       SELECT student_id,
+         CASE WHEN currency = 'USD' THEN amount_minor ELSE round(amount_minor * 100.0 / $2::numeric) END AS amount,
+         1 AS gifts
+       FROM donations
+       WHERE ${countedDonations()} AND currency IN ('RWF', 'USD') AND student_id = ANY($1)
        UNION ALL
-       SELECT student_id, amount_minor, 0 FROM allocations WHERE student_id = ANY($1)
+       SELECT student_id, round(amount_minor * 100.0 / $2::numeric), 0 FROM allocations WHERE student_id = ANY($1)
      ) AS money GROUP BY student_id`,
-    [ids],
+    [ids, RWF_PER_USD],
   );
   return new Map(rows.map((row) => [row.student_id, { received: Number(row.received), donations: Number(row.donations) }]));
 }

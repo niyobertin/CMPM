@@ -58,7 +58,7 @@ export function StatsSkeleton({ count = 4 }: { count?: number }) {
 /** The filter bar: dropdowns on the left, the item count on the right. */
 export function ControlsSkeleton({ selects = 2 }: { selects?: number }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-ink-100 bg-white p-3 shadow-xs">
+    <div className="mb-4 flex flex-wrap items-center gap-2">
       {Array.from({ length: selects }, (_, i) => <Bone key={i} className="h-10 w-44" />)}
       <Bone className="ml-auto h-3.5 w-20" />
     </div>

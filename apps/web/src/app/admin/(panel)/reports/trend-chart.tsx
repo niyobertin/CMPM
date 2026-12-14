@@ -5,8 +5,14 @@ const WIDTH = 640;
 const HEIGHT = 220;
 const PAD = { top: 16, right: 12, bottom: 32, left: 12 };
 
+type TrendChartProps = {
+  rows: ReportRow[];
+  currency: string;
+  formatAmount?: (amountMinor: number, currency: string) => string;
+};
+
 /** Bars of confirmed cash per month for one currency (a plain SVG, no chart library). */
-export function TrendChart({ rows, currency }: { rows: ReportRow[]; currency: string }) {
+export function TrendChart({ rows, currency, formatAmount = formatMoney }: TrendChartProps) {
   const months = rows.filter((row) => row.currency === currency).slice(-12);
   if (months.length === 0) return <p className="py-8 text-center text-body text-ink-500">No confirmed {currency} gifts yet.</p>;
   const max = Math.max(...months.map((m) => Number(m.total)));
@@ -21,7 +27,7 @@ export function TrendChart({ rows, currency }: { rows: ReportRow[]; currency: st
         const value = Number(month.total);
         const x = PAD.left + band * index + (band - barWidth) / 2;
         const h = height(value);
-        const label = `${month.key}: ${formatMoney(value, currency)} (${month.count} gifts)`;
+        const label = `${month.key}: ${formatAmount(value, currency)} (${month.count} gifts)`;
         return (
           <g key={month.key}>
             <rect x={x} y={HEIGHT - PAD.bottom - h} width={barWidth} height={h} rx={4} className="fill-brand-600">

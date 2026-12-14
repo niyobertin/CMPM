@@ -37,7 +37,6 @@ export default async function TextsPage() {
     <>
       <PageHeader
         title="Page texts"
-        description="Headings and short texts on the website pages, in all four languages. Each language is edited separately; a green language tag means your own text, grey means the built-in one."
       />
       <div className="space-y-6">
         {textGroups.map((group) => {

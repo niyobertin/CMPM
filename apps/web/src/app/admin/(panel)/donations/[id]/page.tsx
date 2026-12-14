@@ -1,15 +1,17 @@
 import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
-import { formatMoney } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
-import { isUuid } from "@/cms/admin-store";
+import { isUuid, listEntries } from "@/cms/admin-store";
 import { getDonation } from "@/cms/giving-store";
+import { getStudent } from "@/cms/sponsorship-store";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { longDate, methodLabels, purposeLabels } from "../../giving-labels";
 import { changeDonationStatusAction } from "../actions";
+import { formatGiftUsd } from "../format";
+import { Destination } from "./destination";
 import { DonationStatusForm } from "./status-form";
 
 export const metadata = { title: "Donation" };
@@ -19,11 +21,17 @@ export default async function DonationPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const d = await getDonation(id);
+  const [student, campaigns] = await Promise.all([
+    d.studentId ? getStudent(d.studentId).catch(() => null) : Promise.resolve(null),
+    d.campaignSlug ? listEntries("campaigns").catch(() => []) : Promise.resolve([]),
+  ]);
+  const campaign = campaigns.find((entry) => entry.slug === d.campaignSlug);
 
   const facts: [string, React.ReactNode][] = [
-    ["Amount", <strong key="a">{formatMoney(d.amountMinor, d.currency)}{d.frequency === "monthly" ? " / month" : ""}</strong>],
+    ["Amount (USD)", <strong key="a">{formatGiftUsd(d.amountMinor, d.currency)}{d.frequency === "monthly" ? " / month" : ""}</strong>],
     ["Channel", `${methodLabels[d.method] ?? d.method}${d.payerPhone ? ` · ${d.payerPhone}` : ""}`],
-    ["Purpose", `${purposeLabels[d.purpose] ?? d.purpose}${d.campaignSlug ? ` · ${d.campaignSlug}` : ""}`],
+    ["Purpose", purposeLabels[d.purpose] ?? d.purpose],
+    ["Goes to", <Destination key="to" donation={d} student={student} campaign={campaign} />],
     ["Provider ref.", d.providerReference ?? "—"],
     ["Receipt", d.receiptNumber ? `R-${String(d.receiptNumber).padStart(6, "0")}` : "—"],
     ["Created", longDate(d.createdAt)],

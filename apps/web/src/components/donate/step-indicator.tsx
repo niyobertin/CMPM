@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-/** 1 Amount — 2 Your details — 3 Payment. */
+/** Step dots: amount (when the donor chooses it), details, payment. */
 export function StepIndicator({ labels, current }: { labels: string[]; current: number }) {
   return (
     <ol className="mb-8 flex items-center gap-2">

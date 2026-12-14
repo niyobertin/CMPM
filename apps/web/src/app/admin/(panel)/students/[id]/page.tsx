@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
 import { formatMoney } from "@cmp/shared/donations/config";
+import { usdCentsFromRwf } from "@cmp/shared/sponsorship";
 import { requirePermission } from "@/auth/guard";
 import { isUuid } from "@/cms/admin-store";
 import { getStudent, getStudentRecords } from "@/cms/sponsorship-store";
@@ -22,7 +23,17 @@ export const metadata = { title: "Child profile" };
 
 /** Public site address: the real domain in production, this server in development. */
 const siteBase = process.env.NODE_ENV === "production" ? siteConfig.url : "http://localhost:3000";
-const rwf = (amount: number) => formatMoney(amount, "RWF");
+const usd = (amount: number) => formatMoney(amount, "USD");
+
+/** A gift in the currency it was paid in, plus its USD value when it arrived in RWF (sponsorship is tracked in USD). */
+function Amount({ amountMinor, currency }: { amountMinor: number; currency: string }) {
+  return (
+    <span className="font-semibold tabular-nums">
+      {formatMoney(amountMinor, currency)}
+      {currency !== "USD" && <span className="ml-1 text-caption font-normal text-ink-500">≈ {usd(usdCentsFromRwf(amountMinor))}</span>}
+    </span>
+  );
+}
 
 export default async function StudentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   const user = await requirePermission("sponsorship:read");
@@ -74,11 +85,8 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
 }
 
 function FundingPanel({ s, records }: { s: StudentDetail; records: StudentRecords }) {
-  const percent = s.goalMinor > 0 ? Math.min(100, Math.round((s.funding.received / s.goalMinor) * 100)) : 0;
   return (
-    <Panel title="Funding" description={`${rwf(s.funding.received)} of ${rwf(s.goalMinor)} (${percent}%)`}>
-      <div className="mb-4 h-3 overflow-hidden rounded-full bg-ink-100"><div className="h-full bg-brand-600" style={{ width: `${percent}%` }} /></div>
-      <ul className="mb-4 grid gap-1 text-body sm:grid-cols-2">{s.needs.map((n) => <li key={n.category} className="flex justify-between rounded-lg bg-ink-50 px-3 py-1.5"><span>{n.label}</span><strong>{rwf(n.amount)}</strong></li>)}</ul>
+    <Panel title="Funding" description={`${usd(s.goalMinor)} per month · ${usd(s.funding.received)} received`}>
       <h3 className="mb-1 text-body font-bold">Gifts and allocations</h3>
       <ul className="divide-y divide-ink-100 text-body">
         {s.contributions.map((d) => (
@@ -86,7 +94,7 @@ function FundingPanel({ s, records }: { s: StudentDetail; records: StudentRecord
             <Link href={`/admin/donations/${d.id}`} className="font-mono text-brand-700 hover:underline">{d.reference}</Link>
             <span>{d.anonymous ? "Anonymous" : d.donor.organization ?? d.donor.name}</span>
             <span className="text-ink-500">{methodLabels[d.method]} · {shortDate(d.createdAt)}</span>
-            <span className="font-semibold tabular-nums">{formatMoney(d.amountMinor, d.currency)}</span>
+            <span className="font-semibold tabular-nums"><Amount amountMinor={d.amountMinor} currency={d.currency} /></span>
             <StatusBadge tone={d.status}>{d.status}</StatusBadge>
           </li>
         ))}
@@ -95,7 +103,7 @@ function FundingPanel({ s, records }: { s: StudentDetail; records: StudentRecord
             <span className="rounded bg-sky-100 px-1.5 text-caption font-semibold">From fund</span>
             <span className="flex-1">{a.note}</span>
             <span className="text-ink-500">{shortDate(a.createdAt)}</span>
-            <span className="font-semibold tabular-nums">{rwf(a.amountMinor)}</span>
+            <span className="font-semibold tabular-nums"><Amount amountMinor={a.amountMinor} currency="RWF" /></span>
           </li>
         ))}
         {s.contributions.length + records.allocations.length === 0 && <li className="py-2 text-ink-500">Nothing yet.</li>}

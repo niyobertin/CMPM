@@ -32,7 +32,7 @@ Alternatives already in the code (used only when Paypack is not configured): dir
 
 ## Card: Stripe Checkout
 
-Card gifts (US dollars) go through Stripe Checkout: https://docs.stripe.com/payments/checkout.
+Card gifts in RWF or USD go through Stripe Checkout: https://docs.stripe.com/payments/checkout.
 After the donor fills in the donation form, they are sent to Stripe's secure payment page (Visa,
 Mastercard, Apple Pay / Google Pay where available) and then back to our thank-you page. Our site
 never sees the card number.
@@ -54,7 +54,8 @@ Session for exactly that amount (the reference is stored on the session and the 
 returns, the thank-you page asks the API, which asks **Stripe** whether the session is paid, and only then
 marks the gift received (receipt email queued). The webhook does the same for donors who close their
 browser early: its signature is checked, but the status still comes from Stripe's API, never from the
-webhook body. Expired sessions become *failed*. A donor who left the payment page can go back to it from
+webhook body. Expired sessions and async payment failures become *failed*; async payment success confirms
+paid checkout. A donor who left the payment page can go back to it from
 the thank-you page while the session is open. With a `sk_test_` key, card gifts are flagged as tests.
 
 Without `STRIPE_SECRET_KEY`, the card option is not offered (in development, `PAYMENTS_SIMULATOR=1`

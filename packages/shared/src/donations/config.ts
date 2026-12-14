@@ -3,6 +3,7 @@
  * TODO(client): confirm preset amounts, currencies and purposes with the Ministry (CMPM-4).
  */
 import type { Frequency, PaymentMethod } from "../enums";
+import { usdCentsFromRwf } from "../sponsorship";
 
 export const currencies = {
   RWF: { decimals: 0, presets: [5_000, 10_000, 25_000, 50_000], min: 500, max: 50_000_000 },
@@ -15,12 +16,25 @@ export const currencyCodes = Object.keys(currencies) as Currency[];
 export const purposes = ["general", "student", "project", "emergency", "campaign"] as const;
 export type Purpose = (typeof purposes)[number];
 
-/** What each payment method supports. Recurring gifts are only offered where the provider can handle them. */
+/**
+ * What each payment method supports. Every gift is quoted in USD; mobile money
+ * providers still charge in RWF, so the API converts at the published rate.
+ */
 export const methodCapabilities: Record<PaymentMethod, { currencies: Currency[]; frequencies: Frequency[]; needsPhone: boolean }> = {
-  card: { currencies: ["USD"], frequencies: ["once", "monthly"], needsPhone: false },
-  mtn_momo: { currencies: ["RWF"], frequencies: ["once"], needsPhone: true },
-  airtel_money: { currencies: ["RWF"], frequencies: ["once"], needsPhone: true },
+  card: { currencies: ["RWF", "USD"], frequencies: ["once", "monthly"], needsPhone: false },
+  mtn_momo: { currencies: ["RWF", "USD"], frequencies: ["once"], needsPhone: true },
+  airtel_money: { currencies: ["RWF", "USD"], frequencies: ["once"], needsPhone: true },
 };
+
+/** A gift in USD cents, whatever it was paid in: RWF is converted at the published rate. */
+export function usdCentsOf(amountMinor: number, currency: string): number {
+  return currency === "RWF" ? usdCentsFromRwf(amountMinor) : amountMinor;
+}
+
+/** `$1,234.56` in the reader's language, for any gift amount. */
+export function formatUsd(amountMinor: number, currency: string, locale = "en-GB"): string {
+  return formatMoney(usdCentsOf(amountMinor, currency), "USD", locale);
+}
 
 export function toMinor(amount: number, currency: Currency): number {
   return Math.round(amount * 10 ** currencies[currency].decimals);

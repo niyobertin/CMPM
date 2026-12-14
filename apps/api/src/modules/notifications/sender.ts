@@ -1,4 +1,4 @@
-import { formatMoney } from "@cmp/shared/donations/config";
+import { formatUsd } from "@cmp/shared/donations/config";
 import { config } from "../../config";
 import { dataSource } from "../../data-source";
 import { Notification } from "../../entities";
@@ -18,7 +18,7 @@ const templates: Record<string, (amount: string, reference: string, link: string
 function receiptText(payload: ReceiptPayload): string {
   const locale = payload.locale in templates ? payload.locale : "en";
   const link = `${config.siteUrl}/${locale}/donate/receipt/${payload.reference}?t=${payload.token}`;
-  return templates[locale](formatMoney(payload.amountMinor, payload.currency), payload.reference, link);
+  return templates[locale](formatUsd(payload.amountMinor, payload.currency), payload.reference, link);
 }
 
 type Result = { ok: true } | { ok: false; error: string };

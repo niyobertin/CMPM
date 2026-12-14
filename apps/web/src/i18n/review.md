@@ -40,3 +40,18 @@ _(move items here with reviewer name and date)_
 
 Lives in the API, not the web dictionaries: `apps/api/src/modules/email/announcement-email.ts` (`copy`).
 Needs review in fr, sw, rw: subject lines, intro sentence, button labels, "When" / "Where", "Or open this link:".
+
+## Donation card currency hint (Dec 2026)
+
+- [ ] `donation.methodHints.card` in `fr`, `sw`, `rw` — verify wording that card gifts are charged in US dollars.
+
+## Payment success modal (Dec 2026)
+
+- [ ] `donation.status.paymentReceived`, `donation.status.close`, `donation.status.downloadInvoice`, `donation.receipt.currency` in `fr`, `sw`, `rw`.
+
+## Home sponsorship section and USD amounts (Dec 2026)
+
+- [ ] `child.sponsorMe`, `child.monthlyAmount`, `child.mobileMoneyAmount`, `child.seeAll` in `fr`, `sw`, `rw` — check "mobile money" is understood as wording for MTN/Airtel payments.
+- [ ] `donation.convertedToRwf` in `fr`, `sw`, `rw` — the note now takes `{amount}`: the phone will show the converted RWF amount for a USD gift.
+- [ ] `donation.unavailable` in `fr`, `sw`, `rw` — reworded to mention frequency only (currency is always USD now).
+- [ ] `child.giveText` in `fr`, `sw`, `rw` — changed to say the gift covers one month of sponsorship (amounts are monthly and fixed).

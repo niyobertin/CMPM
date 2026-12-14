@@ -1,4 +1,3 @@
-import { formatMoney } from "@cmp/shared/donations/config";
 import { Bell, CircleAlert, CircleCheck, Clock, Mail, Newspaper, type LucideIcon } from "lucide-react";
 import { intlLocales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -8,6 +7,7 @@ import type { SponsorPortal } from "@/lib/sponsor-session";
 import { Panel } from "@/components/admin/panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PagedList } from "@/components/ui/paged-list";
+import { formatGift } from "./portal-format";
 import type { ViewProps } from "./portal-views";
 
 type Notice = { id: string; date: string; icon: LucideIcon; text: string };
@@ -29,7 +29,7 @@ export function noticesFor(portal: SponsorPortal, t: Dictionary["portal"], local
     id: `p-${g.reference}`,
     date: g.createdAt,
     icon: paymentIcons[g.status],
-    text: fill(t.notice[g.status], { amount: formatMoney(g.amountMinor, g.currency, intlLocales[locale]) }),
+    text: fill(t.notice[g.status], { amount: formatGift(g, intlLocales[locale]) }),
   }));
   return [...updates, ...letters, ...payments].sort((a, b) => b.date.localeCompare(a.date));
 }

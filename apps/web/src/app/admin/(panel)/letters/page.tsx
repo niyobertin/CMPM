@@ -27,7 +27,7 @@ export default async function LettersPage({ searchParams }: { searchParams: Prom
   const { shown, page, pageSize, offset } = pageFromParams(letters, params);
   return (
     <>
-      <PageHeader title="Letters to children" description="Letters sponsors write from their sponsor page. Read each one, give it to the child (printed or read aloud), then mark it delivered — the sponsor is told by email." />
+      <PageHeader title="Letters to children" />
       <StatGrid>
         <StatCard icon={Mail} label="Letters" value={inPeriod.length} />
         <StatCard icon={Send} label="New, not read yet" value={count("new")} tone={count("new") ? "accent" : "ink"} />

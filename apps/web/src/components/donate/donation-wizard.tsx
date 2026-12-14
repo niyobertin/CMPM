@@ -6,6 +6,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { donate } from "@/app/[lang]/(site)/donate/actions";
 import type { DonorType, PaymentMethod } from "@cmp/shared/enums";
 import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/donations/config";
+import { rwfFromUsdCents } from "@cmp/shared/sponsorship";
 import { intlLocales, isLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { CampaignOption } from "@/content/donations";
@@ -26,6 +27,8 @@ type WizardProps = {
   campaigns: CampaignOption[];
   /** Set on a child's page: the gift goes to that child (purpose fixed to student sponsorship). */
   studentId?: string;
+  /** A child's monthly amount in USD cents: the gift is fixed to it and the amount step is skipped. */
+  fixedAmountUsd?: number;
   /** Start values from the link that opened the donate modal (?purpose=, ?frequency=, ?campaign=); defaults to the page URL. */
   query?: URLSearchParams;
   /** Inside a modal: no card frame of its own. */
@@ -34,29 +37,58 @@ type WizardProps = {
 
 const fieldStep: Record<string, number> = { amount: 0, currency: 0, campaign: 0, purpose: 0, name: 1, email: 1, organization: 1, method: 2, phone: 2 };
 
-function initialAmount(lang: string, search: URLSearchParams, forStudent: boolean): AmountState {
+function initialAmount(search: URLSearchParams, forStudent: boolean, fixedAmountUsd?: number): AmountState {
+  if (fixedAmountUsd && fixedAmountUsd > 0) {
+    return { currency: "USD", frequency: "once", preset: null, custom: String(fixedAmountUsd / 100), purpose: "student", campaign: "" };
+  }
   const requested = forStudent ? "student" : search.get("purpose");
   const purpose = purposes.find((p) => p === requested) ?? "general";
   const monthly = search.get("frequency") === "monthly";
-  const currency = !monthly && (forStudent || lang === "rw") ? "RWF" : "USD";
-  return { currency, frequency: monthly ? "monthly" : "once", preset: currencies[currency].presets[1], custom: "", purpose: purpose as Purpose, campaign: search.get("campaign") ?? "" };
+  // Every gift is quoted in USD; mobile money is charged in RWF at the published rate.
+  const base = { currency: "USD" as const, frequency: monthly ? ("monthly" as const) : ("once" as const), purpose: purpose as Purpose, campaign: search.get("campaign") ?? "" };
+  const retried = retriedAmount(search);
+  if (retried === null) return { ...base, preset: currencies.USD.presets[1], custom: "" };
+  const isPreset = (currencies.USD.presets as readonly number[]).includes(retried);
+  return { ...base, preset: isPreset ? retried : null, custom: isPreset ? "" : String(retried) };
 }
 
-/** Three steps (amount, details, payment) in one form; the API does the real validation. */
-export function DonationWizard({ t, methods, campaigns, studentId, query, bare = false }: WizardProps) {
+/** The USD amount carried by a "Try again" link, or null when the link has none (or a bad one). */
+function retriedAmount(search: URLSearchParams): number | null {
+  const value = Number(search.get("amount"));
+  const { min, max } = currencies.USD;
+  return Number.isFinite(value) && value >= min && value <= max ? value : null;
+}
+
+/** A "Try again" link carries the earlier gift's method; anything else is ignored. */
+function retriedMethod(search: URLSearchParams): PaymentMethod | null {
+  const value = search.get("method");
+  return value === "card" || value === "mtn_momo" || value === "airtel_money" ? value : null;
+}
+
+/** Steps in one form (amount, details, payment); a child's fixed gift starts at details. */
+export function DonationWizard({ t, methods, campaigns, studentId, fixedAmountUsd, query, bare = false }: WizardProps) {
   const { lang } = useParams<{ lang: string }>();
   const search = useSearchParams();
-  const [amount, setAmount] = useState(() => initialAmount(lang, query ?? search, Boolean(studentId)));
+  const fixed = Boolean(fixedAmountUsd && fixedAmountUsd > 0);
+  const params = query ?? search;
+  // A retried gift already has its amount: start at the donor details.
+  const firstStep = fixed || retriedAmount(params) !== null ? 1 : 0;
+  const [amount, setAmount] = useState(() => initialAmount(query ?? search, Boolean(studentId), fixedAmountUsd));
   const [donorType, setDonorType] = useState<DonorType>("individual");
-  const [method, setMethod] = useState<PaymentMethod | null>(null);
-  const [step, setStep] = useState(0);
+  const [method, setMethod] = useState<PaymentMethod | null>(() => retriedMethod(params));
+  const [step, setStep] = useState(firstStep);
   const [state, formAction, pending] = useActionState(donate, {});
 
   const value = amount.preset ?? Number(amount.custom);
   const limits = currencies[amount.currency];
   const amountValid = value >= limits.min && value <= limits.max && (amount.purpose !== "campaign" || Boolean(amount.campaign));
   const methodValid = method !== null && isMethodUsable(method, methods, amount.currency, amount.frequency);
-  const format = (n: number, currency: keyof typeof currencies) => formatMoney(n * 10 ** currencies[currency].decimals, currency, intlLocales[isLocale(lang) ? lang : "en"]);
+  const intlLocale = intlLocales[isLocale(lang) ? lang : "en"];
+  const format = (n: number, currency: keyof typeof currencies) => formatMoney(n * 10 ** currencies[currency].decimals, currency, intlLocale);
+  /** What the donor's phone will show when mobile money charges the USD gift in RWF. */
+  const momoNote = method && method !== "card" && value > 0
+    ? fill(t.convertedToRwf, { amount: formatMoney(rwfFromUsdCents(Math.round(value * 100)), "RWF", intlLocale) })
+    : null;
   const inline = useInlineValidation(
     {
       name: rules.minLength(2, t.errors.name),
@@ -69,15 +101,15 @@ export function DonationWizard({ t, methods, campaigns, studentId, query, bare =
   const errors = inline.errors;
   const stepFields = [[], ["name", "email", "organization"], ["phone"]];
 
-  const updateAmount = (patch: Partial<AmountState>) =>
+  const updateAmount = (patch: Partial<AmountState>) => {
     setAmount((current) => {
       const next = { ...current, ...patch };
-      if (current.currency !== next.currency) {
-        next.custom = "";
-        next.preset = null;
-      }
       return next.currency === "RWF" ? { ...next, frequency: "once" } : next;
     });
+  };
+
+  /** Every method takes the USD gift; mobile money charges the converted RWF amount. */
+  const chooseMethod = (next: PaymentMethod) => setMethod(next);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -102,24 +134,33 @@ export function DonationWizard({ t, methods, campaigns, studentId, query, bare =
     >
       <FormExtras />
       <input type="hidden" name="amount" value={Number.isFinite(value) ? value : ""} />
+      <input type="hidden" name="currency" value={amount.currency} />
       {studentId && <input type="hidden" name="studentId" value={studentId} />}
-      <StepIndicator labels={[t.steps.amount, t.steps.details, t.steps.payment]} current={step} />
-      <div hidden={step !== 0}>
-        <AmountStep t={t} lockPurpose={Boolean(studentId)} state={amount} update={updateAmount} campaigns={campaigns} format={format} error={errors.amount ?? errors.campaign} />
-      </div>
+      {fixed && (
+        <>
+          <input type="hidden" name="frequency" value="once" />
+          <input type="hidden" name="purpose" value="student" />
+        </>
+      )}
+      <StepIndicator labels={fixed ? [t.steps.details, t.steps.payment] : [t.steps.amount, t.steps.details, t.steps.payment]} current={step - firstStep} />
+      {!fixed && (
+        <div hidden={step !== 0}>
+          <AmountStep t={t} lockPurpose={Boolean(studentId)} state={amount} update={updateAmount} campaigns={campaigns} format={format} error={errors.amount ?? errors.campaign} />
+        </div>
+      )}
       <div hidden={step !== 1}>
         <DetailsStep t={t} donorType={donorType} setDonorType={setDonorType} errors={errors} />
       </div>
       <div hidden={step !== 2}>
-        <PaymentStep t={t} enabled={methods} method={method} setMethod={setMethod} currency={amount.currency} frequency={amount.frequency} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
+        <PaymentStep t={t} enabled={methods} method={method} setMethod={chooseMethod} currency={amount.currency} frequency={amount.frequency} momoNote={momoNote} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
       </div>
       {state.error && !state.fields && <p role="alert" className="mt-4 text-sm font-medium text-danger">{t.errors[state.error as keyof typeof t.errors] ?? t.errors.generic}</p>}
       <div className={cn(spacing.formActionsMargin, "flex items-center justify-between", spacing.formInlineGap)}>
-        {step > 0 ? (
+        {step > firstStep ? (
           <Button type="button" variant="ghost" onClick={() => setStep(step - 1)}><ArrowLeft className="size-4" aria-hidden /> {t.back}</Button>
         ) : <span />}
         {step < 2 ? (
-          <Button type="submit" disabled={step === 0 && !amountValid}>{t.next} <ArrowRight className="size-4" aria-hidden /></Button>
+          <Button type="submit" disabled={!fixed && step === 0 && !amountValid}>{t.next} <ArrowRight className="size-4" aria-hidden /></Button>
         ) : (
           <Button type="submit" variant="donate" size="lg" disabled={!methodValid || pending}>
             {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Heart className="size-5" aria-hidden />}

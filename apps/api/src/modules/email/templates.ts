@@ -1,4 +1,4 @@
-import { formatMoney } from "@cmp/shared/donations/config";
+import { formatUsd } from "@cmp/shared/donations/config";
 import { config } from "../../config";
 
 export const escape = (text: string) => text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -31,7 +31,7 @@ const receiptCopy: Record<string, { subject: string; hello: string; body: (amoun
 export function receiptEmail(payload: ReceiptPayload): { subject: string; html: string; text: string } {
   const copy = receiptCopy[payload.locale] ?? receiptCopy.en;
   const locale = payload.locale in receiptCopy ? payload.locale : "en";
-  const amount = formatMoney(payload.amountMinor, payload.currency);
+  const amount = formatUsd(payload.amountMinor, payload.currency);
   const link = `${config.siteUrl}/${locale}/donate/receipt/${payload.reference}?t=${payload.token}`;
   const html = layout(`<p>${copy.hello} ${escape(payload.name)},</p><p>${copy.body(escape(amount))}</p>${button(link, copy.cta)}<p style="color:#5b6b7f;font-size:14px">${copy.reference}: ${payload.reference}</p>`);
   const text = `${copy.hello} ${payload.name},\n\n${copy.body(amount).replace(/<[^>]+>/g, "")}\n\n${copy.cta}: ${link}\n${copy.reference}: ${payload.reference}`;

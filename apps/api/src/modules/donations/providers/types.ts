@@ -32,5 +32,5 @@ export interface PaymentProvider {
   /** True for the local simulator: donations are flagged as tests. */
   isTest: boolean;
   initiate(request: PaymentRequest): Promise<InitiateResult>;
-  checkStatus(providerReference: string): Promise<ProviderStatus>;
+  checkStatus(providerReference: string, eventType?: string): Promise<ProviderStatus>;
 }

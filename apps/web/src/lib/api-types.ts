@@ -35,6 +35,8 @@ export type Donor = { id: string; type: string; name: string; organization: stri
 export type DonationSummary = {
   count: number;
   received: { currency: string; totalMinor: number; count: number }[];
+  /** Confirmed donations in any currency. */
+  successful: number;
   pending: number;
   failed: number;
   /** Different donors behind the confirmed gifts. */
@@ -48,6 +50,8 @@ export type DonationRow = {
   currency: string;
   purpose: string;
   campaignSlug: string | null;
+  /** The child this gift is for, when it was given from a child's page. */
+  studentId: string | null;
   frequency: string;
   anonymous: boolean;
   method: string;
@@ -121,7 +125,7 @@ export type StudentRow = {
   location: string;
   birthYear: number | null;
   background: string;
-  needs: import("@cmp/shared/sponsorship").Need[];
+  /** Monthly sponsorship amount, in USD cents. */
   goalMinor: number;
   photoUrl: string | null;
   consent: boolean;
@@ -132,7 +136,7 @@ export type StudentRow = {
 
 export type StudentList = {
   students: StudentRow[];
-  stats: { total: number; needsSponsor: number; partial: number; funded: number; published: number; receivedRwf: number; goalRwf: number };
+  stats: { total: number; needsSponsor: number; partial: number; funded: number; published: number; receivedUsd: number; monthlyUsd: number };
   generalFund: { currency: string; total: number; donations: number }[];
 };
 

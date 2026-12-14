@@ -58,7 +58,6 @@ export default async function ContentListPage({ params, searchParams }: PageProp
     <>
       <PageHeader
         title={resource.label}
-        description={resource.description}
         actions={
           canWrite && (
             <EntryModalButton

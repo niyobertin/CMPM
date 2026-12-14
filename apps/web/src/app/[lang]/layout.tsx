@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { intlLocales, locales } from "@/i18n/config";
+import { intlLocales, siteLocales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { DonateModalHost } from "@/components/donate/donate-modal-host";
 import { Suspense } from "react";
@@ -10,7 +10,7 @@ import "../globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
 export function generateStaticParams() {
-  return locales.map((lang) => ({ lang }));
+  return siteLocales.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.meta.description,
     openGraph: { siteName: siteConfig.name, type: "website", locale: intlLocales[await getLocale()].replace("-", "_"), images: ["/images/ministry/img_2412.jpg"] },
     twitter: { card: "summary_large_image" },
-    alternates: { languages: Object.fromEntries(locales.map((l) => [l, `/${l}`])) },
+    alternates: { languages: Object.fromEntries(siteLocales.map((l) => [l, `/${l}`])) },
   };
 }
 

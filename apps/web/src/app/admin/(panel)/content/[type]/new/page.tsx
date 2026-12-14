@@ -17,7 +17,6 @@ export default async function NewEntryPage({ params }: { params: Promise<{ type:
     <>
       <PageHeader
         title={`New ${resource.singular}`}
-        description="Written in your website language. Change it under Publishing to add a translation."
       />
       <EntryForm fields={resource.fields} initial={null} media={media} action={saveEntry.bind(null, resource.type, null)} slugPrefix={slugPrefix(resource)} locale={locale} />
     </>

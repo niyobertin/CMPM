@@ -59,9 +59,11 @@ export function sessionParams(request: PaymentRequest): URLSearchParams {
   return params;
 }
 
-function statusOf(session: Session): ProviderStatus {
+function statusOf(session: Session, eventType?: string): ProviderStatus {
   if (session.payment_status === "paid") return "succeeded";
-  return session.status === "expired" ? "failed" : "pending";
+  if (session.status === "expired") return "failed";
+  if (eventType === "checkout.session.async_payment_failed") return "failed";
+  return "pending";
 }
 
 export function stripeProvider(config: StripeConfig): PaymentProvider {
@@ -74,8 +76,8 @@ export function stripeProvider(config: StripeConfig): PaymentProvider {
       if (!session.url) throw new Error("Stripe returned no Checkout URL");
       return { providerReference: session.id, next: { type: "redirect", url: session.url } };
     },
-    async checkStatus(sessionId) {
-      return statusOf(await stripeApi<Session>(config, `/checkout/sessions/${encodeURIComponent(sessionId)}`));
+    async checkStatus(sessionId, eventType) {
+      return statusOf(await stripeApi<Session>(config, `/checkout/sessions/${encodeURIComponent(sessionId)}`), eventType);
     },
   };
 }

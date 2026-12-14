@@ -9,7 +9,6 @@ import { formatMoney } from "@cmp/shared/donations/config";
 import { buttonStyles } from "@/components/ui/button";
 import type { StudentRow } from "@/lib/api-types";
 import { cn } from "@/lib/cn";
-import { FundingBar } from "./funding-bar";
 
 export const statusText: Record<FundingStatus, string> = { needs_sponsor: "Needs sponsor", partial: "Partly funded", funded: "Fully funded" };
 const statusTone: Record<FundingStatus, string> = { needs_sponsor: "bg-accent-500/10 text-accent-700", partial: "bg-sky-100 text-ink-800", funded: "bg-success/10 text-success" };
@@ -35,8 +34,8 @@ export function ChildRow({ student: s, n }: { student: StudentRow; n: number }) 
         <span className={cn("inline-flex rounded-full px-3 py-1 text-caption font-semibold whitespace-nowrap", statusTone[s.funding.status])}>{statusText[s.funding.status]}</span>
       </td>
       <td className="w-64 px-4 py-3">
-        <p className="mb-1 text-ink-700 tabular-nums whitespace-nowrap">{formatMoney(s.funding.received, "RWF")} / {formatMoney(s.goalMinor, "RWF")}</p>
-        <FundingBar received={s.funding.received} goal={s.goalMinor} />
+        <p className="text-ink-700 tabular-nums whitespace-nowrap">{formatMoney(s.goalMinor, "USD")} <span className="text-caption text-ink-500">/ month</span></p>
+        <p className="text-caption text-ink-500 tabular-nums">{formatMoney(s.funding.received, "USD")} received</p>
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center justify-end gap-1">

@@ -1,7 +1,7 @@
 "use client";
 
 import { CheckCircle2, Loader2, Send } from "lucide-react";
-import { startTransition, useActionState, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useRef, type FormEvent } from "react";
 import { giftCategories, giftDeliveries } from "@cmp/shared/donations/gift-validation";
 import { offerGift } from "@/app/[lang]/(site)/donate/gift-action";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -25,9 +25,15 @@ type GiftFormProps = {
 /** In-kind gift offer (CMPM-10). Keeps what was typed if the API rejects a field. */
 export function GiftForm({ t, labels, bare = false }: GiftFormProps) {
   const [state, formAction, pending] = useActionState(offerGift, { status: "idle" });
+  const confirmation = useRef<HTMLParagraphElement>(null);
+  // The form is replaced by the confirmation: bring it into view so the donor sees it worked.
+  useEffect(() => {
+    if (state.status === "success") confirmation.current?.focus({ preventScroll: false });
+  }, [state.status]);
   const e = t.fieldErrors;
   const { errors, formProps, validateAll } = useInlineValidation(
     {
+      category: rules.required(e.category),
       description: rules.minLength(3, e.description),
       quantity: rules.number(1, 1_000_000, e.quantity),
       unit: rules.required(e.unit),
@@ -47,7 +53,7 @@ export function GiftForm({ t, labels, bare = false }: GiftFormProps) {
 
   if (state.status === "success") {
     return (
-      <p role="status" className="flex items-start gap-3 rounded-2xl bg-white p-6 text-lg font-medium text-brand-800 shadow-card">
+      <p ref={confirmation} tabIndex={-1} role="status" className="flex items-start gap-3 rounded-2xl outline-none bg-white p-6 text-lg font-medium text-brand-800 shadow-card">
         <CheckCircle2 className="mt-1 size-6 shrink-0 text-brand-600" aria-hidden /> {fill(t.success, { reference: state.reference ?? "" })}
       </p>
     );
@@ -66,7 +72,7 @@ export function GiftForm({ t, labels, bare = false }: GiftFormProps) {
     >
       <FormExtras />
       <Field label={t.category}>
-        <Select tone="site" name="category" defaultValue="clothing" aria-label={t.category} options={giftCategories.map((category) => ({ value: category, label: t.categories[category] }))} />
+        <Select tone="site" name="category" defaultValue="" placeholder={t.categoryPlaceholder} invalid={Boolean(errors.category)} aria-label={t.category} options={giftCategories.map((category) => ({ value: category, label: t.categories[category] }))} />
       </Field>
       <Field label={t.delivery}>
         <Select tone="site" name="delivery" defaultValue="drop_off" aria-label={t.delivery} options={giftDeliveries.map((delivery) => ({ value: delivery, label: t.deliveries[delivery] }))} />

@@ -3,9 +3,11 @@
 import { GraduationCap, Search } from "lucide-react";
 import { useState } from "react";
 import { fundingStatuses, type FundingStatus } from "@cmp/shared/sponsorship";
+import { inputClass } from "@/components/admin/controls";
 import { EmptyRow } from "@/components/admin/empty-list";
 import { Panel } from "@/components/admin/panel";
 import { PaginationBar } from "@/components/ui/pagination-bar";
+import { Select } from "@/components/ui/select";
 import { usePagedItems } from "@/components/ui/use-paged-items";
 import type { StudentRow } from "@/lib/api-types";
 import { ChildRow, statusText } from "./child-row";
@@ -19,7 +21,7 @@ function matches(s: StudentRow, query: string, filter: Filter) {
 }
 
 /** Searchable, filterable table of every child. */
-export function ChildrenTable({ students }: { students: StudentRow[] }) {
+export function ChildrenTable({ students, controls }: { students: StudentRow[]; controls: React.ReactNode }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const shown = students.filter((s) => matches(s, query, filter));
@@ -28,9 +30,11 @@ export function ChildrenTable({ students }: { students: StudentRow[] }) {
 
   return (
     <Panel>
-      <div ref={top} className="mb-4 scroll-mt-28 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-title font-bold text-ink-900">Child profiles</h2>
+      {/* One line of controls: title, search, status, period and order. */}
+      <div ref={top} className="mb-4 flex flex-wrap items-center gap-2 scroll-mt-28">
+        <h2 className="mr-2 text-title font-bold text-ink-900">Child profiles</h2>
         <Filters query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} />
+        {controls}
       </div>
       <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6 xl:overflow-visible">
         <table className="w-full min-w-[800px] whitespace-nowrap text-left text-body">
@@ -57,18 +61,15 @@ type FiltersProps = { query: string; onQuery: (q: string) => void; filter: Filte
 
 function Filters({ query, onQuery, filter, onFilter }: FiltersProps) {
   return (
-    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-      <label className="relative block sm:w-80">
+    <div className="flex flex-wrap items-center gap-2">
+      <label className="relative block w-full sm:w-64">
         <span className="sr-only">Search by name or school</span>
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
         <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search by name or school"
-          className="h-11 w-full rounded-lg border border-ink-200 bg-white pr-3 pl-9 text-body focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none" />
+          className={`${inputClass} h-10 pl-9`} />
       </label>
-      <select value={filter} onChange={(e) => onFilter(e.target.value as Filter)} aria-label="Filter by status"
-        className="h-11 rounded-lg border border-ink-200 bg-white px-3 text-body sm:w-48 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none">
-        <option value="all">All statuses</option>
-        {fundingStatuses.map((s) => <option key={s} value={s}>{statusText[s]}</option>)}
-      </select>
+      <Select value={filter} onChange={(value) => onFilter(value as Filter)} aria-label="Filter by status" className="w-40"
+        options={[{ value: "all", label: "All statuses" }, ...fundingStatuses.map((s) => ({ value: s, label: statusText[s] }))]} />
     </div>
   );
 }

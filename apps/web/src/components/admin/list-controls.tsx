@@ -40,19 +40,19 @@ export function ListControls({ params, shown, total, manualOrder, statuses, date
   }
 
   return (
-    <div className={cn("mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-ink-100 bg-white p-3 whitespace-nowrap shadow-xs transition-opacity", pending && "opacity-60")} aria-busy={pending}>
+    <div className={cn("mb-4 flex flex-wrap items-center gap-2 whitespace-nowrap transition-opacity", pending && "opacity-60")} aria-busy={pending}>
       {statuses && (
         <Labelled icon={ListFilter} label="Status">
-          <Select aria-label="Status" value={params.status ?? ""} className="w-44" options={[{ value: "", label: "All statuses" }, ...statuses]} onChange={(value) => update({ status: value || undefined })} />
+          <Select aria-label="Status" value={params.status ?? ""} className="w-36" options={[{ value: "", label: "All statuses" }, ...statuses]} onChange={(value) => update({ status: value || undefined })} />
         </Labelled>
       )}
       <Labelled icon={CalendarRange} label="Period">
-        <Select aria-label="Time period" value={period} className="w-44" options={(Object.keys(periodLabels) as Period[]).map((p) => ({ value: p, label: periodLabels[p] }))}
+        <Select aria-label="Time period" value={period} className="w-36" options={(Object.keys(periodLabels) as Period[]).map((p) => ({ value: p, label: periodLabels[p] }))}
           onChange={(p) => update({ period: p === "all" ? undefined : p, from: p === "custom" ? params.from : undefined, to: p === "custom" ? params.to : undefined })} />
       </Labelled>
       {period === "custom" && <CustomRange from={params.from} to={params.to} onChange={(from, to) => update({ from, to })} />}
       <Labelled icon={ArrowDownUp} label="Sort">
-        <Select aria-label="Sort" value={params.sort ?? sorts[0]} className="w-44" options={sorts.map((s) => ({ value: s, label: sortLabels[s] }))}
+        <Select aria-label="Sort" value={params.sort ?? sorts[0]} className="w-36" options={sorts.map((s) => ({ value: s, label: sortLabels[s] }))}
           onChange={(value) => update({ sort: value === sorts[0] ? undefined : value })} />
       </Labelled>
       <p className="ml-auto text-caption text-ink-500" aria-live="polite">

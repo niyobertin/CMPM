@@ -1,6 +1,5 @@
 import { randomInt } from "node:crypto";
-import type { Need, StudentInput } from "@cmp/shared/sponsorship";
-import { needLabels } from "@cmp/shared/sponsorship";
+import type { StudentInput } from "@cmp/shared/sponsorship";
 import { dataSource } from "../../data-source";
 import { Student } from "../../entities";
 import { notFound } from "../../lib/http";
@@ -14,21 +13,18 @@ export function newCode(): string {
   return Array.from({ length: 10 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 }
 
-export function normalizeNeeds(needs: Need[]): Need[] {
-  return needs.filter((need) => need.amount > 0).map((need) => ({ ...need, label: need.label || needLabels[need.category] }));
-}
-
-export const goalOf = (needs: Need[]) => needs.reduce((sum, need) => sum + need.amount, 0);
+/** Staff enter whole US dollars; the amount is stored in cents like every other amount. */
+const goalMinorOf = (monthlyAmountUsd: number) => Math.round(monthlyAmountUsd * 100);
 
 export async function createStudent(input: StudentInput, userId: string | null): Promise<Student> {
-  const needs = normalizeNeeds(input.needs);
-  return students().save(students().create({ ...input, needs, goalMinor: goalOf(needs), code: newCode(), createdBy: userId }));
+  const { monthlyAmountUsd, ...profile } = input;
+  return students().save(students().create({ ...profile, goalMinor: goalMinorOf(monthlyAmountUsd), code: newCode(), createdBy: userId }));
 }
 
 export async function updateStudent(id: string, input: StudentInput): Promise<Student> {
   const student = await findStudent(id);
-  const needs = normalizeNeeds(input.needs);
-  Object.assign(student, { ...input, needs, goalMinor: goalOf(needs), published: input.published && input.consent });
+  const { monthlyAmountUsd, ...profile } = input;
+  Object.assign(student, { ...profile, goalMinor: goalMinorOf(monthlyAmountUsd), published: input.published && input.consent });
   return students().save(student);
 }
 

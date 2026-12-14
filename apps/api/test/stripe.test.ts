@@ -13,13 +13,14 @@ process.env.STRIPE_WEBHOOK_SECRET = WEBHOOK_SECRET;
 
 /** Fake Stripe API: one Checkout Session whose payment status the tests set. */
 let paymentStatus: "paid" | "unpaid" = "unpaid";
+let sessionStatus: "open" | "complete" | "expired" = "open";
 let lastSessionBody = "";
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
   const url = String(input);
   if (!url.startsWith("https://api.stripe.com/")) return realFetch(input, init);
   if (init?.method === "POST") lastSessionBody = String(init.body);
-  return Response.json({ id: "cs_test_1", url: "https://checkout.stripe.com/c/pay/cs_test_1", status: paymentStatus === "paid" ? "complete" : "open", payment_status: paymentStatus });
+  return Response.json({ id: "cs_test_1", url: "https://checkout.stripe.com/c/pay/cs_test_1", status: sessionStatus, payment_status: paymentStatus });
 }) as typeof fetch;
 
 function signed(body: string, secret = WEBHOOK_SECRET, timestamp = Math.floor(Date.now() / 1000)) {
@@ -42,6 +43,7 @@ describe("stripe", () => {
   after(stopApi);
   beforeEach(() => {
     paymentStatus = "unpaid";
+    sessionStatus = "open";
   });
 
   test("signatures: valid, wrong secret, tampered body and stale timestamp", () => {
@@ -51,6 +53,15 @@ describe("stripe", () => {
     assert.equal(verifyStripeSignature(Buffer.from('{"id":"evt_2"}'), signed(body.toString()), WEBHOOK_SECRET), false);
     assert.equal(verifyStripeSignature(body, signed(body.toString(), WEBHOOK_SECRET, Math.floor(Date.now() / 1000) - 600), WEBHOOK_SECRET), false);
     assert.equal(verifyStripeSignature(body, undefined, WEBHOOK_SECRET), false);
+  });
+
+  test("RWF and USD card gifts use their stored minor units", () => {
+    const rwf = sessionParams({ reference: "CMP-RWF", amountMinor: 5000, currency: "RWF", description: "Gift", frequency: "once", returnUrl: "http://site/thanks" });
+    assert.equal(rwf.get("line_items[0][price_data][currency]"), "rwf");
+    assert.equal(rwf.get("line_items[0][price_data][unit_amount]"), "5000");
+    const usd = sessionParams({ reference: "CMP-USD", amountMinor: 5000, currency: "USD", description: "Gift", frequency: "once", returnUrl: "http://site/thanks" });
+    assert.equal(usd.get("line_items[0][price_data][currency]"), "usd");
+    assert.equal(usd.get("line_items[0][price_data][unit_amount]"), "5000");
   });
 
   test("monthly gifts open a subscription session", () => {
@@ -76,6 +87,28 @@ describe("stripe", () => {
     const paid = await dataSource.getRepository(Donation).findOneByOrFail({ reference: gift.reference });
     assert.equal(paid.status, "succeeded");
     assert.equal(paid.provider, "stripe");
+  });
+
+  test("checkout.session.async_payment_failed marks verified unpaid async checkout failed", async () => {
+    await dataSource.getRepository(Donation).delete({ providerReference: "cs_test_1" });
+    const gift = await newCardGift();
+    paymentStatus = "unpaid";
+    sessionStatus = "complete";
+    const event = JSON.stringify({ type: "checkout.session.async_payment_failed", data: { object: { id: "cs_test_1", payment_status: "unpaid", status: "complete" } } });
+    assert.equal((await postWebhook(event, signed(event))).status, 200);
+    const failed = await dataSource.getRepository(Donation).findOneByOrFail({ reference: gift.reference });
+    assert.equal(failed.status, "failed");
+  });
+
+  test("checkout.session.expired marks verified expired checkout failed", async () => {
+    await dataSource.getRepository(Donation).delete({ providerReference: "cs_test_1" });
+    const gift = await newCardGift();
+    paymentStatus = "unpaid";
+    sessionStatus = "expired";
+    const event = JSON.stringify({ type: "checkout.session.expired", data: { object: { id: "cs_test_1" } } });
+    assert.equal((await postWebhook(event, signed(event))).status, 200);
+    const failed = await dataSource.getRepository(Donation).findOneByOrFail({ reference: gift.reference });
+    assert.equal(failed.status, "failed");
   });
 
   test("the status page offers a way back to an open Checkout", async () => {

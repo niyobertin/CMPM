@@ -29,7 +29,7 @@ export default async function SettlementsPage({ searchParams }: Props) {
 
   return (
     <>
-      <PageHeader title="Reconciliation" description="Compare what providers collected with what reached the bank: gross, fees, net and every transaction." actions={can(user.role, "donations:write") && <NewSettlementButton />} />
+      <PageHeader title="Reconciliation" actions={can(user.role, "donations:write") && <NewSettlementButton />} />
       <SettlementStats settlements={settlements} outstanding={outstanding} />
       <ListControls params={params} shown={settlements.length} total={all.length} dateLabel="settled" />
       <div className="grid gap-6">
