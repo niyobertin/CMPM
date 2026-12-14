@@ -1,11 +1,22 @@
 /**
+ * The site's own address, used for the sitemap, canonical links and share links. `SITE_URL` wins when set;
+ * otherwise Vercel's production domain (set automatically on Vercel); otherwise localhost for development.
+ */
+function siteUrl(): string {
+  const configured = process.env.SITE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  return vercel ? `https://${vercel}` : "http://localhost:3000";
+}
+
+/**
  * Organisation facts shown across the site.
  * Source: comfortmypeopleglobal.com. TODO(api): move to admin Settings.
  */
 export const siteConfig = {
   name: "Comfort My People International",
   shortName: "CMP International",
-  url: "https://comfortmypeopleglobal.com",
+  url: siteUrl(),
   /** Comfort My People International logo (from comfortmypeople.org), white background made transparent. */
   logo: "/brand/cmpi-logo.png",
   /** Same logo in white, for dark backgrounds (footer, dashboard sidebar). */

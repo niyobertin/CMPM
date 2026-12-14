@@ -12,6 +12,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { ageOf, birthDateText } from "../student-age";
 import { longDate, methodLabels, shortDate } from "../../giving-labels";
 import { addProgressAction, addUpdateAction, allocateAction, deleteRecordAction, deleteStudentAction, saveStudentAction, uploadDocumentAction } from "../actions";
 import { LinkBox } from "@/components/admin/link-box";
@@ -58,24 +59,8 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
           <FundingPanel s={s} records={records} />
           <ProgressPanel s={s} records={records} canWrite={canWrite} />
           <DocumentsPanel s={s} records={records} canWrite={canWrite} />
-          <Panel title="Family and about" description="Family details are staff only. The favourites and dream are shown on the public page.">
-            <dl className="grid gap-x-6 gap-y-3 text-body sm:grid-cols-2">
-              {[
-                ["Date of birth", s.dateOfBirth ? longDate(s.dateOfBirth) : s.birthYear ? String(s.birthYear) : ""],
-                ["Gender", s.gender === "F" ? "Female" : s.gender === "M" ? "Male" : ""],
-                ["Father", s.fatherName],
-                ["Mother", s.motherName],
-                ["Siblings", s.siblings === null ? "" : String(s.siblings)],
-                ["Family information", s.familyInfo],
-                ["Favorite subject", s.favoriteSubject],
-                ["Favorite colour", s.favoriteColour],
-                ["Favorite food", s.favoriteFood],
-                ["Favorite game", s.favoriteGame],
-                ["Dream", s.dream],
-              ].map(([label, value]) => (
-                <div key={label}><dt className="text-caption text-ink-500 uppercase">{label}</dt><dd className="font-semibold">{value || "—"}</dd></div>
-              ))}
-            </dl>
+          <Panel title="All details" description="Everything recorded about this child. Family details are staff only; the favourites and dream are shown on the public page.">
+            <DetailGroups s={s} />
           </Panel>
           <Panel title="Background">
             <p className="whitespace-pre-line text-body text-ink-700">{s.background || "—"}</p>
@@ -94,6 +79,58 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
         </aside>
       </div>
     </>
+  );
+}
+
+/** Every field on the child's profile, grouped, with "—" where nothing was recorded. */
+function DetailGroups({ s }: { s: StudentDetail }) {
+  const age = ageOf(s);
+  const groups: { title: string; items: [string, string | number | null | undefined][] }[] = [
+    { title: "Child", items: [
+      ["Full name", s.fullName],
+      ["Code", s.code],
+      ["Date of birth", s.dateOfBirth ? birthDateText(s.dateOfBirth) : s.birthYear ? String(s.birthYear) : ""],
+      ["Age", age === null ? "" : `${age} years`],
+      ["Gender", s.gender === "F" ? "Female" : s.gender === "M" ? "Male" : ""],
+      ["Location", s.location],
+    ] },
+    { title: "School", items: [["School", s.school], ["School grade", s.className]] },
+    { title: "Family (staff only)", items: [
+      ["Father", s.fatherName],
+      ["Mother", s.motherName],
+      ["Siblings", s.siblings],
+      ["Family information", s.familyInfo],
+    ] },
+    { title: "About the child (public)", items: [
+      ["Favorite subject", s.favoriteSubject],
+      ["Favorite colour", s.favoriteColour],
+      ["Favorite food", s.favoriteFood],
+      ["Favorite game", s.favoriteGame],
+      ["Dream", s.dream],
+    ] },
+    { title: "Sponsorship", items: [
+      ["Monthly amount", usd(s.goalMinor)],
+      ["Guardian consent", s.consent ? "Recorded" : "Not recorded"],
+      ["Public page", s.published ? "Published" : "Not published"],
+      ["Added", longDate(s.createdAt)],
+    ] },
+  ];
+  return (
+    <div className="space-y-5">
+      {groups.map((group) => (
+        <section key={group.title}>
+          <h3 className="mb-2 text-caption font-bold tracking-wide text-ink-500 uppercase">{group.title}</h3>
+          <dl className="grid gap-x-6 gap-y-3 text-body sm:grid-cols-2">
+            {group.items.map(([label, value]) => (
+              <div key={label} className={label === "Family information" ? "sm:col-span-2" : undefined}>
+                <dt className="text-caption text-ink-500">{label}</dt>
+                <dd className="font-semibold whitespace-pre-line">{value === null || value === undefined || value === "" ? "—" : value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
   );
 }
 

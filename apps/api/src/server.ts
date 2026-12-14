@@ -15,6 +15,7 @@ async function main() {
   const email = { smtp: "sent by SMTP", preview: "saved as files in .mail/ (not delivered)", off: "NOT configured: nothing is sent" }[emailMode()];
   createApp().listen(config.port, () => console.log(`CMP API listening on http://localhost:${config.port} · email ${email}`));
   warnIfPaymentsInTestMode();
+  void warnIfSiteUrlIsWrong();
   warnIfNoImageStorage();
 }
 
@@ -27,6 +28,27 @@ async function applyPendingMigrations() {
   if (process.env.RUN_MIGRATIONS === "0") return;
   const applied = await dataSource.runMigrations();
   if (applied.length) console.log(`Applied ${applied.length} database migration(s): ${applied.map((m) => m.name).join(", ")}`);
+}
+
+/**
+ * Card payments send donors back to SITE_URL, and the browser only accepts API calls from CORS_ORIGINS.
+ * A wrong address here sends donors to a missing page after they have paid, so say so at startup.
+ */
+async function warnIfSiteUrlIsWrong() {
+  if (!config.isProduction) return;
+  if (/localhost|127\.0\.0\.1/.test(config.siteUrl)) {
+    console.warn(`WARNING: SITE_URL is ${config.siteUrl}. Set it to the public website address on Render, or card donors will land on a missing page.`);
+    return;
+  }
+  try {
+    const response = await fetch(config.siteUrl, { method: "HEAD", signal: AbortSignal.timeout(8000) });
+    if (response.status === 404) console.warn(`WARNING: SITE_URL ${config.siteUrl} answers 404 (no site there). Check the address on Render.`);
+  } catch {
+    console.warn(`WARNING: SITE_URL ${config.siteUrl} could not be reached. Check the address on Render.`);
+  }
+  if (!config.corsOrigins.some((origin) => origin === config.siteUrl || origin === "*")) {
+    console.warn(`WARNING: CORS_ORIGINS does not include SITE_URL (${config.siteUrl}). Browser requests to the API may be blocked.`);
+  }
 }
 
 /** A live site with Paypack in test mode takes no money and hides every gift from finance: say so loudly. */

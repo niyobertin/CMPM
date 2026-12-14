@@ -118,6 +118,43 @@ adminSponsorshipRoutes.get("/students/template.xlsx", read, async (_request, res
   response.set({ "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": 'attachment; filename="cmp-students-template.xlsx"' }).send(await templateWorkbook());
 });
 
+/** Rows from a register as staff see them before saving: the parsed children plus anything that was skipped or left out. Nothing is stored. */
+adminSponsorshipRoutes.post("/students/import/preview", write, spreadsheet.single("file"), async (request, response) => {
+  if (!request.file || !/\.xlsx$/i.test(request.file.originalname)) throw badRequest("Upload the filled-in .xlsx file.");
+  const defaultAmount = Number(request.body?.monthlyAmountUsd) || 0;
+  const { students: rows, errors, warnings } = await readStudentWorkbook(request.file.buffer);
+  response.json({
+    children: rows.map(({ row, input }) => ({ row, ...input, monthlyAmountUsd: input.monthlyAmountUsd || defaultAmount || "" })),
+    errors,
+    warnings,
+  });
+});
+
+const MAX_IMPORT = 500;
+
+/** Saves the (possibly edited) rows from the preview. Each row is validated on its own, so one bad row doesn't block the rest. */
+adminSponsorshipRoutes.post("/students/import/commit", write, async (request, response) => {
+  const user = currentUser(request);
+  const rows: unknown = request.body?.children;
+  if (!Array.isArray(rows) || rows.length === 0) throw badRequest("There are no children to save.");
+  if (rows.length > MAX_IMPORT) throw badRequest(`Save at most ${MAX_IMPORT} children at a time.`);
+  const created: { id: string; fullName: string; code: string; published: boolean }[] = [];
+  const errors: { row: number; message: string }[] = [];
+  for (const [index, item] of rows.entries()) {
+    const row = typeof item?.row === "number" ? item.row : index + 1;
+    const result = studentSchema.safeParse(item);
+    if (!result.success) {
+      errors.push({ row, message: result.error.issues[0].message });
+      continue;
+    }
+    // Published only counts with guardian consent, as everywhere else.
+    const student = await createStudent({ ...result.data, published: result.data.published && result.data.consent }, user.id);
+    created.push({ id: student.id, fullName: student.fullName, code: student.code, published: student.published && student.consent });
+  }
+  await audit({ userId: user.id, action: "import", entity: "student", summary: `Saved ${created.length} students from an import preview (${errors.length} rows not saved)` });
+  response.status(201).json({ created, errors });
+});
+
 adminSponsorshipRoutes.post("/students/import", write, spreadsheet.single("file"), async (request, response) => {
   const user = currentUser(request);
   if (!request.file || !/\.xlsx$/i.test(request.file.originalname)) throw badRequest("Upload the filled-in .xlsx file.");

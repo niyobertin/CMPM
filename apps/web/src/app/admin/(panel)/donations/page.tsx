@@ -15,7 +15,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { methodLabels, purposeLabels, shortDate } from "../giving-labels";
 import { DonationFilters } from "./filters";
-import { receivedUsd, TestGiftsNote } from "./donation-stats";
+import { receivedUsd } from "./donation-stats";
 import { formatGiftUsd } from "./format";
 
 export const metadata: Metadata = { title: "Donations" };
@@ -44,7 +44,6 @@ export default async function DonationsPage({ searchParams }: Props) {
           </a>
         }
       />
-      <TestGiftsNote count={params.tests === "1" ? 0 : summary.testSuccessful} />
       <DonationStats summary={summary} />
       {params.campaign && <CampaignFilterNote slug={params.campaign} params={params} />}
       <DonationFilters params={params} />
@@ -66,7 +65,7 @@ export default async function DonationsPage({ searchParams }: Props) {
                 <td className="px-4 py-3 font-semibold whitespace-nowrap tabular-nums">{formatGiftUsd(d.amountMinor, d.currency)}{d.frequency === "monthly" && <span className="ml-1 text-caption font-normal text-ink-500">/month</span>}</td>
                 <td className="px-4 py-3">{methodLabels[d.method] ?? d.method}</td>
                 <td className="px-4 py-3">{purposeLabels[d.purpose] ?? d.purpose}{d.campaignSlug && <span className="block text-caption text-ink-500">{d.campaignSlug}</span>}</td>
-                <td className="px-4 py-3"><StatusBadge tone={d.status}>{d.status}</StatusBadge>{d.isTest && <span className="ml-1 text-caption text-accent-700">test</span>}</td>
+                <td className="px-4 py-3"><StatusBadge tone={d.status}>{d.status}</StatusBadge></td>
               </tr>
             ))}
             {donations.length === 0 && <EmptyRow colSpan={9} icon={HandCoins} title="No donations yet" description="Gifts made on the Donate page appear here as soon as the donor starts paying." filtered={isFiltered(params)} clearHref="/admin/donations" />}

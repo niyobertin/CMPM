@@ -31,7 +31,6 @@ export function DonationStatusCard({ donation, token, t, locale }: Props) {
     <>
       {!showingSuccessModal && (
         <div className="mx-auto max-w-xl space-y-6 rounded-3xl border border-ink-100 bg-white p-6 text-center shadow-card sm:p-10">
-          {donation.isTest && <p className="rounded-lg bg-accent-500/10 px-3 py-2 text-sm font-semibold text-accent-700">{t.status.testNotice}</p>}
           <StatusBody donation={donation} token={token} t={t} amount={amount} />
           <p className="text-sm text-ink-500">
             {t.status.reference}: <strong className="font-mono text-ink-900">{donation.reference}</strong>

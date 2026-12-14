@@ -56,7 +56,7 @@ export default async function SettlementsPage({ searchParams }: Props) {
             </table>
           </div>
         </Panel>
-        <Panel title="Collected but not yet settled" description="Confirmed gifts that don't appear in any settlement yet (test payments excluded).">
+        <Panel title="Collected but not yet settled" description="Confirmed gifts that don't appear in any settlement yet.">
           {outstanding.length === 0 ? <EmptyState variant="bare" size="sm" icon={CircleCheck} title="All settled" description="Every confirmed gift appears in a settlement." /> : (
             <ul className="divide-y divide-ink-100 text-body">
               {outstanding.map((d, i) => (

@@ -108,4 +108,33 @@ describe("importing children from a register", () => {
     assert.equal(result.body.created, 0);
     assert.equal(result.body.errors.length, 4);
   });
+
+  test("preview shows the rows without saving, and commit saves the edited ones", async () => {
+    const token = await staff("editor", "previewer@test.local");
+    const before = await dataSource.getRepository(Student).count();
+    const form = new FormData();
+    form.set("file", new Blob([new Uint8Array(await register())]), "register.xlsx");
+    form.set("monthlyAmountUsd", "30");
+    const preview = await upload("/admin/students/import/preview", form, token);
+    assert.equal(preview.status, 200);
+    assert.equal(preview.body.children.length, 4);
+    assert.equal(preview.body.children[1].fullName, "Ishimwe Elina");
+    assert.equal(preview.body.children[1].monthlyAmountUsd, 30);
+    assert.equal(await dataSource.getRepository(Student).count(), before); // nothing stored yet
+
+    // Staff correct one name, drop one child and break another, then save.
+    const [first, second, , fourth] = preview.body.children;
+    // The first asks to be published without consent (must stay hidden), the second has consent and is published.
+    const edited = [{ ...first, fullName: "Corrected Name", published: true, consent: false }, { ...second, consent: true, published: true }, { ...fourth, fullName: "x" }];
+    const saved = await call("/admin/students/import/commit", { method: "POST", token, body: { children: edited } });
+    assert.equal(saved.status, 201, JSON.stringify(saved.body));
+    assert.deepEqual(saved.body.created.map((c: { fullName: string }) => c.fullName), ["Corrected Name", "Ishimwe Elina"]);
+    assert.equal(saved.body.errors.length, 1); // the one-letter name is refused, the others still saved
+    assert.deepEqual(saved.body.created.map((c: { published: boolean }) => c.published), [false, true]);
+    const publicNames = (await call("/students")).body.map((c: { firstName: string }) => c.firstName);
+    assert.ok(publicNames.includes("Ishimwe")); // consent + published: on the Sponsor page
+    assert.ok(!publicNames.includes("Corrected")); // published without consent: not shown
+    assert.equal(await dataSource.getRepository(Student).count(), before + 2);
+    assert.equal((await call("/admin/students/import/commit", { method: "POST", token, body: { children: [] } })).status, 400);
+  });
 });

@@ -6,6 +6,7 @@ import { dataSource } from "../../data-source";
 import { toCsv } from "../../lib/csv";
 import { countedCampaignGifts, countedDonations } from "../sponsorship/funding";
 
+
 type Row = { key: string | null; currency: string; total: string; count: string };
 
 const isDate = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
@@ -13,7 +14,7 @@ const isDate = (value: unknown): value is string => typeof value === "string" &&
 /** Confirmed cash grouped by one column, per currency (never mixed). Estimated gift values are reported separately. */
 async function grouped(expression: string, from?: string, to?: string): Promise<Row[]> {
   const params: unknown[] = [];
-  let where = "status = 'succeeded' AND is_test = false";
+  let where = `status = 'succeeded'`;
   if (from) where += ` AND created_at >= ($${params.push(from)}::date AT TIME ZONE 'Africa/Kigali')`;
   if (to) where += ` AND created_at < (($${params.push(to)}::date + 1) AT TIME ZONE 'Africa/Kigali')`;
   return dataSource.query(
@@ -26,7 +27,7 @@ async function grouped(expression: string, from?: string, to?: string): Promise<
 /** Top donors by confirmed cash (anonymous donors are included for staff; they stay hidden publicly). */
 async function byDonor(from?: string, to?: string) {
   const params: unknown[] = [];
-  let where = "d.status = 'succeeded' AND d.is_test = false";
+  let where = `d.status = 'succeeded'`;
   if (from) where += ` AND d.created_at >= ($${params.push(from)}::date AT TIME ZONE 'Africa/Kigali')`;
   if (to) where += ` AND d.created_at < (($${params.push(to)}::date + 1) AT TIME ZONE 'Africa/Kigali')`;
   return dataSource.query(
@@ -77,7 +78,7 @@ adminReportRoutes.get("/reports", requirePermission("donations:read"), async (re
     grouped("campaign_slug", from, to),
     grouped("'all'", from, to),
     giftSummary(),
-    dataSource.query(`SELECT count(*)::int AS count FROM donations WHERE status = 'pending' AND is_test = false`),
+    dataSource.query(`SELECT count(*)::int AS count FROM donations WHERE status = 'pending'`),
     byDonor(from, to),
     byStudent(),
     campaignTotals(),

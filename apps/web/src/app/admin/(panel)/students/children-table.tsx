@@ -10,13 +10,13 @@ import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Select } from "@/components/ui/select";
 import { usePagedItems } from "@/components/ui/use-paged-items";
 import type { StudentRow } from "@/lib/api-types";
-import { ChildRow, statusText } from "./child-row";
+import { ChildRow, childColumns, statusText } from "./child-row";
 
 type Filter = FundingStatus | "all";
 
 function matches(s: StudentRow, query: string, filter: Filter) {
   const q = query.trim().toLowerCase();
-  const inText = !q || [s.fullName, s.school, s.code].some((v) => v.toLowerCase().includes(q));
+  const inText = !q || [s.fullName, s.school, s.code, s.className, s.location, s.fatherName, s.motherName, s.dream, s.favoriteSubject].some((v) => (v ?? "").toLowerCase().includes(q));
   return inText && (filter === "all" || s.funding.status === filter);
 }
 
@@ -36,18 +36,18 @@ export function ChildrenTable({ students, controls }: { students: StudentRow[]; 
         <Filters query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} />
         {controls}
       </div>
-      <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6 xl:overflow-visible">
-        <table className="w-full min-w-[800px] whitespace-nowrap text-left text-body">
+      <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+        <table className="w-full min-w-[2200px] whitespace-nowrap text-left text-body">
           <thead>
             <tr className="bg-ink-50 font-bold text-ink-900">
               <th className="w-10 rounded-l-xl px-4 py-3"><span aria-hidden>#</span><span className="sr-only">Number</span></th>
-              {["Child", "School", "Class", "Status", "Funding progress"].map((h) => <th key={h} className="px-4 py-3">{h}</th>)}
+              {childColumns.map((h) => <th key={h} className={h === "Child" ? "sticky left-0 z-[1] bg-ink-50 px-4 py-3" : "px-4 py-3"}>{h}</th>)}
               <th className="rounded-r-xl px-4 py-3"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
             {visible.map((s, i) => <ChildRow key={s.id} student={s} n={offset + i + 1} />)}
-            {shown.length === 0 && <EmptyRow colSpan={7} icon={GraduationCap} title="No children yet" description="Import children from Excel or add one to start tracking sponsorship." filtered={students.length > 0} />}
+            {shown.length === 0 && <EmptyRow colSpan={childColumns.length + 2} icon={GraduationCap} title="No children yet" description="Import children from Excel or add one to start tracking sponsorship." filtered={students.length > 0} />}
           </tbody>
         </table>
       </div>
@@ -63,9 +63,9 @@ function Filters({ query, onQuery, filter, onFilter }: FiltersProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <label className="relative block w-full sm:w-64">
-        <span className="sr-only">Search by name or school</span>
+        <span className="sr-only">Search children</span>
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-        <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search by name or school"
+        <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search name, school, parent, place…"
           className={`${inputClass} h-10 pl-9`} />
       </label>
       <Select value={filter} onChange={(value) => onFilter(value as Filter)} aria-label="Filter by status" className="w-40"

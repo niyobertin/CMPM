@@ -84,19 +84,65 @@ export async function deleteStudentAction(id: string): Promise<void> {
   redirect("/admin/students");
 }
 
-export type ImportState = ActionState & { created?: number; rowErrors?: { row: number; message: string }[]; rowWarnings?: { row: number; message: string }[] };
+/** One child as shown in the import preview: every field as text, so staff can correct it before saving. */
+export type ImportChild = {
+  row: number;
+  fullName: string;
+  dateOfBirth: string;
+  birthYear: string;
+  gender: string;
+  fatherName: string;
+  motherName: string;
+  siblings: string;
+  familyInfo: string;
+  school: string;
+  className: string;
+  location: string;
+  favoriteSubject: string;
+  favoriteColour: string;
+  favoriteFood: string;
+  favoriteGame: string;
+  dream: string;
+  background: string;
+  monthlyAmountUsd: string;
+  consent: boolean;
+  published: boolean;
+};
+type RowMessage = { row: number; message: string };
+export type PreviewState = { ok: boolean; message?: string; children?: ImportChild[]; errors?: RowMessage[]; warnings?: RowMessage[] };
+export type CommitState = { ok: boolean; message?: string; created?: { id: string; fullName: string; code: string; published: boolean }[]; errors?: RowMessage[] };
 
-export async function importStudentsAction(_state: ImportState, form: FormData): Promise<ImportState> {
+/** Step 1: read the file and show what is in it. Nothing is saved. */
+export async function previewImportAction(form: FormData): Promise<PreviewState> {
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose the filled-in .xlsx file." };
   const body = new FormData();
   body.set("file", file);
   body.set("monthlyAmountUsd", String(form.get("monthlyAmountUsd") ?? ""));
   try {
-    const result = await adminApi<{ created: number; errors: { row: number; message: string }[]; warnings: { row: number; message: string }[] }>("/students/import", { method: "POST", body });
+    const result = await adminApi<{ children: Record<string, unknown>[]; errors: RowMessage[]; warnings: RowMessage[] }>("/students/import/preview", { method: "POST", body });
+    const text = (value: unknown) => (value === null || value === undefined ? "" : String(value));
+    const children = result.children.map((c): ImportChild => ({
+      row: Number(c.row), fullName: text(c.fullName), dateOfBirth: text(c.dateOfBirth), birthYear: text(c.birthYear), gender: text(c.gender),
+      fatherName: text(c.fatherName), motherName: text(c.motherName), siblings: text(c.siblings), familyInfo: text(c.familyInfo),
+      school: text(c.school), className: text(c.className), location: text(c.location), favoriteSubject: text(c.favoriteSubject),
+      favoriteColour: text(c.favoriteColour), favoriteFood: text(c.favoriteFood), favoriteGame: text(c.favoriteGame), dream: text(c.dream),
+      background: text(c.background), monthlyAmountUsd: text(c.monthlyAmountUsd), consent: Boolean(c.consent), published: false,
+    }));
+    return { ok: true, children, errors: result.errors, warnings: result.warnings };
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) return { ok: false, message: error.message };
+    throw error;
+  }
+}
+
+/** Step 2: save the rows staff checked (and maybe corrected). */
+export async function commitImportAction(children: ImportChild[]): Promise<CommitState> {
+  try {
+    const result = await adminApi<{ created: { id: string; fullName: string; code: string; published: boolean }[]; errors: RowMessage[] }>("/students/import/commit", { method: "POST", body: { children } });
     updateTag(studentsTag);
     revalidatePath("/admin/students");
-    return { ok: true, message: `Imported ${result.created} children.`, created: result.created, rowErrors: result.errors, rowWarnings: result.warnings };
+    return { ok: true, created: result.created, errors: result.errors };
   } catch (error) {
     if (error instanceof ApiError && error.status < 500) return { ok: false, message: error.message };
     throw error;

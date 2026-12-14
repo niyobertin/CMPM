@@ -106,11 +106,6 @@ export function PaymentSuccessModal({
             </div>
           ))}
         </dl>
-        {donation.isTest && (
-          <p className="rounded-lg bg-accent-500/10 px-3 py-2 text-sm font-semibold text-accent-700">
-            {t.status.testNotice}
-          </p>
-        )}
         <p className="text-caption text-ink-500">{t.receipt.noGoods}</p>
         {downloadFailed && (
           <p role="alert" className="text-sm font-medium text-danger">

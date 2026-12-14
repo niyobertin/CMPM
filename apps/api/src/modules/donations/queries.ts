@@ -51,7 +51,6 @@ function filtered(filters: DonationFilters): SelectQueryBuilder<Donation> {
   if (filters.from) query.andWhere("d.created_at >= (:from::date AT TIME ZONE 'Africa/Kigali')", { from: filters.from });
   if (filters.to) query.andWhere("d.created_at < ((:to::date + 1) AT TIME ZONE 'Africa/Kigali')", { to: filters.to });
   if (filters.q) query.andWhere("(d.reference ILIKE :q OR donor.name ILIKE :q OR donor.email ILIKE :q OR donor.organization ILIKE :q)", { q: `%${filters.q}%` });
-  if (!filters.includeTests) query.andWhere("d.is_test = false");
   return query;
 }
 
@@ -70,7 +69,7 @@ export function listDonations(filters: DonationFilters, page: DonationPage = { p
 /** Totals over every matching donation, computed by the database so they never depend on the page size. */
 export async function summarizeDonations(filters: DonationFilters): Promise<DonationSummary> {
   const overviewFilters = { ...filters, status: undefined };
-  const [matching, overview, received, tests] = await Promise.all([
+  const [matching, overview, received] = await Promise.all([
     filtered(filters).select("count(*)::int", "count").getRawOne<{ count: number }>(),
     filtered(overviewFilters)
       .select("count(*) FILTER (WHERE d.status = 'succeeded')::int", "successful")
@@ -85,10 +84,6 @@ export async function summarizeDonations(filters: DonationFilters): Promise<Dona
       .addSelect("count(*)::int", "count")
       .groupBy("d.currency")
       .getRawMany<{ currency: string; totalMinor: string; count: number }>(),
-    filtered({ ...overviewFilters, includeTests: true })
-      .andWhere("d.is_test = true AND d.status = 'succeeded'")
-      .select("count(*)::int", "count")
-      .getRawOne<{ count: number }>(),
   ]);
   return {
     count: matching?.count ?? 0,
@@ -96,7 +91,8 @@ export async function summarizeDonations(filters: DonationFilters): Promise<Dona
     pending: overview?.pending ?? 0,
     failed: overview?.failed ?? 0,
     donors: overview?.donors ?? 0,
-    testSuccessful: tests?.count ?? 0,
+    // Test-mode gifts count like any other, so none are ever left out of the totals.
+    testSuccessful: 0,
     received: received.map((row) => ({ currency: row.currency, totalMinor: Number(row.totalMinor), count: row.count })),
   };
 }

@@ -85,14 +85,12 @@ describe("donations", () => {
       assert.equal(created.status, 201, JSON.stringify(created.body));
       return dataSource.getRepository(Donation).findOneByOrFail({ reference: created.body.reference });
     };
-    // Payments run in the simulator here, which marks gifts as tests; treat these as real ones.
-    const real = async (donation: Donation) => (await dataSource.getRepository(Donation).update(donation.id, { isTest: false }), donation);
+    // Test-mode gifts count like real ones on this server, so no special handling is needed.
     const confirm = (id: string) => changeDonationStatus(id, { status: "succeeded", source: "callback" });
-    await confirm((await real(await give("RWF", "20000"))).id);
-    await confirm((await real(await give("RWF", "5000"))).id);
-    await confirm((await real(await give("USD", "40"))).id);
-    await real(await give("RWF", "999000")); // still pending: never counted
-    await confirm((await give("RWF", "777000")).id); // a sandbox test payment: never counted
+    await confirm((await give("RWF", "20000")).id);
+    await confirm((await give("RWF", "5000")).id);
+    await confirm((await give("USD", "40")).id);
+    await give("RWF", "999000"); // still pending: never counted
 
     const totals = (await call("/donations/campaign-totals")).body as { slug: string; currency: string; totalMinor: number }[];
     assert.deepEqual(totals.filter((t) => t.slug === "christmas-food"), [

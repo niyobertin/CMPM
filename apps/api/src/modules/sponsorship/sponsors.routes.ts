@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
+import { countedDonations } from "./funding";
 
 type SponsorRow = {
   id: string;
@@ -27,10 +28,10 @@ const SPONSORS_SQL = `
          count(DISTINCT d.student_id)::text AS children, count(d.id)::text AS gifts, max(d.created_at) AS last_gift_at,
          coalesce((SELECT json_agg(json_build_object('currency', t.currency, 'amountMinor', t.total))
                    FROM (SELECT d2.currency, sum(d2.amount_minor)::int AS total FROM donations d2 JOIN donors o2 ON o2.id = d2.donor_id
-                         WHERE o2.email = a.email AND d2.status = 'succeeded' AND d2.is_test = false GROUP BY d2.currency) t), '[]') AS given
+                         WHERE o2.email = a.email AND ${countedDonations("d2")} GROUP BY d2.currency) t), '[]') AS given
   FROM sponsor_accounts a
   LEFT JOIN donors o ON o.email = a.email
-  LEFT JOIN donations d ON d.donor_id = o.id AND d.status = 'succeeded' AND d.is_test = false
+  LEFT JOIN donations d ON d.donor_id = o.id AND ${countedDonations("d")}
   GROUP BY a.id
   ORDER BY a.created_at DESC`;
 

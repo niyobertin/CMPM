@@ -7,7 +7,7 @@ export function GoalPanel({ facts }: { facts: CampaignFacts }) {
   const money = (minor: number, currency: string = facts.currency) => formatMoney(minor, currency);
   const left = facts.goalMinor ? Math.max(0, facts.goalMinor - facts.raisedMinor) : null;
   return (
-    <Panel title="Progress" description="Confirmed gifts only, test payments left out.">
+    <Panel title="Progress" description="Confirmed gifts only.">
       <p className="flex flex-wrap items-baseline gap-x-2">
         <span className="text-metric font-extrabold text-ink-900 tabular-nums">{money(facts.raisedMinor)}</span>
         {facts.goalMinor ? <span className="text-body text-ink-500">raised of {money(facts.goalMinor)}</span> : <span className="text-body text-ink-500">raised (no goal set)</span>}

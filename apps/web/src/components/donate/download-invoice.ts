@@ -53,7 +53,6 @@ export async function downloadInvoice(
   const inkColor = rgb(0.024, 0.149, 0.29);
   const muted = rgb(0.267, 0.314, 0.396);
   const line = rgb(0.898, 0.906, 0.922);
-  const accent = rgb(0.651, 0.345, 0);
 
   const printable = (
     value: string,
@@ -248,10 +247,6 @@ export async function downloadInvoice(
   draw(t.receipt.noGoods, MARGIN, y, 9, false, muted);
   y -= 15;
   draw(t.receipt.thanks, MARGIN, y, 10, false, inkColor);
-  if (donation.isTest) {
-    y -= 20;
-    draw(t.status.testNotice, MARGIN, y, 9, true, accent);
-  }
 
   const footerY = MARGIN + 30;
   page.drawLine({

@@ -43,7 +43,6 @@ export default async function DonationPage({ params }: { params: Promise<{ id: s
     <>
       <PageHeader
         title={d.reference}
-        description={d.isTest ? "Test payment (simulator): no real money." : undefined}
         actions={<StatusBadge tone={d.status}>{d.status}</StatusBadge>}
       />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">

@@ -134,9 +134,6 @@ function DonationTableRow({
         <StatusBadge tone={donation.status}>
           {statusLabels[donation.status]}
         </StatusBadge>
-        {donation.isTest && (
-          <span className="ml-1 text-caption text-accent-700">test</span>
-        )}
       </td>
     </tr>
   );

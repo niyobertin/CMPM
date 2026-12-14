@@ -50,3 +50,8 @@ Without them the "Continue with Google" button explains that Google sign-in is n
 
 `.github/workflows/ci.yml` runs on every push: typecheck, lint, API tests (against a PostgreSQL service)
 and both production builds. Deploy only when it is green.
+
+## Site address (sitemap, canonical links, card returns)
+- **Web (Vercel):** nothing to set. The site reads Vercel's production domain automatically (`VERCEL_PROJECT_PRODUCTION_URL`). Set `SITE_URL` only to override it, for example when the custom domain goes live.
+- **API (Render):** set `SITE_URL` and `CORS_ORIGINS` to the same public website address (for example `https://comfortmypeople.vercel.app`). Card donors are sent back to `SITE_URL` after paying. If it is wrong, the API logs a `WARNING: SITE_URL ...` line at startup.
+

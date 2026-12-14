@@ -28,7 +28,7 @@ describe("donation list for finance", () => {
     const page = await call("/admin/donations?tests=1&pageSize=2", { token: finance });
     assert.equal(page.body.length, 2);
     const summary = await call("/admin/donations/summary?tests=1", { token: finance });
-    assert.deepEqual(summary.body, { count: 5, successful: 4, pending: 1, failed: 0, donors: 1, testSuccessful: 4, received: [{ currency: "RWF", totalMinor: 11000, count: 4 }] });
+    assert.deepEqual(summary.body, { count: 5, successful: 4, pending: 1, failed: 0, donors: 1, testSuccessful: 0, received: [{ currency: "RWF", totalMinor: 11000, count: 4 }] });
   });
 
   test("pages do not overlap and follow the chosen order", async () => {
@@ -41,7 +41,7 @@ describe("donation list for finance", () => {
 
   test("a campaign's status counts only its own gifts", async () => {
     const summary = await call("/admin/donations/summary?tests=1&campaign=school-roofs", { token: finance });
-    assert.deepEqual(summary.body, { count: 1, successful: 1, pending: 0, failed: 0, donors: 1, testSuccessful: 1, received: [{ currency: "RWF", totalMinor: 5000, count: 1 }] });
+    assert.deepEqual(summary.body, { count: 1, successful: 1, pending: 0, failed: 0, donors: 1, testSuccessful: 0, received: [{ currency: "RWF", totalMinor: 5000, count: 1 }] });
     const list = await call("/admin/donations?tests=1&campaign=school-roofs", { token: finance });
     assert.deepEqual(list.body.map((d: { campaignSlug: string }) => d.campaignSlug), ["school-roofs"]);
   });

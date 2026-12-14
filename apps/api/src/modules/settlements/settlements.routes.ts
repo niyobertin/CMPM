@@ -163,7 +163,7 @@ adminSettlementRoutes.get("/reconciliation/outstanding", read, async (_request, 
   const rows = await dataSource.query(
     `SELECT d.id, d.reference, d.provider, d.provider_reference, d.amount_minor, d.currency, d.confirmed_at
      FROM donations d
-     WHERE d.status = 'succeeded' AND d.is_test = false
+     WHERE d.status = 'succeeded'
        AND NOT EXISTS (SELECT 1 FROM settlement_items i WHERE i.donation_id = d.id)
      ORDER BY d.confirmed_at`,
   );
