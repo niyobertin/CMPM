@@ -143,6 +143,7 @@ function EntryRow({ n, entry, resource, canWrite, canMove, statusLink, media, lo
           <EntryModalButton
             label={<><Pencil className="size-4" aria-hidden /> Edit</>}
             title={`Edit ${resource.singular}: ${title}`}
+            ariaLabel={`Edit ${title}`}
             variant="ghost"
             fields={resource.fields}
             initial={{ slug: entry.slug, status: entry.status, data: entry.data }}

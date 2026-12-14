@@ -8,6 +8,7 @@ import { intlLocales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { ButtonLink } from "@/components/ui/button";
+import { CancelPaymentButton } from "./cancel-payment-button";
 import { PaymentSuccessModal } from "./payment-success-modal";
 import { StatusPoller } from "./status-poller";
 
@@ -72,6 +73,7 @@ function StatusBody({ donation, token, t, amount }: Omit<Props, "locale"> & { am
     <>
       <Headline icon={Smartphone} tone="text-accent-700" title={t.status.pendingPhoneTitle} text={fill(t.status.pendingPhoneText, { phone: donation.payerPhone ?? "" })} />
       <StatusPoller reference={donation.reference} token={token} label={t.status.checking} />
+      <CancelPaymentButton reference={donation.reference} token={token} label={t.status.cancelPayment} failedMessage={t.status.cancelFailed} />
     </>
   );
 }

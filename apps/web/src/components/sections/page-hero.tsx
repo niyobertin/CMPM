@@ -17,14 +17,16 @@ type PageHeroProps = {
   eyebrow?: string;
   /** "Home › Our Work › …" above the title; build it with `trail()`. */
   breadcrumbs?: Trail;
+  /** Shorter banner for pages where the visitor has a task to do (the donation form must not sit below the fold). */
+  compact?: boolean;
 };
 
 /** Photo banner with a dark overlay under the floating header, used at the top of every inner page. */
-export function PageHero({ title, intro, image, actions = [], eyebrow, breadcrumbs }: PageHeroProps) {
+export function PageHero({ title, intro, image, actions = [], eyebrow, breadcrumbs, compact = false }: PageHeroProps) {
   return (
     <section data-hero className="relative isolate -mt-20 overflow-hidden bg-brand-950">
       <HeroBackdrop image={image} />
-      <Container className="pt-40 pb-20 sm:pt-48 sm:pb-28">
+      <Container className={compact ? "pt-32 pb-8 sm:pt-44 sm:pb-20" : "pt-40 pb-20 sm:pt-48 sm:pb-28"}>
         <Stagger onMount className="max-w-3xl text-white">
           {breadcrumbs && (
             <StaggerItem>
@@ -37,11 +39,11 @@ export function PageHero({ title, intro, image, actions = [], eyebrow, breadcrum
             </StaggerItem>
           )}
           <StaggerItem>
-            <h1 className="text-4xl font-semibold text-white sm:text-6xl lg:text-7xl">{title}</h1>
+            <h1 className={compact ? "text-3xl font-semibold text-white sm:text-6xl lg:text-7xl" : "text-4xl font-semibold text-white sm:text-6xl lg:text-7xl"}>{title}</h1>
           </StaggerItem>
           {intro && (
             <StaggerItem>
-              <p className="mt-5 max-w-2xl text-lg text-white/85">{intro}</p>
+              <p className={compact ? "mt-3 max-w-2xl text-base text-white/85 sm:mt-5 sm:text-lg" : "mt-5 max-w-2xl text-lg text-white/85"}>{intro}</p>
             </StaggerItem>
           )}
           {actions.length > 0 && (

@@ -45,6 +45,20 @@ describe("donations", () => {
     assert.equal(await changeDonationStatus(donation.id, { status: "succeeded", source: "callback" }), false);
   });
 
+  test("a donor can withdraw a pending mobile money request, but only with their signed link", async () => {
+    const created = await call("/donations", { method: "POST", headers: INTERNAL, body: { ...validDonation, phone: "0781234570" } });
+    const path = `/donations/${created.body.reference}/cancel`;
+    assert.equal((await call(`${path}?t=forged`, { method: "POST" })).status, 404);
+    const cancelled = await call(`${path}?t=${created.body.token}`, { method: "POST" });
+    assert.equal(cancelled.status, 200);
+    assert.equal(cancelled.body.status, "failed");
+    const donation = await dataSource.getRepository(Donation).findOneByOrFail({ reference: created.body.reference });
+    assert.equal(await dataSource.getRepository(DonationEvent).countBy({ donationId: donation.id, status: "failed", source: "donor" }), 1);
+    // Cancelling again changes nothing.
+    assert.equal((await call(`${path}?t=${created.body.token}`, { method: "POST" })).body.status, "failed");
+    assert.equal(await dataSource.getRepository(DonationEvent).countBy({ donationId: donation.id, status: "failed", source: "donor" }), 1);
+  });
+
   test("a declined payment is marked failed", async () => {
     const created = await call("/donations", { method: "POST", headers: INTERNAL, body: { ...validDonation, phone: "0781234569" } });
     await makeApprovable(created.body.reference);

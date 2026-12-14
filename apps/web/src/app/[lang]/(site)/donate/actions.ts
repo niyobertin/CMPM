@@ -35,3 +35,13 @@ export async function checkDonation(reference: string, token: string): Promise<D
     return null;
   }
 }
+
+/** The donor no longer wants to approve a mobile money request; returns the status the API ended on. */
+export async function cancelDonation(reference: string, token: string): Promise<DonationStatus | null> {
+  try {
+    const donation = await api<{ status: DonationStatus }>(`/donations/${encodeURIComponent(reference)}/cancel?t=${encodeURIComponent(token)}`, { method: "POST" });
+    return donation.status;
+  } catch {
+    return null;
+  }
+}

@@ -12,17 +12,19 @@ type ModalButtonProps = {
   variant?: ButtonVariant;
   buttonSize?: ButtonSize;
   className?: string;
+  /** Spoken name of the button when the visible label alone is unclear (e.g. a row's "Edit"). */
+  ariaLabel?: string;
   /** Receives `close` so a form can shut the modal after saving. */
   children: (close: () => void) => ReactNode;
 };
 
 /** A button that opens its form in a modal. */
-export function ModalButton({ label, title, description, size, variant = "primary", buttonSize = "sm", className, children }: ModalButtonProps) {
+export function ModalButton({ label, title, description, size, variant = "primary", buttonSize = "sm", className, ariaLabel, children }: ModalButtonProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={buttonStyles({ variant, size: buttonSize, className })}>
+      <button type="button" aria-label={ariaLabel} onClick={() => setOpen(true)} className={buttonStyles({ variant, size: buttonSize, className })}>
         {label}
       </button>
       <Modal open={open} onClose={close} title={title} description={description} size={size}>

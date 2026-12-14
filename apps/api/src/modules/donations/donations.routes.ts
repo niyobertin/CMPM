@@ -61,6 +61,23 @@ publicDonationRoutes.get("/donations/:reference", async (request, response) => {
   response.json({ ...donorView(fresh), checkoutUrl: await resumableCheckout(fresh) });
 });
 
+/**
+ * The donor withdraws a mobile money request they no longer want to approve. The provider is asked one
+ * last time first, so a payment approved a moment ago is never marked as cancelled. The gift is recorded
+ * as failed (not cancelled) so a late confirmation from the provider could still be matched to it.
+ */
+publicDonationRoutes.post("/donations/:reference/cancel", rateLimit({ name: "donation-cancel", max: 10, windowMinutes: 10 }), async (request, response) => {
+  const reference = param(request, "reference");
+  if (!verifyReference(reference, String(request.query.t ?? ""))) throw notFound();
+  const donation = await findByReference(reference);
+  if (!donation) throw notFound();
+  if (donation.method === "card") throw new HttpError(400, "Card payments are cancelled on the card page.");
+  const fresh = await refreshDonation(donation);
+  if (fresh.status === "pending") await changeDonationStatus(fresh.id, { status: "failed", source: "donor", note: "Cancelled by the donor" });
+  const latest = (await findByReference(reference)) ?? fresh;
+  response.json({ ...donorView(latest), checkoutUrl: null });
+});
+
 /** A card donor who left Stripe Checkout early can go back to it while the session is open. */
 async function resumableCheckout(donation: Donation): Promise<string | null> {
   const stripe = stripeConfigFromEnv();

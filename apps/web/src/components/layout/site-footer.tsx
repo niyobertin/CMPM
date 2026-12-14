@@ -5,6 +5,7 @@ import { getSettings } from "@/cms/store";
 import type { ContactSettings, SocialSettings } from "@cmp/shared/settings";
 import { footerExplore, footerInvolved, withLabels } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { legalDocuments } from "@/content/legal";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Container } from "@/components/ui/layout";
@@ -41,6 +42,7 @@ export async function SiteFooter() {
             © <CopyrightYear /> {siteConfig.name}. {t.footer.rights} {siteConfig.charityNote}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <LegalLinks searchLabel={t.pages.search.title} />
             <SignInLinks t={t.footer} />
             <a href="#top" className="inline-flex items-center gap-1 font-semibold text-white hover:text-accent-400">
               {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
@@ -49,6 +51,25 @@ export async function SiteFooter() {
         </Container>
       </div>
     </footer>
+  );
+}
+
+const legalLinks = [
+  { href: "/privacy", label: legalDocuments.privacy.title },
+  { href: "/terms", label: legalDocuments.terms.title },
+  { href: "/refund-policy", label: legalDocuments.refunds.title },
+];
+
+/** Privacy, terms and refund policy: payment providers expect them to be one click from every page. */
+function LegalLinks({ searchLabel }: { searchLabel: string }) {
+  return (
+    <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {[{ href: "/search", label: searchLabel }, ...legalLinks].map((link) => (
+        <LocalizedLink key={link.href} href={link.href} className="font-semibold hover:text-white">
+          {link.label}
+        </LocalizedLink>
+      ))}
+    </nav>
   );
 }
 

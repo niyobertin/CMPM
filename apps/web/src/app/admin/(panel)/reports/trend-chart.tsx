@@ -2,6 +2,15 @@ import { formatMoney } from "@cmp/shared/donations/config";
 import type { ReportRow } from "@/lib/api-types";
 
 const WIDTH = 640;
+const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** `2026-12` → `Dec 2026` (the axis shows `Dec 26`). */
+function monthName(key: string | null, short = false): string {
+  const [year, month] = (key ?? "").split("-");
+  const name = monthNames[Number(month) - 1];
+  if (!name || !year) return key ?? "";
+  return `${name} ${short ? year.slice(2) : year}`;
+}
 const HEIGHT = 220;
 const PAD = { top: 16, right: 12, bottom: 32, left: 12 };
 
@@ -27,13 +36,13 @@ export function TrendChart({ rows, currency, formatAmount = formatMoney }: Trend
         const value = Number(month.total);
         const x = PAD.left + band * index + (band - barWidth) / 2;
         const h = height(value);
-        const label = `${month.key}: ${formatAmount(value, currency)} (${month.count} gifts)`;
+        const label = `${monthName(month.key)}: ${formatAmount(value, currency)} (${month.count} gifts)`;
         return (
           <g key={month.key}>
             <rect x={x} y={HEIGHT - PAD.bottom - h} width={barWidth} height={h} rx={4} className="fill-brand-600">
               <title>{label}</title>
             </rect>
-            <text x={x + barWidth / 2} y={HEIGHT - 12} textAnchor="middle" className="fill-ink-500 text-caption">{month.key?.slice(2)}</text>
+            <text x={x + barWidth / 2} y={HEIGHT - 12} textAnchor="middle" className="fill-ink-500 text-caption">{monthName(month.key, true)}</text>
           </g>
         );
       })}

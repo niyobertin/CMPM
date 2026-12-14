@@ -24,7 +24,7 @@ export default async function DonatePage() {
 
   return (
     <>
-      <PageHero breadcrumbs={trail(t, t.nav.donate)} title={donate.title} intro={donate.intro} image={photos.flourHandout2} />
+      <PageHero breadcrumbs={trail(t, t.nav.donate)} title={donate.title} intro={donate.intro} image={photos.flourHandout2} compact />
       <Section id="give">
         <div className="grid gap-10 lg:grid-cols-5">
           <div className="lg:col-span-3">

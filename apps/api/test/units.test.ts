@@ -5,6 +5,7 @@ import { describe, test } from "node:test";
 import { normalizeRwandaPhone, toMinor } from "@cmp/shared/donations/config";
 import { fundingStatus } from "@cmp/shared/sponsorship";
 import { pick, primaryText } from "@cmp/shared/localized";
+import { matchesAll, searchTerms } from "@cmp/shared/search";
 import { slugify } from "@cmp/shared/validation";
 import { validateData } from "../src/modules/content/content.service";
 import { mapPaypackStatus, verifyPaypackSignature } from "../src/modules/donations/providers/paypack";
@@ -122,5 +123,16 @@ describe("countedDonations", () => {
       if (before === undefined) delete process.env.PAYMENTS_SIMULATOR;
       else process.env.PAYMENTS_SIMULATOR = before;
     }
+  });
+});
+
+describe("site search", () => {
+  test("terms ignore case, accents and one-letter words; every word must match", () => {
+    assert.deepEqual(searchTerms("  Écoles  A clean-Water "), ["ecoles", "clean", "water"]);
+    assert.deepEqual(searchTerms("a"), []);
+    assert.equal(matchesAll("Clean water for Nyange school", searchTerms("water nyange")), true);
+    assert.equal(matchesAll("Clean water for Nyange school", searchTerms("water kigali")), false);
+    assert.equal(matchesAll("École de Nyange", searchTerms("ecole")), true);
+    assert.equal(matchesAll("anything", []), false);
   });
 });
