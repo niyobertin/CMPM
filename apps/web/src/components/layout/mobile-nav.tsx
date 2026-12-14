@@ -10,16 +10,17 @@ import { cn } from "@/lib/cn";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { duration, ease } from "@/components/motion/tokens";
 import { LanguageSwitcher } from "./language-switcher";
-import { isActivePath, type NavLink } from "./nav-links";
+import { isMenu, type NavLink, type NavMenu } from "@/config/navigation";
+import { isActivePath } from "./nav-links";
 
 type MobileNavProps = {
-  links: NavLink[];
+  entries: (NavLink | NavMenu)[];
   locale: Locale;
   labels: { open: string; close: string; language: string };
   className?: string;
 };
 
-export function MobileNav({ links, locale, labels, className }: MobileNavProps) {
+export function MobileNav({ entries, locale, labels, className }: MobileNavProps) {
   const pathname = usePathname();
   // Remember the path the drawer was opened on; navigating anywhere closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -49,7 +50,7 @@ export function MobileNav({ links, locale, labels, className }: MobileNavProps) 
           <AnimatePresence>
             {isOpen && (
               <Drawer onClose={() => setIsOpen(false)} closeLabel={labels.close}>
-                <DrawerLinks links={links} pathname={pathname} />
+                <DrawerLinks entries={entries} pathname={pathname} />
                 <LanguageSwitcher current={locale} label={labels.language} className="mt-8" />
               </Drawer>
             )}
@@ -103,27 +104,44 @@ function Drawer({ children, onClose, closeLabel }: DrawerProps) {
   );
 }
 
-function DrawerLinks({ links, pathname }: { links: NavLink[]; pathname: string }) {
+/** Every page, with each header group's pages under a small heading (no extra taps on phones). */
+function DrawerLinks({ entries, pathname }: { entries: (NavLink | NavMenu)[]; pathname: string }) {
   return (
-    <nav aria-label="Mobile" className="flex flex-col gap-1">
-      {links.map((link, index) => (
+    <nav aria-label="Mobile" className="-mr-2 flex flex-col gap-1 overflow-y-auto pr-2">
+      {entries.map((entry, index) => (
         <motion.div
-          key={link.href}
+          key={entry.label}
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.1 + index * 0.04, duration: duration.base, ease: ease.out }}
         >
-          <LocalizedLink
-            href={link.href}
-            className={cn(
-              "block rounded-lg px-3 py-3 text-lg font-semibold",
-              isActivePath(pathname, link.href) ? "bg-brand-50 text-brand-700" : "text-ink-900 hover:bg-ink-50",
-            )}
-          >
-            {link.label}
-          </LocalizedLink>
+          {isMenu(entry) ? <DrawerGroup menu={entry} pathname={pathname} /> : <DrawerLink link={entry} pathname={pathname} />}
         </motion.div>
       ))}
     </nav>
+  );
+}
+
+function DrawerGroup({ menu, pathname }: { menu: NavMenu; pathname: string }) {
+  return (
+    <div className="py-1">
+      <p className="px-3 pt-2 pb-1 text-xs font-bold tracking-wider text-ink-500 uppercase">{menu.label}</p>
+      {menu.items.map((item) => <DrawerLink key={item.href} link={item} pathname={pathname} nested />)}
+    </div>
+  );
+}
+
+function DrawerLink({ link, pathname, nested }: { link: NavLink; pathname: string; nested?: boolean }) {
+  return (
+    <LocalizedLink
+      href={link.href}
+      className={cn(
+        "block rounded-lg px-3 font-semibold",
+        nested ? "py-2.5 text-base" : "py-3 text-lg",
+        isActivePath(pathname, link.href) ? "bg-brand-50 text-brand-700" : "text-ink-900 hover:bg-ink-50",
+      )}
+    >
+      {link.label}
+    </LocalizedLink>
   );
 }

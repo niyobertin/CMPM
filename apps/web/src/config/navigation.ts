@@ -4,15 +4,16 @@ type NavKey = keyof Dictionary["nav"];
 
 export type NavItem = { href: string; key: NavKey };
 
-/** Header links (Donate is rendered separately as a button). */
-export const mainNav: NavItem[] = [
-  { href: "/about", key: "about" },
-  { href: "/programmes", key: "work" },
+/** A header dropdown: its label and the pages under it. */
+export type NavGroup = { key: NavKey; items: NavItem[] };
+export type NavEntry = NavItem | NavGroup;
+
+/** Header links, grouped so the bar stays short (Donate is rendered separately as a button). */
+export const mainNav: NavEntry[] = [
+  { key: "aboutGroup", items: [{ href: "/about", key: "about" }, { href: "/impact", key: "impact" }, { href: "/testimonials", key: "testimonials" }] },
+  { key: "work", items: [{ href: "/programmes", key: "projects" }, { href: "/campaigns", key: "campaigns" }, { href: "/gallery", key: "gallery" }] },
   { href: "/sponsor", key: "sponsor" },
-  { href: "/impact", key: "impact" },
-  { href: "/events", key: "events" },
-  { href: "/news", key: "news" },
-  { href: "/gallery", key: "gallery" },
+  { key: "newsEvents", items: [{ href: "/news", key: "news" }, { href: "/events", key: "events" }] },
   { href: "/contact", key: "contact" },
 ];
 
@@ -31,6 +32,16 @@ export const footerInvolved: NavItem[] = [
   { href: "/events", key: "events" },
   { href: "/testimonials", key: "testimonials" },
 ];
+
+export type NavLink = { href: string; label: string };
+export type NavMenu = { label: string; items: NavLink[] };
+
+/** Resolves header entries to links and dropdown menus for the current dictionary. */
+export function resolveNav(entries: NavEntry[], nav: Dictionary["nav"]): (NavLink | NavMenu)[] {
+  return entries.map((entry) => ("items" in entry ? { label: nav[entry.key], items: withLabels(entry.items, nav) } : { href: entry.href, label: nav[entry.key] }));
+}
+
+export const isMenu = (entry: NavLink | NavMenu): entry is NavMenu => "items" in entry;
 
 /** Resolves nav items to `{ href, label }` for the current dictionary. */
 export function withLabels(items: NavItem[], nav: Dictionary["nav"]) {
