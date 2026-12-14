@@ -48,6 +48,19 @@ describe("child sponsorship", () => {
     assert.equal(refused.status, 400);
   });
 
+  test("the on/off switch hides and shows a child, and showing still needs consent", async () => {
+    const blocked = await call(`/admin/students/${id}/visibility`, { method: "PATCH", token: editor, body: { published: true } });
+    assert.equal(blocked.status, 400, "no consent yet, so it cannot be shown");
+    await call(`/admin/students/${id}`, { method: "PUT", token: editor, body: { ...child, consent: true, published: true } });
+    assert.equal((await call(`/students/${code}`)).status, 200);
+    const hidden = await call(`/admin/students/${id}/visibility`, { method: "PATCH", token: editor, body: { published: false } });
+    assert.deepEqual(hidden.body, { id, published: false });
+    assert.equal((await call(`/students/${code}`)).status, 404);
+    const shown = await call(`/admin/students/${id}/visibility`, { method: "PATCH", token: editor, body: { published: true } });
+    assert.equal(shown.body.published, true);
+    assert.equal((await call(`/students/${code}`)).status, 200);
+  });
+
   test("the public sees a first name only, never the surname or school", async () => {
     await call(`/admin/students/${id}`, { method: "PUT", token: editor, body: { ...child, consent: true } });
     const [page, list] = await Promise.all([call(`/students/${code}`), call("/students")]);

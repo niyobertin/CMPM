@@ -8,13 +8,11 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 import { inputStyles } from "@/components/forms/field";
 import { buttonStyles } from "@/components/ui/button";
-import { CardGrid } from "@/components/ui/card-grid";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PaginationBar, type PaginationLabels } from "@/components/ui/pagination-bar";
 import { usePagedItems } from "@/components/ui/use-paged-items";
-import { gridPageSizes } from "@/lib/pagination";
 import { Select } from "@/components/ui/select";
-import { ChildCard } from "./child-card";
+import { ChildrenRow } from "./sponsor-students";
 
 type StatusFilter = "all" | FundingStatus;
 type ChildrenBrowserProps = {
@@ -23,6 +21,9 @@ type ChildrenBrowserProps = {
   intlLocale: string;
   labels: { pagination: PaginationLabels; noMatchTitle: string; clearFilters: string };
 };
+
+/** Pages of ten, so rows of five always come out full. */
+const childPageSizes = [10, 20, 40, 80] as const;
 
 const statusFilters: StatusFilter[] = ["all", "needs_sponsor", "partial", "funded"];
 
@@ -40,7 +41,7 @@ export function ChildrenBrowser({ students, t, intlLocale, labels }: ChildrenBro
   const [area, setArea] = useState("");
   const areas = [...new Set(students.map((s) => s.location).filter(Boolean))].sort();
   const shown = students.filter((student) => matches(student, { query, status, area }));
-  const { visible, pager, top } = usePagedItems(shown, { sizes: gridPageSizes, resetKey: `${query}|${status}|${area}` });
+  const { visible, pager, top } = usePagedItems(shown, { sizes: childPageSizes, resetKey: `${query}|${status}|${area}` });
   const clear = () => {
     setQuery("");
     setStatus("all");
@@ -61,9 +62,7 @@ export function ChildrenBrowser({ students, t, intlLocale, labels }: ChildrenBro
       <StatusChips active={status} onChange={setStatus} t={t} />
       {shown.length > 0 ? (
         <>
-          <CardGrid key={pager.page}>
-            {visible.map((child) => <ChildCard key={child.code} student={child} t={t} intlLocale={intlLocale} />)}
-          </CardGrid>
+          <ChildrenRow key={pager.page} students={visible} t={t} intlLocale={intlLocale} />
           <PaginationBar {...pager} labels={labels.pagination} tone="site" />
         </>
       ) : (

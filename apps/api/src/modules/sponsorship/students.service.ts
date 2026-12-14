@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import type { StudentInput } from "@cmp/shared/sponsorship";
 import { dataSource } from "../../data-source";
 import { Student } from "../../entities";
-import { notFound } from "../../lib/http";
+import { badRequest, notFound } from "../../lib/http";
 import { fundingByStudent, withStatus } from "./funding";
 
 const students = () => dataSource.getRepository(Student);
@@ -29,6 +29,14 @@ export async function updateStudent(id: string, input: StudentInput): Promise<St
   const student = await findStudent(id);
   const { monthlyAmountUsd, ...profile } = input;
   Object.assign(student, { ...withBirthYear(profile), goalMinor: goalMinorOf(monthlyAmountUsd), published: input.published && input.consent });
+  return students().save(student);
+}
+
+/** Shows or hides a child on the public site. Showing needs the guardian's consent, as everywhere else. */
+export async function setPublished(id: string, published: boolean): Promise<Student> {
+  const student = await findStudent(id);
+  if (published && !student.consent) throw badRequest("Record the guardian's consent first (Edit profile), then show this child publicly.");
+  student.published = published;
   return students().save(student);
 }
 

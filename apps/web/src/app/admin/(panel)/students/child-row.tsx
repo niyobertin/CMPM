@@ -10,6 +10,7 @@ import { buttonStyles } from "@/components/ui/button";
 import type { StudentRow } from "@/lib/api-types";
 import { cn } from "@/lib/cn";
 import { ageOf } from "./student-age";
+import { VisibilityToggle } from "./visibility-toggle";
 
 export const statusText: Record<FundingStatus, string> = { needs_sponsor: "Needs sponsor", partial: "Partly funded", funded: "Fully funded" };
 const statusTone: Record<FundingStatus, string> = { needs_sponsor: "bg-accent-500/10 text-accent-700", partial: "bg-sky-100 text-ink-800", funded: "bg-success/10 text-success" };
@@ -34,7 +35,7 @@ export function ChildRow({ student: s, n }: { student: StudentRow; n: number }) 
           <Avatar name={s.fullName} photoUrl={s.photoUrl} />
           <span className="min-w-0">
             <span className="block max-w-56 truncate">{s.fullName}</span>
-            <span className="block text-caption font-normal text-ink-400">{s.published ? "Public" : "Not public"} · {s.code}</span>
+            <span className="block text-caption font-normal text-ink-400">{s.code}</span>
           </span>
         </Link>
       </td>
@@ -61,7 +62,8 @@ export function ChildRow({ student: s, n }: { student: StudentRow; n: number }) 
         <p className="text-caption text-ink-500 tabular-nums">{formatMoney(s.funding.received, "USD")} received</p>
       </td>
       <td className="px-4 py-3">
-        <div className="flex items-center justify-end gap-1">
+        <div className="flex items-center justify-end gap-3">
+          <VisibilityToggle id={s.id} code={s.code} published={s.published} canWrite />
           <Link href={href} className={buttonStyles({ variant: "outline", size: "sm" })}>View details</Link>
           <CopyCode code={s.code} />
         </div>

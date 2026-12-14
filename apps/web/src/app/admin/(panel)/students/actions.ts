@@ -51,6 +51,21 @@ export async function saveStudentAction(id: string | null, _state: ActionState, 
   return result;
 }
 
+/** Shows or hides one child on the public site (the on/off switch). */
+export async function setStudentPublicAction(id: string, code: string, published: boolean): Promise<{ ok: boolean; message?: string }> {
+  try {
+    await adminApi(`/students/${id}/visibility`, { method: "PATCH", body: { published } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status !== 500) return { ok: false, message: error.message };
+    return { ok: false, message: "We couldn't change that. Try again." };
+  }
+  updateTag(studentTag(code));
+  updateTag(studentsTag);
+  revalidatePath("/admin/students");
+  revalidatePath(`/admin/students/${id}`);
+  return { ok: true };
+}
+
 export async function uploadStudentPhotoAction(id: string, code: string, form: FormData): Promise<{ ok: boolean; message?: string }> {
   const body = new FormData();
   const file = form.get("file");

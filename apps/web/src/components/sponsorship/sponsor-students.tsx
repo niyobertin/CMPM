@@ -17,11 +17,7 @@ export function SponsorStudents({ students, t, intlLocale }: Props) {
         <h2 className="text-3xl font-semibold sm:text-4xl">{t.child.listTitle}</h2>
         <p className="mt-4 text-lg text-ink-600">{t.child.listIntro}</p>
       </header>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 xl:grid-cols-5">
-        {students.map((student) => (
-          <StudentCardLink key={student.code} student={student} t={t} intlLocale={intlLocale} />
-        ))}
-      </div>
+      <ChildrenRow students={students} t={t.child} intlLocale={intlLocale} />
       <div className="mt-10 text-center">
         <ButtonLink href="/sponsor#children" variant="outline">{t.child.seeAll}</ButtonLink>
       </div>
@@ -29,11 +25,24 @@ export function SponsorStudents({ students, t, intlLocale }: Props) {
   );
 }
 
-type CardProps = { student: StudentCard; t: Dictionary; intlLocale: string };
+type RowProps = { students: StudentCard[]; t: Dictionary["child"]; intlLocale: string };
+
+/** Child cards, five across on wide screens: the one layout used on the home page and the sponsor page. */
+export function ChildrenRow({ students, t, intlLocale }: RowProps) {
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 xl:grid-cols-5">
+      {students.map((student) => (
+        <StudentCardLink key={student.code} student={student} t={t} intlLocale={intlLocale} />
+      ))}
+    </div>
+  );
+}
+
+type CardProps = { student: StudentCard; t: Dictionary["child"]; intlLocale: string };
 
 /** Photo, first name, facts and the monthly amount; the whole card opens the child's page. */
 function StudentCardLink({ student, t, intlLocale }: CardProps) {
-  const facts = [student.age ? fill(t.child.age, { age: String(student.age) }) : "", student.className, student.location].filter(Boolean);
+  const facts = [student.age ? fill(t.age, { age: String(student.age) }) : "", student.className, student.location].filter(Boolean);
   return (
     <LocalizedLink
       href={`/sponsor/child/${student.code}`}
@@ -45,17 +54,14 @@ function StudentCardLink({ student, t, intlLocale }: CardProps) {
         ) : (
           <UserRound aria-hidden className="absolute inset-0 m-auto size-16 text-brand-400" />
         )}
-        {student.funding.status === "needs_sponsor" && (
-          <span className="absolute top-3 left-3 rounded-full bg-accent-700 px-3 py-1 text-xs font-bold text-white">{t.child.statuses.needs_sponsor}</span>
-        )}
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <h3 className="text-lg font-bold">{student.firstName}</h3>
         <p className="text-sm text-ink-500">{facts.join(" · ")}</p>
         <p className="mt-2 text-sm font-semibold text-ink-800 tabular-nums">{formatMoney(student.goalMinor, "USD", intlLocale)}</p>
-        <p className="text-xs text-ink-500">{t.child.monthlyAmount}</p>
+        <p className="text-xs text-ink-500">{t.monthlyAmount}</p>
         <div className="mt-auto pt-4">
-          <span className={buttonStyles({ variant: "donate", className: "w-full" })}>{t.child.sponsorMe}</span>
+          <span className={buttonStyles({ variant: "donate", className: "w-full" })}>{t.sponsorMe}</span>
         </div>
       </div>
     </LocalizedLink>

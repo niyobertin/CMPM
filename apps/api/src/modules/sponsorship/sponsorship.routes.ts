@@ -11,7 +11,7 @@ import { checkImage, imageUpload } from "../media/media.routes";
 import { removeImage, storeImage } from "../media/storage";
 import { availableFundRwf, generalFund } from "./funding";
 import { readStudentWorkbook, templateWorkbook } from "./import";
-import { createStudent, findStudent, studentsWithFunding, updateStudent } from "./students.service";
+import { createStudent, findStudent, setPublished, studentsWithFunding, updateStudent } from "./students.service";
 
 const students = () => dataSource.getRepository(Student);
 const updates = () => dataSource.getRepository(StudentUpdate);
@@ -193,6 +193,14 @@ adminSponsorshipRoutes.put("/students/:id", write, async (request, response) => 
   const student = await updateStudent(studentId(request), parse(studentSchema, request.body));
   await audit({ userId: user.id, action: "update", entity: "student", entityId: student.id, summary: `Updated student ${student.fullName}${student.published ? " (public link on)" : ""}` });
   response.json(student);
+});
+
+adminSponsorshipRoutes.patch("/students/:id/visibility", write, async (request, response) => {
+  const user = currentUser(request);
+  const { published } = parse(z.object({ published: z.boolean() }), request.body);
+  const student = await setPublished(studentId(request), published);
+  await audit({ userId: user.id, action: "update", entity: "student", entityId: student.id, summary: `${published ? "Showed" : "Hid"} ${student.fullName} on the public site` });
+  response.json({ id: student.id, published: student.published });
 });
 
 adminSponsorshipRoutes.delete("/students/:id", write, async (request, response) => {

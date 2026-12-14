@@ -14,6 +14,7 @@ import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { ageOf, birthDateText } from "../student-age";
 import { longDate, methodLabels, shortDate } from "../../giving-labels";
+import { VisibilityToggle } from "../visibility-toggle";
 import { addProgressAction, addUpdateAction, allocateAction, deleteRecordAction, deleteStudentAction, saveStudentAction, uploadDocumentAction } from "../actions";
 import { LinkBox } from "@/components/admin/link-box";
 import { PhotoUpload } from "./photo-upload";
@@ -42,9 +43,12 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
     <>
       <PageHeader
         title={s.fullName}
-        description={created ? "Profile created. Add a photo, confirm consent, then publish to get a shareable link." : [s.school, s.className, s.location].filter(Boolean).join(" · ")}
+        description={created ? "Profile created. Add a photo; the child is shown on the public site unless you switch them to Hidden." : [s.school, s.className, s.location].filter(Boolean).join(" · ")}
         actions={canWrite && (
+          <>
+          <VisibilityToggle id={s.id} code={s.code} published={s.published} canWrite />
           <form><ConfirmButton message={`Delete ${s.fullName}'s profile? This cannot be undone.`} formAction={deleteStudentAction.bind(null, s.id)} className="text-danger"><Trash2 className="size-4" aria-hidden /> Delete</ConfirmButton></form>
+          </>
         )}
       />
       <div className="mb-6 flex flex-wrap gap-2">
