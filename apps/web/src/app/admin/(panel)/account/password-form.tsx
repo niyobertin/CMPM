@@ -1,8 +1,8 @@
 "use client";
 
 import { KeyRound } from "lucide-react";
-import { inputClass } from "@/components/admin/controls";
 import { fieldAria, FormField } from "@/components/admin/form-field";
+import { PasswordInput } from "@/components/admin/password-input";
 import { ModalForm } from "@/components/admin/modal-form";
 import { rules } from "@/components/forms/inline-validation";
 import { ModalButton } from "@/components/ui/modal-button";
@@ -21,9 +21,9 @@ export function PasswordForm() {
         <ModalForm action={changePasswordAction} rules={passwordRules} submitLabel="Change password" onDone={close}>
           {(errors) => (
             <>
-              <FormField name="current" label="Current password" error={errors.current}><input {...fieldAria("current", errors.current)} type="password" autoComplete="current-password" className={inputClass} /></FormField>
-              <FormField name="next" label="New password (10+ characters)" error={errors.next}><input {...fieldAria("next", errors.next)} type="password" autoComplete="new-password" className={inputClass} /></FormField>
-              <FormField name="confirm" label="Repeat new password" error={errors.confirm}><input {...fieldAria("confirm", errors.confirm)} type="password" autoComplete="new-password" className={inputClass} /></FormField>
+              <FormField name="current" label="Current password" error={errors.current}><PasswordInput {...fieldAria("current", errors.current)} autoComplete="current-password" /></FormField>
+              <FormField name="next" label="New password (10+ characters)" error={errors.next}><PasswordInput {...fieldAria("next", errors.next)} autoComplete="new-password" /></FormField>
+              <FormField name="confirm" label="Repeat new password" error={errors.confirm}><PasswordInput {...fieldAria("confirm", errors.confirm)} autoComplete="new-password" /></FormField>
             </>
           )}
         </ModalForm>

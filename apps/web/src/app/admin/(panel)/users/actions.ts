@@ -14,13 +14,20 @@ export async function createUserAction(_state: ActionState, form: FormData): Pro
   });
 }
 
-/** Role and active status in one save; the API keeps at least one active administrator. */
-export async function updateUserAction(id: string, _state: ActionState, form: FormData): Promise<ActionState> {
-  const role = String(form.get("role")) as Role;
-  if (!roles.includes(role)) return { ok: false, message: "Choose a role." };
+/** Name, email and (for others) role, status and an optional new password; the API keeps at least one active administrator. */
+export async function updateUserAction(id: string, isSelf: boolean, _state: ActionState, form: FormData): Promise<ActionState> {
+  const body: Record<string, unknown> = { name: String(form.get("name") ?? ""), email: String(form.get("email") ?? "") };
+  if (!isSelf) {
+    const role = String(form.get("role")) as Role;
+    if (!roles.includes(role)) return { ok: false, message: "Choose a role." };
+    body.role = role;
+    body.active = form.get("active") === "true";
+    const password = String(form.get("password") ?? "");
+    if (password) body.password = password;
+  }
   return fromApi(async () => {
-    await adminApi(`/users/${id}`, { method: "PATCH", body: { role, active: form.get("active") === "true" } });
+    await adminApi(`/users/${id}`, { method: "PATCH", body });
     revalidatePath("/admin/users");
-    return success("Saved.");
+    return success(body.password ? "Saved. Share the new password securely; they were signed out everywhere." : "Saved.");
   });
 }

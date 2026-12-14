@@ -108,7 +108,7 @@ export async function DonationDashboard({ params }: Props) {
           </>
         }
       />
-      <DonationStats summary={summary} />
+      <DonationStats summary={summary} testsIncluded={params.tests === "1"} />
       {params.campaign && (
         <CampaignFilterNote slug={params.campaign} params={params} />
       )}

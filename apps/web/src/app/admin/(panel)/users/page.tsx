@@ -68,7 +68,7 @@ function UserRow({ user, isSelf, n }: { user: StaffAccount; isSelf: boolean; n: 
       </div>
       <StatusBadge tone={user.active ? "active" : "inactive"}>{user.active ? "Active" : "Deactivated"}</StatusBadge>
       <span className="text-body font-semibold text-ink-700">{roleLabels[user.role]}</span>
-      {!isSelf && <EditUserButton id={user.id} name={user.name} role={user.role} active={user.active} />}
+      <EditUserButton id={user.id} name={user.name} email={user.email} role={user.role} active={user.active} isSelf={isSelf} />
     </li>
   );
 }

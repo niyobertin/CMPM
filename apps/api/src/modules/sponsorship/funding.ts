@@ -3,10 +3,16 @@ import { dataSource } from "../../data-source";
 
 export type Funding = { received: number; donations: number; status: FundingStatus };
 
-/** Simulator payments count only while the simulator is on (development), never in production. */
+/** COUNT_TEST_GIFTS=1 is a deliberate switch while the site is still being tested. Never leave it on in production. */
+export const countsTestGifts = () => process.env.COUNT_TEST_GIFTS === "1";
+
+/** Campaign progress: confirmed gifts, test gifts only when COUNT_TEST_GIFTS=1. */
+export const countedCampaignGifts = () => (countsTestGifts() ? "status = 'succeeded'" : "status = 'succeeded' AND is_test = false");
+
+/** Child funding: test payments also count while the simulator is on (development). */
 export const countedDonations = (alias = "") => {
   const col = alias ? `${alias}.` : "";
-  return process.env.PAYMENTS_SIMULATOR === "1"
+  return process.env.PAYMENTS_SIMULATOR === "1" || countsTestGifts()
     ? `${col}status = 'succeeded'`
     : `${col}status = 'succeeded' AND ${col}is_test = false`;
 };

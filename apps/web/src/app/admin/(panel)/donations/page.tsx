@@ -15,7 +15,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { methodLabels, purposeLabels, shortDate } from "../giving-labels";
 import { DonationFilters } from "./filters";
-import { receivedUsd } from "./donation-stats";
+import { receivedUsd, TestGiftsNote } from "./donation-stats";
 import { formatGiftUsd } from "./format";
 
 export const metadata: Metadata = { title: "Donations" };
@@ -44,6 +44,7 @@ export default async function DonationsPage({ searchParams }: Props) {
           </a>
         }
       />
+      <TestGiftsNote count={params.tests === "1" ? 0 : summary.testSuccessful} />
       <DonationStats summary={summary} />
       {params.campaign && <CampaignFilterNote slug={params.campaign} params={params} />}
       <DonationFilters params={params} />

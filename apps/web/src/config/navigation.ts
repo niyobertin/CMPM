@@ -40,9 +40,9 @@ export const mainNav: NavItem[] = [
       { href: "/gallery", key: "gallery" },
     ],
   },
+  { href: "/campaigns", key: "campaigns" },
   { href: "/contact", key: "contact" },
 ];
-
 
 export const footerExplore: NavItem[] = [
   { href: "/", key: "home" },

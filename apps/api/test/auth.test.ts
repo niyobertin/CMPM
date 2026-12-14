@@ -41,4 +41,28 @@ describe("staff sign-in and permissions", () => {
     const selfChange = await call(`/admin/users/${self.id}`, { method: "PATCH", token: admin, body: { active: false } });
     assert.equal(selfChange.status, 400);
   });
+
+  test("an administrator can edit a colleague's name, email and password", async () => {
+    const admin = await staff("admin", "editor-admin@test.local");
+    await staff("editor", "colleague@test.local");
+    await staff("editor", "taken@test.local");
+    const { body: users } = await call("/admin/users", { token: admin });
+    const id = users.find((u: { email: string }) => u.email === "colleague@test.local").id;
+    const patch = (body: object) => call(`/admin/users/${id}`, { method: "PATCH", token: admin, body });
+
+    assert.equal((await patch({ email: "taken@test.local" })).status, 400); // already used
+    assert.equal((await patch({ name: "New Name", email: "renamed@test.local", password: "short" })).status, 400);
+    assert.equal((await patch({ name: "New Name", email: "renamed@test.local", password: "A-brand-new-password-1" })).status, 204);
+
+    const login = (email: string, password: string) => call("/auth/login", { method: "POST", body: { email, password } });
+    assert.equal((await login("colleague@test.local", PASSWORD)).status, 401); // old email is gone
+    assert.equal((await login("renamed@test.local", PASSWORD)).status, 401); // old password is gone
+    assert.equal((await login("renamed@test.local", "A-brand-new-password-1")).status, 200);
+
+    const self = users.find((u: { email: string }) => u.email === "editor-admin@test.local");
+    const own = await call(`/admin/users/${self.id}`, { method: "PATCH", token: admin, body: { name: "Me Renamed" } });
+    assert.equal(own.status, 204); // your own name is fine
+    const ownPassword = await call(`/admin/users/${self.id}`, { method: "PATCH", token: admin, body: { password: "Another-password-123" } });
+    assert.equal(ownPassword.status, 400); // your own password goes through My account
+  });
 });

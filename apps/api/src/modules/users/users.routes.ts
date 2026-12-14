@@ -40,20 +40,30 @@ adminUserRoutes.post("/users", async (request, response) => {
   response.status(201).json({ id: user.id, name: user.name, email: user.email, role: user.role });
 });
 
-const updateSchema = z.object({ role: z.enum(roles).optional(), active: z.boolean().optional() });
+const updateSchema = z.object({
+  name: newUserSchema.shape.name.optional(),
+  email: newUserSchema.shape.email.optional(),
+  role: z.enum(roles).optional(),
+  active: z.boolean().optional(),
+  /** Admin-set replacement for a forgotten password; the person is signed out everywhere. */
+  password: newUserSchema.shape.password.optional(),
+});
 
 adminUserRoutes.patch("/users/:id", async (request, response) => {
   const admin = currentUser(request);
   const id = param(request, "id");
-  const changes = parse(updateSchema, request.body);
+  const { password, ...changes } = parse(updateSchema, request.body);
   const user = await users().findOneBy({ id });
   if (!user) throw notFound();
-  if (id === admin.id) throw badRequest("You can't change your own role or deactivate yourself.");
-  const losesAdmin = user.role === "admin" && (changes.role && changes.role !== "admin" || changes.active === false);
+  const changesAccess = (changes.role !== undefined && changes.role !== user.role) || (changes.active !== undefined && changes.active !== user.active) || password !== undefined;
+  if (id === admin.id && changesAccess) throw badRequest("You can't change your own role, status or password here. Use “My account” for your password.");
+  if (changes.email && changes.email !== user.email && (await users().existsBy({ email: changes.email }))) throw badRequest("A staff account with this email already exists.");
+  const losesAdmin = user.role === "admin" && ((changes.role && changes.role !== "admin") || changes.active === false);
   if (losesAdmin && !(await hasOtherActiveAdmin(id))) throw badRequest("Keep at least one active administrator.");
 
-  await users().update(id, changes);
-  if (changes.active === false) await deleteUserSessions(id);
-  await audit({ userId: admin.id, action: "update", entity: "user", entityId: id, summary: `Updated ${user.email}: ${JSON.stringify(changes)}` });
+  await users().update(id, { ...changes, ...(password ? { passwordHash: await hashPassword(password) } : {}) });
+  if (changes.active === false || password || (changes.role && changes.role !== user.role)) await deleteUserSessions(id);
+  const summary = JSON.stringify({ ...changes, ...(password ? { password: "reset" } : {}) });
+  await audit({ userId: admin.id, action: "update", entity: "user", entityId: id, summary: `Updated ${user.email}: ${summary}` });
   response.status(204).end();
 });

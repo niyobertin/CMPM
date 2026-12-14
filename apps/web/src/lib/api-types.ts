@@ -41,6 +41,8 @@ export type DonationSummary = {
   failed: number;
   /** Different donors behind the confirmed gifts. */
   donors: number;
+  /** Confirmed test gifts, left out of every total above. */
+  testSuccessful: number;
 };
 
 export type DonationRow = {

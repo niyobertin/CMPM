@@ -4,7 +4,7 @@ import { audit } from "../../auth/audit";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { toCsv } from "../../lib/csv";
-import { countedDonations } from "../sponsorship/funding";
+import { countedCampaignGifts, countedDonations } from "../sponsorship/funding";
 
 type Row = { key: string | null; currency: string; total: string; count: string };
 
@@ -52,7 +52,7 @@ function byStudent() {
 export function campaignTotals(): Promise<Row[]> {
   return dataSource.query(
     `SELECT campaign_slug AS key, currency, sum(amount_minor)::text AS total, count(*)::text AS count
-     FROM donations WHERE status = 'succeeded' AND is_test = false AND campaign_slug IS NOT NULL
+     FROM donations WHERE ${countedCampaignGifts()} AND campaign_slug IS NOT NULL
      GROUP BY 1, 2 ORDER BY 1, 2`,
   );
 }

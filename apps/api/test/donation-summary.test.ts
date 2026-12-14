@@ -169,6 +169,7 @@ describe("donation dashboard summary", () => {
       pending: 0,
       failed: 0,
       donors: 0,
+      testSuccessful: 0,
     });
   });
 });

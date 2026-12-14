@@ -15,6 +15,8 @@ export type DonationSummary = {
   failed: number;
   /** Different donors behind the confirmed gifts. */
   donors: number;
+  /** Confirmed test gifts (simulator, Stripe test key, sandboxes): listed with tests on, never counted above. */
+  testSuccessful: number;
 };
 
 export const MAX_PAGE_SIZE = 200;
@@ -68,7 +70,7 @@ export function listDonations(filters: DonationFilters, page: DonationPage = { p
 /** Totals over every matching donation, computed by the database so they never depend on the page size. */
 export async function summarizeDonations(filters: DonationFilters): Promise<DonationSummary> {
   const overviewFilters = { ...filters, status: undefined };
-  const [matching, overview, received] = await Promise.all([
+  const [matching, overview, received, tests] = await Promise.all([
     filtered(filters).select("count(*)::int", "count").getRawOne<{ count: number }>(),
     filtered(overviewFilters)
       .select("count(*) FILTER (WHERE d.status = 'succeeded')::int", "successful")
@@ -83,6 +85,10 @@ export async function summarizeDonations(filters: DonationFilters): Promise<Dona
       .addSelect("count(*)::int", "count")
       .groupBy("d.currency")
       .getRawMany<{ currency: string; totalMinor: string; count: number }>(),
+    filtered({ ...overviewFilters, includeTests: true })
+      .andWhere("d.is_test = true AND d.status = 'succeeded'")
+      .select("count(*)::int", "count")
+      .getRawOne<{ count: number }>(),
   ]);
   return {
     count: matching?.count ?? 0,
@@ -90,6 +96,7 @@ export async function summarizeDonations(filters: DonationFilters): Promise<Dona
     pending: overview?.pending ?? 0,
     failed: overview?.failed ?? 0,
     donors: overview?.donors ?? 0,
+    testSuccessful: tests?.count ?? 0,
     received: received.map((row) => ({ currency: row.currency, totalMinor: Number(row.totalMinor), count: row.count })),
   };
 }
