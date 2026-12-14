@@ -31,12 +31,12 @@ export async function generateStaticParams() {
 /** The whole page depends on the slug, so let this route block instead of streaming an empty shell. */
 export const instant = false;
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/testimonials/[slug]">) {
+export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/testimonials/[slug]">) {
   const testimonial = await getTestimonial((await params).slug);
   return testimonial ? pageMetadata(testimonial.name, testimonial.quote, testimonial.image.src) : {};
 }
 
-export default async function TestimonialPage({ params }: PageProps<"/[lang]/testimonials/[slug]">) {
+export default async function TestimonialPage({ params }: PageProps<"/[region]/[lang]/testimonials/[slug]">) {
   const { slug } = await params;
   const [t, testimonial, all] = await Promise.all([getDictionary(), getTestimonial(slug), getTestimonials()]);
   if (!testimonial) notFound();

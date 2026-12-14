@@ -12,7 +12,7 @@ Any Docker host works for the API (`apps/api/Dockerfile`).
    `API_PUBLIC_URL`, `CLOUDINARY_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` (or one `SMTP_URL`), `MAIL_FROM`, `PAYPACK_*`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
    `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
    `INTERNAL_API_KEY` and `DONATION_SECRET` are generated — copy `INTERNAL_API_KEY` for step 2.
-3. The first deploy creates the tables (`RUN_MIGRATIONS=1`). Then load the starting content and the
+3. The first deploy creates the tables, and every later deploy adds anything new: the API runs pending migrations on start, never touching existing data (`RUN_MIGRATIONS=0` turns this off). Then load the starting content and the
    first administrator once, from a developer machine, using the database's *External* connection string
    from Render: `DATABASE_URL=<external connection string> ADMIN_EMAIL=... ADMIN_PASSWORD=... pnpm db:seed`.
 4. Check `https://<api>/health` → `{"status":"ok","database":"up"}`.

@@ -11,6 +11,10 @@ export const siteConfig = {
   /** Same logo in white, for dark backgrounds (footer, dashboard sidebar). */
   logoLight: "/brand/cmpi-logo-light.png",
   logoSize: { width: 654, height: 158 },
+  /** The logo without its last word ("INTERNATIONAL"), so the Ministry version can set its own wording as text. */
+  mark: "/brand/cmp-mark.png",
+  markLight: "/brand/cmp-mark-light.png",
+  markSize: { width: 654, height: 119 },
   charityNote: "Comfort My People Global · US 501(c)(3) public charity · EIN 83-1544513",
   // From comfortmypeople.org; confirm with the ministry before launch.
   usOffice: "1041 2nd St, Mid America Industrial Park, Pryor, OK 74361, USA",

@@ -1,5 +1,5 @@
+import { getBrand } from "@/lib/region";
 import { Compass } from "lucide-react";
-import { siteConfig } from "@/config/site";
 import { notFoundLinks, withLabels } from "@/config/navigation";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import type { NavLink } from "@/components/layout/nav-links";
@@ -20,7 +20,7 @@ export default async function NotFound() {
   // Rendered outside the (site) group's layout, so it adds the public frame itself.
   return (
     <SiteChrome>
-      <title>{`${copy.title} · ${siteConfig.shortName}`}</title>
+      <title>{`${copy.title} · ${(await getBrand()).shortName}`}</title>
       <Section tone="sand" className="text-center">
         <LostArt />
         <p className="mt-6 font-display text-6xl font-semibold text-brand-700 sm:text-7xl">404</p>

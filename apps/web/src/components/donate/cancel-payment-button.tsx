@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { cancelDonation } from "@/app/[lang]/(site)/donate/actions";
+import { cancelDonation } from "@/app/[region]/[lang]/(site)/donate/actions";
 
 type Props = { reference: string; token: string; label: string; failedMessage: string };
 

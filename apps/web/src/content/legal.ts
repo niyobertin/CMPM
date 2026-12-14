@@ -13,7 +13,7 @@ const contactLine = `Write to ${siteConfig.email} or call ${siteConfig.phone}.`;
 export const legalDocuments = {
   privacy: {
     title: "Privacy policy",
-    intro: "How Comfort My People International collects, uses and protects your information when you give, sponsor a child or contact us.",
+    intro: "How {org} collects, uses and protects your information when you give, sponsor a child or contact us.",
     updated: "December 2026",
     sections: [
       {
@@ -69,7 +69,7 @@ export const legalDocuments = {
       {
         heading: "Using the website",
         paragraphs: [
-          "This website is run by Comfort My People International. By using it you agree to these terms. Please use it lawfully and do not try to disrupt it or access areas meant for staff.",
+          "This website is run by {org}. By using it you agree to these terms. Please use it lawfully and do not try to disrupt it or access areas meant for staff.",
         ],
       },
       {
@@ -89,7 +89,7 @@ export const legalDocuments = {
       {
         heading: "Content",
         paragraphs: [
-          "Photos, text and the logo belong to Comfort My People International or are used with permission. Please ask before reusing them.",
+          "Photos, text and the logo belong to {org} or are used with permission. Please ask before reusing them.",
         ],
       },
       {

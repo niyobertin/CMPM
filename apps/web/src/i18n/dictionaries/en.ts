@@ -1,10 +1,11 @@
 /** English — source of truth. Other locales must match this shape. */
 export const en = {
   meta: {
-    title: "Comfort My People International",
+    title: "{org}",
     description:
       "Building strong, hope-filled communities in Rwanda, one family at a time, through shelter, water, light and learning.",
   },
+  region: { label: "Region", choose: "Choose your region", rwanda: "Rwanda", international: "International" },
   nav: {
     breadcrumb: "Breadcrumb",
     home: "Home",
@@ -23,6 +24,11 @@ export const en = {
     contact: "Contact",
     sponsor: "Sponsor a Student",
     campaigns: "Campaigns",
+    campaignsAll: "All campaigns",
+    campaignsActive: "Active campaigns",
+    campaignsUpcoming: "Upcoming campaigns",
+    campaignsCompleted: "Completed campaigns",
+    campaignsEmergency: "Emergency appeals",
     donate: "Donate Now",
     openMenu: "Open menu",
     signIn: "Sign in",
@@ -162,8 +168,8 @@ export const en = {
     visionEyebrow: "About us",
     visionTitle: "Our mission: hope for every child and family",
     visionText:
-      "Comfort My People International (CMPI) is a nonprofit organization bringing hope through Jesus Christ to every child and family through clean water, education, homes, and health insurance to developing nations.",
-    visionText2: "CMPI equips and empowers generations to be all that God has called them to be.",
+      "{org} ({orgAbbr}) is a nonprofit organization bringing hope through Jesus Christ to every child and family through clean water, education, homes, and health insurance to developing nations.",
+    visionText2: "{orgAbbr} equips and empowers generations to be all that God has called them to be.",
     visionCta: "Read more",
     sponsorEyebrow: "Get involved",
     sponsorTitle: "$35 a month can change a child's story",
@@ -206,7 +212,7 @@ export const en = {
       intro: "Being the hands and feet of Jesus in the villages of Rwanda.",
       eyebrow: "Outreach",
       heading: "Sharing the love of Jesus in practical ways",
-      text: "Through the support of our donors, CMPI teams visit villages to share the good news and to care for real needs. Each outreach brings food, clothes and shoes to families who have little.",
+      text: "Through the support of our donors, {orgAbbr} teams visit villages to share the good news and to care for real needs. Each outreach brings food, clothes and shoes to families who have little.",
       text2: "Sponsored children often join us, helping to hand out gifts and welcome their neighbours.",
       galleryTitle: "Moments from our outreaches",
     },
@@ -228,7 +234,7 @@ export const en = {
       intro: "Who we are, what we stand for, and how we serve communities in Rwanda.",
       missionTitle: "Our mission",
       missionText:
-        "Comfort My People International (CMPI) is a nonprofit organization bringing hope through Jesus Christ to every child and family through clean water, education, homes, and health insurance to developing nations. CMPI equips and empowers generations to be all that God has called them to be.",
+        "{org} ({orgAbbr}) is a nonprofit organization bringing hope through Jesus Christ to every child and family through clean water, education, homes, and health insurance to developing nations. {orgAbbr} equips and empowers generations to be all that God has called them to be.",
       purposeTitle: "Our purpose",
       purposeText:
         "The pain of the 1994 war and genocide still touches many lives. We believe healing reaches hearts through love and God's Word, shown in practical care for families.",
@@ -264,7 +270,14 @@ export const en = {
       intro: "Appeals running now. Give to one, or share it with friends who can help.",
       sectionTitle: "Ongoing campaigns",
       give: "Give to this campaign",
-      share: { share: "Share", copyLink: "Copy link", copied: "Link copied", text: "Help us reach our goal for “{title}” with Comfort My People International:" },
+      share: { share: "Share", copyLink: "Copy link", copied: "Link copied", text: "Help us reach our goal for “{title}” with {org}:" },
+      filters: {
+        all: { title: "Campaigns", intro: "Appeals running now, coming soon and recently completed. Give to one, or share it with friends who can help.", empty: { title: "No campaigns yet", text: "There are no campaigns to show right now. You can still give to wherever the need is greatest." } },
+        active: { title: "Active campaigns", intro: "Appeals open for giving right now.", empty: { title: "No active campaigns", text: "There is no appeal open right now. You can still give to wherever the need is greatest." } },
+        upcoming: { title: "Upcoming campaigns", intro: "Appeals that open soon. Check back on their start date.", empty: { title: "No upcoming campaigns", text: "Nothing is scheduled to start yet. See the active campaigns, or give to wherever the need is greatest." } },
+        completed: { title: "Completed campaigns", intro: "Appeals that have ended, with what was raised. Thank you to everyone who gave.", empty: { title: "No completed campaigns", text: "No campaign has ended yet." } },
+        emergency: { title: "Emergency appeals", intro: "Urgent needs where fast help matters most.", empty: { title: "No emergency appeals right now", text: "There is no emergency appeal open at the moment. You can still give to emergency relief." } },
+      },
     },
     events: {
       title: "Events & Activities",
@@ -438,6 +451,10 @@ export const en = {
     campaignRaised: "{raised} raised of {goal}",
     campaignRaisedSoFar: "{raised} raised so far",
     campaignEnds: "Ends {date}",
+    campaignStarts: "Starts {date}",
+    campaignCompleted: "Completed",
+    campaignEmergency: "Emergency appeal",
+    campaignEnded: "Ended {date}",
     giveAs: "Give as",
     individual: "An individual",
     organization: "An organisation",
@@ -598,7 +615,7 @@ export const en = {
     share: "Share",
     copyLink: "Copy link",
     copied: "Link copied",
-    shareText: "Help {name} stay in school with Comfort My People International:",
+    shareText: "Help {name} stay in school with {org}:",
   },
   newsletter: {
     unsubscribeTitle: "Unsubscribe from our newsletter",

@@ -5,6 +5,7 @@ import { getSettings } from "@/cms/store";
 import type { ContactSettings, SocialSettings } from "@cmp/shared/settings";
 import { footerExplore, footerInvolved, withLabels } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { getBrand } from "@/lib/region";
 import { legalDocuments } from "@/content/legal";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
@@ -12,11 +13,12 @@ import { Container } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { Reveal } from "@/components/motion/reveal";
 import { Logo } from "./logo";
+import { RegionSwitch } from "./region-switch";
 import { SignInLinks } from "./sign-in-links";
 
 /** Navy footer: brand, two link columns, contact with the newsletter form under it, and a copyright bar. */
 export async function SiteFooter() {
-  const [t, contact, social] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social")]);
+  const [t, contact, social, brand] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social"), getBrand()]);
   return (
     <footer className="bg-brand-900 text-brand-50 print:hidden">
       <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12">
@@ -39,10 +41,11 @@ export async function SiteFooter() {
       <div className="border-t border-white/10">
         <Container className="flex flex-col gap-3 py-6 text-xs text-brand-100 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © <CopyrightYear /> {siteConfig.name}. {t.footer.rights} {siteConfig.charityNote}
+            © <CopyrightYear /> {brand.name}. {t.footer.rights} {siteConfig.charityNote}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <LegalLinks searchLabel={t.pages.search.title} />
+            <RegionSwitch region={brand.region} labels={t.region} tone="dark" />
             <SignInLinks t={t.footer} />
             <a href="#top" className="inline-flex items-center gap-1 font-semibold text-white hover:text-accent-400">
               {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />

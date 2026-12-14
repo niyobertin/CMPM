@@ -2,10 +2,11 @@ import type { Dictionary } from "./en";
 
 export const fr: Dictionary = {
   meta: {
-    title: "Comfort My People International",
+    title: "{org}",
     description:
       "Bâtir des communautés fortes et pleines d'espoir au Rwanda, une famille à la fois, grâce à l'abri, l'eau, la lumière et l'éducation.",
   },
+  region: { label: "Région", choose: "Choisissez votre région", rwanda: "Rwanda", international: "International" },
   nav: {
     breadcrumb: "Fil d'Ariane",
     home: "Accueil",
@@ -24,6 +25,11 @@ export const fr: Dictionary = {
     contact: "Contact",
     sponsor: "Parrainer un élève",
     campaigns: "Campagnes",
+    campaignsAll: "Toutes les campagnes",
+    campaignsActive: "Campagnes en cours",
+    campaignsUpcoming: "Campagnes à venir",
+    campaignsCompleted: "Campagnes terminées",
+    campaignsEmergency: "Appels d'urgence",
     donate: "Faire un don",
     openMenu: "Ouvrir le menu",
     signIn: "Se connecter",
@@ -163,8 +169,8 @@ export const fr: Dictionary = {
     visionEyebrow: "Qui sommes-nous",
     visionTitle: "Notre mission : l'espérance pour chaque enfant et chaque famille",
     visionText:
-      "Comfort My People International (CMPI) est une organisation à but non lucratif qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille des pays en développement, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie.",
-    visionText2: "CMPI équipe et autonomise les générations pour qu'elles deviennent tout ce que Dieu les a appelées à être.",
+      "{org} ({orgAbbr}) est une organisation à but non lucratif qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille des pays en développement, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie.",
+    visionText2: "{orgAbbr} équipe et autonomise les générations pour qu'elles deviennent tout ce que Dieu les a appelées à être.",
     visionCta: "Lire notre histoire",
     sponsorEyebrow: "Agir avec nous",
     sponsorTitle: "35 $ par mois peuvent changer l'histoire d'un enfant",
@@ -207,7 +213,7 @@ export const fr: Dictionary = {
       intro: "Être les mains et les pieds de Jésus dans les villages du Rwanda.",
       eyebrow: "Actions de proximité",
       heading: "Partager l'amour de Jésus de façon concrète",
-      text: "Grâce au soutien de nos donateurs, les équipes de CMPI visitent les villages pour annoncer la bonne nouvelle et répondre aux besoins réels. Chaque action apporte nourriture, vêtements et chaussures aux familles démunies.",
+      text: "Grâce au soutien de nos donateurs, les équipes de {orgAbbr} visitent les villages pour annoncer la bonne nouvelle et répondre aux besoins réels. Chaque action apporte nourriture, vêtements et chaussures aux familles démunies.",
       text2: "Les enfants parrainés se joignent souvent à nous pour distribuer les dons et accueillir leurs voisins.",
       galleryTitle: "Moments de nos actions",
     },
@@ -229,7 +235,7 @@ export const fr: Dictionary = {
       intro: "Qui nous sommes, nos valeurs et notre manière de servir les communautés au Rwanda.",
       missionTitle: "Notre mission",
       missionText:
-        "Comfort My People International (CMPI) est une organisation à but non lucratif qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille des pays en développement, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie. CMPI équipe et autonomise les générations pour qu'elles deviennent tout ce que Dieu les a appelées à être.",
+        "{org} ({orgAbbr}) est une organisation à but non lucratif qui apporte l'espérance en Jésus-Christ à chaque enfant et à chaque famille des pays en développement, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie. {orgAbbr} équipe et autonomise les générations pour qu'elles deviennent tout ce que Dieu les a appelées à être.",
       purposeTitle: "Notre raison d'être",
       purposeText:
         "La douleur de la guerre et du génocide de 1994 marque encore de nombreuses vies. Nous croyons que la guérison atteint les cœurs par l'amour et la Parole de Dieu, exprimés par un soin concret des familles.",
@@ -265,7 +271,14 @@ export const fr: Dictionary = {
       intro: "Les appels en cours. Donnez à l'un d'eux ou partagez-le avec des amis qui peuvent aider.",
       sectionTitle: "Campagnes en cours",
       give: "Donner à cette campagne",
-      share: { share: "Partager", copyLink: "Copier le lien", copied: "Lien copié", text: "Aidez-nous à atteindre notre objectif pour « {title} » avec Comfort My People International :" },
+      share: { share: "Partager", copyLink: "Copier le lien", copied: "Lien copié", text: "Aidez-nous à atteindre notre objectif pour « {title} » avec {org} :" },
+      filters: {
+        all: { title: "Campagnes", intro: "Appels en cours, à venir et récemment terminés. Donnez à l'un d'eux ou partagez-le.", empty: { title: "Aucune campagne pour l'instant", text: "Aucune campagne à afficher. Vous pouvez toujours donner là où le besoin est le plus grand." } },
+        active: { title: "Campagnes en cours", intro: "Appels ouverts aux dons en ce moment.", empty: { title: "Aucune campagne en cours", text: "Aucun appel n'est ouvert actuellement. Vous pouvez toujours donner là où le besoin est le plus grand." } },
+        upcoming: { title: "Campagnes à venir", intro: "Appels qui ouvrent bientôt. Revenez à leur date de début.", empty: { title: "Aucune campagne à venir", text: "Rien n'est encore prévu. Voyez les campagnes en cours ou donnez là où le besoin est le plus grand." } },
+        completed: { title: "Campagnes terminées", intro: "Appels clos, avec les fonds collectés. Merci à tous les donateurs.", empty: { title: "Aucune campagne terminée", text: "Aucune campagne n'est encore terminée." } },
+        emergency: { title: "Appels d'urgence", intro: "Besoins urgents où une aide rapide compte le plus.", empty: { title: "Aucun appel d'urgence", text: "Aucun appel d'urgence n'est ouvert actuellement. Vous pouvez toujours donner pour l'aide d'urgence." } },
+      },
     },
     events: {
       title: "Événements et activités",
@@ -439,6 +452,10 @@ export const fr: Dictionary = {
     campaignRaised: "{raised} collectés sur {goal}",
     campaignRaisedSoFar: "{raised} collectés jusqu’ici",
     campaignEnds: "Se termine le {date}",
+    campaignStarts: "Débute le {date}",
+    campaignCompleted: "Terminée",
+    campaignEmergency: "Appel d'urgence",
+    campaignEnded: "Terminée le {date}",
     giveAs: "Je donne en tant que",
     individual: "Particulier",
     organization: "Organisation",
@@ -600,7 +617,7 @@ export const fr: Dictionary = {
     share: "Partager",
     copyLink: "Copier le lien",
     copied: "Lien copié",
-    shareText: "Aidez {name} à rester à l'école avec Comfort My People International :",
+    shareText: "Aidez {name} à rester à l'école avec {org} :",
   },
   newsletter: {
     unsubscribeTitle: "Se désabonner de notre lettre d'information",

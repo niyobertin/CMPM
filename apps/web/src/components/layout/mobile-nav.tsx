@@ -17,10 +17,12 @@ type MobileNavProps = {
   links: NavLink[];
   locale: Locale;
   labels: { open: string; close: string; language: string };
+  /** The region selector, shown under the links. */
+  regionSwitch?: React.ReactNode;
   className?: string;
 };
 
-export function MobileNav({ links, locale, labels, className }: MobileNavProps) {
+export function MobileNav({ links, locale, labels, regionSwitch, className }: MobileNavProps) {
   const pathname = usePathname();
   // Remember the path the drawer was opened on; navigating anywhere closes it.
   const [openedOn, setOpenedOn] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function MobileNav({ links, locale, labels, className }: MobileNavProps) 
               <Drawer onClose={() => setIsOpen(false)} closeLabel={labels.close}>
                 <DrawerLinks links={links} pathname={pathname} />
                 <LanguageSwitcher current={locale} label={labels.language} className="mt-8" />
+                {regionSwitch && <div className="mt-6 border-t border-ink-100 pt-4">{regionSwitch}</div>}
               </Drawer>
             )}
           </AnimatePresence>,

@@ -1,22 +1,58 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { countryFromHeaders, geoCookie, isRegion, regionCookie, resolveRegion, type Region } from "@cmp/shared/region";
 import { SESSION_COOKIE_NAME } from "@/auth/cookie";
 import { defaultLocale, englishOnly, isLocale, localeCookie, locales, siteLocales, type Locale } from "@/i18n/config";
 
-/** Sends bare paths like `/about` to `/<locale>/about`, and signed-out staff to the admin login. */
+/**
+ * Sends bare paths like `/about` to `/<locale>/about`, signed-out staff to the admin login, and serves each public
+ * page from its regional copy (`/<region>/<locale>/…`) so the right organisation name is in the HTML from the first byte.
+ * The region never shows in the address bar.
+ */
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isAdminPath(pathname)) return guardAdmin(request);
-  if (hasLocalePrefix(pathname)) return englishOnly ? keepToSiteLocales(request) : NextResponse.next();
+  if (startsWithRegion(pathname)) return redirectWithout(request);
+  if (hasLocalePrefix(pathname)) return englishOnly ? keepToSiteLocales(request) : serveRegional(request);
 
   const url = request.nextUrl.clone();
   url.pathname = `/${pickLocale(request)}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
 }
 
+/** A visitor-facing path that starts with a region segment (`/rwanda/en/about`) is an internal path: send it to the public one. */
+function startsWithRegion(pathname: string): boolean {
+  return isRegion(pathname.split("/")[1]);
+}
+
+function redirectWithout(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  url.pathname = request.nextUrl.pathname.replace(/^\/[^/]+/, "") || "/";
+  return NextResponse.redirect(url);
+}
+
+/** Rewrites to the visitor's regional copy of the page and remembers the detected country for a day. */
+function serveRegional(request: NextRequest) {
+  const { region, country } = regionOf(request);
+  const url = request.nextUrl.clone();
+  url.pathname = `/${region}${request.nextUrl.pathname}`;
+  const response = NextResponse.rewrite(url);
+  if (country) response.cookies.set(geoCookie, country, { maxAge: 60 * 60 * 24, path: "/", sameSite: "lax" });
+  return response;
+}
+
+/** Manual choice, else cached country, else the hosting platform's country header, else International. */
+function regionOf(request: NextRequest): { region: Region; country: string | null } {
+  return resolveRegion({
+    saved: request.cookies.get(regionCookie)?.value,
+    cachedCountry: request.cookies.get(geoCookie)?.value,
+    headerCountry: countryFromHeaders((name) => request.headers.get(name)),
+  });
+}
+
 /** While the site is English only, /fr/about (and old shared links) go to /en/about. */
 function keepToSiteLocales(request: NextRequest) {
   const [, first, ...rest] = request.nextUrl.pathname.split("/");
-  if ((siteLocales as readonly string[]).includes(first)) return NextResponse.next();
+  if ((siteLocales as readonly string[]).includes(first)) return serveRegional(request);
   const url = request.nextUrl.clone();
   url.pathname = `/${[defaultLocale, ...rest].join("/")}`.replace(/\/$/, "");
   return NextResponse.redirect(url);

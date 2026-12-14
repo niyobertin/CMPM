@@ -21,12 +21,12 @@ export async function generateStaticParams() {
 /** The whole page depends on the slug, so let this route block instead of streaming an empty shell. */
 export const instant = false;
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/events/[slug]">) {
+export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/events/[slug]">) {
   const event = await getEvent((await params).slug);
   return event ? pageMetadata(event.title, event.summary, event.image.src) : {};
 }
 
-export default async function EventPage({ params }: PageProps<"/[lang]/events/[slug]">) {
+export default async function EventPage({ params }: PageProps<"/[region]/[lang]/events/[slug]">) {
   const { slug } = await params;
   const [t, locale, event] = await Promise.all([getDictionary(), getLocale(), getEvent(slug)]);
   if (!event) notFound();

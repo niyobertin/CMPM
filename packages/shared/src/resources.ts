@@ -102,7 +102,9 @@ const campaigns: ResourceDef = {
         { value: "USD", label: "USD" },
       ],
     },
-    { name: "endsOn", label: "End date", kind: "date", help: "After this date the campaign is no longer offered." },
+    { name: "startsOn", label: "Start date", kind: "date", help: "Optional. Before this date the campaign is listed as Upcoming and can't be given to yet." },
+    { name: "endsOn", label: "End date", kind: "date", help: "After this date the campaign is no longer offered and moves to Completed." },
+    { name: "emergency", label: "Emergency appeal", kind: "boolean", help: "Lists it under Emergency appeals in the Campaigns menu while it is open." },
     { name: "image", label: "Image", kind: "image" },
   ],
 };

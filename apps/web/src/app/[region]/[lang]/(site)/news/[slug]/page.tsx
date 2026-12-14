@@ -20,12 +20,12 @@ export async function generateStaticParams() {
 /** The whole page depends on the slug, so let this route block instead of streaming an empty shell. */
 export const instant = false;
 
-export async function generateMetadata({ params }: PageProps<"/[lang]/news/[slug]">) {
+export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/news/[slug]">) {
   const post = await getNewsPost((await params).slug);
   return post ? pageMetadata(post.title, post.excerpt, post.image.src) : {};
 }
 
-export default async function NewsPostPage({ params }: PageProps<"/[lang]/news/[slug]">) {
+export default async function NewsPostPage({ params }: PageProps<"/[region]/[lang]/news/[slug]">) {
   const { slug } = await params;
   const [t, locale, post, related] = await Promise.all([getDictionary(), getLocale(), getNewsPost(slug), getRelatedPosts(slug)]);
   if (!post) notFound();

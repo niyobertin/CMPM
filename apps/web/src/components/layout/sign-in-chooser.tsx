@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Heart, ShieldCheck } from "lucide-react";
+import { ChevronRight, Heart, LogIn, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { LocalizedLink } from "@/components/ui/localized-link";
@@ -11,7 +11,7 @@ const optionClass = "flex items-center gap-4 rounded-xl border border-ink-200 p-
 /** The header "Sign in" button: asks whether the visitor is a sponsor or ministry staff before sending them on. */
 export function SignInChooser({ t }: { t: Dictionary["nav"] }) {
   return (
-    <ModalButton label={t.signIn} title={t.signInTitle} description={t.signInText} size="sm" variant="primary">
+    <ModalButton label={<><LogIn className="size-4 sm:hidden" aria-hidden /><span className="hidden sm:inline">{t.signIn}</span></>} ariaLabel={t.signIn} title={t.signInTitle} description={t.signInText} size="sm" variant="primary">
       {(close) => (
         <nav aria-label={t.signIn} className="grid gap-3">
           <LocalizedLink href="/sponsor/my" onClick={close} className={optionClass}>

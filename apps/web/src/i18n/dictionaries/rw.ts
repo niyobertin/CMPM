@@ -2,10 +2,11 @@ import type { Dictionary } from "./en";
 
 export const rw: Dictionary = {
   meta: {
-    title: "Comfort My People International",
+    title: "{org}",
     description:
       "Twubaka imiryango ikomeye ifite ibyiringiro mu Rwanda, umuryango ku wundi, binyuze mu macumbi, amazi, urumuri n'uburezi.",
   },
+  region: { label: "Akarere", choose: "Hitamo akarere kawe", rwanda: "u Rwanda", international: "Mpuzamahanga" },
   nav: {
     breadcrumb: "Inzira y'urupapuro",
     home: "Ahabanza",
@@ -24,6 +25,11 @@ export const rw: Dictionary = {
     contact: "Twandikire",
     sponsor: "Fasha umunyeshuri",
     campaigns: "Ubukangurambaga",
+    campaignsAll: "Ubukangurambaga bwose",
+    campaignsActive: "Ubukangurambaga burimo gukorwa",
+    campaignsUpcoming: "Ubukangurambaga buzaza",
+    campaignsCompleted: "Ubukangurambaga bwarangiye",
+    campaignsEmergency: "Ubutabazi bwihutirwa",
     donate: "Tanga inkunga",
     openMenu: "Fungura urutonde",
     signIn: "Injira",
@@ -163,8 +169,8 @@ export const rw: Dictionary = {
     visionEyebrow: "Abo turi bo",
     visionTitle: "Intego yacu: ibyiringiro kuri buri mwana n'umuryango",
     visionText:
-      "Comfort My People International (CMPI) ni umuryango udaharanira inyungu uzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango mu bihugu biri mu nzira y'amajyambere, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza.",
-    visionText2: "CMPI itegura kandi iha ubushobozi ibisekuru kugira ngo bibe icyo Imana yabihamagariye kuba.",
+      "{org} ({orgAbbr}) ni umuryango udaharanira inyungu uzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango mu bihugu biri mu nzira y'amajyambere, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza.",
+    visionText2: "{orgAbbr} itegura kandi iha ubushobozi ibisekuru kugira ngo bibe icyo Imana yabihamagariye kuba.",
     visionCta: "Soma amateka yacu",
     sponsorEyebrow: "Fatanya natwe",
     sponsorTitle: "Amadolari 35 ku kwezi ashobora guhindura amateka y'umwana",
@@ -207,7 +213,7 @@ export const rw: Dictionary = {
       intro: "Kuba amaboko n'ibirenge bya Yesu mu midugudu yo mu Rwanda.",
       eyebrow: "Ibikorwa mu midugudu",
       heading: "Gusangiza urukundo rwa Yesu mu bikorwa",
-      text: "Ku nkunga y'abaterankunga bacu, amatsinda ya CMPI asura imidugudu kugira ngo ageze ku bantu ubutumwa bwiza kandi yite ku byo bakeneye koko. Buri gikorwa kizanira imiryango ikennye ibiryo, imyenda n'inkweto.",
+      text: "Ku nkunga y'abaterankunga bacu, amatsinda ya {orgAbbr} asura imidugudu kugira ngo ageze ku bantu ubutumwa bwiza kandi yite ku byo bakeneye koko. Buri gikorwa kizanira imiryango ikennye ibiryo, imyenda n'inkweto.",
       text2: "Abana bafashwa akenshi baza kudufasha gutanga impano no kwakira abaturanyi babo.",
       galleryTitle: "Amafoto y'ibikorwa byacu",
     },
@@ -229,7 +235,7 @@ export const rw: Dictionary = {
       intro: "Abo turi bo, ibyo duharanira, n'uburyo dukorera imiryango yo mu Rwanda.",
       missionTitle: "Inshingano yacu",
       missionText:
-        "Comfort My People International (CMPI) ni umuryango udaharanira inyungu uzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango mu bihugu biri mu nzira y'amajyambere, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza. CMPI itegura kandi iha ubushobozi ibisekuru kugira ngo bibe icyo Imana yabihamagariye kuba.",
+        "{org} ({orgAbbr}) ni umuryango udaharanira inyungu uzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango mu bihugu biri mu nzira y'amajyambere, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza. {orgAbbr} itegura kandi iha ubushobozi ibisekuru kugira ngo bibe icyo Imana yabihamagariye kuba.",
       purposeTitle: "Impamvu yacu",
       purposeText:
         "Ububabare bw'intambara na jenoside yakorewe Abatutsi mu 1994 buracyagira ingaruka ku buzima bwa benshi. Twizera ko gukira kugera ku mitima binyuze mu rukundo n'Ijambo ry'Imana, bigaragarira mu kwita ku miryango mu bikorwa.",
@@ -265,7 +271,14 @@ export const rw: Dictionary = {
       intro: "Ubusabe burimo gukorwa ubu. Tanga inkunga kuri bumwe, cyangwa ubusangize inshuti zawe zishobora gufasha.",
       sectionTitle: "Ubukangurambaga burimo gukorwa",
       give: "Tanga kuri ubu bukangurambaga",
-      share: { share: "Sangiza", copyLink: "Koporora umurongo", copied: "Umurongo wakoporowe", text: "Dufashe kugera ku ntego yacu ya “{title}” hamwe na Comfort My People International:" },
+      share: { share: "Sangiza", copyLink: "Koporora umurongo", copied: "Umurongo wakoporowe", text: "Dufashe kugera ku ntego yacu ya “{title}” hamwe na {org}:" },
+      filters: {
+        all: { title: "Ubukangurambaga", intro: "Ubukangurambaga burimo gukorwa, buzaza n'ubwarangiye vuba. Tanga ku bumwe cyangwa ubusangize inshuti.", empty: { title: "Nta bukangurambaga buraboneka", text: "Nta bukangurambaga bwo kwerekana ubu. Washobora gutanga aho ibikenewe ari byinshi cyane." } },
+        active: { title: "Ubukangurambaga burimo gukorwa", intro: "Ubukangurambaga bwugurijwe gutanga ubu.", empty: { title: "Nta bukangurambaga burimo gukorwa", text: "Nta gikorwa gifunguye ubu. Washobora gutanga aho ibikenewe ari byinshi cyane." } },
+        upcoming: { title: "Ubukangurambaga buzaza", intro: "Ubukangurambaga buzafungurwa vuba. Garuka ku munsi butangiriraho.", empty: { title: "Nta bukangurambaga buzaza", text: "Nta kintu giteganyijwe. Reba ubukangurambaga burimo gukorwa cyangwa utange aho ibikenewe ari byinshi." } },
+        completed: { title: "Ubukangurambaga bwarangiye", intro: "Ubukangurambaga bwarangiye, hamwe n'ibyakusanyijwe. Murakoze kuri bose batanze.", empty: { title: "Nta bukangurambaga bwarangiye", text: "Nta bukangurambaga buraba burangira." } },
+        emergency: { title: "Ubutabazi bwihutirwa", intro: "Ibikenewe byihutirwa aho ubufasha bwihuse bufite agaciro cyane.", empty: { title: "Nta butabazi bwihutirwa ubu", text: "Nta butabazi bwihutirwa bufunguye ubu. Washobora gutanga ku butabazi bwihutirwa." } },
+      },
     },
     events: {
       title: "Ibirori n'ibikorwa",
@@ -439,6 +452,10 @@ export const rw: Dictionary = {
     campaignRaised: "{raised} zimaze gukusanywa kuri {goal}",
     campaignRaisedSoFar: "{raised} zimaze gukusanywa",
     campaignEnds: "Birangira ku wa {date}",
+    campaignStarts: "Butangira {date}",
+    campaignCompleted: "Bwarangiye",
+    campaignEmergency: "Ubutabazi bwihutirwa",
+    campaignEnded: "Bwarangiye {date}",
     giveAs: "Ntanga nk'",
     individual: "Umuntu ku giti cye",
     organization: "Umuryango",
@@ -600,7 +617,7 @@ export const rw: Dictionary = {
     share: "Sangiza",
     copyLink: "Koporora umurongo",
     copied: "Umurongo wakoporowe",
-    shareText: "Fasha {name} gukomeza kwiga binyuze muri Comfort My People International:",
+    shareText: "Fasha {name} gukomeza kwiga binyuze muri {org}:",
   },
   newsletter: {
     unsubscribeTitle: "Kwikura ku makuru tohereza kuri imeyili",

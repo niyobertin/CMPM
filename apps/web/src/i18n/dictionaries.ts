@@ -2,6 +2,9 @@ import type { TextOverrides } from "@cmp/shared/texts";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
+import type { Brand } from "@cmp/shared/region";
+import { cache } from "react";
+import { getBrand } from "@/lib/region";
 import { api, hasApi } from "@/lib/api";
 import { isLocale, type Locale } from "./config";
 import type { Dictionary } from "./dictionaries/en";
@@ -44,12 +47,23 @@ export function applyTexts(dictionary: Dictionary, overrides: TextOverrides, loc
   return copy as unknown as Dictionary;
 }
 
-/** UI strings for the current locale, including dashboard edits. Server Components only. */
-export async function getDictionary(): Promise<Dictionary> {
-  const locale = await getLocale();
-  const [base, overrides] = await Promise.all([loaders[locale](), getTextOverrides()]);
-  return applyTexts(base, overrides, locale);
+/** Fills the organisation-name placeholders ({org}, {orgAbbr}) in every string with the visitor's regional brand. */
+export function applyBrand(dictionary: Dictionary, brand: Brand): Dictionary {
+  const fill = (value: unknown): unknown => {
+    if (typeof value === "string") return value.replaceAll("{org}", brand.name).replaceAll("{orgAbbr}", brand.abbreviation);
+    if (Array.isArray(value)) return value.map(fill);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, fill(child)]));
+    return value;
+  };
+  return fill(dictionary) as Dictionary;
 }
+
+/** UI strings for the current locale and region, including dashboard edits. Server Components only; built once per request. */
+export const getDictionary = cache(async (): Promise<Dictionary> => {
+  const [locale, brand] = await Promise.all([getLocale(), getBrand()]);
+  const [base, overrides] = await Promise.all([loaders[locale](), getTextOverrides()]);
+  return applyBrand(applyTexts(base, overrides, locale), brand);
+});
 
 /** Built-in (unedited) strings for every language, for the dashboard's page-texts editor. */
 export async function getBaseDictionaries(): Promise<Record<Locale, Dictionary>> {

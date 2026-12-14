@@ -40,7 +40,17 @@ export const mainNav: NavItem[] = [
       { href: "/gallery", key: "gallery" },
     ],
   },
-  { href: "/campaigns", key: "campaigns" },
+  {
+    href: "/campaigns",
+    key: "campaigns",
+    children: [
+      { href: "/campaigns", key: "campaignsAll" },
+      { href: "/campaigns/active", key: "campaignsActive" },
+      { href: "/campaigns/upcoming", key: "campaignsUpcoming" },
+      { href: "/campaigns/completed", key: "campaignsCompleted" },
+      { href: "/campaigns/emergency", key: "campaignsEmergency" },
+    ],
+  },
   { href: "/contact", key: "contact" },
 ];
 

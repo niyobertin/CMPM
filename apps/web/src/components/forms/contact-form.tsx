@@ -3,7 +3,7 @@
 import { CheckCircle2, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { startTransition, useActionState, type FormEvent } from "react";
-import { sendContactMessage, type ContactState } from "@/app/[lang]/(site)/contact/actions";
+import { sendContactMessage, type ContactState } from "@/app/[region]/[lang]/(site)/contact/actions";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { cn } from "@/lib/cn";
 import { spacing } from "@/lib/spacing";

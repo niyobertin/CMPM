@@ -2,10 +2,11 @@ import type { Dictionary } from "./en";
 
 export const sw: Dictionary = {
   meta: {
-    title: "Comfort My People International",
+    title: "{org}",
     description:
       "Kujenga jamii imara zenye matumaini nchini Rwanda, familia moja baada ya nyingine, kupitia makazi, maji, mwanga na elimu.",
   },
+  region: { label: "Eneo", choose: "Chagua eneo lako", rwanda: "Rwanda", international: "Kimataifa" },
   nav: {
     breadcrumb: "Njia ya ukurasa",
     home: "Nyumbani",
@@ -24,6 +25,11 @@ export const sw: Dictionary = {
     contact: "Mawasiliano",
     sponsor: "Mfadhili Mwanafunzi",
     campaigns: "Kampeni",
+    campaignsAll: "Kampeni zote",
+    campaignsActive: "Kampeni zinazoendelea",
+    campaignsUpcoming: "Kampeni zijazo",
+    campaignsCompleted: "Kampeni zilizokamilika",
+    campaignsEmergency: "Maombi ya dharura",
     donate: "Changia Sasa",
     openMenu: "Fungua menyu",
     signIn: "Ingia",
@@ -163,8 +169,8 @@ export const sw: Dictionary = {
     visionEyebrow: "Kuhusu sisi",
     visionTitle: "Dhamira yetu: matumaini kwa kila mtoto na familia",
     visionText:
-      "Comfort My People International (CMPI) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya.",
-    visionText2: "CMPI hukiandaa na kukiwezesha vizazi kuwa yote ambayo Mungu amekiitia kuwa.",
+      "{org} ({orgAbbr}) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya.",
+    visionText2: "{orgAbbr} hukiandaa na kukiwezesha vizazi kuwa yote ambayo Mungu amekiitia kuwa.",
     visionCta: "Soma hadithi yetu",
     sponsorEyebrow: "Shiriki nasi",
     sponsorTitle: "$35 kwa mwezi inaweza kubadilisha hadithi ya mtoto",
@@ -207,7 +213,7 @@ export const sw: Dictionary = {
       intro: "Kuwa mikono na miguu ya Yesu katika vijiji vya Rwanda.",
       eyebrow: "Huduma vijijini",
       heading: "Kushiriki upendo wa Yesu kwa vitendo",
-      text: "Kwa msaada wa wafadhili wetu, timu za CMPI hutembelea vijiji kushiriki habari njema na kushughulikia mahitaji halisi. Kila huduma huleta chakula, nguo na viatu kwa familia zenye uhitaji.",
+      text: "Kwa msaada wa wafadhili wetu, timu za {orgAbbr} hutembelea vijiji kushiriki habari njema na kushughulikia mahitaji halisi. Kila huduma huleta chakula, nguo na viatu kwa familia zenye uhitaji.",
       text2: "Watoto wanaofadhiliwa mara nyingi huungana nasi, wakisaidia kugawa zawadi na kuwakaribisha majirani zao.",
       galleryTitle: "Matukio kutoka huduma zetu",
     },
@@ -229,7 +235,7 @@ export const sw: Dictionary = {
       intro: "Sisi ni nani, tunasimamia nini, na jinsi tunavyohudumia jamii za Rwanda.",
       missionTitle: "Dhamira yetu",
       missionText:
-        "Comfort My People International (CMPI) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya. CMPI hukiandaa na kukiwezesha vizazi kuwa yote ambayo Mungu amekiitia kuwa.",
+        "{org} ({orgAbbr}) ni shirika lisilo la faida linaloleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia katika mataifa yanayoendelea, kwa maji safi, elimu, nyumba na bima ya afya. {orgAbbr} hukiandaa na kukiwezesha vizazi kuwa yote ambayo Mungu amekiitia kuwa.",
       purposeTitle: "Kusudi letu",
       purposeText:
         "Uchungu wa vita na mauaji ya kimbari ya 1994 bado unagusa maisha mengi. Tunaamini uponyaji hufikia mioyo kupitia upendo na Neno la Mungu, unaoonyeshwa kwa huduma ya vitendo kwa familia.",
@@ -265,7 +271,14 @@ export const sw: Dictionary = {
       intro: "Maombi yanayoendelea sasa. Changia mojawapo, au ishiriki na marafiki wanaoweza kusaidia.",
       sectionTitle: "Kampeni zinazoendelea",
       give: "Changia kampeni hii",
-      share: { share: "Shiriki", copyLink: "Nakili kiungo", copied: "Kiungo kimenakiliwa", text: "Tusaidie kufikia lengo letu la “{title}” pamoja na Comfort My People International:" },
+      share: { share: "Shiriki", copyLink: "Nakili kiungo", copied: "Kiungo kimenakiliwa", text: "Tusaidie kufikia lengo letu la “{title}” pamoja na {org}:" },
+      filters: {
+        all: { title: "Kampeni", intro: "Maombi yanayoendelea, yajayo na yaliyokamilika hivi karibuni. Changia moja au ushiriki na marafiki.", empty: { title: "Hakuna kampeni bado", text: "Hakuna kampeni za kuonyesha sasa. Bado unaweza kutoa pale mahitaji ni makubwa zaidi." } },
+        active: { title: "Kampeni zinazoendelea", intro: "Maombi yaliyo wazi kwa kutoa sasa hivi.", empty: { title: "Hakuna kampeni zinazoendelea", text: "Hakuna ombi lililo wazi sasa. Bado unaweza kutoa pale mahitaji ni makubwa zaidi." } },
+        upcoming: { title: "Kampeni zijazo", intro: "Maombi yanayofunguliwa hivi karibuni. Rudi tarehe ya kuanza.", empty: { title: "Hakuna kampeni zijazo", text: "Hakuna kilichopangwa bado. Tazama kampeni zinazoendelea au toa pale mahitaji ni makubwa zaidi." } },
+        completed: { title: "Kampeni zilizokamilika", intro: "Maombi yaliyoisha, pamoja na kiasi kilichokusanywa. Asante kwa wote waliotoa.", empty: { title: "Hakuna kampeni zilizokamilika", text: "Hakuna kampeni iliyokamilika bado." } },
+        emergency: { title: "Maombi ya dharura", intro: "Mahitaji ya haraka ambapo msaada wa haraka ni muhimu zaidi.", empty: { title: "Hakuna maombi ya dharura sasa", text: "Hakuna ombi la dharura lililo wazi sasa. Bado unaweza kutoa kwa msaada wa dharura." } },
+      },
     },
     events: {
       title: "Matukio na Shughuli",
@@ -439,6 +452,10 @@ export const sw: Dictionary = {
     campaignRaised: "{raised} zimechangwa kati ya {goal}",
     campaignRaisedSoFar: "{raised} zimechangwa hadi sasa",
     campaignEnds: "Inaisha {date}",
+    campaignStarts: "Inaanza {date}",
+    campaignCompleted: "Imekamilika",
+    campaignEmergency: "Ombi la dharura",
+    campaignEnded: "Ilikamilika {date}",
     giveAs: "Natoa kama",
     individual: "Mtu binafsi",
     organization: "Shirika",
@@ -600,7 +617,7 @@ export const sw: Dictionary = {
     share: "Shiriki",
     copyLink: "Nakili kiungo",
     copied: "Kiungo kimenakiliwa",
-    shareText: "Msaidie {name} aendelee na shule kupitia Comfort My People International:",
+    shareText: "Msaidie {name} aendelee na shule kupitia {org}:",
   },
   newsletter: {
     unsubscribeTitle: "Jiondoe kwenye jarida letu",

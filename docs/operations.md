@@ -57,7 +57,7 @@ Record the date and result in the maintenance log.
    createdb cmpm_restored
    pg_restore --no-owner --no-privileges --exit-on-error --dbname=cmpm_restored /path/to/cmp-....dump
    ```
-3. Point `DATABASE_URL` at it and start the API. `RUN_MIGRATIONS=1` applies any newer migrations.
+3. Point `DATABASE_URL` at it and start the API. It applies any newer migrations on start (only the ones not yet recorded; existing data is untouched).
 4. Check `/health`, sign in to the dashboard, open Donations and Children.
 5. Keep the old database until the Ministry confirms everything looks right.
 
@@ -65,7 +65,7 @@ Record the date and result in the maintenance log.
 
 1. `pnpm install && pnpm typecheck && pnpm lint && pnpm build`
 2. Take a backup (`./ops/backup.sh`).
-3. Deploy the API; start it with `RUN_MIGRATIONS=1` (or run `pnpm db:migrate`) — migrations are listed
+3. Deploy the API; migrations run automatically on start (set `RUN_MIGRATIONS=0` to skip, or run `pnpm db:migrate`) — they are listed
    in `apps/api/src/migrations/index.ts` and run in order.
 4. Deploy the website.
 5. **Rollback:** redeploy the previous version. If a migration must be undone,

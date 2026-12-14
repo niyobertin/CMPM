@@ -1,31 +1,34 @@
 import type { Metadata } from "next";
+import { regions } from "@cmp/shared/region";
 import { siteConfig } from "@/config/site";
+import { getBrand } from "@/lib/region";
 import { intlLocales, siteLocales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { DonateModalHost } from "@/components/donate/donate-modal-host";
 import { Suspense } from "react";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { fontVariables } from "../fonts";
-import "../globals.css";
+import { fontVariables } from "../../fonts";
+import "../../globals.css";
 import { Toaster } from "@/components/ui/toaster";
 
+/** Every region in every site language is built ahead of time, so neither version waits on a server. */
 export function generateStaticParams() {
-  return siteLocales.map((lang) => ({ lang }));
+  return regions.flatMap((region) => siteLocales.map((lang) => ({ region, lang })));
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getDictionary();
+  const [t, brand] = await Promise.all([getDictionary(), getBrand()]);
   return {
     metadataBase: new URL(siteConfig.url),
-    title: { default: t.meta.title, template: `%s · ${siteConfig.shortName}` },
+    title: { default: t.meta.title, template: `%s · ${brand.shortName}` },
     description: t.meta.description,
-    openGraph: { siteName: siteConfig.name, type: "website", locale: intlLocales[await getLocale()].replace("-", "_"), images: ["/images/ministry/img_2412.jpg"] },
+    openGraph: { siteName: brand.name, type: "website", locale: intlLocales[await getLocale()].replace("-", "_"), images: ["/images/ministry/img_2412.jpg"] },
     twitter: { card: "summary_large_image" },
     alternates: { languages: Object.fromEntries(siteLocales.map((l) => [l, `/${l}`])) },
   };
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+export default async function RootLayout({ children }: LayoutProps<"/[region]/[lang]">) {
   const [t, locale] = await Promise.all([getDictionary(), getLocale()]);
   return (
     <html lang={locale} id="top" className={fontVariables}>
