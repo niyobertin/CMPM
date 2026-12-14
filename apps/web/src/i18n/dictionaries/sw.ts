@@ -350,7 +350,7 @@ export const sw: Dictionary = {
     notFound: {
       title: "Ukurasa haupatikani",
       text: "Ukurasa unaoutafuta umehamishwa au haupo tena.",
-      cta: "Rudi nyumbani",
+      cta: "Rudi nyuma",
       suggestions: "Kurasa maarufu",
     },
   },

@@ -350,7 +350,7 @@ export const fr: Dictionary = {
     notFound: {
       title: "Page introuvable",
       text: "La page que vous cherchez a été déplacée ou n'existe plus.",
-      cta: "Retour à l'accueil",
+      cta: "Retour",
       suggestions: "Pages populaires",
     },
   },

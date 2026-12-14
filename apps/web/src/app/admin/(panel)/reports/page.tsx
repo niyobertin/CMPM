@@ -67,7 +67,7 @@ export default async function ReportsPage({ searchParams }: Props) {
         <Breakdown title="By campaign (this period)" rows={report.byCampaign} label={campaignNamer(campaigns)} />
         <Panel title="In-kind gifts (estimated values, not cash)">
           <table className="w-full text-body">
-            <thead className="text-left text-caption text-ink-500 uppercase"><tr><th className="py-2">Status</th><th>Gifts</th><th>Received qty</th><th className="text-right">Estimated (RWF)</th></tr></thead>
+            <thead className="text-left text-caption text-ink-500 uppercase"><tr><th className="py-2">Status</th><th>Gifts</th><th>Received qty</th><th className="text-right">Estimated (USD)</th></tr></thead>
             <tbody className="divide-y divide-ink-100">
               {report.gifts.map((g) => <tr key={g.key}><td className="py-2 capitalize">{g.key}</td><td>{g.count}</td><td>{g.received}</td><td className="text-right tabular-nums">{formatGiftUsd(Number(g.estimated), "RWF")}</td></tr>)}
             </tbody>

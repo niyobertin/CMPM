@@ -350,7 +350,7 @@ export const rw: Dictionary = {
     notFound: {
       title: "Iyi paji ntibonetse",
       text: "Paji ushaka yimuwe cyangwa ntikibaho.",
-      cta: "Subira ahabanza",
+      cta: "Subira inyuma",
       suggestions: "Paji zisurwa cyane",
     },
   },

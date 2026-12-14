@@ -349,7 +349,7 @@ export const en = {
     notFound: {
       title: "Page not found",
       text: "The page you are looking for has moved or no longer exists.",
-      cta: "Back to home",
+      cta: "Go back",
       suggestions: "Popular pages",
     },
   },

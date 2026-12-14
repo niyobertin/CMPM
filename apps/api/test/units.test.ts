@@ -107,3 +107,20 @@ describe("small rules", () => {
     assert.ok(plain.html.includes("<p>Hello</p>") && plain.text.startsWith("Hello"));
   });
 });
+
+describe("countedDonations", () => {
+  test("counts simulator gifts only while the simulator is on, with an optional table alias", async () => {
+    const { countedDonations } = await import("../src/modules/sponsorship/funding");
+    const before = process.env.PAYMENTS_SIMULATOR;
+    try {
+      process.env.PAYMENTS_SIMULATOR = "1";
+      assert.equal(countedDonations("d"), "d.status = 'succeeded'");
+      delete process.env.PAYMENTS_SIMULATOR;
+      assert.equal(countedDonations(), "status = 'succeeded' AND is_test = false");
+      assert.equal(countedDonations("d"), "d.status = 'succeeded' AND d.is_test = false");
+    } finally {
+      if (before === undefined) delete process.env.PAYMENTS_SIMULATOR;
+      else process.env.PAYMENTS_SIMULATOR = before;
+    }
+  });
+});

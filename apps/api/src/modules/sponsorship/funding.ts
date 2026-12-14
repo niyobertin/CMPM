@@ -4,8 +4,12 @@ import { dataSource } from "../../data-source";
 export type Funding = { received: number; donations: number; status: FundingStatus };
 
 /** Simulator payments count only while the simulator is on (development), never in production. */
-const countedDonations = () =>
-  process.env.PAYMENTS_SIMULATOR === "1" ? "status = 'succeeded'" : "status = 'succeeded' AND is_test = false";
+export const countedDonations = (alias = "") => {
+  const col = alias ? `${alias}.` : "";
+  return process.env.PAYMENTS_SIMULATOR === "1"
+    ? `${col}status = 'succeeded'`
+    : `${col}status = 'succeeded' AND ${col}is_test = false`;
+};
 
 /**
  * Confirmed money received per student, in USD cents: direct gifts (USD as-is, RWF converted)

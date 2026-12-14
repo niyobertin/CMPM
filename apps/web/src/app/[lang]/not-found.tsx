@@ -1,9 +1,9 @@
-import { Compass, Heart } from "lucide-react";
+import { Compass } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { notFoundLinks, withLabels } from "@/config/navigation";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import type { NavLink } from "@/components/layout/nav-links";
-import { ButtonLink } from "@/components/ui/button";
+import { GoBackButton } from "@/components/ui/go-back-button";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { SiteChrome } from "@/components/layout/site-chrome";
@@ -15,7 +15,7 @@ export async function generateMetadata() {
 }
 
 export default async function NotFound() {
-  const t = await getDictionary();
+  const [t, locale] = await Promise.all([getDictionary(), getLocale()]);
   const copy = t.pages.notFound;
   // Rendered outside the (site) group's layout, so it adds the public frame itself.
   return (
@@ -26,12 +26,8 @@ export default async function NotFound() {
         <p className="mt-6 font-display text-6xl font-semibold text-brand-700 sm:text-7xl">404</p>
         <h1 className="mt-2 text-3xl font-semibold text-balance text-ink-900 sm:text-4xl">{copy.title}</h1>
         <p className="mx-auto mt-4 max-w-md text-pretty text-ink-600">{copy.text}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <ButtonLink href="/">{copy.cta}</ButtonLink>
-          <ButtonLink href="/donate" variant="donate">
-            <Heart className="size-4" aria-hidden />
-            {t.nav.donate}
-          </ButtonLink>
+        <div className="mt-8 flex justify-center">
+          <GoBackButton label={copy.cta} fallbackHref={`/${locale}`} />
         </div>
         <Suggestions title={copy.suggestions} links={withLabels(notFoundLinks, t.nav)} />
       </Section>

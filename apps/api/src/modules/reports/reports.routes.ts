@@ -4,6 +4,7 @@ import { audit } from "../../auth/audit";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { toCsv } from "../../lib/csv";
+import { countedDonations } from "../sponsorship/funding";
 
 type Row = { key: string | null; currency: string; total: string; count: string };
 
@@ -41,7 +42,7 @@ function byStudent() {
   return dataSource.query(
     `SELECT s.full_name AS key, s.goal_minor::text AS goal,
             coalesce((SELECT round(sum(CASE WHEN d.currency = 'USD' THEN d.amount_minor ELSE d.amount_minor * 100.0 / ${RWF_PER_USD} END))
-                      FROM donations d WHERE d.student_id = s.id AND d.status = 'succeeded' AND d.is_test = false AND d.currency IN ('RWF', 'USD')), 0)::text AS gifts,
+                      FROM donations d WHERE d.student_id = s.id AND ${countedDonations("d")} AND d.currency IN ('RWF', 'USD')), 0)::text AS gifts,
             coalesce((SELECT round(sum(a.amount_minor * 100.0 / ${RWF_PER_USD})) FROM allocations a WHERE a.student_id = s.id), 0)::text AS allocated
      FROM students s ORDER BY s.full_name`,
   );
