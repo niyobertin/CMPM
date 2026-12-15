@@ -7,8 +7,15 @@ import { inputClass } from "@/components/admin/controls";
 import { fieldAria, FormField } from "@/components/admin/form-field";
 import { ModalForm } from "@/components/admin/modal-form";
 import { rules } from "@/components/forms/inline-validation";
+import { Select, type SelectOption } from "@/components/ui/select";
 
 type Props = { student: StudentRow | null; action: (state: ActionState, form: FormData) => Promise<ActionState>; onDone: () => void };
+
+export const genderOptions: SelectOption[] = [
+  { value: "", label: "Not recorded" },
+  { value: "F", label: "Female" },
+  { value: "M", label: "Male" },
+];
 
 const studentRules = {
   fullName: rules.all(rules.required("Enter the child's name."), rules.minLength(2, "At least 2 letters.")),
@@ -34,11 +41,7 @@ export function StudentForm({ student, action, onDone }: Props) {
               <input {...fieldAria("birthYear", errors.birthYear)} inputMode="numeric" defaultValue={student?.birthYear ?? ""} className={inputClass} />
             </FormField>
             <FormField name="gender" label="Gender">
-              <select id="gender" name="gender" defaultValue={student?.gender ?? ""} className={inputClass}>
-                <option value="">Not recorded</option>
-                <option value="F">Female</option>
-                <option value="M">Male</option>
-              </select>
+              <Select id="gender" name="gender" options={genderOptions} defaultValue={student?.gender ?? ""} />
             </FormField>
             <FormField name="school" label="School"><input id="school" name="school" defaultValue={student?.school} className={inputClass} /></FormField>
             <FormField name="className" label="School grade"><input id="className" name="className" placeholder="P4, S1…" defaultValue={student?.className} className={inputClass} /></FormField>

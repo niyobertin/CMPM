@@ -7,8 +7,10 @@ import { useState, useTransition } from "react";
 import { importColumns, optionalImportColumns } from "@cmp/shared/sponsorship";
 import { inputClass } from "@/components/admin/controls";
 import { buttonStyles } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast-store";
 import { cn } from "@/lib/cn";
+import { genderOptions } from "../student-form";
 import { commitImportAction, previewImportAction, type CommitState, type ImportChild, type PreviewState } from "../actions";
 
 type Step = { name: "choose" } | { name: "review"; preview: PreviewState; fileName: string } | { name: "done"; result: CommitState };
@@ -65,7 +67,7 @@ function ChooseStep({ onPreview }: { onPreview: (preview: PreviewState, fileName
 
       <div>
         <label htmlFor="monthlyAmountUsd" className="mb-1 block text-body font-semibold text-ink-800">Monthly sponsorship amount (USD)</label>
-        <input id="monthlyAmountUsd" name="monthlyAmountUsd" inputMode="decimal" placeholder="35" className={`${inputClass} max-w-40`} />
+        <input id="monthlyAmountUsd" name="monthlyAmountUsd" inputMode="decimal" placeholder="65" defaultValue={65} className={`${inputClass} max-w-40`} />
         <p className="mt-1 text-caption text-ink-500">Used for every child whose row has no amount of its own. You can change it per child in the next step.</p>
       </div>
 
@@ -184,11 +186,7 @@ function ChildCard({ child, index, warnings, onChange, onRemove }: { child: Impo
         ))}
         <label className="block">
           <span className="mb-1 block text-caption font-semibold text-ink-600">Gender</span>
-          <select value={child.gender} onChange={(event) => onChange({ gender: event.target.value })} className={`${inputClass} h-10`}>
-            <option value="">Not recorded</option>
-            <option value="F">Female</option>
-            <option value="M">Male</option>
-          </select>
+          <Select options={genderOptions} value={child.gender} onChange={(gender) => onChange({ gender })} aria-label="Gender" />
         </label>
         <label className="flex items-center gap-2 self-end pb-2 text-body">
           <input type="checkbox" checked={child.consent} onChange={(event) => onChange(event.target.checked ? { consent: true } : { consent: false, published: false })} className="size-4 accent-brand-600" />
