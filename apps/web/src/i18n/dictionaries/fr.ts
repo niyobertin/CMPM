@@ -418,6 +418,7 @@ export const fr: Dictionary = {
     mission: "Apporter l'espérance en Jésus-Christ à chaque enfant et à chaque famille, grâce à l'eau potable, l'éducation, le logement et l'assurance maladie.",
     explore: "Explorer",
     involved: "S'impliquer",
+    legal: "Mentions légales",
     connect: "Contact et réseaux",
     followUs: "Suivez-nous",
     rights: "Tous droits réservés.",

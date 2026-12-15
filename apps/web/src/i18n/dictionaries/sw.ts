@@ -418,6 +418,7 @@ export const sw: Dictionary = {
     mission: "Kuleta matumaini kupitia Yesu Kristo kwa kila mtoto na familia, kwa maji safi, elimu, nyumba na bima ya afya.",
     explore: "Gundua",
     involved: "Shiriki",
+    legal: "Kisheria",
     connect: "Mawasiliano",
     followUs: "Tufuate",
     rights: "Haki zote zimehifadhiwa.",

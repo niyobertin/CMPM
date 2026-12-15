@@ -1,4 +1,4 @@
-import { ArrowUp, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
+import { Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cacheLife } from "next/cache";
 import { getSettings } from "@/cms/store";
@@ -12,9 +12,9 @@ import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Container } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { Reveal } from "@/components/motion/reveal";
+import { BackToTop } from "./back-to-top";
 import { Logo } from "./logo";
 import { RegionSwitch } from "./region-switch";
-import { SignInLinks } from "./sign-in-links";
 
 /** Navy footer: brand, two link columns, contact with the newsletter form under it, and a copyright bar. */
 export async function SiteFooter() {
@@ -33,14 +33,15 @@ export async function SiteFooter() {
         </div>
         <FooterColumn title={t.footer.explore} links={withLabels(footerExplore, t.nav)} className="lg:col-span-2" />
         <FooterColumn title={t.footer.involved} links={withLabels(footerInvolved, t.nav)} className="lg:col-span-2" />
-        <div className="space-y-10 lg:col-span-5">
+        <FooterColumn title={t.footer.legal} links={legalLinks} className="lg:col-span-2" />
+        <div className="space-y-10 lg:col-span-3">
           <ContactColumn title={t.footer.connect} contactLabel={t.nav.contact} contact={contact} />
           <NewsletterBlock t={t.footer} />
         </div>
       </Container>
       <div className="border-t border-white/10">
-        <Container className="flex flex-col gap-3 py-6 text-xs text-brand-100 sm:flex-row sm:items-center sm:justify-between">
-          <p>
+        <Container className="flex flex-wrap items-center gap-x-6 gap-y-2 py-6 text-xs text-brand-100">
+          <p className="min-w-72 flex-1">
             © <CopyrightYear /> {brand.name}. {t.footer.rights} {siteConfig.charityNote}
           </p>
           <p>
@@ -49,38 +50,23 @@ export async function SiteFooter() {
               Excel Edge CPA
             </a>
           </p>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <LegalLinks searchLabel={t.pages.search.title} />
-            <RegionSwitch region={brand.region} labels={t.region} tone="dark" />
-            <SignInLinks t={t.footer} />
-            <a href="#top" className="inline-flex items-center gap-1 font-semibold text-white hover:text-accent-400">
-              {t.footer.backToTop} <ArrowUp className="size-3.5" aria-hidden />
-            </a>
-          </div>
+          <LocalizedLink href="/search" className="font-semibold hover:text-white">
+            {t.pages.search.title}
+          </LocalizedLink>
+          <RegionSwitch region={brand.region} labels={t.region} tone="dark" />
         </Container>
       </div>
+      <BackToTop label={t.footer.backToTop} />
     </footer>
   );
 }
 
+/** Privacy, terms and refund policy: payment providers expect them to be one click from every page. */
 const legalLinks = [
   { href: "/privacy", label: legalDocuments.privacy.title },
   { href: "/terms", label: legalDocuments.terms.title },
   { href: "/refund-policy", label: legalDocuments.refunds.title },
 ];
-
-/** Privacy, terms and refund policy: payment providers expect them to be one click from every page. */
-function LegalLinks({ searchLabel }: { searchLabel: string }) {
-  return (
-    <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      {[{ href: "/search", label: searchLabel }, ...legalLinks].map((link) => (
-        <LocalizedLink key={link.href} href={link.href} className="font-semibold hover:text-white">
-          {link.label}
-        </LocalizedLink>
-      ))}
-    </nav>
-  );
-}
 
 /** Compact newsletter sign-up that sits under the contact details. */
 function NewsletterBlock({ t }: { t: Dictionary["footer"] }) {

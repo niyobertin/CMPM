@@ -417,6 +417,7 @@ export const en = {
     mission: "Bringing hope through Jesus Christ to every child and family, with clean water, education, homes and health insurance.",
     explore: "Explore",
     involved: "Get involved",
+    legal: "Legal",
     connect: "Contact & connect",
     followUs: "Follow us",
     rights: "All rights reserved.",

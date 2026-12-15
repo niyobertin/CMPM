@@ -418,6 +418,7 @@ export const rw: Dictionary = {
     mission: "Kuzana ibyiringiro muri Yesu Kristo kuri buri mwana n'umuryango, binyuze mu mazi meza, uburezi, amazu n'ubwisungane mu kwivuza.",
     explore: "Sura",
     involved: "Gira uruhare",
+    legal: "Amategeko",
     connect: "Twandikire",
     followUs: "Dukurikire",
     rights: "Uburenganzira bwose burabitswe.",
