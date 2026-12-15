@@ -2,6 +2,7 @@
  * Loads the built-in content, the photo library and the first administrator.
  * Safe to run again: existing rows are left untouched.   pnpm --filter api seed
  * In the production container: ADMIN_EMAIL=… ADMIN_PASSWORD=… node dist/seed.js
+ * Development: SEED_TEST_SPONSOR=1 also creates a confirmed test sponsor (see seedTestSponsor).
  * Forgotten admin password: add ADMIN_RESET=1 to set it again (the account is also reactivated).
  */
 import { L } from "@cmp/shared/localized";
@@ -11,7 +12,7 @@ import { seedContent } from "@cmp/shared/seed/index";
 import { photos } from "@cmp/shared/seed/photos";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/auth/password";
 import { dataSource } from "../src/data-source";
-import { ContentEntry, Media, User } from "../src/entities";
+import { ContentEntry, Media, SponsorAccount, User } from "../src/entities";
 
 async function seedEntries() {
   for (const type of contentTypes) {
@@ -54,12 +55,26 @@ async function seedAdmin() {
   console.log(`  users: created administrator ${email}`);
 }
 
+/** Development only (SEED_TEST_SPONSOR=1): a confirmed sponsor account, so the sponsor portal can be tried without email. */
+const TEST_SPONSOR = { email: "sponsor.dev@cmp.test", name: "Dev Sponsor", password: "CmpDev-Sponsor-2026" };
+
+async function seedTestSponsor() {
+  if (process.env.SEED_TEST_SPONSOR !== "1") return;
+  if (process.env.NODE_ENV === "production") return console.warn("  sponsor: test sponsor is never created in production");
+  const repo = dataSource.getRepository(SponsorAccount);
+  if (await repo.existsBy({ email: TEST_SPONSOR.email })) return console.log(`  sponsor: ${TEST_SPONSOR.email} already exists`);
+  const { email, name, password } = TEST_SPONSOR;
+  await repo.insert({ email, name, passwordHash: await hashPassword(password), emailVerifiedAt: new Date() });
+  console.log(`  sponsor: created ${email} (password in scripts/seed.ts)`);
+}
+
 async function main() {
   await dataSource.initialize();
   console.log("Seeding…");
   await seedEntries();
   await seedMedia();
   await seedAdmin();
+  await seedTestSponsor();
   await dataSource.destroy();
   console.log("Done.");
 }
