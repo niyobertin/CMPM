@@ -3,7 +3,7 @@ import type { ContentType } from "@cmp/shared/resources";
 import { seedContent } from "@cmp/shared/seed/index";
 import { settingsGroups, type SettingsKey, type SettingsMap } from "@cmp/shared/settings";
 import { cacheLife, cacheTag } from "next/cache";
-import { api, hasApi } from "@/lib/api";
+import { api, ApiError, hasApi } from "@/lib/api";
 import { starterCategoryRecords, type PublicProjectCategory } from "@cmp/shared/project-categories";
 import { contentTag, projectCategoriesTag, settingsTag } from "./cache-tags";
 
@@ -40,7 +40,11 @@ async function getAllSettings(): Promise<SettingsMap> {
 export async function getProjectCategories(): Promise<PublicProjectCategory[]> {
   "use cache";
   cacheTag(projectCategoriesTag);
-  cacheLife("days");
+  // Hours, not days: if the API predates categories (a web deploy that lands first) the starter list is only a stopgap.
+  cacheLife("hours");
   if (!hasApi()) return starterCategoryRecords;
-  return api<PublicProjectCategory[]>("/project-categories");
+  return api<PublicProjectCategory[]>("/project-categories").catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) return starterCategoryRecords;
+    throw error;
+  });
 }
