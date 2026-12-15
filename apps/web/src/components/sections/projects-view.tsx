@@ -1,14 +1,18 @@
-import { Network } from "lucide-react";
+import { Network, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import { categoryHref } from "@/config/navigation";
 import { photos } from "@/content/photos";
 import { getCategoryLinks, getRegionalProgrammes } from "@/content/programmes";
-import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
+import { getPublicStudents } from "@/content/students";
+import { intlLocales } from "@/i18n/config";
+import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 import { fill } from "@/lib/fill";
 import { trail } from "@/lib/trail";
 import { ProgrammeCard } from "@/components/cards/programme-card";
 import { LocalizedLink } from "@/components/ui/localized-link";
+import { ChildrenBrowser } from "@/components/sponsorship/children-browser";
+import { EmptyState } from "@/components/ui/empty-state";
 import { PagedList } from "@/components/ui/paged-list";
 import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
@@ -23,12 +27,30 @@ const categoryPages: Record<string, { href: string; label: (nav: Dictionary["nav
   evangelism: { href: "/evangelism", label: (nav) => nav.evangelism },
 };
 
+/** The category whose page also lists the children waiting for a sponsor. */
+const SPONSORSHIP = "sponsorship";
+
+/** The public children available to sponsor: the same browser as the Sponsorship Program page. */
+async function SponsorshipChildren({ t, intlLocale }: { t: Dictionary; intlLocale: string }) {
+  const children = await getPublicStudents();
+  return (
+    <Section id="children">
+      <SectionHeading title={t.child.listTitle} intro={t.child.listIntro} />
+      {children.length > 0 ? (
+        <ChildrenBrowser students={children} t={t.child} intlLocale={intlLocale} labels={{ pagination: t.pagination, noMatchTitle: t.empty.noMatchTitle, clearFilters: t.empty.clearFilters }} />
+      ) : (
+        <EmptyState icon={Users} title={t.empty.children.title} description={t.child.empty} />
+      )}
+    </Section>
+  );
+}
+
 /**
  * The projects page: every project meant for this visitor's region, or only those of one category
  * (the Projects menu links here). Categories and projects both come from the dashboard.
  */
 export async function ProjectsView({ category }: { category?: string }) {
-  const [t, regional, categories] = await Promise.all([getDictionary(), getRegionalProgrammes(), getCategoryLinks()]);
+  const [t, locale, regional, categories] = await Promise.all([getDictionary(), getLocale(), getRegionalProgrammes(), getCategoryLinks()]);
   const current = category ? categories.find((item) => item.slug === category) : undefined;
   if (category && !current) notFound();
   const programmes = current ? regional.filter((programme) => programme.category === current.slug) : regional;
@@ -48,6 +70,7 @@ export async function ProjectsView({ category }: { category?: string }) {
         ]}
       />
       {!current && <FocusAreas />}
+      {current?.slug === SPONSORSHIP && <SponsorshipChildren t={t} intlLocale={intlLocales[locale]} />}
       <Section tone="sand">
         <SectionHeading title={current ? current.label : work.projectsTitle} />
         <CategoryChips categories={categories} active={current?.slug} allLabel={work.allProjects} />
