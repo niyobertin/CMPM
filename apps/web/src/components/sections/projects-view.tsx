@@ -18,7 +18,6 @@ import { SiteEmpty } from "@/components/ui/site-empty";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { CtaBand } from "@/components/sections/cta-band";
-import { FocusAreas } from "@/components/sections/focus-areas";
 import { PageHero } from "@/components/sections/page-hero";
 
 /** Existing pages that go deeper on a category, shown as an extra button on its filtered page. */
@@ -69,7 +68,6 @@ export async function ProjectsView({ category }: { category?: string }) {
           more ? { href: more.href, label: more.label(t.nav) } : { href: "/impact", label: t.nav.impact },
         ]}
       />
-      {!current && <FocusAreas />}
       {current?.slug === SPONSORSHIP && <SponsorshipChildren t={t} intlLocale={intlLocales[locale]} />}
       <Section tone="sand">
         <SectionHeading title={current ? current.label : work.projectsTitle} />

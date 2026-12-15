@@ -43,6 +43,12 @@ export async function SiteFooter() {
           <p>
             © <CopyrightYear /> {brand.name}. {t.footer.rights} {siteConfig.charityNote}
           </p>
+          <p>
+            {t.footer.developedBy}{" "}
+            <a href="https://exceledgecpa.com/" target="_blank" rel="noopener noreferrer" className="font-semibold text-white hover:text-accent-400">
+              Excel Edge CPA
+            </a>
+          </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <LegalLinks searchLabel={t.pages.search.title} />
             <RegionSwitch region={brand.region} labels={t.region} tone="dark" />

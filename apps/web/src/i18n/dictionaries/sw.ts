@@ -422,6 +422,7 @@ export const sw: Dictionary = {
     followUs: "Tufuate",
     rights: "Haki zote zimehifadhiwa.",
     backToTop: "Rudi juu",
+    developedBy: "Imetengenezwa na",
     newsletterTitle: "Endelea kuunganishwa",
     newsletterText: "Pokea hadithi na taarifa kutoka Rwanda kwa barua pepe. Hakuna barua taka, jiondoe wakati wowote.",
     emailPlaceholder: "Barua pepe yako",

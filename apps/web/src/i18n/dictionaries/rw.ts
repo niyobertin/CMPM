@@ -422,6 +422,7 @@ export const rw: Dictionary = {
     followUs: "Dukurikire",
     rights: "Uburenganzira bwose burabitswe.",
     backToTop: "Subira hejuru",
+    developedBy: "Yakozwe na",
     newsletterTitle: "Komeza kumenya amakuru",
     newsletterText: "Akira inkuru n'amakuru biva mu Rwanda kuri imeyili yawe. Nta butumwa bwa spam, wakwivanaho igihe cyose.",
     emailPlaceholder: "Imeyili yawe",

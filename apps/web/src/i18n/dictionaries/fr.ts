@@ -422,6 +422,7 @@ export const fr: Dictionary = {
     followUs: "Suivez-nous",
     rights: "Tous droits réservés.",
     backToTop: "Haut de page",
+    developedBy: "Développé par",
     newsletterTitle: "Restons en contact",
     newsletterText: "Recevez nos histoires et nouvelles du Rwanda par e-mail. Pas de spam, désinscription à tout moment.",
     emailPlaceholder: "Votre adresse e-mail",

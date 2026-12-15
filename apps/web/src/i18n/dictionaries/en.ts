@@ -421,6 +421,7 @@ export const en = {
     followUs: "Follow us",
     rights: "All rights reserved.",
     backToTop: "Back to top",
+    developedBy: "Developed by",
     newsletterTitle: "Stay connected",
     newsletterText: "Get stories and updates from Rwanda in your inbox. No spam, unsubscribe anytime.",
     emailPlaceholder: "Your email address",
