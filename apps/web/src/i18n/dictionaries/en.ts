@@ -512,7 +512,7 @@ export const en = {
       close: "Close",
       downloadInvoice: "Download invoice",
       failedTitle: "The payment didn't go through",
-      failedText: "No money was taken. You can try again or choose another method.",
+      failedText: "No money was taken. Please check that you have enough balance on your mobile money or card, then try again or choose another method.",
       tryAgain: "Try again",
       cancelPayment: "Cancel this payment",
       cancelFailed: "We couldn't cancel it. Please try again.",

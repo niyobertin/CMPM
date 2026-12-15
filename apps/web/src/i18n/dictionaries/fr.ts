@@ -514,7 +514,7 @@ export const fr: Dictionary = {
       close: "Fermer",
       downloadInvoice: "Télécharger la facture",
       failedTitle: "Le paiement n'a pas abouti",
-      failedText: "Aucun montant n'a été prélevé. Vous pouvez réessayer ou choisir un autre moyen.",
+      failedText: "Aucun montant n'a été prélevé. Vérifiez que votre solde (mobile money ou carte) est suffisant, puis réessayez ou choisissez un autre moyen de paiement.",
       tryAgain: "Réessayer",
       cancelPayment: "Annuler ce paiement",
       cancelFailed: "Impossible d'annuler. Veuillez réessayer.",

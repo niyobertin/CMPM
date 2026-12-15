@@ -514,7 +514,7 @@ export const rw: Dictionary = {
       close: "Funga",
       downloadInvoice: "Kuramo invoice",
       failedTitle: "Ubwishyu ntibwakunze",
-      failedText: "Nta mafaranga yakuweho. Ushobora kongera kugerageza cyangwa ugahitamo ubundi buryo.",
+      failedText: "Nta mafaranga yakuweho. Nyamuneka reba ko ufite amafaranga ahagije kuri mobile money cyangwa ikarita yawe, hanyuma wongere ugerageze cyangwa uhitemo ubundi buryo.",
       tryAgain: "Ongera ugerageze",
       cancelPayment: "Hagarika ubwishyu",
       cancelFailed: "Ntibishobotse guhagarikwa. Ongera ugerageze.",

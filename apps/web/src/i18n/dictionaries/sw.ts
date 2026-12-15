@@ -514,7 +514,7 @@ export const sw: Dictionary = {
       close: "Funga",
       downloadInvoice: "Pakua ankara",
       failedTitle: "Malipo hayakufanikiwa",
-      failedText: "Hakuna pesa iliyokatwa. Unaweza kujaribu tena au kuchagua njia nyingine.",
+      failedText: "Hakuna pesa iliyokatwa. Tafadhali hakikisha una salio la kutosha kwenye mobile money au kadi yako, kisha ujaribu tena au uchague njia nyingine.",
       tryAgain: "Jaribu tena",
       cancelPayment: "Ghairi malipo haya",
       cancelFailed: "Haikuweza kughairiwa. Tafadhali jaribu tena.",
