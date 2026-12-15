@@ -6,7 +6,7 @@ export const rw: Dictionary = {
     description:
       "Twubaka imiryango ikomeye ifite ibyiringiro mu Rwanda, umuryango ku wundi, binyuze mu macumbi, amazi, urumuri n'uburezi.",
   },
-  region: { label: "Akarere", choose: "Hitamo akarere kawe", rwanda: "u Rwanda", international: "Mpuzamahanga" },
+  region: { label: "Igihugu", choose: "Hitamo igihugu cyawe", international: "Mpuzamahanga", searchCountry: "Shakisha igihugu", noCountry: "Nta gihugu cyabonetse" },
   nav: {
     breadcrumb: "Inzira y'urupapuro",
     home: "Ahabanza",
@@ -370,19 +370,6 @@ export const rw: Dictionary = {
       mapTitle: "Ikarita",
       formTitle: "Twohereze ubutumwa",
       formIntro: "Ubusanzwe dusubiza mu minsi ibiri y'akazi.",
-    },
-    search: {
-      title: "Gushakisha",
-      intro: "Shakisha imishinga, amakuru n'ibikorwa.",
-      label: "Shakisha kuri uru rubuga",
-      placeholder: "Shakisha…",
-      button: "Shakisha",
-      none: "Nta bisubizo bya “{query}”. Gerageza andi magambo.",
-      short: "Andika nibura inyuguti ebyiri.",
-      programmes: "Imishinga",
-      news: "Amakuru",
-      events: "Ibikorwa",
-      found: "Ibisubizo {count} bya “{query}”",
     },
     notFound: {
       title: "Iyi paji ntibonetse",

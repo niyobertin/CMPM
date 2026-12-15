@@ -1,4 +1,4 @@
-import { geoCookie, regionCookie } from "@cmp/shared/region";
+import { countryCookie, geoCookie, regionCookie } from "@cmp/shared/region";
 import { countryForTimeZone, defaultMomoCountry, getMomoCountry } from "@cmp/shared/donations/countries";
 
 function cookie(name: string): string | undefined {
@@ -11,6 +11,6 @@ function cookie(name: string): string | undefined {
  * the Rwanda region choice, then Rwanda. Countries without mobile money fall through to the next hint.
  */
 export function detectMomoCountry(): string {
-  const hints = [cookie(geoCookie), countryForTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone), navigator.language.split("-")[1], cookie(regionCookie) === "rwanda" ? "RW" : undefined];
+  const hints = [cookie(countryCookie), cookie(geoCookie), countryForTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone), navigator.language.split("-")[1], cookie(regionCookie) === "rwanda" ? "RW" : undefined];
   return hints.map((hint) => getMomoCountry(hint)?.code).find(Boolean) ?? defaultMomoCountry;
 }

@@ -35,6 +35,12 @@ describe("regional branding", () => {
     assert.equal(resolveRegion({ headerCountry: "RW" }).region, "rwanda");
   });
 
+  test("a country the visitor picked decides the region over everything else", () => {
+    assert.equal(resolveRegion({ savedCountry: "FR", saved: "rwanda", cachedCountry: "RW", headerCountry: "RW" }).region, "international");
+    assert.equal(resolveRegion({ savedCountry: "rw", cachedCountry: "US", headerCountry: "US" }).region, "rwanda");
+    assert.equal(resolveRegion({ savedCountry: "nonsense", headerCountry: "RW" }).region, "rwanda");
+  });
+
   test("a country is cached only when it was newly read from the request", () => {
     assert.equal(resolveRegion({ headerCountry: "RW" }).country, "RW");
     assert.equal(resolveRegion({ cachedCountry: "RW", headerCountry: "RW" }).country, null);

@@ -6,7 +6,7 @@ export const sw: Dictionary = {
     description:
       "Kujenga jamii imara zenye matumaini nchini Rwanda, familia moja baada ya nyingine, kupitia makazi, maji, mwanga na elimu.",
   },
-  region: { label: "Eneo", choose: "Chagua eneo lako", rwanda: "Rwanda", international: "Kimataifa" },
+  region: { label: "Nchi", choose: "Chagua nchi yako", international: "Kimataifa", searchCountry: "Tafuta nchi", noCountry: "Hakuna nchi iliyopatikana" },
   nav: {
     breadcrumb: "Njia ya ukurasa",
     home: "Nyumbani",
@@ -370,19 +370,6 @@ export const sw: Dictionary = {
       mapTitle: "Ramani",
       formTitle: "Tutumie ujumbe",
       formIntro: "Kwa kawaida tunajibu ndani ya siku mbili za kazi.",
-    },
-    search: {
-      title: "Tafuta",
-      intro: "Pata miradi, habari na matukio.",
-      label: "Tafuta kwenye tovuti",
-      placeholder: "Tafuta…",
-      button: "Tafuta",
-      none: "Hakuna matokeo ya “{query}”. Jaribu maneno mengine.",
-      short: "Andika angalau herufi mbili.",
-      programmes: "Miradi",
-      news: "Habari",
-      events: "Matukio",
-      found: "Matokeo {count} ya “{query}”",
     },
     notFound: {
       title: "Ukurasa haupatikani",

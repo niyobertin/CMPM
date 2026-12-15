@@ -6,7 +6,7 @@ export const fr: Dictionary = {
     description:
       "Bâtir des communautés fortes et pleines d'espoir au Rwanda, une famille à la fois, grâce à l'abri, l'eau, la lumière et l'éducation.",
   },
-  region: { label: "Région", choose: "Choisissez votre région", rwanda: "Rwanda", international: "International" },
+  region: { label: "Pays", choose: "Choisissez votre pays", international: "International", searchCountry: "Rechercher un pays", noCountry: "Aucun pays trouvé" },
   nav: {
     breadcrumb: "Fil d'Ariane",
     home: "Accueil",
@@ -370,19 +370,6 @@ export const fr: Dictionary = {
       mapTitle: "Carte",
       formTitle: "Envoyez-nous un message",
       formIntro: "Nous répondons généralement sous deux jours ouvrables.",
-    },
-    search: {
-      title: "Recherche",
-      intro: "Trouvez des projets, des actualités et des événements.",
-      label: "Rechercher sur le site",
-      placeholder: "Rechercher…",
-      button: "Rechercher",
-      none: "Aucun résultat pour « {query} ». Essayez d'autres mots.",
-      short: "Saisissez au moins deux lettres.",
-      programmes: "Projets",
-      news: "Actualités",
-      events: "Événements",
-      found: "{count} résultats pour « {query} »",
     },
     notFound: {
       title: "Page introuvable",

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { countryFromHeaders, geoCookie, isRegion, regionCookie, resolveRegion, type Region } from "@cmp/shared/region";
+import { countryCookie, countryFromHeaders, geoCookie, isRegion, regionCookie, resolveRegion, type Region } from "@cmp/shared/region";
 import { SESSION_COOKIE_NAME } from "@/auth/cookie";
 import { defaultLocale, englishOnly, isLocale, localeCookie, locales, siteLocales, type Locale } from "@/i18n/config";
 
@@ -40,9 +40,10 @@ function serveRegional(request: NextRequest) {
   return response;
 }
 
-/** Manual choice, else cached country, else the hosting platform's country header, else International. */
+/** Picked country, else manual region choice, else cached country, else the hosting platform's country header, else International. */
 function regionOf(request: NextRequest): { region: Region; country: string | null } {
   return resolveRegion({
+    savedCountry: request.cookies.get(countryCookie)?.value,
     saved: request.cookies.get(regionCookie)?.value,
     cachedCountry: request.cookies.get(geoCookie)?.value,
     headerCountry: countryFromHeaders((name) => request.headers.get(name)),

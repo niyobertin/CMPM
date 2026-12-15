@@ -8,6 +8,8 @@ type ChoiceProps = {
   disabled?: boolean;
   children: React.ReactNode;
   hint?: string;
+  /** Tooltip, for options shown without words (logos). */
+  title?: string;
   className?: string;
   /** Show the native radio control in addition to the selectable card styling. */
   radio?: boolean;
@@ -16,9 +18,10 @@ type ChoiceProps = {
 };
 
 /** A radio button styled as a selectable card or chip. */
-export function Choice({ name, value, checked, onChange, disabled, children, hint, className, radio = false, borderless = false }: ChoiceProps) {
+export function Choice({ name, value, checked, onChange, disabled, children, hint, title, className, radio = false, borderless = false }: ChoiceProps) {
   return (
     <label
+      title={title}
       className={cn(
         "relative flex cursor-pointer flex-col justify-center rounded-xl border-2 px-4 py-3 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-brand-500",
         radio && "flex-row items-center gap-3",

@@ -5,7 +5,7 @@ export const en = {
     description:
       "Building strong, hope-filled communities in Rwanda, one family at a time, through shelter, water, light and learning.",
   },
-  region: { label: "Region", choose: "Choose your region", rwanda: "Rwanda", international: "International" },
+  region: { label: "Country", choose: "Choose your country", international: "International", searchCountry: "Search country", noCountry: "No country found" },
   nav: {
     breadcrumb: "Breadcrumb",
     home: "Home",
@@ -369,19 +369,6 @@ export const en = {
       mapTitle: "Map",
       formTitle: "Send us a message",
       formIntro: "We usually reply within two working days.",
-    },
-    search: {
-      title: "Search",
-      intro: "Find projects, news and events.",
-      label: "Search the website",
-      placeholder: "Search…",
-      button: "Search",
-      none: "No results for “{query}”. Try different words.",
-      short: "Type at least two letters to search.",
-      programmes: "Projects",
-      news: "News",
-      events: "Events",
-      found: "{count} results for “{query}”",
     },
     notFound: {
       title: "Page not found",

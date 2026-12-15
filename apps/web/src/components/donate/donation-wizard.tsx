@@ -7,6 +7,7 @@ import { donate } from "@/app/[region]/[lang]/(site)/donate/actions";
 import type { DonorType, PaymentMethod } from "@cmp/shared/enums";
 import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/donations/config";
 import { getMomoCountry, type MomoCountryStatus, type MomoMethod } from "@cmp/shared/donations/countries";
+import { isRegion } from "@cmp/shared/region";
 import { RWF_PER_USD } from "@cmp/shared/sponsorship";
 import { detectMomoCountry } from "@/lib/detect-country";
 import { intlLocales, isLocale } from "@/i18n/config";
@@ -69,6 +70,13 @@ function retriedMethod(search: URLSearchParams): PaymentMethod | null {
   return value === "card" || value === "mtn_momo" || value === "airtel_money" ? value : null;
 }
 
+/** A retried gift keeps its method; with no mobile money on offer the card is already chosen. */
+function initialMethod(search: URLSearchParams, mobileMoney: boolean): PaymentMethod | null {
+  const retried = retriedMethod(search);
+  if (!mobileMoney) return "card";
+  return retried;
+}
+
 const noopSubscribe = () => () => {};
 
 /** The mobile money networks usable in a country. Without data from the API only Rwanda's already-enabled networks are offered. */
@@ -85,7 +93,9 @@ function rateFor(country: string, countries: MomoCountryStatus[]): number | null
 
 /** Steps in one form (amount, details, payment); a child's fixed gift starts at details. */
 export function DonationWizard({ t, methods, countries = [], campaigns, studentId, fixedAmountUsd, query, bare = false }: WizardProps) {
-  const { lang } = useParams<{ lang: string }>();
+  const { lang, region } = useParams<{ lang: string; region: string }>();
+  // Mobile money (MTN, Airtel) is offered to visitors in Rwanda; everyone else pays by card.
+  const mobileMoney = isRegion(region) && region === "rwanda";
   const search = useSearchParams();
   const fixed = Boolean(fixedAmountUsd && fixedAmountUsd > 0);
   const params = query ?? search;
@@ -93,13 +103,13 @@ export function DonationWizard({ t, methods, countries = [], campaigns, studentI
   const firstStep = fixed || retriedAmount(params) !== null ? 1 : 0;
   const [amount, setAmount] = useState(() => initialAmount(query ?? search, Boolean(studentId), fixedAmountUsd));
   const [donorType, setDonorType] = useState<DonorType>("individual");
-  const [method, setMethod] = useState<PaymentMethod | null>(() => retriedMethod(params));
+  const [method, setMethod] = useState<PaymentMethod | null>(() => initialMethod(params, mobileMoney));
   const [step, setStep] = useState(firstStep);
   // Starts on the country detected from the visitor's connection / browser (Rwanda on the server render); the donor can change it.
   const detected = useSyncExternalStore(noopSubscribe, detectMomoCountry, () => "RW");
   const [chosenCountry, setCountry] = useState<string | null>(null);
-  const country = chosenCountry ?? detected;
-  const momoMethods = networksIn(country, countries, methods);
+  const country = chosenCountry ?? (mobileMoney ? "RW" : detected);
+  const momoMethods = mobileMoney ? networksIn(country, countries, methods) : [];
   const [state, formAction, pending] = useActionState(donate, {});
 
   const value = amount.preset ?? Number(amount.custom);
@@ -177,7 +187,7 @@ export function DonationWizard({ t, methods, countries = [], campaigns, studentI
         <DetailsStep t={t} donorType={donorType} setDonorType={setDonorType} errors={errors} />
       </div>
       <div hidden={step !== 2}>
-        <PaymentStep t={t} enabled={methods} method={method} setMethod={chooseMethod} currency={amount.currency} frequency={amount.frequency} momoNote={momoNote} country={country} setCountry={setCountry} momoMethods={momoMethods} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
+        <PaymentStep t={t} enabled={methods} method={method} setMethod={chooseMethod} currency={amount.currency} frequency={amount.frequency} momoNote={momoNote} mobileMoney={mobileMoney} country={country} setCountry={setCountry} momoMethods={momoMethods} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
       </div>
       {state.error && !state.fields && <p role="alert" className="mt-4 text-sm font-medium text-danger">{t.errors[state.error as keyof typeof t.errors] ?? t.errors.generic}</p>}
       <div className={cn(spacing.formActionsMargin, "flex items-center justify-between", spacing.formInlineGap)}>

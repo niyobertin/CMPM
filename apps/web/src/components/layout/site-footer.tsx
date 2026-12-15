@@ -50,9 +50,6 @@ export async function SiteFooter() {
               Excel Edge CPA
             </a>
           </p>
-          <LocalizedLink href="/search" className="font-semibold hover:text-white">
-            {t.pages.search.title}
-          </LocalizedLink>
           <RegionSwitch region={brand.region} labels={t.region} tone="dark" />
         </Container>
       </div>
