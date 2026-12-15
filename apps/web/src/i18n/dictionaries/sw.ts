@@ -139,7 +139,7 @@ export const sw: Dictionary = {
     highlights: {
       sponsor: {
         title: "Kubadilisha maisha",
-        text: "Kwa $35 kwa mwezi, mtoto anayefadhiliwa anapata shule, bima ya afya na mahitaji ya msingi.",
+        text: "Kwa $65 kwa mwezi, mtoto anayefadhiliwa anapata shule, bima ya afya na mahitaji ya msingi.",
         cta: "Mfadhili mtoto",
       },
       evangelism: {
@@ -173,7 +173,7 @@ export const sw: Dictionary = {
     visionText2: "{orgAbbr} hukiandaa na kukiwezesha vizazi kuwa yote ambayo Mungu amekiitia kuwa.",
     visionCta: "Soma hadithi yetu",
     sponsorEyebrow: "Shiriki nasi",
-    sponsorTitle: "$35 kwa mwezi inaweza kubadilisha hadithi ya mtoto",
+    sponsorTitle: "$65 kwa mwezi inaweza kubadilisha hadithi ya mtoto",
     sponsorText:
       "Ufadhili humpa mtoto bima ya afya, elimu bora na mahitaji ya kila siku. Unapokea taarifa na barua, na unaweza kumtembelea mtoto unayemsaidia.",
     sponsorQuote: "Kuwa mfadhili kunanifundisha unyenyekevu.",
@@ -321,7 +321,7 @@ export const sw: Dictionary = {
       stepsTitle: "Jinsi ufadhili unavyofanya kazi",
       steps: [
         { title: "Chagua mwanafunzi", text: "Chagua mtoto anayesubiri mfadhili, au huduma ikuunganishe naye." },
-        { title: "Changia kila mwezi", text: "Kuanzia $35 kwa mwezi, mchango wako unalipia shule, bima ya afya na mahitaji ya msingi." },
+        { title: "Changia kila mwezi", text: "Kuanzia $65 kwa mwezi, mchango wako unalipia shule, bima ya afya na mahitaji ya msingi." },
         { title: "Fuatilia safari yake", text: "Pokea ripoti za muhula, picha na taarifa mwaka mzima." },
       ],
       cta: "Kuwa mfadhili",

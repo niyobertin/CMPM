@@ -138,7 +138,7 @@ export const en = {
     highlights: {
       sponsor: {
         title: "Changing lives",
-        text: "For $35 a month, a sponsored child gets school, health insurance and the basics of life.",
+        text: "For $65 a month, a sponsored child gets school, health insurance and the basics of life.",
         cta: "Sponsor a child",
       },
       evangelism: {
@@ -172,7 +172,7 @@ export const en = {
     visionText2: "{orgAbbr} equips and empowers generations to be all that God has called them to be.",
     visionCta: "Read more",
     sponsorEyebrow: "Get involved",
-    sponsorTitle: "$35 a month can change a child's story",
+    sponsorTitle: "$65 a month can change a child's story",
     sponsorText:
       "Sponsorship gives a child health insurance, a solid education and everyday necessities. You receive updates and letters, and you can visit the child you support.",
     sponsorQuote: "Being a sponsor humbles me.",
@@ -320,7 +320,7 @@ export const en = {
       stepsTitle: "How sponsorship works",
       steps: [
         { title: "Choose a student", text: "Pick a child waiting for a sponsor, or let the ministry match you." },
-        { title: "Give monthly", text: "From $35 a month, your gift covers school, health insurance and basic necessities." },
+        { title: "Give monthly", text: "From $65 a month, your gift covers school, health insurance and basic necessities." },
         { title: "Follow their journey", text: "Receive term reports, photos and updates through the year." },
       ],
       cta: "Become a sponsor",

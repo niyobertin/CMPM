@@ -5,7 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/layout";
 import { Reveal } from "@/components/motion/reveal";
 
-/** "Get involved": photo on the left, the $35-a-month sponsorship story and a sponsor's words on the right. */
+/** "Get involved": photo on the left, the $65-a-month sponsorship story and a sponsor's words on the right. */
 export function SponsorSpotlight({ t }: { t: Dictionary["home"] }) {
   return (
     <Section className="overflow-hidden">

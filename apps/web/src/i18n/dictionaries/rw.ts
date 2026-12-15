@@ -139,7 +139,7 @@ export const rw: Dictionary = {
     highlights: {
       sponsor: {
         title: "Guhindura ubuzima",
-        text: "Ku madolari 35 ku kwezi, umwana ufashijwe abona ishuri, ubwisungane mu kwivuza n'ibyangombwa by'ibanze.",
+        text: "Ku madolari 65 ku kwezi, umwana ufashijwe abona ishuri, ubwisungane mu kwivuza n'ibyangombwa by'ibanze.",
         cta: "Fasha umwana",
       },
       evangelism: {
@@ -173,7 +173,7 @@ export const rw: Dictionary = {
     visionText2: "{orgAbbr} itegura kandi iha ubushobozi ibisekuru kugira ngo bibe icyo Imana yabihamagariye kuba.",
     visionCta: "Soma amateka yacu",
     sponsorEyebrow: "Fatanya natwe",
-    sponsorTitle: "Amadolari 35 ku kwezi ashobora guhindura amateka y'umwana",
+    sponsorTitle: "Amadolari 65 ku kwezi ashobora guhindura amateka y'umwana",
     sponsorText:
       "Gufasha umwana bimuha ubwisungane mu kwivuza, uburezi bwiza n'ibyangombwa bya buri munsi. Wakira amakuru n'amabaruwa, kandi ushobora gusura umwana ufasha.",
     sponsorQuote: "Gufasha umwana binyigisha kwicisha bugufi.",
@@ -321,7 +321,7 @@ export const rw: Dictionary = {
       stepsTitle: "Uko gufasha umunyeshuri bikorwa",
       steps: [
         { title: "Hitamo umunyeshuri", text: "Hitamo umwana utegereje umufasha, cyangwa ureke minisiteri iguhuze na we." },
-        { title: "Tanga buri kwezi", text: "Guhera ku madolari 35 ku kwezi, inkunga yawe yishyura ishuri, ubwisungane mu kwivuza n'ibyangombwa by'ibanze." },
+        { title: "Tanga buri kwezi", text: "Guhera ku madolari 65 ku kwezi, inkunga yawe yishyura ishuri, ubwisungane mu kwivuza n'ibyangombwa by'ibanze." },
         { title: "Kurikirana urugendo rwe", text: "Wakira amanota y'igihembwe, amafoto n'amakuru umwaka wose." },
       ],
       cta: "Ba umufasha",

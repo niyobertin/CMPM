@@ -139,7 +139,7 @@ export const fr: Dictionary = {
     highlights: {
       sponsor: {
         title: "Changer des vies",
-        text: "Pour 35 $ par mois, un enfant parrainé reçoit l'école, l'assurance maladie et l'essentiel pour vivre.",
+        text: "Pour 65 $ par mois, un enfant parrainé reçoit l'école, l'assurance maladie et l'essentiel pour vivre.",
         cta: "Parrainer un enfant",
       },
       evangelism: {
@@ -173,7 +173,7 @@ export const fr: Dictionary = {
     visionText2: "{orgAbbr} équipe et autonomise les générations pour qu'elles deviennent tout ce que Dieu les a appelées à être.",
     visionCta: "Lire notre histoire",
     sponsorEyebrow: "Agir avec nous",
-    sponsorTitle: "35 $ par mois peuvent changer l'histoire d'un enfant",
+    sponsorTitle: "65 $ par mois peuvent changer l'histoire d'un enfant",
     sponsorText:
       "Le parrainage offre à un enfant l'assurance maladie, une bonne éducation et le nécessaire au quotidien. Vous recevez des nouvelles et des lettres, et vous pouvez rendre visite à l'enfant que vous soutenez.",
     sponsorQuote: "Être parrain m'apprend l'humilité.",
@@ -321,7 +321,7 @@ export const fr: Dictionary = {
       stepsTitle: "Comment fonctionne le parrainage",
       steps: [
         { title: "Choisissez un élève", text: "Choisissez un enfant qui attend un parrain, ou laissez le ministère vous jumeler." },
-        { title: "Donnez chaque mois", text: "Dès 35 $ par mois, votre don couvre l'école, l'assurance maladie et les besoins essentiels." },
+        { title: "Donnez chaque mois", text: "Dès 65 $ par mois, votre don couvre l'école, l'assurance maladie et les besoins essentiels." },
         { title: "Suivez son parcours", text: "Recevez bulletins, photos et nouvelles tout au long de l'année." },
       ],
       cta: "Devenir parrain",

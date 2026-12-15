@@ -44,11 +44,11 @@ export function StudentForm({ student, action, onDone }: Props) {
             <FormField name="className" label="School grade"><input id="className" name="className" placeholder="P4, S1…" defaultValue={student?.className} className={inputClass} /></FormField>
             <FormField name="location" label="Location (district/sector)" className="sm:col-span-2"><input id="location" name="location" defaultValue={student?.location} className={inputClass} /></FormField>
             <FormField name="monthlyAmountUsd" label="Monthly sponsorship amount (USD)" required error={errors.monthlyAmountUsd}
-              help="One fixed amount per month, in US dollars." className="sm:col-span-2">
+              help="Pre-filled with $65 a month. Change it if this child needs a different amount." className="sm:col-span-2">
               <div className="relative">
                 <span className="pointer-events-none absolute inset-y-0 left-3 grid place-items-center font-semibold text-ink-500">$</span>
-                <input {...fieldAria("monthlyAmountUsd", errors.monthlyAmountUsd)} inputMode="decimal" step="0.01" placeholder="20"
-                  defaultValue={student ? student.goalMinor / 100 : ""} className={cn(inputClass, "pl-7")} />
+                <input {...fieldAria("monthlyAmountUsd", errors.monthlyAmountUsd)} inputMode="decimal" step="0.01" placeholder="65"
+                  defaultValue={student ? student.goalMinor / 100 : 65} className={cn(inputClass, "pl-7")} />
               </div>
             </FormField>
             <fieldset className="grid gap-4 rounded-xl border border-ink-100 p-4 sm:col-span-2 sm:grid-cols-2">

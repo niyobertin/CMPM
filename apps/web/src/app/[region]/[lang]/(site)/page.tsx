@@ -1,5 +1,4 @@
 import { getDictionary } from "@/i18n/dictionaries";
-import { FocusAreas } from "@/components/sections/focus-areas";
 import { HighlightCards } from "@/components/sections/highlight-cards";
 import { HomeHero } from "@/components/sections/home-hero";
 import { ImpactStats } from "@/components/sections/impact-stats";
@@ -20,7 +19,6 @@ export default async function HomePage() {
       <VisionBand t={t} />
       <ImpactStats />
       <SponsorSpotlight t={t.home} />
-      <FocusAreas />
       <OngoingCampaigns />
       <StoriesSplit t={t.home} moreLabel={t.common.readMore} />
       <LatestNews />

@@ -5,14 +5,26 @@ import { Router } from "express";
 import { audit } from "../../auth/audit";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { Setting } from "../../entities";
+import { Donation, Setting } from "../../entities";
 import { notFound, param, parse } from "../../lib/http";
 
 /** Every settings group merged over its defaults, so new fields always have a value. */
 export async function readSettings(): Promise<SettingsMap> {
   const rows = await dataSource.getRepository(Setting).find();
   const stored = Object.fromEntries(rows.map((row) => [row.key, row.value]));
-  return Object.fromEntries(settingsKeys.map((key) => [key, { ...settingsGroups[key].defaults, ...stored[key] }])) as SettingsMap;
+  const merged = Object.fromEntries(settingsKeys.map((key) => [key, { ...settingsGroups[key].defaults, ...stored[key] }])) as SettingsMap;
+  return { ...merged, impact: { ...merged.impact, students: await sponsoredChildren() } };
+}
+
+/** Real count: children who have received at least one successful gift. */
+async function sponsoredChildren(): Promise<number> {
+  const row = await dataSource
+    .getRepository(Donation)
+    .createQueryBuilder("d")
+    .select("COUNT(DISTINCT d.student_id)", "count")
+    .where("d.status = :status AND d.student_id IS NOT NULL", { status: "succeeded" })
+    .getRawOne<{ count: string }>();
+  return Number(row?.count ?? 0);
 }
 
 export const publicSettingsRoutes = Router();

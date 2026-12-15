@@ -71,7 +71,7 @@ export const partnersSeed: Partner[] = [
 export const servingSince = 2015;
 
 // TODO(client): confirm these figures with the ministry (editable in admin Settings).
-export const impactFigures = { students: 50, families: 120, projects: 30 };
+export const impactFigures = { students: 0, families: 0, projects: 0 };
 
 export const gallerySeed: GalleryPhoto[] = [
   { ...photos.newHouse, tag: "shelter" },
