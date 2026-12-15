@@ -62,11 +62,16 @@ async function uniqueReference(): Promise<string> {
   throw new Error("Could not generate a unique donation reference");
 }
 
+/** Cards are always charged in US dollars: a gift given in RWF is converted at the published rate. */
+function cardCharge(donation: Donation): { amountMinor: number; currency: string } {
+  return { amountMinor: usdCentsOf(donation.amountMinor, donation.currency), currency: "USD" };
+}
+
 /** Asks the provider to start the payment. A provider error marks the donation failed. */
 export async function startPayment(donation: Donation, provider: PaymentProvider): Promise<NextStep | null> {
   // Every gift is recorded in USD. Mobile money providers charge whole units of the payer's local currency (RWF in Rwanda).
   const market = getMomoCountry(donation.payerCountry ?? "RW");
-  const charge = donation.method === "card" || (donation.currency === "RWF" && market?.code === "RW") ? { amountMinor: donation.amountMinor, currency: donation.currency } : market ? chargeInLocalCurrency(market, usdCentsOf(donation.amountMinor, donation.currency)) : null;
+  const charge = donation.method === "card" ? cardCharge(donation) : donation.currency === "RWF" && market?.code === "RW" ? { amountMinor: donation.amountMinor, currency: donation.currency } : market ? chargeInLocalCurrency(market, usdCentsOf(donation.amountMinor, donation.currency)) : null;
   if (!charge) {
     await changeDonationStatus(donation.id, { status: "failed", source: "provider", note: "Mobile money isn't switched on for the payer's country." });
     return null;

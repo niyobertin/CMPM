@@ -1,5 +1,5 @@
 import type { Frequency } from "@cmp/shared/enums";
-import { currencies, purposes, type Currency, type Purpose } from "@cmp/shared/donations/config";
+import { currencies, currencyCodes, formatUsd, purposes, toMinor, type Currency, type Purpose } from "@cmp/shared/donations/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { CampaignOption } from "@/content/donations";
 import { CampaignCard } from "./campaign-card";
@@ -24,13 +24,16 @@ type AmountStepProps = {
   update: (patch: Partial<AmountState>) => void;
   campaigns: CampaignOption[];
   format: (amount: number, currency: Currency) => string;
+  /** Visitors in Rwanda can give in RWF or USD. */
+  currencyChoice?: boolean;
   error?: string;
   /** Hide the purpose choice (gifts for one child). */
   lockPurpose?: boolean;
 };
 
-export function AmountStep({ t, state, update, campaigns, format, error, lockPurpose }: AmountStepProps) {
+export function AmountStep({ t, state, update, campaigns, format, currencyChoice, error, lockPurpose }: AmountStepProps) {
   const limits = currencies[state.currency];
+  const value = state.preset ?? Number(state.custom);
   const visiblePurposes = purposes.filter((purpose) => purpose !== "campaign" || campaigns.length > 0);
   return (
     <div className={spacing.formSectionSpace}>
@@ -42,6 +45,16 @@ export function AmountStep({ t, state, update, campaigns, format, error, lockPur
           </Choice>
         ))}
       </Group>
+      {currencyChoice && (
+        <div role="radiogroup" aria-label={t.otherAmount} className={cn("flex", spacing.formInlineGap)}>
+          {currencyCodes.map((code) => (
+            <Choice key={code} name="currencyChoice" value={code} checked={state.currency === code} className="flex-1" radio borderless
+              onChange={() => update({ currency: code, preset: currencies[code].presets[1], custom: "" })}>
+              {code}
+            </Choice>
+          ))}
+        </div>
+      )}
       <Group label={t.amount} grid>
         {limits.presets.map((preset) => (
           <Choice key={preset} name="preset" value={String(preset)} checked={state.preset === preset} className="text-lg" radio borderless
@@ -54,6 +67,7 @@ export function AmountStep({ t, state, update, campaigns, format, error, lockPur
         <span className={cn(spacing.formFieldMargin, "block text-sm font-semibold text-ink-800")}>{t.otherAmount} ({state.currency})</span>
         <input type="number" inputMode="decimal" min={limits.min} max={limits.max} step="0.01"
           value={state.custom} onChange={(e) => update({ custom: e.target.value, preset: null })} aria-invalid={Boolean(error) || undefined} className={inputStyles} />
+        {state.currency === "RWF" && value > 0 && <span className="mt-1 block text-sm text-ink-600">≈ {formatUsd(toMinor(value, "RWF"), "RWF")}</span>}
         {error && <span role="alert" className="mt-1 block text-sm font-medium text-danger">{error}</span>}
       </label>
       {lockPurpose ? <input type="hidden" name="purpose" value="student" /> : (
