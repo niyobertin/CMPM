@@ -1,12 +1,13 @@
 import { CreditCard, ShieldCheck, Smartphone } from "lucide-react";
 import type { Frequency, PaymentMethod } from "@cmp/shared/enums";
 import { methodCapabilities, type Currency } from "@cmp/shared/donations/config";
+import { getMomoCountry, type MomoMethod } from "@cmp/shared/donations/countries";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
 import { spacing } from "@/lib/spacing";
-import { inputStyles } from "@/components/forms/field";
-import { FieldError } from "@/components/forms/field-error";
+import { fill } from "@/lib/fill";
 import { Choice } from "./choice";
+import { MomoPhone } from "./momo-phone";
 
 type PaymentStepProps = {
   t: Dictionary["donation"];
@@ -15,33 +16,54 @@ type PaymentStepProps = {
   setMethod: (method: PaymentMethod) => void;
   currency: Currency;
   frequency: Frequency;
-  /** What the donor's phone shows when mobile money charges the USD gift in RWF. */
+  /** What the donor's phone shows when mobile money charges the USD gift in the local currency. */
   momoNote: string | null;
+  /** Country of the mobile money number, and the networks that work there right now. */
+  country: string;
+  setCountry: (code: string) => void;
+  momoMethods: MomoMethod[];
   errors: Record<string, string>;
 };
 
 const icons = { card: CreditCard, mtn_momo: Smartphone, airtel_money: Smartphone };
 const allMethods: PaymentMethod[] = ["mtn_momo", "airtel_money", "card"];
 
-export function isMethodUsable(method: PaymentMethod, enabled: PaymentMethod[], currency: Currency, frequency: Frequency): boolean {
+/** Cards work everywhere; mobile money only on networks that are switched on in the chosen country. */
+export function isMethodUsable(method: PaymentMethod, enabled: PaymentMethod[], currency: Currency, frequency: Frequency, momoMethods: MomoMethod[]): boolean {
   const capability = methodCapabilities[method];
-  return enabled.includes(method) && capability.currencies.includes(currency) && capability.frequencies.includes(frequency);
+  const available = method === "card" ? enabled.includes(method) : momoMethods.includes(method);
+  return available && capability.currencies.includes(currency) && capability.frequencies.includes(frequency);
 }
 
-export function PaymentStep({ t, enabled, method, setMethod, currency, frequency, momoNote, errors }: PaymentStepProps) {
+/** Shown under the country when the chosen network doesn't work there. */
+function blockedNotice(t: PaymentStepProps["t"], method: PaymentMethod, country: string): string {
+  const market = getMomoCountry(country);
+  return market?.providers.includes(method as MomoMethod) ? fill(t.momoNotHere, { country: market.name }) : t.errors.countryMethod;
+}
+
+/** Why a method can't be picked: not offered in this country at all, or not switched on yet. */
+function unavailableHint(t: PaymentStepProps["t"], method: PaymentMethod, country: string, frequency: Frequency): string {
+  const capability = methodCapabilities[method];
+  if (!capability.frequencies.includes(frequency)) return t.unavailable;
+  if (method !== "card" && !getMomoCountry(country)?.providers.includes(method)) return t.errors.countryMethod;
+  return t.errors.unavailable;
+}
+
+export function PaymentStep({ t, enabled, method, setMethod, currency, frequency, momoNote, country, setCountry, momoMethods, errors }: PaymentStepProps) {
   const needsPhone = method ? methodCapabilities[method].needsPhone : false;
+  const blocked = method !== null && method !== "card" && !momoMethods.includes(method);
   return (
     <div className={spacing.formSectionSpace}>
       <fieldset>
         <legend className={cn(spacing.formFieldMargin, "text-sm font-semibold text-ink-800")}>{t.method}</legend>
         <div className={cn("grid", spacing.formGroupGap)}>
           {allMethods.map((option) => {
-            // Every method takes the USD gift; mobile money charges the converted RWF amount.
-            const selectable = enabled.includes(option) && methodCapabilities[option].currencies.includes(currency) && methodCapabilities[option].frequencies.includes(frequency);
+            // Every method takes the USD gift; mobile money charges the converted local amount.
+            const selectable = isMethodUsable(option, enabled, currency, frequency, momoMethods);
             const Icon = icons[option];
             return (
               <Choice key={option} name="method" value={option} checked={method === option} disabled={!selectable} onChange={() => setMethod(option)}
-                hint={!selectable ? (enabled.includes(option) ? t.unavailable : t.errors.unavailable) : t.methodHints[option]}>
+                hint={!selectable ? unavailableHint(t, option, country, frequency) : t.methodHints[option]}>
                 <span className="flex items-center gap-2"><Icon className="size-4" aria-hidden /> {t.methods[option]}</span>
               </Choice>
             );
@@ -50,13 +72,7 @@ export function PaymentStep({ t, enabled, method, setMethod, currency, frequency
         {momoNote && <p className="mt-3 rounded-lg bg-ink-50 p-3 text-sm text-ink-700">{momoNote}</p>}
         {errors.method && <p role="alert" className="mt-1 text-sm font-medium text-danger">{t.errors[errors.method as keyof typeof t.errors] ?? t.errors.method}</p>}
       </fieldset>
-      {needsPhone && (
-        <label className="block">
-          <span className={cn(spacing.formFieldMargin, "block text-sm font-semibold text-ink-800")}>{t.momoPhone}</span>
-          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t.momoPhoneHint} aria-invalid={Boolean(errors.phone) || undefined} aria-describedby={errors.phone ? "phone-error" : undefined} className={inputStyles} />
-          <FieldError name="phone" message={errors.phone ? t.errors.phone : undefined} />
-        </label>
-      )}
+      {needsPhone && <MomoPhone t={t} country={country} setCountry={setCountry} error={errors.phone} notice={blocked ? blockedNotice(t, method, country) : undefined} />}
       {frequency === "monthly" && <p className="text-sm text-ink-600">{t.monthlyNote}</p>}
       <p className="flex items-start gap-2 rounded-lg bg-sky-50 p-3 text-sm text-ink-700">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden /> {t.secureNote}

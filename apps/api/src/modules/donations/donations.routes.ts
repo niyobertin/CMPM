@@ -10,7 +10,7 @@ import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
 import { campaignTotals } from "../reports/reports.routes";
 import { canMove, changeDonationStatus } from "./lifecycle";
-import { enabledMethods, getProvider } from "./providers";
+import { enabledMethods, getProvider, momoCountryMethods } from "./providers";
 import { paypackConfigFromEnv, verifyPaypackSignature } from "./providers/paypack";
 import { openCheckoutUrl, stripeConfigFromEnv, verifyStripeSignature } from "./providers/stripe";
 import { createDonation, donorView, findByReference, refreshDonation, startPayment } from "./service";
@@ -22,6 +22,11 @@ export const publicDonationRoutes = Router();
 
 publicDonationRoutes.get("/donations/methods", (_request, response) => {
   response.json(enabledMethods());
+});
+
+/** Public: which mobile money networks work in which country right now, for the payment form's country list. */
+publicDonationRoutes.get("/donations/momo-countries", (_request, response) => {
+  response.json(momoCountryMethods());
 });
 
 /** Public: confirmed amount raised per campaign (totals only, never donors), for the progress bars on the Donate page. */
@@ -43,7 +48,7 @@ publicDonationRoutes.post("/donations", requireInternalKey, rateLimit({ name: "d
   const input = parse(donationSchema, request.body);
   const extras = parse(extrasSchema, request.body);
   if (extras.studentId) await requireSponsorableStudent(extras.studentId);
-  const provider = enabledMethods().includes(input.method) ? getProvider(input.method) : null;
+  const provider = getProvider(input.method, input.country);
   if (!provider) throw new HttpError(400, "This payment method isn't available yet.", { method: "unavailable" });
 
   const donation = await createDonation(input, extras, provider);

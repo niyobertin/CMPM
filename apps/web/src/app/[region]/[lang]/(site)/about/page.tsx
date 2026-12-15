@@ -37,12 +37,16 @@ export default async function AboutPage() {
       <Section className="overflow-hidden">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <Reveal className="space-y-8">
-            <div>
+            <div id="mission" className="scroll-mt-28">
               <p className="mb-4 text-xs font-semibold tracking-widest text-ink-900 uppercase">{t.home.visionEyebrow}</p>
               <h2 className="text-4xl leading-tight font-semibold sm:text-5xl">{about.missionTitle}</h2>
               <p className="mt-6 text-lg leading-relaxed text-ink-600">{about.missionText}</p>
             </div>
-            <div className="border-l-2 border-brand-200 pl-6">
+            <div id="vision" className="scroll-mt-28 border-l-2 border-accent-400 pl-6">
+              <h3 className="text-xl font-semibold">{about.visionTitle}</h3>
+              <p className="mt-2 leading-relaxed text-ink-600">{about.visionText}</p>
+            </div>
+            <div id="purpose" className="scroll-mt-28 border-l-2 border-brand-200 pl-6">
               <h3 className="text-xl font-semibold">{about.purposeTitle}</h3>
               <p className="mt-2 leading-relaxed text-ink-600">{about.purposeText}</p>
               <p className="mt-5 font-display font-semibold text-ink-900">{t.home.scriptureText}</p>

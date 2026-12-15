@@ -2,11 +2,13 @@
 
 import { ArrowLeft, ArrowRight, Heart, Loader2 } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
-import { startTransition, useActionState, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useState, useSyncExternalStore, type FormEvent } from "react";
 import { donate } from "@/app/[region]/[lang]/(site)/donate/actions";
 import type { DonorType, PaymentMethod } from "@cmp/shared/enums";
 import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/donations/config";
-import { rwfFromUsdCents } from "@cmp/shared/sponsorship";
+import { getMomoCountry, type MomoCountryStatus, type MomoMethod } from "@cmp/shared/donations/countries";
+import { RWF_PER_USD } from "@cmp/shared/sponsorship";
+import { detectMomoCountry } from "@/lib/detect-country";
 import { intlLocales, isLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { CampaignOption } from "@/content/donations";
@@ -24,6 +26,8 @@ import { StepIndicator } from "./step-indicator";
 type WizardProps = {
   t: Dictionary["donation"];
   methods: PaymentMethod[];
+  /** Which mobile money networks work in which country right now (from the API). */
+  countries?: MomoCountryStatus[];
   campaigns: CampaignOption[];
   /** Set on a child's page: the gift goes to that child (purpose fixed to student sponsorship). */
   studentId?: string;
@@ -35,7 +39,7 @@ type WizardProps = {
   bare?: boolean;
 };
 
-const fieldStep: Record<string, number> = { amount: 0, currency: 0, campaign: 0, purpose: 0, name: 1, email: 1, organization: 1, method: 2, phone: 2 };
+const fieldStep: Record<string, number> = { amount: 0, currency: 0, campaign: 0, purpose: 0, name: 1, email: 1, organization: 1, method: 2, phone: 2, country: 2 };
 
 function initialAmount(search: URLSearchParams, forStudent: boolean, fixedAmountUsd?: number): AmountState {
   if (fixedAmountUsd && fixedAmountUsd > 0) {
@@ -65,8 +69,22 @@ function retriedMethod(search: URLSearchParams): PaymentMethod | null {
   return value === "card" || value === "mtn_momo" || value === "airtel_money" ? value : null;
 }
 
+const noopSubscribe = () => () => {};
+
+/** The mobile money networks usable in a country. Without data from the API only Rwanda's already-enabled networks are offered. */
+function networksIn(country: string, countries: MomoCountryStatus[], enabled: PaymentMethod[]): MomoMethod[] {
+  const known = countries.find((item) => item.code === country);
+  if (known) return known.methods;
+  return country === "RW" ? enabled.filter((method): method is MomoMethod => method !== "card") : [];
+}
+
+/** Local currency units per US dollar for a country, when known (Rwanda falls back to the published rate). */
+function rateFor(country: string, countries: MomoCountryStatus[]): number | null {
+  return countries.find((item) => item.code === country)?.rate ?? (country === "RW" ? RWF_PER_USD : null);
+}
+
 /** Steps in one form (amount, details, payment); a child's fixed gift starts at details. */
-export function DonationWizard({ t, methods, campaigns, studentId, fixedAmountUsd, query, bare = false }: WizardProps) {
+export function DonationWizard({ t, methods, countries = [], campaigns, studentId, fixedAmountUsd, query, bare = false }: WizardProps) {
   const { lang } = useParams<{ lang: string }>();
   const search = useSearchParams();
   const fixed = Boolean(fixedAmountUsd && fixedAmountUsd > 0);
@@ -77,24 +95,31 @@ export function DonationWizard({ t, methods, campaigns, studentId, fixedAmountUs
   const [donorType, setDonorType] = useState<DonorType>("individual");
   const [method, setMethod] = useState<PaymentMethod | null>(() => retriedMethod(params));
   const [step, setStep] = useState(firstStep);
+  // Starts on the country detected from the visitor's connection / browser (Rwanda on the server render); the donor can change it.
+  const detected = useSyncExternalStore(noopSubscribe, detectMomoCountry, () => "RW");
+  const [chosenCountry, setCountry] = useState<string | null>(null);
+  const country = chosenCountry ?? detected;
+  const momoMethods = networksIn(country, countries, methods);
   const [state, formAction, pending] = useActionState(donate, {});
 
   const value = amount.preset ?? Number(amount.custom);
   const limits = currencies[amount.currency];
   const amountValid = value >= limits.min && value <= limits.max && (amount.purpose !== "campaign" || Boolean(amount.campaign));
-  const methodValid = method !== null && isMethodUsable(method, methods, amount.currency, amount.frequency);
+  const methodValid = method !== null && isMethodUsable(method, methods, amount.currency, amount.frequency, momoMethods);
   const intlLocale = intlLocales[isLocale(lang) ? lang : "en"];
   const format = (n: number, currency: keyof typeof currencies) => formatMoney(n * 10 ** currencies[currency].decimals, currency, intlLocale);
-  /** What the donor's phone will show when mobile money charges the USD gift in RWF. */
-  const momoNote = method && method !== "card" && value > 0
-    ? fill(t.convertedToRwf, { amount: formatMoney(rwfFromUsdCents(Math.round(value * 100)), "RWF", intlLocale) })
+  /** What the donor's phone will show when mobile money charges the USD gift in the country's currency. */
+  const market = getMomoCountry(country);
+  const rate = rateFor(country, countries);
+  const momoNote = method && method !== "card" && value > 0 && market && rate
+    ? fill(t.convertedToRwf, { amount: new Intl.NumberFormat(intlLocale, { style: "currency", currency: market.currency, maximumFractionDigits: 0 }).format(Math.round(value * rate)) })
     : null;
   const inline = useInlineValidation(
     {
       name: rules.minLength(2, t.errors.name),
       email: (value) => (!value && method !== "card" ? null : rules.email(t.errors.email)(value, new FormData())),
       organization: (value) => (donorType === "organization" && !value ? t.errors.organization : null),
-      phone: (value, form) => (method && method !== "card" ? rules.rwandaPhone(t.errors.phone)(value, form) : null),
+      phone: (value, form) => (method && method !== "card" ? rules.momoPhone(t.errors.phone)(value, form) : null),
     },
     translateErrors(t, state.fields),
   );
@@ -152,7 +177,7 @@ export function DonationWizard({ t, methods, campaigns, studentId, fixedAmountUs
         <DetailsStep t={t} donorType={donorType} setDonorType={setDonorType} errors={errors} />
       </div>
       <div hidden={step !== 2}>
-        <PaymentStep t={t} enabled={methods} method={method} setMethod={chooseMethod} currency={amount.currency} frequency={amount.frequency} momoNote={momoNote} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
+        <PaymentStep t={t} enabled={methods} method={method} setMethod={chooseMethod} currency={amount.currency} frequency={amount.frequency} momoNote={momoNote} country={country} setCountry={setCountry} momoMethods={momoMethods} errors={{ ...state.fields, ...(errors.phone ? { phone: "phone" } : {}) }} />
       </div>
       {state.error && !state.fields && <p role="alert" className="mt-4 text-sm font-medium text-danger">{t.errors[state.error as keyof typeof t.errors] ?? t.errors.generic}</p>}
       <div className={cn(spacing.formActionsMargin, "flex items-center justify-between", spacing.formInlineGap)}>

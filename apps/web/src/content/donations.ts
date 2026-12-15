@@ -1,4 +1,5 @@
 import type { PaymentMethod } from "@cmp/shared/enums";
+import type { MomoCountryStatus } from "@cmp/shared/donations/countries";
 import { currencies, formatMoney, toMinor, type Currency } from "@cmp/shared/donations/config";
 import { campaignFilters, campaignStatus, inCampaignFilter, type CampaignFilter, type CampaignStatus } from "@cmp/shared/campaigns";
 import { pick, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
@@ -46,6 +47,15 @@ export async function getPaymentMethods(): Promise<PaymentMethod[]> {
   cacheTag("payment-methods");
   if (!hasApi()) return ["card"];
   return api<PaymentMethod[]>("/donations/methods").catch(() => ["card"] as PaymentMethod[]);
+}
+
+/** Which mobile money networks work in which country right now (Rwanda only until the ministry switches others on). */
+export async function getMomoCountries(): Promise<MomoCountryStatus[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("payment-methods");
+  if (!hasApi()) return [];
+  return api<MomoCountryStatus[]>("/donations/momo-countries").catch(() => []);
 }
 
 /** Confirmed totals per campaign, refreshed every few minutes. */

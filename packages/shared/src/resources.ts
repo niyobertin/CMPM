@@ -1,4 +1,4 @@
-import { focusOptions, type FieldDef } from "./fields";
+import { audienceOptions, focusOptions, type FieldDef } from "./fields";
 
 export const contentTypes = ["news", "events", "programmes", "campaigns", "testimonials", "team", "gallery", "partners"] as const;
 export type ContentType = (typeof contentTypes)[number];
@@ -64,6 +64,23 @@ const programmes: ResourceDef = {
     { name: "title", label: "Title", kind: "localized", required: true },
     { name: "summary", label: "Short summary", kind: "localized", multiline: true, rows: 2, required: true },
     { name: "body", label: "Description", kind: "localized", multiline: true, rich: true, required: true },
+    {
+      name: "category",
+      label: "Project category",
+      kind: "select",
+      options: [],
+      optionsFrom: "projectCategories",
+      required: true,
+      help: "Decides which Projects menu entry lists it. Add or change categories under Project categories.",
+    },
+    {
+      name: "audience",
+      label: "Show to visitors in",
+      kind: "select",
+      options: audienceOptions,
+      required: true,
+      help: "Rwanda and International visitors see different project lists; choose Both to show it to everyone.",
+    },
     { name: "focus", label: "Focus area", kind: "select", options: focusOptions, required: true },
     { name: "location", label: "Location", kind: "localized", required: true },
     {

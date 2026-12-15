@@ -2,7 +2,7 @@ import type { Permission } from "@cmp/shared/permissions";
 import { contentTypes, resources } from "@cmp/shared/resources";
 
 export type NavIcon =
-  | "dashboard" | "news" | "events" | "programmes" | "campaigns" | "testimonials" | "team" | "gallery" | "partners"
+  | "dashboard" | "news" | "events" | "programmes" | "categories" | "campaigns" | "testimonials" | "team" | "gallery" | "partners"
   | "media" | "texts" | "letters" | "sponsors" | "donations" | "students" | "gifts" | "reports" | "reconciliation" | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
 
 export type NavItem = { href: string; label: string; icon: NavIcon; permission: Permission };
@@ -19,6 +19,7 @@ export const adminNav: NavGroup[] = [
         icon: type,
         permission: "content:read" as const,
       })),
+      { href: "/admin/categories", label: "Project categories", icon: "categories", permission: "content:read" },
       { href: "/admin/texts", label: "Page texts", icon: "texts", permission: "content:read" },
       { href: "/admin/media", label: "Media library", icon: "media", permission: "content:read" },
     ],

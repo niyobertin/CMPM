@@ -35,6 +35,8 @@ export class Donation {
   @Column({ type: "text" }) provider: string;
   @Column({ name: "provider_reference", type: "text", nullable: true }) providerReference: string | null;
   @Column({ name: "payer_phone", type: "text", nullable: true }) payerPhone: string | null;
+  /** ISO country of the mobile money number (RW, UG…); null for cards. */
+  @Column({ name: "payer_country", type: "text", nullable: true }) payerCountry: string | null;
   @Column({ type: "text", nullable: true }) message: string | null;
   @Column({ type: "text" }) locale: string;
   @Column({ name: "receipt_number", type: "integer", nullable: true }) receiptNumber: number | null;

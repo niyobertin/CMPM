@@ -3,7 +3,7 @@ import { UserRound } from "lucide-react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getPaymentMethods } from "@/content/donations";
+import { getMomoCountries, getPaymentMethods } from "@/content/donations";
 import { getPublicStudent, type PublicStudent } from "@/content/students";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { intlLocales } from "@/i18n/config";
@@ -42,7 +42,7 @@ export default function ChildPage(props: Props) {
 
 async function Child({ params }: Props) {
   const { code } = await params;
-  const [t, locale, student, methods] = await Promise.all([getDictionary(), getLocale(), getPublicStudent(code), getPaymentMethods()]);
+  const [t, locale, student, methods, countries] = await Promise.all([getDictionary(), getLocale(), getPublicStudent(code), getPaymentMethods(), getMomoCountries()]);
   if (!student) notFound();
   return (
     <>
@@ -54,7 +54,7 @@ async function Child({ params }: Props) {
             <h1 className="text-3xl font-semibold">{fill(t.child.title, { name: student.firstName })}</h1>
             <MonthlyAmount student={student} t={t.child} intlLocale={intlLocales[locale]} />
             <div className="space-y-3 border-t border-ink-100 pt-6">
-              <SponsorChildButton t={t.donation} methods={methods} studentId={student.id} amountMinor={student.goalMinor} label={fill(t.child.title, { name: student.firstName })}
+              <SponsorChildButton t={t.donation} methods={methods} countries={countries} studentId={student.id} amountMinor={student.goalMinor} label={fill(t.child.title, { name: student.firstName })}
                 description={`${formatMoney(student.goalMinor, "USD", intlLocales[locale])} · ${t.child.giveText}`} />
               <p className="text-center text-sm text-ink-600">
                 <LocalizedLink href="/donate?purpose=student#give" className="font-semibold text-brand-700 hover:underline">{t.child.generalFund}</LocalizedLink>

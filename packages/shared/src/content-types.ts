@@ -4,6 +4,10 @@ export type Photo = { src: string; alt: string };
 
 export type Programme = {
   slug: string;
+  /** Slug of a project category (managed in the dashboard). */
+  category: string;
+  /** Which visitors see it: Rwanda, International or both. */
+  audience: "both" | "rwanda" | "international";
   focus: FocusArea;
   title: string;
   summary: string;

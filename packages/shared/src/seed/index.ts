@@ -48,6 +48,8 @@ const programmes = programmesSeed.map((programme, index) => ({
     title: L(programme.title),
     summary: L(programme.summary),
     body: joined(programme.body),
+    category: programme.category,
+    audience: programme.audience,
     focus: programme.focus,
     location: L(programme.location),
     status: programme.status,

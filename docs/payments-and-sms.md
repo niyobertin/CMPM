@@ -30,6 +30,17 @@ status wording (`successful` / `success` are both accepted), and the Airtel prov
 Alternatives already in the code (used only when Paypack is not configured): direct MTN MoMo
 (`MTN_MOMO_*`) and Airtel (`AIRTEL_*`) adapters.
 
+## Mobile money in other countries
+The payment form asks for the donor's country (detected automatically, changeable) and checks the number against that
+country's format: Rwanda, Uganda, Kenya, Tanzania, Zambia, Ghana, DR Congo and Malawi (`packages/shared/src/donations/countries.ts`
+lists the networks each one has). Rwanda works as above. Other countries use the **direct** MTN / Airtel adapters (Paypack is
+Rwanda only) and stay switched off until you set, in `apps/api/.env`:
+- `MOMO_COUNTRIES=UG,KE` the countries your MTN / Airtel accounts may collect in.
+- `MOMO_USD_RATES=UGX=3700,KES=129` local currency units per US dollar. The gift is still recorded in USD; the phone is charged
+  `USD × rate` in whole local units. Without a rate the country shows "not available yet" instead of charging at a guessed rate.
+`GET /api/v1/donations/momo-countries` shows what is on. Each donation stores the payer's country (`payer_country`).
+MTN's sandbox/production target environment is per country; confirm your MTN subscription covers each country you list.
+
 ## Card: Stripe Checkout
 
 Card gifts in RWF or USD go through Stripe Checkout: https://docs.stripe.com/payments/checkout.

@@ -134,7 +134,7 @@ function DrawerLinks({ links, pathname }: { links: NavLink[]; pathname: string }
                   href={child.href}
                   className={cn(
                     "block rounded-md px-3 py-2 text-sm font-medium",
-                    isActivePath(pathname, child.href) ? "text-brand-700" : "text-ink-600 hover:bg-sand-50 hover:text-brand-700",
+                    isActivePath(pathname, child.href, child.exact) ? "text-brand-700" : "text-ink-600 hover:bg-sand-50 hover:text-brand-700",
                   )}
                 >
                   {child.label}

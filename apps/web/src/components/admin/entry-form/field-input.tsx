@@ -48,8 +48,8 @@ function Control({ id, field, value, active, invalid }: ControlProps) {
           id={id}
           name={field.name}
           invalid={invalid}
-          defaultValue={String(value ?? field.options[0]?.value ?? "")}
-          options={[...(field.required ? [] : [{ value: "", label: "—" }]), ...field.options]}
+          defaultValue={String(value ?? (field.optionsFrom ? "" : field.options[0]?.value) ?? "")}
+          options={[...(field.required && !field.optionsFrom ? [] : [{ value: "", label: field.optionsFrom ? "Choose a category…" : "—" }]), ...field.options]}
         />
       );
     case "date":

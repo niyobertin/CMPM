@@ -1,7 +1,7 @@
 import { GraduationCap, HeartHandshake, LifeBuoy, Package, ShieldCheck, Sparkles } from "lucide-react";
 import { Suspense } from "react";
 import { photos } from "@/content/photos";
-import { getActiveCampaigns, getPaymentMethods } from "@/content/donations";
+import { getActiveCampaigns, getMomoCountries, getPaymentMethods } from "@/content/donations";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { DonationWizard } from "@/components/donate/donation-wizard";
@@ -19,7 +19,7 @@ export async function generateMetadata() {
 }
 
 export default async function DonatePage() {
-  const [t, methods, campaigns] = await Promise.all([getDictionary(), getPaymentMethods(), getActiveCampaigns()]);
+  const [t, methods, campaigns, countries] = await Promise.all([getDictionary(), getPaymentMethods(), getActiveCampaigns(), getMomoCountries()]);
   const donate = t.pages.donate;
 
   return (
@@ -32,7 +32,7 @@ export default async function DonatePage() {
             <p className="mt-2 mb-6 text-lg text-ink-600">{t.donation.formIntro}</p>
             {/* The wizard reads ?purpose= and ?frequency= from the link that opened the page. */}
             <Suspense>
-              <DonationWizard t={t.donation} methods={methods} campaigns={campaigns} />
+              <DonationWizard t={t.donation} methods={methods} countries={countries} campaigns={campaigns} />
             </Suspense>
           </div>
           <PurposeList t={t} />

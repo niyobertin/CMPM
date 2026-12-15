@@ -4,8 +4,10 @@ export type PaymentRequest = {
   reference: string;
   amountMinor: number;
   currency: string;
-  /** Rwanda MSISDN (2507XXXXXXXX) for mobile money. */
+  /** Mobile money number with its dial code and no "+" (e.g. 2507XXXXXXXX or 2567XXXXXXXX). */
   phone?: string;
+  /** ISO country of that number (RW, UG…); Rwanda when absent. */
+  country?: string;
   description: string;
   frequency: "once" | "monthly";
   /** Donor's email, prefilled on hosted payment pages. */
@@ -32,5 +34,6 @@ export interface PaymentProvider {
   /** True for the local simulator: donations are flagged as tests. */
   isTest: boolean;
   initiate(request: PaymentRequest): Promise<InitiateResult>;
-  checkStatus(providerReference: string, eventType?: string): Promise<ProviderStatus>;
+  /** `country` is where the payer's number is (mobile money), so a provider that needs it can ask the right market. */
+  checkStatus(providerReference: string, eventType?: string, country?: string | null): Promise<ProviderStatus>;
 }

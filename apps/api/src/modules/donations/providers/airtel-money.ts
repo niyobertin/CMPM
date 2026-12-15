@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { getMomoCountry } from "@cmp/shared/donations/countries";
 import type { PaymentProvider, ProviderStatus } from "./types";
 
 /**
@@ -16,7 +17,8 @@ export function airtelConfigFromEnv(): AirtelConfig | null {
   return { baseUrl, clientId: AIRTEL_CLIENT_ID, clientSecret: AIRTEL_CLIENT_SECRET, isSandbox: baseUrl.includes("uat") };
 }
 
-async function headers(config: AirtelConfig): Promise<Record<string, string>> {
+/** Airtel names the country and currency on every request, so one merchant account serves each country it is enabled for. */
+async function headers(config: AirtelConfig, country = "RW", currency = "RWF"): Promise<Record<string, string>> {
   const response = await fetch(`${config.baseUrl}/auth/oauth2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -24,7 +26,7 @@ async function headers(config: AirtelConfig): Promise<Record<string, string>> {
   });
   if (!response.ok) throw new Error(`Airtel token request failed (${response.status})`);
   const { access_token } = (await response.json()) as { access_token: string };
-  return { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json", "X-Country": "RW", "X-Currency": "RWF" };
+  return { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json", "X-Country": country, "X-Currency": currency };
 }
 
 /** TS = success, TF = failed, TA/TIP = in progress. */
@@ -37,20 +39,23 @@ export function airtelMoneyProvider(config: AirtelConfig): PaymentProvider {
     isTest: config.isSandbox,
     async initiate(request) {
       const transactionId = randomUUID().replace(/-/g, "").slice(0, 20);
+      const country = request.country ?? "RW";
+      const dial = getMomoCountry(country)?.dial ?? "250";
       const response = await fetch(`${config.baseUrl}/merchant/v1/payments/`, {
         method: "POST",
-        headers: await headers(config),
+        headers: await headers(config, country, request.currency),
         body: JSON.stringify({
           reference: request.reference,
-          subscriber: { country: "RW", currency: "RWF", msisdn: request.phone?.replace(/^250/, "") },
-          transaction: { amount: request.amountMinor, country: "RW", currency: "RWF", id: transactionId },
+          subscriber: { country, currency: request.currency, msisdn: request.phone?.replace(new RegExp(`^${dial}`), "") },
+          transaction: { amount: request.amountMinor, country, currency: request.currency, id: transactionId },
         }),
       });
       if (!response.ok) throw new Error(`Airtel payment request failed (${response.status})`);
       return { providerReference: transactionId, next: { type: "approve_on_phone" } };
     },
-    async checkStatus(providerReference) {
-      const response = await fetch(`${config.baseUrl}/standard/v1/payments/${providerReference}`, { headers: await headers(config) });
+    async checkStatus(providerReference, _eventType, country) {
+      const market = getMomoCountry(country) ?? getMomoCountry("RW")!;
+      const response = await fetch(`${config.baseUrl}/standard/v1/payments/${providerReference}`, { headers: await headers(config, market.code, market.currency) });
       if (!response.ok) return "pending";
       const body = (await response.json()) as { data?: { transaction?: { status?: string } } };
       return statusMap[body.data?.transaction?.status ?? "TIP"] ?? "pending";

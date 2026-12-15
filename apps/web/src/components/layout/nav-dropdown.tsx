@@ -18,7 +18,7 @@ export function NavDropdown({ link }: { link: NavLink }) {
   const pathname = usePathname();
   const { isOpen, setIsOpen, open, closeSoon } = useHoverMenu();
   const container = useRef<HTMLDivElement>(null);
-  const isActive = isActivePath(pathname, link.href) || Boolean(link.children?.some((child) => isActivePath(pathname, child.href)));
+  const isActive = isActivePath(pathname, link.href) || Boolean(link.children?.some((child) => isActivePath(pathname, child.href, child.exact)));
 
   useCloseOnOutsideClick(isOpen, container, setIsOpen);
 
@@ -70,7 +70,7 @@ export function NavDropdown({ link }: { link: NavLink }) {
                 href={child.href}
                 className={cn(
                   "block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isActivePath(pathname, child.href)
+                  isActivePath(pathname, child.href, child.exact)
                     ? "bg-brand-50 text-brand-700"
                     : "text-ink-700 hover:bg-sand-50 hover:text-brand-700",
                 )}

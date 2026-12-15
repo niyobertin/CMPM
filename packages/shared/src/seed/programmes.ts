@@ -8,6 +8,8 @@ type ProgrammeSeed = Omit<Programme, "bodyHtml"> & { body: string[] };
 export const programmesSeed: ProgrammeSeed[] = [
   {
     slug: "safe-homes",
+    category: "shelter",
+    audience: "both",
     focus: "shelter",
     title: "Safe Homes",
     summary: "Rebuilding crumbling mud houses into strong, dignified homes for vulnerable families.",
@@ -23,6 +25,8 @@ export const programmesSeed: ProgrammeSeed[] = [
   },
   {
     slug: "clean-water",
+    category: "empowerment",
+    audience: "both",
     focus: "water",
     title: "Clean Water Access",
     summary: "Rainwater catchment systems for homes and schools so families have water close by.",
@@ -37,6 +41,8 @@ export const programmesSeed: ProgrammeSeed[] = [
   },
   {
     slug: "solar-light",
+    category: "empowerment",
+    audience: "both",
     focus: "light",
     title: "Solar Light Initiative",
     summary: "Affordable off-grid solar kits that bring safe, clean light to homes after dark.",
@@ -51,6 +57,8 @@ export const programmesSeed: ProgrammeSeed[] = [
   },
   {
     slug: "learning-support",
+    category: "sponsorship",
+    audience: "both",
     focus: "learning",
     title: "Learning Support",
     summary: "Helping children stay in school with materials, mentoring and student sponsorship.",

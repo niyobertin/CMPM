@@ -61,6 +61,8 @@ export type DonationRow = {
   provider: string;
   providerReference: string | null;
   payerPhone: string | null;
+  /** ISO country of the mobile money number (RW, UG…). */
+  payerCountry?: string | null;
   message: string | null;
   locale: string;
   receiptNumber: number | null;

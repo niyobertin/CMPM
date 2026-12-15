@@ -2,7 +2,7 @@
 
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { regionCookie, regions, type Region } from "@cmp/shared/region";
+import { brands, regionCookie, regions, type Region } from "@cmp/shared/region";
 import { cn } from "@/lib/cn";
 
 type Labels = { label: string; choose: string; rwanda: string; international: string };
@@ -32,6 +32,16 @@ export function RegionSwitch({ region, labels, tone = "light", className }: Prop
 
 type Option = { value: Region; text: string };
 
+/** The region, with the name of the organisation that serves it ("Rwanda · Comfort My People Ministry"). */
+function OptionText({ option }: { option: Option }) {
+  return (
+    <span className="flex flex-col">
+      <span>{option.text}</span>
+      <span className="text-xs font-medium text-ink-500">{brands[option.value].name}</span>
+    </span>
+  );
+}
+
 function InlineOptions({ region, labels, options, className }: { region: Region; labels: Labels; options: Option[]; className?: string }) {
   return (
     <div role="radiogroup" aria-label={labels.choose} className={cn("flex flex-col gap-1", className)}>
@@ -39,7 +49,7 @@ function InlineOptions({ region, labels, options, className }: { region: Region;
       {options.map((option) => (
         <button key={option.value} type="button" role="radio" aria-checked={option.value === region} onClick={() => choose(option.value, region)}
           className={cn("flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold", option.value === region ? "bg-brand-50 text-brand-700" : "text-ink-700 hover:bg-ink-50")}>
-          {option.text}
+          <OptionText option={option} />
           {option.value === region && <Check className="size-4" aria-hidden />}
         </button>
       ))}
@@ -78,11 +88,11 @@ function MenuOptions({ region, labels, options, tone, className }: { region: Reg
       </button>
       {open && (
         <div id={menuId} role="menu" aria-label={labels.choose}
-          className={cn("absolute z-50 min-w-44 rounded-xl bg-white p-1.5 text-ink-900 shadow-card-hover ring-1 ring-ink-100", dark ? "bottom-full mb-2 left-0" : "top-full right-0 mt-2")}>
+          className={cn("absolute z-50 min-w-64 rounded-xl bg-white p-1.5 text-ink-900 shadow-card-hover ring-1 ring-ink-100", dark ? "bottom-full mb-2 left-0" : "top-full right-0 mt-2")}>
           {options.map((option) => (
             <button key={option.value} type="button" role="menuitemradio" aria-checked={option.value === region} onClick={() => choose(option.value, region)}
               className={cn("flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold", option.value === region ? "bg-brand-50 text-brand-700" : "hover:bg-ink-50")}>
-              {option.text}
+              <OptionText option={option} />
               {option.value === region && <Check className="size-4" aria-hidden />}
             </button>
           ))}

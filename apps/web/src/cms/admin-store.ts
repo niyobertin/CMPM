@@ -1,4 +1,5 @@
 import "server-only";
+import type { ProjectCategory } from "@cmp/shared/project-categories";
 import type { ContentType } from "@cmp/shared/resources";
 import type { SettingsMap } from "@cmp/shared/settings";
 import { adminApi } from "@/auth/admin-api";
@@ -6,6 +7,14 @@ import { api } from "@/lib/api";
 import type { AdminEntry, DashboardSummary, MediaItem } from "@/lib/api-types";
 
 export type { AdminEntry, MediaItem };
+
+/** A category as staff see it, with how many projects are filed under it. */
+export type AdminCategory = ProjectCategory & { projects: number };
+
+/** Every project category (active or not) in menu order. */
+export function listCategories(): Promise<AdminCategory[]> {
+  return adminApi("/project-categories");
+}
 
 export function listEntries(type: ContentType): Promise<AdminEntry[]> {
   return adminApi(`/content/${type}`);

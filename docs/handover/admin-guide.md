@@ -15,6 +15,15 @@ Share the password in person or by phone; ask them to change it under *My accoun
 *Edit access* changes a role or deactivates an account (signed out everywhere immediately). There is always
 at least one active administrator. When someone leaves, deactivate their account the same day.
 
+## Project categories and regions
+- **Website content → Project categories** is the list behind the website's **Projects** menu and the **Project category** choice on
+  every project. Add, rename (four languages), reorder (arrows), switch on/off (eye) or delete. A category with projects can't be
+  deleted: move its projects first, or switch it off (its projects stay under All Projects).
+- On each project, **Project category** is required and **Show to visitors in** decides where it appears: Rwanda, International or Both.
+  Visitors in Rwanda see the Ministry version of the site, everyone else the International version; the region switcher in the header
+  lets them change it.
+- **Page texts → About page** now holds the Mission, Vision and Purpose headings and text.
+
 ## Site settings
 
 Dashboard → Site settings → *Edit* on each group: impact figures, contact details (shown in the footer and

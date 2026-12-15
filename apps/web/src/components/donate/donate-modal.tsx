@@ -3,6 +3,7 @@
 import { Heart, Package } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { PaymentMethod } from "@cmp/shared/enums";
+import type { MomoCountryStatus } from "@cmp/shared/donations/countries";
 import type { CampaignOption } from "@/content/donations";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { cn } from "@/lib/cn";
@@ -16,6 +17,7 @@ type DonateModalProps = {
   t: Dictionary["donation"];
   gift: Dictionary["gift"];
   methods: PaymentMethod[];
+  countries: MomoCountryStatus[];
   campaigns: CampaignOption[];
 };
 
@@ -27,7 +29,7 @@ const donatePath = /^\/(en|fr|sw|rw)\/donate\/?$/;
  * starting from that link's ?purpose= / ?frequency= (and #in-kind opens the gift tab).
  * Without JavaScript the links still go to the donate page.
  */
-export function DonateModal({ t, gift, methods, campaigns }: DonateModalProps) {
+export function DonateModal({ t, gift, methods, countries, campaigns }: DonateModalProps) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("money");
   const [query, setQuery] = useState(() => new URLSearchParams());
@@ -53,7 +55,7 @@ export function DonateModal({ t, gift, methods, campaigns }: DonateModalProps) {
     <Modal open={open} onClose={() => setOpen(false)} title={t.formTitle} description={tab === "money" ? t.formIntro : gift.intro} size="lg">
       <TabSwitch tab={tab} setTab={setTab} labels={{ money: t.giveMoney, gift: t.giveGift }} />
       {tab === "money" ? (
-        <DonationWizard key={session} t={t} methods={methods} campaigns={campaigns} query={query} bare />
+        <DonationWizard key={session} t={t} methods={methods} countries={countries} campaigns={campaigns} query={query} bare />
       ) : (
         <GiftForm key={session} t={gift} labels={t} bare />
       )}

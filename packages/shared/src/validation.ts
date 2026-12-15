@@ -112,6 +112,8 @@ function fieldSchema(field: FieldDef): z.ZodType {
       // Number fields are amounts (a campaign goal): never zero or negative.
       return field.required ? z.number().finite().positive(`${field.label} must be more than 0.`) : z.number().finite().positive(`${field.label} must be more than 0.`).nullable();
     case "select": {
+      // Options that live in the database are checked by the API, which knows the current list.
+      if (field.optionsFrom) return field.required ? z.string().trim().min(1, `${field.label} is required.`).max(120) : z.string().trim().max(120);
       const values = field.options.map((option) => option.value);
       return field.required ? z.enum(values) : z.union([z.enum(values), z.literal("")]);
     }

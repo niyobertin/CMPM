@@ -1,12 +1,12 @@
 import { getActiveCampaigns } from "@/content/donations";
-import { getProgrammes } from "@/content/programmes";
+import { getRegionalProgrammes } from "@/content/programmes";
 import { ProgrammeCard } from "@/components/cards/programme-card";
 import { CampaignTile } from "@/components/cards/campaign-tile";
 import type { ViewProps } from "./portal-views";
 
 /** Fundraising campaigns with their progress, then the ministry's programmes. */
 export async function ProgrammesView({ t }: ViewProps) {
-  const [campaigns, programmes] = await Promise.all([getActiveCampaigns(), getProgrammes()]);
+  const [campaigns, programmes] = await Promise.all([getActiveCampaigns(), getRegionalProgrammes()]);
   return (
     <div className="space-y-8">
       {campaigns.length > 0 && (

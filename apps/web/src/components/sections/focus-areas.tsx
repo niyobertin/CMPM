@@ -1,5 +1,5 @@
 import type { FocusArea, Programme } from "@/content/types";
-import { getProgrammes } from "@/content/programmes";
+import { getRegionalProgrammes } from "@/content/programmes";
 import { getDictionary } from "@/i18n/dictionaries";
 import { focusIcons } from "@/components/ui/focus-icons";
 import { IconBadge } from "@/components/ui/icon-badge";
@@ -17,7 +17,7 @@ function leadProgrammes(programmes: Programme[]): Programme[] {
 
 /** "Our blueprint": one card per focus area, each showing and linking to that area's programme from the dashboard. */
 export async function FocusAreas() {
-  const [t, programmes] = await Promise.all([getDictionary(), getProgrammes()]);
+  const [t, programmes] = await Promise.all([getDictionary(), getRegionalProgrammes()]);
   const leads = leadProgrammes(programmes);
   if (leads.length === 0) return null;
   return (

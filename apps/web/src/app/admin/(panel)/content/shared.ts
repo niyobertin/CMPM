@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { defaultLocale, isLocale, localeCookie, type Locale } from "@/i18n/config";
 import { isContentType, resources, type ResourceDef } from "@cmp/shared/resources";
-import { listMedia } from "@/cms/admin-store";
+import type { FieldDef } from "@cmp/shared/fields";
+import { listCategories, listMedia } from "@/cms/admin-store";
 import type { PickerItem } from "../media/actions";
 
 /** The resource for a `[type]` URL segment, or a 404. */
@@ -29,4 +30,18 @@ export async function writingLocale(): Promise<Locale> {
 
 export function slugPrefix(resource: ResourceDef): string | undefined {
   return resource.publicPath ? `/[language]${resource.publicPath("").replace(/\/$/, "")}` : undefined;
+}
+
+/**
+ * The resource's form fields, with options that live in the database filled in: the project form offers the
+ * active project categories (the same records as the website's Projects menu). `current` keeps an inactive category
+ * selectable on a project that already has it; `all` (list page) offers every category, marking inactive ones.
+ */
+export async function formFields(resource: ResourceDef, scope: { current?: unknown; all?: boolean } = {}): Promise<FieldDef[]> {
+  if (!resource.fields.some((field) => field.kind === "select" && field.optionsFrom)) return resource.fields;
+  const categories = await listCategories();
+  const options = categories
+    .filter((category) => scope.all || category.active || category.slug === scope.current)
+    .map((category) => ({ value: category.slug, label: category.active ? category.name.en : `${category.name.en} (inactive)` }));
+  return resource.fields.map((field) => (field.kind === "select" && field.optionsFrom === "projectCategories" ? { ...field, options } : field));
 }

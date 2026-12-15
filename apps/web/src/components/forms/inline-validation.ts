@@ -1,5 +1,6 @@
 "use client";
 
+import { checkMomoPhone } from "@cmp/shared/donations/countries";
 import { useState, type FocusEvent, type FormEvent } from "react";
 
 /** A rule returns an error message, or null when the value is fine. */
@@ -71,11 +72,10 @@ export const rules = {
     const n = Number(value);
     return value !== "" && Number.isFinite(n) && n >= min && n <= max ? null : message;
   },
-  rwandaPhone: (message: string, optional = false): Rule => (value) => {
+  /** A mobile money number valid for the country picked in the form's `country` field (Rwanda when there is none). */
+  momoPhone: (message: string, optional = false): Rule => (value, form) => {
     if (optional && !value) return null;
-    const digits = value.replace(/\D/g, "");
-    const local = digits.startsWith("250") ? digits.slice(3) : digits.replace(/^0/, "");
-    return /^7[2389]\d{7}$/.test(local) ? null : message;
+    return checkMomoPhone(String(form.get("country") ?? "RW"), value).ok ? null : message;
   },
   all: (...list: Rule[]): Rule => (value, form) => list.map((rule) => rule(value, form)).find(Boolean) ?? null,
 };

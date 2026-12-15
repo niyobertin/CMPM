@@ -14,6 +14,7 @@ import { can } from "@cmp/shared/permissions";
 import { listEntries, type AdminEntry } from "@/cms/admin-store";
 import { isFullyTranslated, primaryText, type LocalizedPhoto, type LocalizedText } from "@cmp/shared/localized";
 import type { ResourceDef } from "@cmp/shared/resources";
+import type { FieldDef } from "@cmp/shared/fields";
 import { locales, type Locale } from "@/i18n/config";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/admin/page-header";
@@ -21,7 +22,7 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { cn } from "@/lib/cn";
 import { deleteEntryAction, moveEntryAction, saveEntry, setEntryStatus } from "../actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { pickerItems, publicUrl, resourceFor, slugPrefix, writingLocale } from "../shared";
+import { formFields, pickerItems, publicUrl, resourceFor, slugPrefix, writingLocale } from "../shared";
 import type { PickerItem } from "../../media/actions";
 import { EntryModalButton } from "@/components/admin/entry-form/entry-modal-button";
 import { ActionButton } from "@/components/admin/action-button";
@@ -48,7 +49,7 @@ export default async function ContentListPage({ params, searchParams }: PageProp
   const user = await requirePermission("content:read");
   const canWrite = can(user.role, "content:write");
   const statusLink = resource.type === "campaigns" && can(user.role, "donations:read");
-  const [all, media, locale, query] = await Promise.all([listEntries(resource.type), canWrite ? pickerItems() : Promise.resolve([] as PickerItem[]), writingLocale(), searchParams]);
+  const [all, media, locale, query, fields] = await Promise.all([listEntries(resource.type), canWrite ? pickerItems() : Promise.resolve([] as PickerItem[]), writingLocale(), searchParams, formFields(resource, { all: true })]);
   const view = await readListView(query, "manual");
   const entries = applyListView(all, view, entryDate(resource));
   const canMove = canWrite && view.sort === "manual" && view.period === "all";
@@ -63,7 +64,7 @@ export default async function ContentListPage({ params, searchParams }: PageProp
             <EntryModalButton
               label={<><Plus className="size-4" aria-hidden /> New {resource.singular}</>}
               title={`New ${resource.singular}`}
-              fields={resource.fields}
+              fields={fields}
               initial={null}
               media={media}
               action={saveEntry.bind(null, resource.type, null)}
@@ -81,7 +82,7 @@ export default async function ContentListPage({ params, searchParams }: PageProp
         <>
           <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
             {shown.map((entry, index) => (
-              <EntryRow key={entry.id} n={offset + index + 1} entry={entry} resource={resource} canWrite={canWrite} canMove={canMove} statusLink={statusLink} media={media} locale={locale} isFirst={offset + index === 0} isLast={offset + index === entries.length - 1} />
+              <EntryRow key={entry.id} n={offset + index + 1} entry={entry} resource={resource} fields={fields} canWrite={canWrite} canMove={canMove} statusLink={statusLink} media={media} locale={locale} isFirst={offset + index === 0} isLast={offset + index === entries.length - 1} />
             ))}
           </ul>
           <UrlPagination params={query} page={page} pageSize={pageSize} total={entries.length} />
@@ -104,9 +105,9 @@ function ContentStats({ entries, resource }: { entries: AdminEntry[]; resource: 
   );
 }
 
-type EntryRowProps = { n: number; entry: AdminEntry; resource: ResourceDef; canWrite: boolean; canMove: boolean; statusLink: boolean; media: PickerItem[]; locale: Locale; isFirst: boolean; isLast: boolean };
+type EntryRowProps = { n: number; entry: AdminEntry; resource: ResourceDef; fields: FieldDef[]; canWrite: boolean; canMove: boolean; statusLink: boolean; media: PickerItem[]; locale: Locale; isFirst: boolean; isLast: boolean };
 
-function EntryRow({ n, entry, resource, canWrite, canMove, statusLink, media, locale, isFirst, isLast }: EntryRowProps) {
+function EntryRow({ n, entry, resource, fields, canWrite, canMove, statusLink, media, locale, isFirst, isLast }: EntryRowProps) {
   const title = primaryText(entry.data[resource.titleField] as LocalizedText | undefined) || "Untitled";
   const date = resource.dateField ? String(entry.data[resource.dateField] ?? "") : entry.createdAt;
   const editHref = `/admin/content/${resource.type}/${entry.slug}`;
@@ -145,7 +146,7 @@ function EntryRow({ n, entry, resource, canWrite, canMove, statusLink, media, lo
             title={`Edit ${resource.singular}: ${title}`}
             ariaLabel={`Edit ${title}`}
             variant="ghost"
-            fields={resource.fields}
+            fields={fields}
             initial={{ slug: entry.slug, status: entry.status, data: entry.data }}
             media={media}
             action={saveEntry.bind(null, resource.type, entry.id)}

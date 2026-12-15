@@ -6,6 +6,7 @@ import { config } from "./config";
 import { errorHandler } from "./lib/http";
 import { authRoutes } from "./modules/auth/auth.routes";
 import { adminAuditRoutes } from "./modules/audit/audit.routes";
+import { adminCategoryRoutes, publicCategoryRoutes } from "./modules/categories/categories.routes";
 import { adminContentRoutes, publicContentRoutes } from "./modules/content/content.routes";
 import { adminDashboardRoutes } from "./modules/dashboard/dashboard.routes";
 import { adminDonationRoutes, publicDonationRoutes } from "./modules/donations/donations.routes";
@@ -31,7 +32,7 @@ import { dataSource } from "./data-source";
 function adminRouter() {
   const router = express.Router();
   router.use(requireAuth);
-  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminSponsorRoutes, adminRecordRoutes, adminSettlementRoutes, adminLetterRoutes, adminNotificationRoutes]) {
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminCategoryRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminSponsorRoutes, adminRecordRoutes, adminSettlementRoutes, adminLetterRoutes, adminNotificationRoutes]) {
     router.use(routes);
   }
   return router;
@@ -53,7 +54,7 @@ export function createApp() {
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);
-  app.use("/api/v1", publicContentRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorAuthRoutes, sponsorPortalRoutes, sponsorProfileRoutes);
+  app.use("/api/v1", publicContentRoutes, publicCategoryRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorAuthRoutes, sponsorPortalRoutes, sponsorProfileRoutes);
   app.use("/api/v1/admin", adminRouter());
   app.use((_request, response) => {
     response.status(404).json({ error: "Not found" });

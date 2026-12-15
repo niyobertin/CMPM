@@ -7,6 +7,7 @@ import { dataSource } from "../../data-source";
 import { ContentEntry } from "../../entities";
 import { badRequest, isUuid, notFound, parse } from "../../lib/http";
 import { cleanRichFields } from "../../lib/rich-text";
+import { assertProjectCategory } from "../categories/categories.service";
 
 const entries = () => dataSource.getRepository(ContentEntry);
 
@@ -48,6 +49,7 @@ type SaveInput = { slug?: string; status: EntryStatus; data: unknown; userId: st
 
 export async function createEntry(type: ContentType, input: SaveInput): Promise<ContentEntry> {
   const data = validateData(type, input.data);
+  if (type === "programmes") await assertProjectCategory(data.category);
   const slug = await resolveSlug(type, input.slug, entryTitle(type, data));
   const { max } = (await entries().createQueryBuilder("e").select("max(e.sort_order)", "max").where("e.type = :type", { type }).getRawOne()) ?? {};
   return entries().save(entries().create({ type, slug, status: input.status, data, updatedBy: input.userId, sortOrder: (max ?? -1) + 1 }));
@@ -56,6 +58,7 @@ export async function createEntry(type: ContentType, input: SaveInput): Promise<
 export async function updateEntry(type: ContentType, id: string, input: SaveInput): Promise<ContentEntry> {
   const entry = await getEntry(type, id);
   const data = validateData(type, input.data);
+  if (type === "programmes") await assertProjectCategory(data.category, entry.data.category);
   entry.slug = await resolveSlug(type, input.slug, entryTitle(type, data), id);
   Object.assign(entry, { status: input.status, data, updatedBy: input.userId });
   return entries().save(entry);

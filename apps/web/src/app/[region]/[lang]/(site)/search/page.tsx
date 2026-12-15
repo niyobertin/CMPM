@@ -5,7 +5,7 @@ import { matchesAll, searchTerms } from "@cmp/shared/search";
 import { getEvents } from "@/content/events";
 import { getNewsPosts } from "@/content/news";
 import { photos } from "@/content/photos";
-import { getProgrammes } from "@/content/programmes";
+import { getRegionalProgrammes } from "@/content/programmes";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { trail } from "@/lib/trail";
@@ -79,7 +79,7 @@ function SearchForm({ query, copy }: { query: string; copy: Dictionary["pages"][
 
 /** Looks through projects, news and events in the visitor's language. */
 async function findHits(terms: string[], copy: Dictionary["pages"]["search"]) {
-  const [programmes, news, events] = await Promise.all([getProgrammes(), getNewsPosts(), getEvents()]);
+  const [programmes, news, events] = await Promise.all([getRegionalProgrammes(), getNewsPosts(), getEvents()]);
   const keep = <T,>(items: T[], pick: (item: T) => Hit & { search: string }) =>
     items.map(pick).filter((item) => matchesAll(item.search, terms)).slice(0, 10);
   return [

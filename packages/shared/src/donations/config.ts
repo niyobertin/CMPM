@@ -4,6 +4,7 @@
  */
 import type { Frequency, PaymentMethod } from "../enums";
 import { usdCentsFromRwf } from "../sponsorship";
+import { checkMomoPhone } from "./countries";
 
 export const currencies = {
   RWF: { decimals: 0, presets: [5_000, 10_000, 25_000, 50_000], min: 500, max: 50_000_000 },
@@ -53,7 +54,6 @@ export function formatMoney(amountMinor: number, currency: string, locale = "en-
 
 /** Rwanda mobile numbers: 07X XXX XXXX → 2507XXXXXXXX. Returns null when invalid. */
 export function normalizeRwandaPhone(input: string): string | null {
-  const digits = input.replace(/\D/g, "");
-  const local = digits.startsWith("250") ? digits.slice(3) : digits.replace(/^0/, "");
-  return /^7[2389]\d{7}$/.test(local) ? `250${local}` : null;
+  const check = checkMomoPhone("RW", input);
+  return check.ok ? check.msisdn : null;
 }

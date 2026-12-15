@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { notFound } from "next/navigation";
+import { getMomoCountry } from "@cmp/shared/donations/countries";
 import { can } from "@cmp/shared/permissions";
 import { requirePermission } from "@/auth/guard";
 import { isUuid, listEntries } from "@/cms/admin-store";
@@ -29,7 +30,7 @@ export default async function DonationPage({ params }: { params: Promise<{ id: s
 
   const facts: [string, React.ReactNode][] = [
     ["Amount (USD)", <strong key="a">{formatGiftUsd(d.amountMinor, d.currency)}{d.frequency === "monthly" ? " / month" : ""}</strong>],
-    ["Channel", `${methodLabels[d.method] ?? d.method}${d.payerPhone ? ` · ${d.payerPhone}` : ""}`],
+    ["Channel", `${methodLabels[d.method] ?? d.method}${d.payerPhone ? ` · ${d.payerPhone}` : ""}${d.payerCountry ? ` (${getMomoCountry(d.payerCountry)?.name ?? d.payerCountry})` : ""}`],
     ["Purpose", purposeLabels[d.purpose] ?? d.purpose],
     ["Goes to", <Destination key="to" donation={d} student={student} campaign={campaign} />],
     ["Provider ref.", d.providerReference ?? "—"],

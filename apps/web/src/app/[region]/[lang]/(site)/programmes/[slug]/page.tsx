@@ -1,8 +1,10 @@
 import { Heart, MapPin } from "lucide-react";
 import { notFound } from "next/navigation";
 import { slugParams } from "@/lib/static-params";
-import { getProgramme, getProgrammeSlugs, getProgrammes } from "@/content/programmes";
+import { getCategoryLinks, getProgramme, getProgrammeSlugs, getRegionalProgrammes } from "@/content/programmes";
+import { categoryHref, type CategoryLink } from "@/config/navigation";
 import type { Programme } from "@/content/types";
+import { LocalizedLink } from "@/components/ui/localized-link";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
 import { ProgrammeCard } from "@/components/cards/programme-card";
@@ -31,8 +33,9 @@ export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/p
 
 export default async function ProgrammePage({ params }: PageProps<"/[region]/[lang]/programmes/[slug]">) {
   const { slug } = await params;
-  const [t, programme, all] = await Promise.all([getDictionary(), getProgramme(slug), getProgrammes()]);
+  const [t, programme, all, categories] = await Promise.all([getDictionary(), getProgramme(slug), getRegionalProgrammes(), getCategoryLinks()]);
   if (!programme) notFound();
+  const category = categories.find((item) => item.slug === programme.category);
   const others = all.filter((item) => item.slug !== slug).slice(0, 3);
   const galleryPhotos = programme.gallery.map((photo) => ({ ...photo, tag: programme.focus }));
 
@@ -45,7 +48,7 @@ export default async function ProgrammePage({ params }: PageProps<"/[region]/[la
             <div className="rich-text text-lg leading-relaxed text-ink-700" dangerouslySetInnerHTML={{ __html: programme.bodyHtml }} />
           </Reveal>
           <Reveal delay={0.1}>
-            <ProgrammeFacts programme={programme} t={t} />
+            <ProgrammeFacts programme={programme} t={t} category={category} />
           </Reveal>
         </div>
       </Section>
@@ -66,10 +69,17 @@ export default async function ProgrammePage({ params }: PageProps<"/[region]/[la
   );
 }
 
-function ProgrammeFacts({ programme, t }: { programme: Programme; t: Dictionary }) {
+function ProgrammeFacts({ programme, t, category }: { programme: Programme; t: Dictionary; category?: CategoryLink }) {
   return (
     <aside className="sticky top-28 space-y-5 rounded-2xl border border-ink-100 bg-sand-50 p-6">
-      <Badge>{t.pages.work[programme.status]}</Badge>
+      <div className="flex flex-wrap gap-2">
+        <Badge>{t.pages.work[programme.status]}</Badge>
+        {category && (
+          <LocalizedLink href={categoryHref(category.slug)} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50">
+            {category.label}
+          </LocalizedLink>
+        )}
+      </div>
       <div className="flex gap-3">
         <MapPin className="mt-0.5 size-5 text-brand-700" aria-hidden />
         <div>

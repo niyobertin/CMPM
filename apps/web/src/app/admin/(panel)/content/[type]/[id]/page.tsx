@@ -10,7 +10,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { EntryForm } from "@/components/admin/entry-form/entry-form";
 import { PageHeader } from "@/components/admin/page-header";
 import { deleteEntryAction, saveEntry } from "../../actions";
-import { pickerItems, publicUrl, resourceFor, slugPrefix, writingLocale } from "../../shared";
+import { formFields, pickerItems, publicUrl, resourceFor, slugPrefix, writingLocale } from "../../shared";
 
 type Props = { params: Promise<{ type: string; id: string }>; searchParams: Promise<{ created?: string }> };
 
@@ -24,6 +24,7 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
   const user = await requirePermission("content:read");
   const [entry, media, { created }, locale] = await Promise.all([getEntry(resource.type, id), pickerItems(), searchParams, writingLocale()]);
   if (!entry) notFound();
+  const fields = await formFields(resource, { current: entry.data.category });
 
   const canWrite = can(user.role, "content:write");
   const title = primaryText(entry.data[resource.titleField] as LocalizedText | undefined) || "Untitled";
@@ -51,7 +52,7 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
         }
       />
       <EntryForm
-        fields={resource.fields}
+        fields={fields}
         initial={{ slug: entry.slug, status: entry.status, data: entry.data }}
         media={media}
         action={saveEntry.bind(null, resource.type, entry.id)}
