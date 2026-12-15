@@ -1,7 +1,7 @@
 import "server-only";
 import type { FundingStatus } from "@cmp/shared/sponsorship";
 import { cookies } from "next/headers";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, hasApi } from "@/lib/api";
 
 const COOKIE = "cmp_sponsor";
 
@@ -74,10 +74,10 @@ export async function clearSponsorSession(): Promise<void> {
   (await cookies()).delete(COOKIE);
 }
 
-/** The signed-in sponsor's portal data, or null when signed out or the session expired. */
+/** The signed-in sponsor's portal data, or null when signed out, the session expired or no API is configured (so the sign-in card still shows). */
 export async function getSponsorPortal(): Promise<SponsorPortal | null> {
   const token = await sponsorToken();
-  if (!token) return null;
+  if (!token || !hasApi()) return null;
   try {
     return await api<SponsorPortal>("/sponsor/me", { token });
   } catch (error) {
