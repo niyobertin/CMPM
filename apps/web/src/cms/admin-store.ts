@@ -11,9 +11,9 @@ export function listEntries(type: ContentType): Promise<AdminEntry[]> {
   return adminApi(`/content/${type}`);
 }
 
-export async function getEntry(type: ContentType, id: string): Promise<AdminEntry | undefined> {
-  if (!isUuid(id)) return undefined;
-  return adminApi<AdminEntry>(`/content/${type}/${id}`).catch(() => undefined);
+/** `idOrSlug` is the entry's slug (as in the address bar) or its id. */
+export async function getEntry(type: ContentType, idOrSlug: string): Promise<AdminEntry | undefined> {
+  return adminApi<AdminEntry>(`/content/${type}/${encodeURIComponent(idOrSlug)}`).catch(() => undefined);
 }
 
 export function getDashboard(): Promise<DashboardSummary> {

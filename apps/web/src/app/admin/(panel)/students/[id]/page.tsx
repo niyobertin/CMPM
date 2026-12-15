@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
 import { formatMoney, usdCentsOf } from "@cmp/shared/donations/config";
 import { requirePermission } from "@/auth/guard";
-import { isUuid } from "@/cms/admin-store";
 import { getStudent, getStudentRecords } from "@/cms/sponsorship-store";
 import { siteConfig } from "@/config/site";
 import type { StudentDetail, StudentRecords } from "@/lib/api-types";
@@ -34,8 +33,9 @@ function Amount({ amountMinor, currency }: { amountMinor: number; currency: stri
 export default async function StudentPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   const user = await requirePermission("sponsorship:read");
   const [{ id }, { created }] = await Promise.all([params, searchParams]);
-  if (!isUuid(id)) notFound();
-  const [s, records] = await Promise.all([getStudent(id), getStudentRecords(id)]);
+  const s = await getStudent(id).catch(() => null);
+  if (!s) notFound();
+  const records = await getStudentRecords(s.id);
   const canWrite = can(user.role, "sponsorship:write");
   const canFund = can(user.role, "donations:write");
 

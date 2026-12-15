@@ -21,16 +21,22 @@ export async function saveEntry(type: string, id: string | null, _state: ActionS
   const body = { slug: String(form.get("slug") ?? ""), status, data: readFields(form, resources[type].fields) };
 
   let created: AdminEntry | undefined;
+  let renamed: AdminEntry | undefined;
   const result = await fromApi(async () => {
-    if (id) await adminApi(`/content/${type}/${id}`, { method: "PUT", body });
-    else created = await adminApi<AdminEntry>(`/content/${type}`, { method: "POST", body });
+    if (id) {
+      const before = await adminApi<AdminEntry>(`/content/${type}/${id}`);
+      const saved = await adminApi<AdminEntry>(`/content/${type}/${id}`, { method: "PUT", body });
+      if (saved.slug !== before.slug) renamed = saved;
+    } else created = await adminApi<AdminEntry>(`/content/${type}`, { method: "POST", body });
     return success(status === "published" ? "Saved and published." : "Saved as draft.");
   });
   if (!result.ok) return result;
 
   updateTag(contentTag(type));
   // From a modal the list refreshes in place; from the full page we open the new entry.
-  if (created && form.get("_modal") !== "1") redirect(`${listPath(type)}/${created.id}?created=1`);
+  if (created && form.get("_modal") !== "1") redirect(`${listPath(type)}/${created.slug}?created=1`);
+  // The address bar shows the slug, so a renamed entry moves to its new address.
+  if (renamed && form.get("_modal") !== "1") redirect(`${listPath(type)}/${renamed.slug}`);
   return result;
 }
 

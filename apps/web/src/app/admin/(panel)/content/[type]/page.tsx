@@ -109,7 +109,7 @@ type EntryRowProps = { n: number; entry: AdminEntry; resource: ResourceDef; canW
 function EntryRow({ n, entry, resource, canWrite, canMove, statusLink, media, locale, isFirst, isLast }: EntryRowProps) {
   const title = primaryText(entry.data[resource.titleField] as LocalizedText | undefined) || "Untitled";
   const date = resource.dateField ? String(entry.data[resource.dateField] ?? "") : entry.createdAt;
-  const editHref = `/admin/content/${resource.type}/${entry.id}`;
+  const editHref = `/admin/content/${resource.type}/${entry.slug}`;
   const statusHref = `${editHref}/status`;
   const published = entry.status === "published";
 

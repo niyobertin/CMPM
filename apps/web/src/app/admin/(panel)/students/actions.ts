@@ -46,7 +46,7 @@ export async function saveStudentAction(id: string | null, _state: ActionState, 
     if (!id) created = saved;
     return success("Saved.");
   });
-  if (created) redirect(`/admin/students/${created.id}?created=1`);
+  if (created) redirect(`/admin/students/${created.code}?created=1`);
   revalidatePath("/admin/students");
   return result;
 }

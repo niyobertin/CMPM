@@ -24,7 +24,7 @@ export async function listEntries(type: ContentType, status?: EntryStatus) {
 }
 
 export async function getEntry(type: ContentType, id: string): Promise<ContentEntry> {
-  const entry = isUuid(id) ? await entries().findOneBy({ type, id }) : null;
+  const entry = await entries().findOneBy(isUuid(id) ? { type, id } : { type, slug: id });
   if (!entry) throw notFound("Entry not found");
   return entry;
 }

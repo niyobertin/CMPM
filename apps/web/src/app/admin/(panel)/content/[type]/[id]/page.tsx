@@ -36,7 +36,7 @@ export default async function EditEntryPage({ params, searchParams }: Props) {
         actions={
           <div className="flex flex-wrap gap-2">
             {resource.type === "campaigns" && can(user.role, "donations:read") && (
-              <Link href={`/admin/content/campaigns/${entry.id}/status`} className={buttonStyles({ variant: "outline", size: "sm" })}>
+              <Link href={`/admin/content/campaigns/${entry.slug}/status`} className={buttonStyles({ variant: "outline", size: "sm" })}>
                 <ChartNoAxesColumn className="size-4" aria-hidden /> Status
               </Link>
             )}

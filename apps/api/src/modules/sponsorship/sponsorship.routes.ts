@@ -180,7 +180,10 @@ adminSponsorshipRoutes.post("/students", write, async (request, response) => {
 });
 
 adminSponsorshipRoutes.get("/students/:id", read, async (request, response) => {
-  const [student] = await studentsWithFunding([await findStudent(studentId(request))]);
+  const ref = param(request, "id");
+  const found = isUuid(ref) ? await findStudent(ref) : await students().findOneBy({ code: ref });
+  if (!found) throw notFound("Student not found");
+  const [student] = await studentsWithFunding([found]);
   const [news, contributions] = await Promise.all([
     updates().find({ where: { studentId: student.id }, order: { createdAt: "DESC" } }),
     dataSource.getRepository(Donation).find({ where: { studentId: student.id }, relations: { donor: true }, order: { createdAt: "DESC" } }),

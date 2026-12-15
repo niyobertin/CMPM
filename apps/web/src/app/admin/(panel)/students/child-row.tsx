@@ -24,7 +24,7 @@ export const childColumns = ["Child", "Age", "Born", "Gender", "School", "Grade"
 
 /** One child in the profiles table, with everything staff recorded about them. */
 export function ChildRow({ student: s, n }: { student: StudentRow; n: number }) {
-  const href = `/admin/students/${s.id}`;
+  const href = `/admin/students/${s.code}`;
   const age = ageOf(s);
   const cell = "px-4 py-3 text-ink-700";
   return (
@@ -65,7 +65,7 @@ export function ChildRow({ student: s, n }: { student: StudentRow; n: number }) 
         <div className="flex items-center justify-end gap-3">
           <VisibilityToggle id={s.id} code={s.code} published={s.published} canWrite />
           <Link href={href} className={buttonStyles({ variant: "outline", size: "sm" })}>View details</Link>
-          <CopyCode code={s.code} />
+          <CopyLink code={s.code} />
         </div>
       </td>
     </tr>
@@ -84,16 +84,16 @@ function Avatar({ name, photoUrl }: { name: string; photoUrl: string | null }) {
   );
 }
 
-/** Copies the child's code (the link to their public page uses it). */
-function CopyCode({ code }: { code: string }) {
+/** Copies the full link to the child's public page. */
+function CopyLink({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(code);
+    await navigator.clipboard.writeText(`${window.location.origin}/en/sponsor/child/${code}`);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
   return (
-    <button type="button" onClick={copy} aria-label={`Copy code ${code}`} title={`Copy code ${code}`} className="grid size-9 place-items-center rounded-lg text-ink-600 hover:bg-ink-50">
+    <button type="button" onClick={copy} aria-label="Copy public link" title="Copy public link" className="grid size-9 place-items-center rounded-lg text-ink-600 hover:bg-ink-50">
       {copied ? <Check className="size-5 text-success" aria-hidden /> : <Copy className="size-5" aria-hidden />}
     </button>
   );
