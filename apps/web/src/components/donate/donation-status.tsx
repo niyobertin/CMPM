@@ -2,7 +2,7 @@
 
 import { CheckCircle2, CreditCard, Receipt, Smartphone, TriangleAlert } from "lucide-react";
 import { useState } from "react";
-import { formatUsd, usdCentsOf } from "@cmp/shared/donations/config";
+import { formatUsd, fromMinor } from "@cmp/shared/donations/config";
 import type { DonorDonation } from "@/content/donation-view";
 import { intlLocales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -77,10 +77,11 @@ function StatusBody({ donation, token, t, amount }: Omit<Props, "locale"> & { am
   );
 }
 
-/** Back to the donate form with the failed gift's amount, frequency, purpose and method filled in. */
+/** Back to the donate form with the failed gift's amount (in the currency it was given in), frequency, purpose and method filled in. */
 function retryHref(donation: DonorDonation): string {
   const params = new URLSearchParams({
-    amount: String(usdCentsOf(donation.amountMinor, donation.currency) / 100),
+    amount: String(fromMinor(donation.amountMinor, donation.currency)),
+    currency: donation.currency,
     frequency: donation.frequency,
     purpose: donation.purpose,
     method: donation.method,

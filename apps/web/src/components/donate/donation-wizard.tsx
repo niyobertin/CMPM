@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { startTransition, useActionState, useState, useSyncExternalStore, type FormEvent } from "react";
 import { donate } from "@/app/[region]/[lang]/(site)/donate/actions";
 import type { DonorType, PaymentMethod } from "@cmp/shared/enums";
-import { currencies, formatMoney, purposes, type Purpose } from "@cmp/shared/donations/config";
+import { currencies, formatMoney, purposes, type Currency, type Purpose } from "@cmp/shared/donations/config";
 import { getMomoCountry, type MomoCountryStatus, type MomoMethod } from "@cmp/shared/donations/countries";
 import { isRegion } from "@cmp/shared/region";
 import { RWF_PER_USD } from "@cmp/shared/sponsorship";
@@ -51,18 +51,20 @@ function initialAmount(search: URLSearchParams, forStudent: boolean, fixedAmount
   const monthly = search.get("frequency") === "monthly";
   // Gifts are quoted in USD; visitors in Rwanda may give in RWF, which the API converts to USD at the published rate.
   const base = { currency: "USD" as const, frequency: monthly ? ("monthly" as const) : ("once" as const), purpose: purpose as Purpose, campaign: search.get("campaign") ?? "" };
-  const retried = retriedAmount(search);
+  const retried = retriedGift(search);
   if (retried === null && localCurrency) return { ...base, currency: "RWF", preset: currencies.RWF.presets[1], custom: "" };
   if (retried === null) return { ...base, preset: currencies.USD.presets[1], custom: "" };
-  const isPreset = (currencies.USD.presets as readonly number[]).includes(retried);
-  return { ...base, preset: isPreset ? retried : null, custom: isPreset ? "" : String(retried) };
+  const isPreset = (currencies[retried.currency].presets as readonly number[]).includes(retried.amount);
+  return { ...base, currency: retried.currency, preset: isPreset ? retried.amount : null, custom: isPreset ? "" : String(retried.amount) };
 }
 
-/** The USD amount carried by a "Try again" link, or null when the link has none (or a bad one). */
-function retriedAmount(search: URLSearchParams): number | null {
+/** The amount and currency carried by a "Try again" link (USD when it names none), or null when the link has none (or a bad one). */
+function retriedGift(search: URLSearchParams): { amount: number; currency: Currency } | null {
+  const requested = search.get("currency");
+  const currency: Currency = requested === "RWF" ? "RWF" : "USD";
   const value = Number(search.get("amount"));
-  const { min, max } = currencies.USD;
-  return Number.isFinite(value) && value >= min && value <= max ? value : null;
+  const { min, max } = currencies[currency];
+  return Number.isFinite(value) && value >= min && value <= max ? { amount: value, currency } : null;
 }
 
 /** A "Try again" link carries the earlier gift's method; anything else is ignored. */
@@ -101,7 +103,7 @@ export function DonationWizard({ t, methods, countries = [], campaigns, studentI
   const fixed = Boolean(fixedAmountUsd && fixedAmountUsd > 0);
   const params = query ?? search;
   // A retried gift already has its amount: start at the donor details.
-  const firstStep = fixed || retriedAmount(params) !== null ? 1 : 0;
+  const firstStep = fixed || retriedGift(params) !== null ? 1 : 0;
   const [amount, setAmount] = useState(() => initialAmount(query ?? search, Boolean(studentId), fixedAmountUsd, mobileMoney));
   const [donorType, setDonorType] = useState<DonorType>("individual");
   const [method, setMethod] = useState<PaymentMethod | null>(() => initialMethod(params, mobileMoney));
