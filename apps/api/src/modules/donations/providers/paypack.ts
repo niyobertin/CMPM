@@ -59,6 +59,15 @@ export function mapPaypackStatus(status: string | undefined): ProviderStatus {
   return "pending";
 }
 
+type PaypackEvent = { event_kind?: string; created_at?: string; data?: { status?: string } };
+
+/** The outcome of a transaction from its events: the "processed" event decides; without one it is still pending. */
+export function statusFromEvents(events: PaypackEvent[] | undefined): ProviderStatus {
+  const processed = (events ?? []).filter((event) => event.event_kind === "transaction:processed");
+  const latest = processed.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+  return mapPaypackStatus(latest?.data?.status);
+}
+
 export function paypackProvider(config: PaypackConfig, method: PaymentMethod): PaymentProvider {
   return {
     name: "paypack",
@@ -75,9 +84,10 @@ export function paypackProvider(config: PaypackConfig, method: PaymentMethod): P
       return { providerReference: ref, next: { type: "approve_on_phone" } };
     },
     async checkStatus(providerReference) {
-      const response = await call(config, `/transactions/find/${encodeURIComponent(providerReference)}`);
+      // The events list is Paypack's record of a transaction: "created" (pending) then "processed" (successful or failed).
+      const response = await call(config, `/events/transactions?ref=${encodeURIComponent(providerReference)}`);
       if (!response.ok) return "pending";
-      return mapPaypackStatus(((await response.json()) as { status?: string }).status);
+      return statusFromEvents(((await response.json()) as { transactions?: PaypackEvent[] }).transactions);
     },
   };
 }

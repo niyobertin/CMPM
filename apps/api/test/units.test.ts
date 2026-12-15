@@ -8,7 +8,7 @@ import { pick, primaryText } from "@cmp/shared/localized";
 import { matchesAll, searchTerms } from "@cmp/shared/search";
 import { slugify } from "@cmp/shared/validation";
 import { validateData } from "../src/modules/content/content.service";
-import { mapPaypackStatus, verifyPaypackSignature } from "../src/modules/donations/providers/paypack";
+import { mapPaypackStatus, statusFromEvents, verifyPaypackSignature } from "../src/modules/donations/providers/paypack";
 import { signReference, verifyReference } from "../src/modules/donations/tokens";
 import { newsletterEmail, unsubscribeToken, verifyUnsubscribe } from "../src/modules/email/newsletter";
 import { parseStatement } from "../src/modules/settlements/statement";
@@ -46,6 +46,12 @@ describe("small rules", () => {
     assert.equal(mapPaypackStatus("success"), "succeeded");
     assert.equal(mapPaypackStatus("successful"), "succeeded");
     assert.equal(mapPaypackStatus("pending"), "pending");
+    const created = { event_kind: "transaction:created", created_at: "2026-01-01T10:00:00Z", data: { status: "pending" } };
+    const processed = (status: string) => ({ event_kind: "transaction:processed", created_at: "2026-01-01T10:01:00Z", data: { status } });
+    assert.equal(statusFromEvents([processed("failed"), created]), "failed");
+    assert.equal(statusFromEvents([processed("successful"), created]), "succeeded");
+    assert.equal(statusFromEvents([created]), "pending");
+    assert.equal(statusFromEvents(undefined), "pending");
   });
 
   test("signed links: donation receipts and newsletter unsubscribe", () => {
