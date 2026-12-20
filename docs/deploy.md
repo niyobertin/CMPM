@@ -24,6 +24,15 @@ Any Docker host works for the API (`apps/api/Dockerfile`).
    `ENABLE_EXPERIMENTAL_COREPACK=1`.
 3. Deploy. Open `/en`, `/admin` (sign in with the admin account) and `/en/donate`.
 
+## Website on Dokploy (instead of Vercel)
+
+Do not use Nixpacks: it builds with Node 18, which cannot run this repo's pnpm or Next.js.
+
+1. *Build Type* → **Dockerfile**; *Dockerfile Path* `apps/web/Dockerfile`; *Docker Context Path* `.`.
+2. *Environment*: `API_URL=https://<api>`, `INTERNAL_API_KEY=<same as the API>`, `SITE_URL=https://<website>`.
+3. Add the same three under *Build-time Arguments*, so pages are prerendered with real content.
+4. *Domains* → container port `3000`.
+
 ## Google sign-in (sponsor accounts)
 
 Google Cloud console → *APIs & Services* → *Credentials* → *Create OAuth client ID* (Web application).
