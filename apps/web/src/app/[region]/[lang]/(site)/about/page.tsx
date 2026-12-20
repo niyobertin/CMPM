@@ -3,7 +3,6 @@ import { getTeam } from "@/content/team";
 import { TeamCard } from "@/components/cards/team-card";
 import { getDictionary } from "@/i18n/dictionaries";
 import { pageMetadata } from "@/lib/metadata";
-import { CardGrid } from "@/components/ui/card-grid";
 import { Section } from "@/components/ui/layout";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/motion/reveal";
@@ -70,12 +69,14 @@ export default async function AboutPage() {
       </Section>
       {team.length > 0 && (
         <Section>
-          <SectionHeading title={about.teamTitle} intro={about.teamIntro} />
-          <CardGrid cols={4}>
+          <SectionHeading title={about.teamTitle} intro={about.teamIntro} align="center" />
+          <Stagger className="flex flex-wrap justify-center gap-6">
             {team.map((member) => (
-              <TeamCard key={member.slug} member={member} />
+              <StaggerItem key={member.slug} className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(25%-1.125rem)]">
+                <TeamCard member={member} />
+              </StaggerItem>
             ))}
-          </CardGrid>
+          </Stagger>
         </Section>
       )}
       <CtaBand />

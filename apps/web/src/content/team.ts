@@ -12,8 +12,8 @@ type TeamEntry = { slug: string; data: TeamData };
 const builtInTeam = seedContent.team as unknown as TeamEntry[];
 
 /** Members hidden on every deployment, whatever the API returns. */
-const removedSlugs = new Set(["niyonkuru-bertin", "bertin-niyonkuru"]);
-const removedName = /(niyonkuru\s+bertin|bertin\s+niyonkuru)/i;
+const removedSlugs = new Set(["niyonkuru-bertin", "bertin-niyonkuru", "davis-mulz"]);
+const removedName = /(niyonkuru\s+bertin|bertin\s+niyonkuru|davis\s+mulz)/i;
 
 function isRemoved({ slug, data }: TeamEntry): boolean {
   if (removedSlugs.has(slug)) return true;
