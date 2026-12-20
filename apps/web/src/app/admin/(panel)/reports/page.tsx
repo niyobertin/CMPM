@@ -13,6 +13,7 @@ import { PrintButton } from "@/components/donate/print-button";
 import { buttonStyles } from "@/components/ui/button";
 import { methodLabels, purposeLabels } from "../giving-labels";
 import { formatGiftUsd, monthlyUsdRows, usdRows } from "../donations/format";
+import { SponsorOverview } from "../dashboard/sponsor-overview";
 import { CampaignProgress, campaignNamer } from "./campaign-progress";
 import { TrendChart } from "./trend-chart";
 
@@ -54,6 +55,7 @@ export default async function ReportsPage({ searchParams }: Props) {
         {report.totals.length === 0 && <Total label="Total (USD)" value="—" sub="No confirmed gifts in this period" />}
         <Total label="Awaiting confirmation" value={String(report.pendingCount)} sub="Pending donations (all dates)" />
       </div>
+      {report.sponsors && <div className="mb-6"><SponsorOverview metrics={report.sponsors} /></div>}
       <div className="mb-6">
         <Panel title="Trend: USD per month"><TrendChart rows={monthlyUsdRows(report.byMonth)} currency="USD" /></Panel>
       </div>

@@ -1,35 +1,70 @@
 import type { Permission } from "@cmp/shared/permissions";
-import { contentTypes, resources } from "@cmp/shared/resources";
 
 export type NavIcon =
   | "dashboard" | "news" | "events" | "programmes" | "categories" | "campaigns" | "testimonials" | "team" | "gallery" | "partners"
-  | "media" | "texts" | "letters" | "sponsors" | "donations" | "students" | "gifts" | "reports" | "reconciliation" | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
+  | "media" | "texts" | "letters" | "sponsors" | "sponsorships" | "donations" | "students" | "gifts" | "reports" | "reconciliation"
+  | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
 
-export type NavItem = { href: string; label: string; icon: NavIcon; permission: Permission };
+export type NavLeaf = { href: string; label: string; icon: NavIcon; permission: Permission };
+export type NavParent = { label: string; icon: NavIcon; children: NavLeaf[] };
+export type NavItem = NavLeaf | NavParent;
 export type NavGroup = { label: string; items: NavItem[] };
+
+export const isNavParent = (item: NavItem): item is NavParent => "children" in item;
 
 export const adminNav: NavGroup[] = [
   { label: "", items: [{ href: "/admin", label: "Dashboard", icon: "dashboard", permission: "content:read" }] },
   {
-    label: "Website content",
+    label: "Content",
     items: [
-      ...contentTypes.map((type) => ({
-        href: `/admin/content/${type}`,
-        label: resources[type].label,
-        icon: type,
-        permission: "content:read" as const,
-      })),
-      { href: "/admin/categories", label: "Project categories", icon: "categories", permission: "content:read" },
-      { href: "/admin/texts", label: "Page texts", icon: "texts", permission: "content:read" },
-      { href: "/admin/media", label: "Media library", icon: "media", permission: "content:read" },
+      {
+        label: "News & events",
+        icon: "news",
+        children: [
+          { href: "/admin/content/news", label: "News", icon: "news", permission: "content:read" },
+          { href: "/admin/content/events", label: "Events", icon: "events", permission: "content:read" },
+        ],
+      },
+      {
+        label: "Projects",
+        icon: "programmes",
+        children: [
+          { href: "/admin/content/programmes", label: "All projects", icon: "programmes", permission: "content:read" },
+          { href: "/admin/categories", label: "Categories", icon: "categories", permission: "content:read" },
+        ],
+      },
+      { href: "/admin/content/campaigns", label: "Campaigns", icon: "campaigns", permission: "content:read" },
+      {
+        label: "Organization",
+        icon: "team",
+        children: [
+          { href: "/admin/content/team", label: "Team", icon: "team", permission: "content:read" },
+          { href: "/admin/content/partners", label: "Partners", icon: "partners", permission: "content:read" },
+          { href: "/admin/content/testimonials", label: "Testimonials", icon: "testimonials", permission: "content:read" },
+        ],
+      },
+      {
+        label: "Media",
+        icon: "gallery",
+        children: [
+          { href: "/admin/content/gallery", label: "Gallery", icon: "gallery", permission: "content:read" },
+          { href: "/admin/media", label: "Media library", icon: "media", permission: "content:read" },
+        ],
+      },
+      {
+        label: "Pages",
+        icon: "texts",
+        children: [{ href: "/admin/texts", label: "Page texts", icon: "texts", permission: "content:read" }],
+      },
     ],
   },
   {
     label: "Sponsorship",
     items: [
       { href: "/admin/students", label: "Children", icon: "students", permission: "sponsorship:read" },
-      { href: "/admin/sponsors", label: "Sponsor accounts", icon: "sponsors", permission: "sponsorship:read" },
-      { href: "/admin/letters", label: "Letters to children", icon: "letters", permission: "sponsorship:read" },
+      { href: "/admin/sponsors", label: "Sponsors", icon: "sponsors", permission: "sponsorship:read" },
+      { href: "/admin/sponsorships", label: "Sponsorships", icon: "sponsorships", permission: "sponsorship:read" },
+      { href: "/admin/letters", label: "Letters", icon: "letters", permission: "sponsorship:read" },
     ],
   },
   {
@@ -38,22 +73,32 @@ export const adminNav: NavGroup[] = [
       { href: "/admin/donations", label: "Donations", icon: "donations", permission: "donations:read" },
       { href: "/admin/gifts", label: "In-kind gifts", icon: "gifts", permission: "donations:read" },
       { href: "/admin/reports", label: "Reports", icon: "reports", permission: "donations:read" },
-      { href: "/admin/settlements", label: "Reconciliation", icon: "reconciliation", permission: "donations:read" },
     ],
   },
   {
-    label: "Inbox",
+    label: "Communication",
     items: [
-      { href: "/admin/messages", label: "Contact messages", icon: "messages", permission: "inbox:read" },
-      { href: "/admin/subscribers", label: "Newsletter", icon: "subscribers", permission: "inbox:read" },
+      {
+        label: "Inbox",
+        icon: "messages",
+        children: [
+          { href: "/admin/messages", label: "Messages", icon: "messages", permission: "inbox:read" },
+          { href: "/admin/subscribers", label: "Newsletter", icon: "subscribers", permission: "inbox:read" },
+        ],
+      },
     ],
   },
   {
     label: "Administration",
     items: [
-      { href: "/admin/settings", label: "Site settings", icon: "settings", permission: "settings:write" },
-      { href: "/admin/users", label: "Staff accounts", icon: "users", permission: "users:manage" },
+      { href: "/admin/settings", label: "Settings", icon: "settings", permission: "settings:write" },
+      { href: "/admin/users", label: "Staff", icon: "users", permission: "users:manage" },
       { href: "/admin/audit", label: "Audit log", icon: "audit", permission: "audit:read" },
     ],
   },
 ];
+
+/** Every leaf item in menu order (used for breadcrumbs from the current address). */
+export function navLeaves(): NavLeaf[] {
+  return adminNav.flatMap((group) => group.items.flatMap((item) => (isNavParent(item) ? item.children : [item])));
+}

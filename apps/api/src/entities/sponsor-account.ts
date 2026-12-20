@@ -14,6 +14,8 @@ export class SponsorAccount {
   @Index({ unique: true, where: "google_id IS NOT NULL" }) @Column({ name: "google_id", type: "text", nullable: true }) googleId: string | null;
   @Column({ name: "email_verified_at", type: "timestamptz", nullable: true }) emailVerifiedAt: Date | null;
   @Column({ type: "text", default: "en" }) locale: string;
+  @Column({ type: "boolean", default: true }) active: boolean;
+  @Column({ name: "archived_at", type: "timestamptz", nullable: true }) archivedAt: Date | null;
   @Column({ name: "last_login_at", type: "timestamptz", nullable: true }) lastLoginAt: Date | null;
   @CreatedAt() createdAt: Date;
 }

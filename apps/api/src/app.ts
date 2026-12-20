@@ -22,6 +22,7 @@ import { sponsorAuthRoutes } from "./modules/sponsorship/sponsor-auth.routes";
 import { adminRecordRoutes } from "./modules/sponsorship/records.routes";
 import { sponsorProfileRoutes } from "./modules/sponsorship/profile.routes";
 import { adminSponsorRoutes } from "./modules/sponsorship/sponsors.routes";
+import { adminSponsorshipAgreementRoutes } from "./modules/sponsorship/sponsorships.routes";
 import { adminSponsorshipRoutes, publicSponsorshipRoutes } from "./modules/sponsorship/sponsorship.routes";
 import { adminSettlementRoutes } from "./modules/settlements/settlements.routes";
 import { adminSearchRoutes } from "./modules/search/search.routes";
@@ -32,7 +33,7 @@ import { dataSource } from "./data-source";
 function adminRouter() {
   const router = express.Router();
   router.use(requireAuth);
-  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminCategoryRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminSponsorRoutes, adminRecordRoutes, adminSettlementRoutes, adminLetterRoutes, adminNotificationRoutes]) {
+  for (const routes of [adminDashboardRoutes, adminContentRoutes, adminCategoryRoutes, adminMediaRoutes, adminSettingsRoutes, adminInboxRoutes, adminUserRoutes, adminAuditRoutes, adminSearchRoutes, adminDonationRoutes, adminGiftRoutes, adminReportRoutes, adminSponsorshipRoutes, adminSponsorRoutes, adminSponsorshipAgreementRoutes, adminRecordRoutes, adminSettlementRoutes, adminLetterRoutes, adminNotificationRoutes]) {
     router.use(routes);
   }
   return router;
@@ -50,7 +51,7 @@ export function createApp() {
 
   app.get("/health", async (_request, response) => {
     await dataSource.query("select 1");
-    response.json({ status: "ok", database: "up" });
+    response.json({ status: "ok", database: "up and running..." });
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);

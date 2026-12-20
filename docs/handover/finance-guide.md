@@ -41,6 +41,11 @@ allocate more than the fund holds. Allocations count toward the child's progress
 Dashboard → Reports: totals per currency, trend per month, by channel, purpose, campaign, top donors,
 per child, and in-kind gifts. *Excel (CSV)*, *Gifts (CSV)* and *Print / PDF*.
 
+The **Sponsorship overview** on Reports and the Dashboard shows sponsors, active sponsorships, monthly
+commitments and sponsorship gifts per currency. These figures are a separate breakdown: confirmed
+sponsorship gifts are already included once in the Donations totals, so never add the two sections
+together. Pending, failed or abandoned payment attempts are excluded from paid amounts.
+
 ## Reconciliation
 
 When Paypack or Stripe pays out to the bank: Dashboard → Reconciliation → *Record settlement*.

@@ -1,5 +1,5 @@
 import { dataSource } from "../../data-source";
-import { ChildMessage, Donation, Donor, Student } from "../../entities";
+import { ChildMessage, Donation, Donor, Sponsorship, Student } from "../../entities";
 import { HttpError } from "../../lib/http";
 import { config } from "../../config";
 import { button, escape, layout } from "../email/templates";
@@ -9,13 +9,17 @@ const letters = () => dataSource.getRepository(ChildMessage);
 /** A sponsor may send this many letters a day (stops accidental floods and abuse). */
 export const DAILY_LETTER_LIMIT = 5;
 
-/** Children this donor has given to (a confirmed gift for that child). */
+/** Children this donor supports: a confirmed gift for that child or a live sponsorship agreement. */
 export async function supportedStudentIds(donorId: string): Promise<string[]> {
-  const rows = await dataSource.getRepository(Donation).createQueryBuilder("d")
+  const gifted = await dataSource.getRepository(Donation).createQueryBuilder("d")
     .select("DISTINCT d.student_id", "id")
     .where("d.donor_id = :donorId AND d.status = 'succeeded' AND d.student_id IS NOT NULL", { donorId })
     .getRawMany<{ id: string }>();
-  return rows.map((row) => row.id);
+  const sponsored = await dataSource.getRepository(Sponsorship).createQueryBuilder("s")
+    .select("DISTINCT s.student_id", "id")
+    .where("s.donor_id = :donorId AND s.status IN ('active', 'paused')", { donorId })
+    .getRawMany<{ id: string }>();
+  return [...new Set([...gifted, ...sponsored].map((row) => row.id))];
 }
 
 type NewLetter = { studentId: string; subject: string; body: string; locale: string };

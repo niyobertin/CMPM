@@ -46,11 +46,19 @@ export function useRail() {
     window.dispatchEvent(new Event("cmp-rail"));
   };
 
+  /** Widens the desktop sidebar again (used when a collapsed parent icon is clicked). */
+  const expand = () => {
+    if (window.matchMedia(desktop).matches && collapsed) {
+      localStorage.setItem(KEY, "expanded");
+      window.dispatchEvent(new Event("cmp-rail"));
+    }
+  };
+
   /** Closes the phone drawer once a link inside the sidebar is followed. */
   const closeOnLink = (event: React.MouseEvent) => {
     if ((event.target as HTMLElement).closest("a")) setDrawerOpen(false);
   };
 
   const frameProps = { "data-rail": collapsed ? "collapsed" : "expanded", "data-drawer": drawerOpen ? "open" : "closed" };
-  return { collapsed, drawerOpen, toggle, closeDrawer: () => setDrawerOpen(false), closeOnLink, frameProps };
+  return { collapsed, drawerOpen, toggle, expand, closeDrawer: () => setDrawerOpen(false), closeOnLink, frameProps };
 }

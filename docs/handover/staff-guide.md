@@ -40,6 +40,22 @@ family members, exact home location, health details).
 - Dashboard → Contact messages: reply by email (click the address), then *Mark read* or *Archive*.
 - Dashboard → Newsletter: *Export CSV* to import subscribers into the email tool.
 
+## Sponsors and sponsorship agreements
+
+- **Sponsors** — one directory for everyone who supports a child, whether they gave as a guest or
+  have a portal account. Use the tabs (*All / Registered / Guests*), search, status or sort filters;
+  *Export* downloads the filtered list with USD and RWF kept separate. *Add sponsor* records someone
+  who gives by phone or in person. Open a sponsor to see their children, payments, letters and
+  activity, edit details, *Send invitation*, deactivate portal access or *Archive* (history is kept;
+  *Restore* brings it back).
+- **Sponsorships** — one row per sponsor ↔ child agreement. *Add sponsorship* creates or matches an
+  agreement manually; open one to pause, activate, edit or archive it. A guest gift to a child creates
+  a pending agreement automatically and confirmation activates it. Pending or failed payments are
+  shown but never count as revenue.
+- **Inviting a guest sponsor:** *Send invitation* emails a single-use link valid for 30 minutes. When
+  the sponsor opens it, their existing guest history is linked to a portal account without a duplicate
+  profile, and the sponsor can see their children, gifts and receipts. The action is in the audit log.
+
 ## Letters from sponsors to children
 
 Sponsors create an account on the website (*Sponsor → My sponsorship*: email and password, or

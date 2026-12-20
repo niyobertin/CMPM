@@ -71,6 +71,11 @@ Record the date and result in the maintenance log.
 5. **Rollback:** redeploy the previous version. If a migration must be undone,
    `pnpm --filter api migration:revert` reverts the last one; otherwise restore the backup from step 2.
 
+For the unified sponsors/sponsorships release, see `docs/sponsorships.md` for the data-model changes,
+non-destructive migration validation queries, reconciliation checks and rollback steps. The migration
+runs automatically on API start like the others; it only adds tables/columns and links existing guest
+donors/accounts by email without deleting or rewriting financial rows.
+
 ## Secrets
 
 Kept only in the hosting provider's environment settings, never in git:

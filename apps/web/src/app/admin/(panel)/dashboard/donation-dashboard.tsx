@@ -12,7 +12,7 @@ import {
   getReport,
   listDonations,
 } from "@/cms/giving-store";
-import type { DonationRow, DonationSummary, ReportRow } from "@/lib/api-types";
+import type { DonationRow, DonationSummary, Report, ReportRow } from "@/lib/api-types";
 import { dateRange, readListView } from "@/lib/list-view";
 import { readPage } from "@/lib/pagination";
 import { DonationChart } from "../donations/donation-chart";
@@ -21,6 +21,7 @@ import { PaymentsToReview } from "../donations/payments-to-review";
 import { RecentDonationsTable } from "../donations/recent-donations-table";
 import type { DonationDashboardParams } from "./donation-params";
 import { DonationError } from "./donation-error";
+import { SponsorOverview } from "./sponsor-overview";
 
 type Params = DonationDashboardParams;
 type Props = { params: Params };
@@ -67,15 +68,15 @@ export async function DonationDashboard({ params }: Props) {
 
   let donations: DonationRow[];
   let summary: DonationSummary;
-  let chartRows: ReportRow[];
+  let report: Report;
   let pendingPayments: DonationRow[];
   let failedPayments: DonationRow[];
   try {
-    [donations, summary, chartRows, pendingPayments, failedPayments] =
+    [donations, summary, report, pendingPayments, failedPayments] =
       await Promise.all([
         listDonations(pageQuery),
         getDonationSummary(query),
-        getReport(reportQuery).then((report) => report.byMonth),
+        getReport(reportQuery),
         listDonations(pendingQuery),
         listDonations(failedQuery),
       ]);
@@ -83,6 +84,7 @@ export async function DonationDashboard({ params }: Props) {
     unstable_rethrow(error);
     return <DonationError params={params} />;
   }
+  const chartRows: ReportRow[] = report.byMonth;
 
   const paymentsToReview = [...pendingPayments, ...failedPayments]
     .sort(
@@ -109,6 +111,7 @@ export async function DonationDashboard({ params }: Props) {
         }
       />
       <DonationStats summary={summary} />
+      {report.sponsors && <SponsorOverview metrics={report.sponsors} />}
       {params.campaign && (
         <CampaignFilterNote slug={params.campaign} params={params} />
       )}

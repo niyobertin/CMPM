@@ -5,11 +5,12 @@ import { NewsletterCampaign } from "./newsletter";
 import { ProjectCategory } from "./project-category";
 import { SponsorAccount } from "./sponsor-account";
 import { SponsorToken } from "./sponsor-token";
+import { Sponsorship } from "./sponsorship";
 import { Settlement, SettlementItem } from "./settlement";
 import { Allocation, ProgressReport, Student, StudentDocument, StudentUpdate } from "./student";
 import { AuditLog, Session, User } from "./user";
 
-export const entities = [User, Session, AuditLog, ContentEntry, Media, Setting, ContactMessage, NewsletterSubscriber, Donor, Donation, DonationEvent, Notification, Gift, GiftEvent, GiftDistribution, Student, StudentUpdate, Allocation, ProgressReport, StudentDocument, Settlement, SettlementItem, NewsletterCampaign, SponsorToken, ChildMessage, StaffNotification, SponsorAccount, ProjectCategory];
+export const entities = [User, Session, AuditLog, ContentEntry, Media, Setting, ContactMessage, NewsletterSubscriber, Donor, Donation, DonationEvent, Notification, Gift, GiftEvent, GiftDistribution, Student, StudentUpdate, Allocation, ProgressReport, StudentDocument, Settlement, SettlementItem, NewsletterCampaign, SponsorToken, Sponsorship, ChildMessage, StaffNotification, SponsorAccount, ProjectCategory];
 
 export * from "./content";
 export * from "./donation";
@@ -18,6 +19,7 @@ export * from "./newsletter";
 export * from "./project-category";
 export * from "./sponsor-account";
 export * from "./sponsor-token";
+export * from "./sponsorship";
 export * from "./settlement";
 export * from "./student";
 export * from "./user";

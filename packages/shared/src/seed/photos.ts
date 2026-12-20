@@ -87,7 +87,6 @@ export const photos = {
   kampire: { src: `${dir}/small_home_testimonial.png`, alt: "Kampire Thaciana with her family" },
   maria: { src: `${dir}/small_maria_testimonial.png`, alt: "Maria Mukadepite with her children" },
   willy: { src: `${cmpi}/1658413299176-BM9GEIUK10WAZHYPU0L4/IMG-20211019-WA0002.jpg`, alt: "Willy Rumenera" },
-  davis: { src: `${cmpi}/1658413325726-KLHTLDNGGBNJ99XVK1PT/IMG_4941.jpg`, alt: "Davis Mulz" },
   tisha: { src: `${cmpi}/1658413456186-Y3WMZTZWUAS0WMTA6CY5/IMG_8217.jpg`, alt: "Tisha Boney" },
   shelby: { src: `${cmpi}/1642193595484-Y3FE8OA6654WVNEATN72/IMG_8224.jpg`, alt: "Shelby Van Brunt" },
 } satisfies Record<string, Photo>;

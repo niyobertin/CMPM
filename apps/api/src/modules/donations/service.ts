@@ -4,6 +4,7 @@ import type { DonationInput } from "@cmp/shared/donations/validation";
 import { dataSource } from "../../data-source";
 import { Donation, DonationEvent } from "../../entities";
 import { config } from "../../config";
+import { ensureSponsorshipForDonation } from "../sponsorship/sponsor-profile.service";
 import { findOrCreateDonor } from "./donors";
 import { chargeInLocalCurrency } from "./momo-markets";
 import { changeDonationStatus } from "./lifecycle";
@@ -27,16 +28,32 @@ export async function createDonation(input: DonationInput, extras: Extras, provi
       organization: input.donorType === "organization" ? input.organization : null,
       email: input.email,
       phone: payerPhone ?? input.phone,
+      country: mobileMoney ? input.country : null,
       locale: extras.locale,
     });
+    const amountMinor = toMinor(input.amount, input.currency);
+    let sponsorshipId: string | null = null;
+    if (extras.studentId) {
+      if (!donor.isSponsor) {
+        donor.isSponsor = true;
+        await manager.save(donor);
+      }
+      const sponsorship = await ensureSponsorshipForDonation(manager, donor, extras.studentId, {
+        amountMinor,
+        currency: input.currency,
+        frequency: input.frequency,
+      });
+      sponsorshipId = sponsorship.id;
+    }
     const donation = manager.create(Donation, {
       reference: await uniqueReference(),
       donorId: donor.id,
-      amountMinor: toMinor(input.amount, input.currency),
+      amountMinor,
       currency: input.currency,
       purpose: input.purpose,
       campaignSlug: input.purpose === "campaign" ? input.campaign : null,
       studentId: extras.studentId ?? null,
+      sponsorshipId,
       frequency: input.frequency,
       anonymous: input.anonymous,
       method: input.method,

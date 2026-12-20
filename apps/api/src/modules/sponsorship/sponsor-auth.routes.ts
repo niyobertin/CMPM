@@ -1,6 +1,7 @@
 import { isLocale } from "@cmp/shared/locales";
 import { Router } from "express";
 import { z } from "zod";
+import { audit } from "../../auth/audit";
 import { requireInternalKey } from "../../auth/middleware";
 import { rateLimit } from "../../lib/rate-limit";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "../../auth/password";
@@ -9,6 +10,7 @@ import { Donor } from "../../entities";
 import { HttpError, parse } from "../../lib/http";
 import { googleAuthUrl, googleEnabled, googleProfile } from "./google";
 import { accounts, consumeToken, emailLink, ensureVerifiedAccount, hashToken, startSession, tokens } from "./sponsor-auth.service";
+import { ensureSponsorDonor } from "./sponsor-profile.service";
 
 const email = z.email("Please enter a valid email address.").trim().toLowerCase().max(200);
 const password = z.string().min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters.`).max(200);
@@ -23,7 +25,7 @@ export const sponsorAuthRoutes = Router();
 sponsorAuthRoutes.use("/sponsor", requireInternalKey);
 /** Sign-in, sign-up and password emails: limited per visitor to stop guessing and email floods. */
 const signInLimit = rateLimit({ name: "sponsor-auth", max: 10, windowMinutes: 10 });
-for (const path of ["/sponsor/register", "/sponsor/password-login", "/sponsor/login", "/sponsor/forgot", "/sponsor/reset"]) sponsorAuthRoutes.post(path, signInLimit);
+for (const path of ["/sponsor/register", "/sponsor/password-login", "/sponsor/login", "/sponsor/forgot", "/sponsor/reset", "/sponsor/session", "/sponsor/link"]) sponsorAuthRoutes.post(path, signInLimit);
 
 /** New account: saved unconfirmed, and a confirmation link is emailed. Existing accounts get a "you already have one" email. */
 sponsorAuthRoutes.post("/sponsor/register", async (request, response) => {
@@ -35,6 +37,8 @@ sponsorAuthRoutes.post("/sponsor/register", async (request, response) => {
     const passwordHash = await hashPassword(input.password);
     if (existing) await accounts().update(existing.id, { name: input.name, passwordHash, locale: input.locale });
     else await accounts().insert({ email: input.email, name: input.name, passwordHash, locale: input.locale });
+    const saved = await accounts().findOneByOrFail({ email: input.email });
+    if (!existing) await ensureSponsorDonor(saved);
     await emailLink(input.email, "verify", input.locale);
   }
   response.status(201).json({ ok: true });
@@ -46,6 +50,7 @@ sponsorAuthRoutes.post("/sponsor/password-login", async (request, response) => {
   const valid = account?.passwordHash ? await verifyPassword(input.password, account.passwordHash) : false;
   if (!account || !valid) throw new HttpError(401, "Email or password is incorrect.");
   if (!account.emailVerifiedAt) throw new HttpError(403, "Please confirm your email first.");
+  if (!account.active || account.archivedAt) throw new HttpError(403, "This sponsor account is deactivated. Please contact the ministry.");
   response.json(await startSession(account.email));
 });
 
@@ -57,12 +62,37 @@ sponsorAuthRoutes.post("/sponsor/login", async (request, response) => {
   response.json({ ok: true });
 });
 
+async function sessionFromEmailToken(token: string, kinds: ("login" | "verify" | "link")[]) {
+  const { email: owner, kind } = await consumeToken(token, kinds);
+  const account = await ensureVerifiedAccount(owner);
+  if (!account.active || account.archivedAt) throw new HttpError(403, "This sponsor account is deactivated. Please contact the ministry.");
+  // The invitation proves email ownership: record the guest-profile link (never the token itself).
+  if (kind === "link") {
+    const donor = await dataSource.getRepository(Donor).findOneBy({ sponsorAccountId: account.id });
+    await audit({
+      userId: null,
+      action: "link",
+      entity: "sponsor",
+      entityId: donor?.id,
+      summary: `Verified email and linked guest sponsor history for ${owner}`,
+    });
+  }
+  return startSession(owner);
+}
+
 /** Target of emailed sign-in and confirmation links: uses the link once and starts a session. */
 sponsorAuthRoutes.post("/sponsor/session", async (request, response) => {
   const input = parse(z.object({ token }), request.body);
-  const { email: owner } = await consumeToken(input.token, ["login", "verify"]);
-  await ensureVerifiedAccount(owner);
-  response.json(await startSession(owner));
+  response.json(await sessionFromEmailToken(input.token, ["link", "login", "verify"]));
+});
+
+/**
+ * Target of an admin invitation link: the single-use, expiring token proves the sponsor owns the
+ * email, so the existing guest profile is linked to a verified account without creating a duplicate.
+ */
+sponsorAuthRoutes.post("/sponsor/link", async (request, response) => {
+  const input = parse(z.object({ token }), request.body);
+  response.json(await sessionFromEmailToken(input.token, ["link", "verify", "login"]));
 });
 
 sponsorAuthRoutes.post("/sponsor/forgot", async (request, response) => {

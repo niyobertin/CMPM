@@ -8,6 +8,6 @@ import type { NavIcon } from "./nav-items";
 export const navIcons: Record<NavIcon, LucideIcon> = {
   dashboard: LayoutGrid, news: Newspaper, events: CalendarDays, programmes: Network, categories: Tags, campaigns: Target,
   testimonials: MessageSquareQuote, team: UsersRound, gallery: Images, partners: Handshake,
-  media: FolderOpen, texts: Type, donations: HandCoins, students: GraduationCap, gifts: Package, reports: BarChart3, reconciliation: Scale, messages: Mail, letters: PenLine, sponsors: HeartHandshake, subscribers: Users, settings: Settings, users: UserCog,
+  media: FolderOpen, texts: Type, donations: HandCoins, students: GraduationCap, gifts: Package, reports: BarChart3, reconciliation: Scale, messages: Mail, letters: PenLine, sponsors: HeartHandshake, sponsorships: ClipboardList, subscribers: Users, settings: Settings, users: UserCog,
   audit: ClipboardList, account: UserCog,
 };

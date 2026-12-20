@@ -4,7 +4,7 @@ import { Router, type Request } from "express";
 import { In, MoreThan } from "typeorm";
 import { z } from "zod";
 import { dataSource } from "../../data-source";
-import { ChildMessage, Donation, Donor, Student, StudentUpdate } from "../../entities";
+import { ChildMessage, Donation, Donor, Sponsorship, Student, StudentUpdate } from "../../entities";
 import { HttpError, parse } from "../../lib/http";
 import { signReference } from "../donations/tokens";
 import { sendLetter } from "../letters/letters.service";
@@ -17,6 +17,8 @@ export async function sponsorEmail(request: Request): Promise<string> {
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
   const session = token ? await tokens().findOneBy({ id: hashToken(token), kind: "session", expiresAt: MoreThan(new Date()) }) : null;
   if (!session) throw new HttpError(401, "Please sign in again.");
+  const account = await accounts().findOneBy({ email: session.email });
+  if (account && (!account.active || account.archivedAt)) throw new HttpError(403, "This sponsor account is deactivated. Please contact the ministry.");
   return session.email;
 }
 
@@ -107,7 +109,14 @@ sponsorPortalRoutes.get("/sponsor/me", async (request, response) => {
   if (!account && !donor) throw new HttpError(401, "Please sign in again.");
   const all = donor ? await dataSource.getRepository(Donation).find({ where: { donorId: donor.id, status: In(visibleStatuses) }, order: { createdAt: "DESC" } }) : [];
   const confirmed = all.filter((gift) => gift.status === "succeeded");
-  const studentIds = [...new Set(confirmed.map((gift) => gift.studentId).filter((id): id is string => Boolean(id)))];
+  // Children are those with a confirmed gift or a live sponsorship agreement created by staff.
+  const liveSponsorships = donor
+    ? await dataSource.getRepository(Sponsorship).find({ where: { donorId: donor.id, status: In(["active", "paused"]) } })
+    : [];
+  const studentIds = [...new Set([
+    ...confirmed.map((gift) => gift.studentId).filter((id): id is string => Boolean(id)),
+    ...liveSponsorships.map((sponsorship) => sponsorship.studentId),
+  ])];
   const students = studentIds.length ? await dataSource.getRepository(Student).findBy({ id: In(studentIds) }) : [];
   const letters = donor && studentIds.length ? await dataSource.getRepository(ChildMessage).find({ where: { donorId: donor.id }, order: { createdAt: "DESC" } }) : [];
   const children = await Promise.all((await studentsWithFunding(students)).map((s) => childForSponsor(s, confirmed, letters)));

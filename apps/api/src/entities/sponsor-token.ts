@@ -10,7 +10,7 @@ import { CreatedAt } from "./columns";
 export class SponsorToken {
   @PrimaryColumn({ type: "text" }) id: string;
   @Index() @Column({ type: "text" }) email: string;
-  @Column({ type: "text" }) kind: "login" | "verify" | "reset" | "session";
+  @Column({ type: "text" }) kind: "login" | "verify" | "reset" | "link" | "session";
   @Column({ name: "expires_at", type: "timestamptz" }) expiresAt: Date;
   @Column({ name: "used_at", type: "timestamptz", nullable: true }) usedAt: Date | null;
   @CreatedAt() createdAt: Date;

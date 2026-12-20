@@ -2,6 +2,7 @@ import type { DonationStatus } from "@cmp/shared/enums";
 import type { EntityManager } from "typeorm";
 import { dataSource } from "../../data-source";
 import { Donation, DonationEvent, Notification } from "../../entities";
+import { activateSponsorshipOnDonation } from "../sponsorship/sponsor-profile.service";
 import { signReference } from "./tokens";
 
 export type StatusChange = {
@@ -39,7 +40,10 @@ export async function changeDonationStatus(donationId: string, change: StatusCha
     if (change.providerReference) donation.providerReference = change.providerReference;
     await manager.save(donation);
     await manager.insert(DonationEvent, { donationId, status: change.status, source: change.source, note: change.note ?? null, userId: change.userId ?? null });
-    if (change.status === "succeeded") await queueConfirmations(manager, donation);
+    if (change.status === "succeeded") {
+      await activateSponsorshipOnDonation(manager, donation);
+      await queueConfirmations(manager, donation);
+    }
     return true;
   });
 }

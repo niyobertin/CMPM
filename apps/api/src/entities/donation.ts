@@ -10,7 +10,15 @@ export class Donor {
   @Column({ type: "text", nullable: true }) organization: string | null;
   @Index() @Column({ type: "text", nullable: true }) email: string | null;
   @Column({ type: "text", nullable: true }) phone: string | null;
+  @Column({ type: "text", nullable: true }) country: string | null;
   @Column({ type: "text" }) locale: string;
+  /** Set when this donor is also a sponsor profile (registered or guest). */
+  @Index() @Column({ name: "is_sponsor", type: "boolean", default: false }) isSponsor: boolean;
+  /** Optional link to the sponsor portal account that owns this profile. */
+  @Index() @Column({ name: "sponsor_account_id", type: "uuid", nullable: true }) sponsorAccountId: string | null;
+  /** Archived profiles stay in the records (financial history is never deleted). */
+  @Column({ name: "archived_at", type: "timestamptz", nullable: true }) archivedAt: Date | null;
+  @Column({ type: "text", nullable: true }) notes: string | null;
   @CreatedAt() createdAt: Date;
 }
 
@@ -28,6 +36,8 @@ export class Donation {
   @Column({ name: "campaign_slug", type: "text", nullable: true }) campaignSlug: string | null;
   /** Set when the gift is for one sponsored student (CMPM-15). */
   @Index() @Column({ name: "student_id", type: "uuid", nullable: true }) studentId: string | null;
+  /** The sponsorship agreement this gift pays toward, when the gift is for a child. */
+  @Index() @Column({ name: "sponsorship_id", type: "uuid", nullable: true }) sponsorshipId: string | null;
   @Column({ type: "text", default: "once" }) frequency: Frequency;
   @Column({ type: "boolean", default: false }) anonymous: boolean;
   @Column({ type: "text" }) method: PaymentMethod;

@@ -23,10 +23,161 @@ export type StaffAccount = { id: string; name: string; email: string; role: Role
 
 export type AuditRow = { id: string; action: string; entity: string; summary: string; createdAt: string; userName: string | null };
 
+export type MoneyTotal = { currency: string; amountMinor: number };
+
+export type SponsorStatus = "active" | "pending" | "inactive" | "archived";
+export type AccountType = "registered" | "guest";
+
+export type SponsorRow = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  country: string | null;
+  locale: string;
+  organization: string | null;
+  notes: string | null;
+  type: string;
+  createdAt: string;
+  archivedAt: string | null;
+  accountId: string | null;
+  accountType: AccountType;
+  status: SponsorStatus;
+  verified: boolean;
+  google: boolean;
+  accountActive: boolean;
+  lastLoginAt: string | null;
+  accountCreatedAt: string | null;
+  children: number;
+  activeChildren: number;
+  childGifts: number;
+  gifts: number;
+  lastGiftAt: string | null;
+  given: MoneyTotal[];
+  monthlyPledges: MoneyTotal[];
+  pendingAttempts: number;
+  lastAttemptAt: string | null;
+  activeSponsorships: number;
+  pendingSponsorships: number;
+};
+
+export type SponsorStats = { total: number; registered: number; guest: number; active: number };
+
+export type SponsorList = {
+  sponsors: SponsorRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  stats: SponsorStats;
+};
+
+export type PaymentStatus = "paid" | "due" | "overdue" | "pending" | "failed" | "none";
+
+export type SponsorshipRow = {
+  id: string;
+  reference: string;
+  sponsor: { id: string; name: string; email: string | null; accountType: AccountType; accountId: string | null };
+  child: { id: string; fullName: string; code: string; school: string; className: string; photoUrl: string | null };
+  amountMinor: number;
+  currency: string;
+  frequency: string;
+  status: string;
+  startedAt: string | null;
+  nextPaymentAt: string | null;
+  lastPaymentAt: string | null;
+  notes: string | null;
+  createdAt: string;
+  paymentStatus: PaymentStatus;
+  paid: MoneyTotal[];
+  pendingAttempts: number;
+  failedAttempts?: number;
+  lastAttemptAt: string | null;
+};
+
+export type SponsorshipStats = {
+  total: number;
+  active: number;
+  pending: number;
+  overdue: number;
+  monthlyByCurrency: MoneyTotal[];
+  paidByCurrency: MoneyTotal[];
+};
+
+export type SponsorshipList = {
+  sponsorships: SponsorshipRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  stats: SponsorshipStats;
+};
+
+export type SponsorshipDetail = {
+  sponsorship: SponsorshipRow;
+  payments: {
+    id: string;
+    reference: string;
+    amountMinor: number;
+    currency: string;
+    frequency: string;
+    method: string;
+    status: string;
+    receiptNumber: number | null;
+    confirmedAt: string | null;
+    createdAt: string;
+  }[];
+};
+
+export type SponsorMetrics = {
+  sponsors: SponsorStats;
+  sponsorships: SponsorshipStats;
+  sponsorshipGifts: { byCurrency: MoneyTotal[] };
+};
+
+export type SponsorPayment = {
+  id: string;
+  reference: string;
+  amountMinor: number;
+  currency: string;
+  frequency: string;
+  method: string;
+  status: string;
+  receiptNumber: number | null;
+  confirmedAt: string | null;
+  createdAt: string;
+  sponsorshipId: string | null;
+  childName: string | null;
+  childCode: string | null;
+};
+
+export type SponsorLetter = {
+  id: string;
+  subject: string;
+  body: string;
+  status: string;
+  locale: string;
+  createdAt: string;
+  deliveredAt: string | null;
+  childName: string;
+  childCode: string;
+};
+
+export type SponsorActivity = { id: string; kind: string; title: string; detail: string; createdAt: string };
+
+export type SponsorDetail = {
+  sponsor: SponsorRow;
+  summary: { activeChildren: number; monthlyPledges: MoneyTotal[]; totalPaid: MoneyTotal[]; outstanding: MoneyTotal[] };
+  sponsorships: SponsorshipRow[];
+  children: (SponsorshipRow["child"] & { amountMinor: number; currency: string; frequency: string; status: string })[];
+  payments: SponsorPayment[];
+  letters: SponsorLetter[];
+  activity: SponsorActivity[];
+};
+
 export type DashboardSummary = {
   content: Record<string, { published: number; draft: number }>;
   newMessages: number | null;
   subscribers: number | null;
+  sponsorship?: SponsorMetrics | null;
 };
 
 export type Donor = { id: string; type: string; name: string; organization: string | null; email: string | null; phone: string | null; locale: string };
@@ -118,6 +269,7 @@ export type Report = {
   pendingCount: number;
   byDonor: ReportRow[];
   byStudent: { key: string; goal: string; gifts: string; allocated: string }[];
+  sponsors?: SponsorMetrics;
 };
 
 export type StudentRow = {

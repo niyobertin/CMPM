@@ -3,7 +3,7 @@ import { AuditLog } from "../entities";
 
 type AuditEvent = {
   userId: string | null;
-  action: "create" | "update" | "delete" | "publish" | "unpublish" | "login" | "login_failed" | "logout" | "upload" | "export" | "import" | "confirm" | "reverse";
+  action: "create" | "update" | "delete" | "publish" | "unpublish" | "login" | "login_failed" | "logout" | "upload" | "export" | "import" | "confirm" | "reverse" | "invite" | "link";
   entity: string;
   entityId?: string;
   summary: string;

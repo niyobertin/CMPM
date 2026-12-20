@@ -5,6 +5,7 @@ import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { toCsv } from "../../lib/csv";
 import { countedCampaignGifts, countedDonations } from "../sponsorship/funding";
+import { sponsorMetrics } from "../sponsorship/admin-sponsors.service";
 
 
 type Row = { key: string | null; currency: string; total: string; count: string };
@@ -83,7 +84,14 @@ adminReportRoutes.get("/reports", requirePermission("donations:read"), async (re
     byStudent(),
     campaignTotals(),
   ]);
-  response.json({ from: from ?? null, to: to ?? null, totals, byMonth, byMethod, byPurpose, byCampaign, gifts, pendingCount: pending[0].count, byDonor: donors, byStudent: students, campaignTotals: campaigns });
+  response.json({
+    from: from ?? null,
+    to: to ?? null,
+    totals, byMonth, byMethod, byPurpose, byCampaign, gifts, pendingCount: pending[0].count,
+    byDonor: donors, byStudent: students, campaignTotals: campaigns,
+    // Sponsor metrics are a separate read of sponsorships and agreed amounts; cash totals above stay donation-only.
+    sponsors: await sponsorMetrics(),
+  });
 });
 
 /** In-kind gifts as a spreadsheet; estimated values are labelled as estimates, never as cash. */
