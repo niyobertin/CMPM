@@ -300,6 +300,7 @@ export type StudentRow = {
   consent: boolean;
   published: boolean;
   createdAt: string;
+  updatedAt: string;
   funding: { received: number; donations: number; status: import("@cmp/shared/sponsorship").FundingStatus };
 };
 
@@ -311,8 +312,13 @@ export type StudentList = {
 
 export type StudentDetail = StudentRow & {
   updates: { id: string; title: string; body: string; createdAt: string }[];
-  contributions: DonationRow[];
+  /** Gifts for this child; `registeredSponsor` is true when the giver has a sponsor portal account (otherwise a guest). */
+  contributions: (DonationRow & { registeredSponsor: boolean })[];
 };
+
+export type StudentLetter = { id: string; subject: string; status: "new" | "read" | "delivered"; sponsorName: string; createdAt: string; deliveredAt: string | null };
+
+export type StudentActivity = { id: string; kind: "profile" | "document" | "fund" | "payment" | "letter"; summary: string; at: string; by: string | null };
 
 export type StudentRecords = {
   allocations: { id: string; amountMinor: number; note: string; createdAt: string }[];

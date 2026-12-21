@@ -3,9 +3,10 @@ import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { audit } from "../../auth/audit";
+import { toCsv } from "../../lib/csv";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { Donation, Student, StudentUpdate } from "../../entities";
+import { Donation, SponsorAccount, Student, StudentUpdate } from "../../entities";
 import { badRequest, isUuid, notFound, param, parse } from "../../lib/http";
 import { checkImage, imageUpload } from "../media/media.routes";
 import { removeImage, storeImage } from "../media/storage";
@@ -114,6 +115,17 @@ adminSponsorshipRoutes.get("/students", read, async (_request, response) => {
   });
 });
 
+/** Every child's directory row as a CSV, so staff can work in a spreadsheet. The export is audited. */
+adminSponsorshipRoutes.get("/students.csv", read, async (request, response) => {
+  const user = currentUser(request);
+  const list = await studentsWithFunding(await students().find({ order: { createdAt: "DESC" } }));
+  await audit({ userId: user.id, action: "export", entity: "student", summary: `Exported ${list.length} children` });
+  const status = { needs_sponsor: "Available", partial: "Pending", funded: "Sponsored" } as const;
+  const header = ["name", "age", "date of birth", "birth year", "gender", "school", "grade", "location", "father", "mother", "siblings", "family information", "favorite subject", "favorite colour", "favorite food", "favorite game", "dream", "monthly amount (USD)", "received (USD)", "sponsorship", "public on website"];
+  const lines = list.map((s) => [s.fullName, ageOf(s), s.dateOfBirth, s.birthYear, s.gender, s.school, s.className, s.location, s.fatherName, s.motherName, s.siblings, s.familyInfo, s.favoriteSubject, s.favoriteColour, s.favoriteFood, s.favoriteGame, s.dream, s.goalMinor / 100, s.funding.received / 100, status[s.funding.status], s.published && s.consent]);
+  response.set({ "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="cmp-children.csv"' }).send(toCsv([header, ...lines]));
+});
+
 adminSponsorshipRoutes.get("/students/template.xlsx", read, async (_request, response) => {
   response.set({ "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": 'attachment; filename="cmp-students-template.xlsx"' }).send(await templateWorkbook());
 });
@@ -188,8 +200,17 @@ adminSponsorshipRoutes.get("/students/:id", read, async (request, response) => {
     updates().find({ where: { studentId: student.id }, order: { createdAt: "DESC" } }),
     dataSource.getRepository(Donation).find({ where: { studentId: student.id }, relations: { donor: true }, order: { createdAt: "DESC" } }),
   ]);
-  response.json({ ...student, updates: news, contributions });
+  const registered = await registeredEmails(contributions.map((d) => d.donor?.email));
+  response.json({ ...student, updates: news, contributions: contributions.map((d) => ({ ...d, registeredSponsor: !!d.donor?.email && registered.has(d.donor.email.toLowerCase()) })) });
 });
+
+/** Which of these donor emails belong to a sponsor portal account (the rest are guests). */
+async function registeredEmails(emails: (string | null | undefined)[]): Promise<Set<string>> {
+  const list = [...new Set(emails.filter((e): e is string => !!e).map((e) => e.toLowerCase()))];
+  if (list.length === 0) return new Set();
+  const rows = await dataSource.getRepository(SponsorAccount).createQueryBuilder("a").select("lower(a.email)", "email").where("lower(a.email) IN (:...list)", { list }).getRawMany<{ email: string }>();
+  return new Set(rows.map((r) => r.email));
+}
 
 adminSponsorshipRoutes.put("/students/:id", write, async (request, response) => {
   const user = currentUser(request);

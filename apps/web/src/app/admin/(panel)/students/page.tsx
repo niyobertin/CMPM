@@ -3,45 +3,36 @@ import { GraduationCap, HandCoins, UserCheck, UserRoundSearch } from "lucide-rea
 import { can } from "@cmp/shared/permissions";
 import { requirePermission } from "@/auth/guard";
 import { listStudents } from "@/cms/sponsorship-store";
+import { CompactStat, CompactStatGrid } from "@/components/admin/compact-stat";
 import { PageHeader } from "@/components/admin/page-header";
-import { ListControls } from "@/components/admin/list-controls";
-import { StatCard } from "@/components/admin/stat-card";
-import { applyListView, readListView } from "@/lib/list-view";
 import { ChildrenTable } from "./children-table";
 import { FundingOverview, GeneralFundCard } from "./funding-cards";
 import { StudentsHeaderActions } from "./students-header-actions";
 
 export const metadata: Metadata = { title: "Children" };
 
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+const percent = (part: number, total: number) => (total ? `${Math.round((part / total) * 100)}%` : undefined);
+
+export default async function StudentsPage() {
   const user = await requirePermission("sponsorship:read");
-  const [{ students: all, stats, generalFund }, params] = await Promise.all([listStudents(), searchParams]);
-  const view = await readListView(params, "manual");
-  const students = applyListView(all, view, (s) => s.createdAt);
+  const { students, stats, generalFund } = await listStudents();
+  const canWrite = can(user.role, "sponsorship:write");
+  const counts = { all: stats.total, funded: stats.funded, needs_sponsor: stats.needsSponsor, partial: stats.partial };
 
   return (
     <>
-      <PageHeader
-        eyebrow={<span className="font-semibold">Sponsorship</span>}
-        title="Children"
-        actions={can(user.role, "sponsorship:write") && <StudentsHeaderActions />}
-      />
-      <div className="mb-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={GraduationCap} label="Registered children" value={stats.total} />
-        <StatCard icon={UserRoundSearch} label="Need a sponsor" value={stats.needsSponsor} />
-        <StatCard icon={HandCoins} label="Partly sponsored" value={stats.partial} />
-        <StatCard icon={UserCheck} label="Fully sponsored" value={stats.funded} />
-      </div>
-      <div className="mb-6 grid gap-5 lg:grid-cols-[3fr_2fr]">
+      <PageHeader title="Children" description="Manage child profiles, sponsorships, and website visibility." eyebrow={<span className="font-semibold">Sponsorship</span>} actions={<StudentsHeaderActions canWrite={canWrite} />} />
+      <CompactStatGrid>
+        <CompactStat icon={GraduationCap} label="Total children" value={stats.total} />
+        <CompactStat icon={UserCheck} label="Sponsored" value={stats.funded} hint={percent(stats.funded, stats.total)} tone="success" />
+        <CompactStat icon={UserRoundSearch} label="Available" value={stats.needsSponsor} hint={percent(stats.needsSponsor, stats.total)} tone="sky" />
+        <CompactStat icon={HandCoins} label="Pending" value={stats.partial} hint={percent(stats.partial, stats.total)} tone="accent" />
+      </CompactStatGrid>
+      <ChildrenTable students={students} canWrite={canWrite} counts={counts} />
+      <div className="mt-4 grid gap-4 lg:grid-cols-[3fr_2fr]">
         <FundingOverview receivedUsd={stats.receivedUsd} monthlyUsd={stats.monthlyUsd} />
         <GeneralFundCard totals={generalFund} />
       </div>
-      <ChildrenTable
-        students={students}
-        controls={
-          <ListControls params={params} shown={students.length} total={all.length} manualOrder dateLabel="added" />
-        }
-      />
     </>
   );
 }

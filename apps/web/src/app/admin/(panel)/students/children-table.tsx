@@ -1,112 +1,98 @@
 "use client";
 
-import { Columns3, GraduationCap, Search } from "lucide-react";
-import { useState } from "react";
-import { fundingStatuses, type FundingStatus } from "@cmp/shared/sponsorship";
-import { inputClass } from "@/components/admin/controls";
+import { GraduationCap, Maximize2, Minimize2, Search } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ColumnPicker } from "@/components/admin/column-picker";
 import { EmptyRow } from "@/components/admin/empty-list";
-import { Panel } from "@/components/admin/panel";
-import { buttonStyles } from "@/components/ui/button";
+import { TabBar } from "@/components/admin/tab-bar";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Select } from "@/components/ui/select";
 import { usePagedItems } from "@/components/ui/use-paged-items";
-import { cn } from "@/lib/cn";
 import type { StudentRow } from "@/lib/api-types";
-import { ChildRow, childColumnOptions, defaultVisibleColumns, statusText, type ChildColumnKey } from "./child-row";
+import { usePersistedState } from "@/lib/use-persisted-state";
+import { childColumns, genderText, toggleableColumns } from "./child-columns";
+import { ChildRow } from "./child-row";
+import { applyView, defaultView, periods, sorts, type View } from "./children-view";
 
-type Filter = FundingStatus | "all";
+const control = "h-9 text-body";
+const options = (values: string[], all: string) => [{ value: "all", label: all }, ...values.map((v) => ({ value: v, label: v }))];
+const unique = (values: string[]) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-function matches(s: StudentRow, query: string, filter: Filter) {
-  const q = query.trim().toLowerCase();
-  const inText = !q || [s.fullName, s.school, s.code, s.className, s.location, s.fatherName, s.motherName, s.dream, s.favoriteSubject].some((v) => (v ?? "").toLowerCase().includes(q));
-  return inText && (filter === "all" || s.funding.status === filter);
-}
+type Props = { students: StudentRow[]; canWrite: boolean; counts: { all: number; funded: number; needs_sponsor: number; partial: number } };
 
-/** Searchable, filterable table of every child. */
-export function ChildrenTable({ students, controls }: { students: StudentRow[]; controls: React.ReactNode }) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [visible, setVisible] = useState<Set<ChildColumnKey>>(() => new Set(defaultVisibleColumns));
-  const shown = students.filter((s) => matches(s, query, filter));
-  const { visible: rows, pager, top } = usePagedItems(shown, { resetKey: `${query}|${filter}|${students.length}` });
+/** The children directory: status tabs, filters, every recorded field, pinned photo/name/actions, column choices and an expanded view. */
+export function ChildrenTable({ students, canWrite, counts }: Props) {
+  const [view, setView] = usePersistedState<View>("cmp:children:view", defaultView, "session");
+  const [hidden, setHidden] = usePersistedState<{ hidden: string[] }>("cmp:children:columns", { hidden: [] });
+  const [expanded, setExpanded] = useState(false);
+  const set = (patch: Partial<View>) => setView({ ...view, ...patch });
+
+  const shown = useMemo(() => applyView(students, view), [students, view]);
+  const { visible, pager, top } = usePagedItems(shown, { resetKey: JSON.stringify(view) + students.length });
   const offset = (pager.page - 1) * pager.pageSize;
-  const isVisible = (key: ChildColumnKey) => visible.has(key);
-  const visibleCount = childColumnOptions.filter((column) => visible.has(column.key)).length;
-  const colSpan = 5 + visibleCount;
+  const schools = useMemo(() => unique(students.map((s) => s.school)), [students]);
+  const grades = useMemo(() => unique(students.map((s) => s.className)), [students]);
 
-  const toggle = (key: ChildColumnKey) =>
-    setVisible((current) => {
-      const next = new Set(current);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+  useEffect(() => {
+    if (!expanded) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false);
+    document.addEventListener("keydown", esc);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
+  }, [expanded]);
+
+  const tabs = [
+    { id: "all", label: "All Children", count: counts.all },
+    { id: "funded", label: "Sponsored", count: counts.funded },
+    { id: "needs_sponsor", label: "Available", count: counts.needs_sponsor },
+    { id: "partial", label: "Pending", count: counts.partial },
+  ];
+  const shownColumns = childColumns.filter((c) => !hidden.hidden.includes(c.id));
 
   return (
-    <Panel className="overflow-hidden p-0">
-      <div ref={top} className="scroll-mt-28">
-        <div className="flex flex-wrap items-center gap-2 border-b border-ink-100 px-4 py-3 sm:px-6">
-          <h2 className="mr-2 text-title font-bold text-ink-900">Child profiles</h2>
-          <Filters query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} />
-          <details className="relative ml-auto">
-            <summary className={cn(buttonStyles({ variant: "outline", size: "sm", className: "h-10 cursor-pointer list-none px-3 text-caption" }))}>
-              <Columns3 className="size-4" aria-hidden /> Columns
-            </summary>
-            <div className="absolute right-0 z-20 mt-1 grid w-56 grid-cols-1 gap-0.5 rounded-xl border border-ink-100 bg-white p-2 shadow-card-hover">
-              {childColumnOptions.map((column) => (
-                <label key={column.key} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-body hover:bg-ink-50">
-                  <input type="checkbox" checked={visible.has(column.key)} onChange={() => toggle(column.key)} className="size-4 accent-brand-600" />
-                  {column.label}
-                </label>
-              ))}
-            </div>
-          </details>
-        </div>
-        <div className="px-4 pt-3 sm:px-6">{controls}</div>
-      </div>
-      <div className="overflow-x-auto px-4 sm:px-6">
-        <div className="overflow-hidden rounded-xl border border-ink-100">
-          <table className="w-full text-left text-[13px] whitespace-nowrap">
-            <thead className="bg-ink-50 text-[11px] font-bold tracking-wide text-ink-600 uppercase">
-              <tr>
-                <th className="w-10 px-3 py-2.5" scope="col"><span aria-hidden>#</span><span className="sr-only">Number</span></th>
-                <th className="sticky left-0 z-[2] border-r border-ink-100 bg-ink-50 px-3 py-2.5" scope="col">Child</th>
-                {childColumnOptions.filter((column) => isVisible(column.key)).map((column) => (
-                  <th key={column.key} className="px-3 py-2.5" scope="col">{column.label}</th>
-                ))}
-                <th className="px-3 py-2.5" scope="col">Status</th>
-                <th className="px-3 py-2.5" scope="col">Funding progress</th>
-                <th className="sticky right-0 z-[2] border-l border-ink-100 bg-ink-50 px-3 py-2.5 text-right" scope="col"><span className="sr-only">Actions</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink-100">
-              {rows.map((s, i) => <ChildRow key={s.id} student={s} n={offset + i + 1} visible={isVisible} />)}
-              {shown.length === 0 && <EmptyRow colSpan={colSpan} icon={GraduationCap} title="No children yet" description="Import children from Excel or add one to start tracking sponsorship." filtered={students.length > 0} />}
-            </tbody>
-          </table>
+    <div ref={top} className={expanded ? "fixed inset-0 z-40 flex flex-col overflow-hidden bg-ink-50 p-3" : "scroll-mt-24"}>
+      <TabBar tabs={tabs} active={view.status} label="Children by sponsorship status" onSelect={(status) => set({ status: status as View["status"] })} />
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <label className="relative block w-full sm:w-64">
+          <span className="sr-only">Search children</span>
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
+          <input type="search" value={view.query} onChange={(e) => set({ query: e.target.value })} placeholder="Search name, school, parent…" className="block h-9 w-full rounded-lg border border-ink-200 bg-white pr-3 pl-8 text-body placeholder:text-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none" />
+        </label>
+        <Filter label="School" value={view.school} onChange={(school) => set({ school })} options={options(schools, "All schools")} />
+        <Filter label="Grade" value={view.grade} onChange={(grade) => set({ grade })} options={options(grades, "All grades")} />
+        <Filter label="Gender" value={view.gender} onChange={(gender) => set({ gender })} options={[{ value: "all", label: "All genders" }, ...Object.entries(genderText).map(([value, label]) => ({ value, label }))]} />
+        <Filter label="Status" value={view.status} onChange={(status) => set({ status: status as View["status"] })} options={[{ value: "all", label: "All statuses" }, { value: "funded", label: "Sponsored" }, { value: "needs_sponsor", label: "Available" }, { value: "partial", label: "Pending" }]} />
+        <Filter label="Website" value={view.visibility} onChange={(visibility) => set({ visibility: visibility as View["visibility"] })} options={[{ value: "all", label: "Public & hidden" }, { value: "public", label: "Public" }, { value: "hidden", label: "Hidden" }]} />
+        <Filter label="Period added" value={view.period} onChange={(period) => set({ period })} options={periods} />
+        <Filter label="Sort" value={view.sort} onChange={(sort) => set({ sort })} options={sorts} />
+        <div className="ml-auto flex gap-2">
+          <ColumnPicker columns={toggleableColumns} hidden={hidden.hidden} onChange={(next) => setHidden({ hidden: next })} />
+          <button type="button" onClick={() => setExpanded((v) => !v)} aria-pressed={expanded} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 text-body font-semibold text-ink-800 hover:bg-ink-50">
+            {expanded ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}{expanded ? "Exit full screen" : "Expand"}
+          </button>
         </div>
       </div>
-      <div className="px-4 py-4 sm:px-6">
-        <p className="text-caption text-ink-500">{shown.length} {shown.length === 1 ? "child" : "children"}{shown.length !== students.length && ` of ${students.length}`}</p>
-        <PaginationBar {...pager} className="mt-3" />
+      <div className={`min-h-0 overflow-auto rounded-lg border border-ink-200 bg-white ${expanded ? "flex-1" : "max-h-[calc(100vh-17rem)] min-h-64"}`}>
+        <table className="w-max min-w-full border-separate border-spacing-0 text-left">
+          <thead className="sticky top-0 z-[3] bg-[#F8FAFC] text-[11px] font-bold tracking-wide text-ink-600 uppercase">
+            <tr className="h-9">
+              <th className="sticky left-0 z-[4] w-10 min-w-10 bg-[#F8FAFC] px-2.5">#</th>
+              {shownColumns.map((c) => <th key={c.id} scope="col" className={`bg-[#F8FAFC] px-2.5 ${c.width} ${c.id === "photo" ? "sticky left-10 z-[4]" : ""} ${c.id === "name" ? "sticky left-24 z-[4] shadow-[1px_0_0_#E5E7EB]" : ""}`}>{c.label}</th>)}
+              {!hidden.hidden.includes("visibility") && <th scope="col" className="w-28 min-w-28 bg-[#F8FAFC] px-2.5">Visibility</th>}
+              <th scope="col" className="sticky right-0 z-[4] w-24 min-w-24 bg-[#F8FAFC] px-2.5 text-right shadow-[-1px_0_0_#E5E7EB]">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {visible.map((s, i) => <ChildRow key={s.id} student={s} n={offset + i + 1} hidden={hidden.hidden} canWrite={canWrite} />)}
+            {shown.length === 0 && <EmptyRow colSpan={shownColumns.length + 3} icon={GraduationCap} title="No children found" description="Import children from Excel or add one to start tracking sponsorship." filtered={students.length > 0} />}
+          </tbody>
+        </table>
       </div>
-    </Panel>
-  );
-}
-
-type FiltersProps = { query: string; onQuery: (q: string) => void; filter: Filter; onFilter: (f: Filter) => void };
-
-function Filters({ query, onQuery, filter, onFilter }: FiltersProps) {
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <label className="relative block w-full sm:w-64">
-        <span className="sr-only">Search children</span>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-        <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search name, school, parent, place…"
-          className={`${inputClass} h-10 pl-9`} />
-      </label>
-      <Select value={filter} onChange={(value) => onFilter(value as Filter)} aria-label="Filter by status" className="w-40"
-        options={[{ value: "all", label: "All statuses" }, ...fundingStatuses.map((s) => ({ value: s, label: statusText[s] }))]} />
+      <div className="mt-2"><PaginationBar {...pager} /></div>
     </div>
   );
+}
+
+function Filter({ label, value, onChange, options: opts }: { label: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[] }): ReactNode {
+  return <Select value={value} onChange={onChange} aria-label={label} options={opts} className="w-36" triggerClassName={control} />;
 }

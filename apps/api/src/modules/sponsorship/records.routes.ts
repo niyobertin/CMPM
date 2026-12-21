@@ -4,7 +4,7 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { Allocation, ProgressReport, StudentDocument } from "../../entities";
+import { Allocation, AuditLog, ChildMessage, Donation, Donor, ProgressReport, StudentDocument } from "../../entities";
 import { HttpError, badRequest, isUuid, notFound, param, parse } from "../../lib/http";
 import { availableFundRwf } from "./funding";
 import { findStudent } from "./students.service";
@@ -34,6 +34,36 @@ adminRecordRoutes.get("/students/:id/records", read, async (request, response) =
     availableFundRwf(),
   ]);
   response.json({ allocations, progress, documents, fundAvailableRwf: available });
+});
+
+/** Letters from sponsors to this child, newest first (reading the list does not mark them read). */
+adminRecordRoutes.get("/students/:id/letters", read, async (request, response) => {
+  const { id } = ids(request);
+  const rows = await dataSource.getRepository(ChildMessage).createQueryBuilder("l")
+    .innerJoin(Donor, "d", "d.id = l.donor_id")
+    .select(["l.id AS id", "l.subject AS subject", "l.status AS status", "l.created_at AS \"createdAt\"", "l.delivered_at AS \"deliveredAt\""])
+    .addSelect("COALESCE(d.organization, d.name)", "sponsorName")
+    .where("l.student_id = :id", { id }).orderBy("l.created_at", "DESC").limit(100).getRawMany();
+  response.json(rows);
+});
+
+type ActivityItem = { id: string; kind: "profile" | "document" | "fund" | "payment" | "letter"; summary: string; at: Date; by: string | null };
+
+/** One timeline for a child: audit entries about them, confirmed payments and letters received. Reuses the audit log, adds no table. */
+adminRecordRoutes.get("/students/:id/activity", read, async (request, response) => {
+  const { id } = ids(request);
+  const [logs, payments, letters] = await Promise.all([
+    dataSource.getRepository(AuditLog).find({ where: { entityId: id }, relations: { user: true }, order: { createdAt: "DESC" }, take: 100 }),
+    dataSource.getRepository(Donation).find({ where: { studentId: id, status: "succeeded" }, relations: { donor: true }, order: { createdAt: "DESC" }, take: 100 }),
+    dataSource.getRepository(ChildMessage).find({ where: { studentId: id }, order: { createdAt: "DESC" }, take: 100 }),
+  ]);
+  const kindOf = (entity: string): ActivityItem["kind"] => (entity === "student_document" ? "document" : entity === "allocation" ? "fund" : "profile");
+  const items: ActivityItem[] = [
+    ...logs.map((l) => ({ id: `a${l.id}`, kind: kindOf(l.entity), summary: l.summary, at: l.createdAt, by: l.user?.name ?? null })),
+    ...payments.map((d) => ({ id: `p${d.id}`, kind: "payment" as const, summary: `Payment received (${d.reference})`, at: d.confirmedAt ?? d.createdAt, by: null })),
+    ...letters.map((m) => ({ id: `l${m.id}`, kind: "letter" as const, summary: `Letter received: ${m.subject}`, at: m.createdAt, by: null })),
+  ];
+  response.json(items.sort((a, b) => b.at.getTime() - a.at.getTime()).slice(0, 100));
 });
 
 const allocationSchema = z.object({ amount: z.coerce.number().int().min(100, "Enter an amount in RWF."), note: z.string().trim().min(3, "Say what it pays for.").max(300) });

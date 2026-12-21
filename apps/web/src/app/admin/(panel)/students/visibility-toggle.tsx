@@ -4,10 +4,10 @@ import { useState, useTransition } from "react";
 import { cn } from "@/lib/cn";
 import { setStudentPublicAction } from "./actions";
 
-type Props = { id: string; code: string; published: boolean; canWrite: boolean };
+type Props = { id: string; code: string; published: boolean; canWrite: boolean; /** Smaller switch for table rows. */ compact?: boolean };
 
 /** On/off switch for showing a child on the public site, with a dot and word that say the current state. */
-export function VisibilityToggle({ id, code, published, canWrite }: Props) {
+export function VisibilityToggle({ id, code, published, canWrite, compact }: Props) {
   const [on, setOn] = useState(published);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -34,11 +34,11 @@ export function VisibilityToggle({ id, code, published, canWrite }: Props) {
         onClick={flip}
         className="flex items-center gap-2 rounded-full focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none disabled:opacity-60"
       >
-        <span className={cn("relative h-6 w-11 rounded-full transition-colors", on ? "bg-success" : "bg-ink-300")}>
-          <span className={cn("absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform", on && "translate-x-5")} />
+        <span className={cn("relative rounded-full transition-colors", compact ? "h-4 w-7" : "h-6 w-11", on ? "bg-success" : "bg-ink-300")}>
+          <span className={cn("absolute top-0.5 left-0.5 rounded-full bg-white shadow transition-transform", compact ? "size-3" : "size-5", on && (compact ? "translate-x-3" : "translate-x-5"))} />
         </span>
         <span className={cn("flex items-center gap-1.5 text-caption font-semibold whitespace-nowrap", on ? "text-success" : "text-ink-500")}>
-          <span aria-hidden className={cn("size-2 rounded-full", on ? "bg-success" : "bg-ink-400")} />
+          {!compact && <span aria-hidden className={cn("size-2 rounded-full", on ? "bg-success" : "bg-ink-400")} />}
           {on ? "Public" : "Hidden"}
         </span>
       </button>
