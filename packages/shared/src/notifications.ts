@@ -36,7 +36,7 @@ export const notificationEvents = {
   "payment.renewal-failed": { category: "payment", audience: "staff", permission: "donations:read", severity: "warning", channels: ["in_app", "email"], label: "Recurring payment failed" },
   "payment.reversed": { category: "payment", audience: "staff", permission: "donations:read", severity: "warning", channels: ["in_app"], label: "Payment reversed" },
   "gift.offered": { category: "payment", audience: "staff", permission: "donations:read", severity: "info", channels: ["in_app", "email"], label: "In-kind offer" },
-  "sponsorship.started": { category: "sponsorship", audience: "staff", permission: "sponsorship:read", severity: "success", channels: ["in_app"], label: "New sponsorship" },
+  "sponsorship.started": { category: "sponsorship", audience: "staff", permission: "sponsorship:read", severity: "success", channels: ["in_app", "email"], label: "New sponsorship" },
   "sponsorship.cancelled": { category: "sponsorship", audience: "staff", permission: "sponsorship:read", severity: "warning", channels: ["in_app"], label: "Sponsorship ended" },
   "sponsorship.past-due": { category: "sponsorship", audience: "staff", permission: "sponsorship:read", severity: "warning", channels: ["in_app", "email"], label: "Sponsorship payment overdue" },
   "child.letter": { category: "child", audience: "staff", permission: "sponsorship:read", severity: "info", channels: ["in_app", "email"], label: "Letter from a sponsor" },

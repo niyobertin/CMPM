@@ -18,6 +18,16 @@ export function button(href: string, label: string): string {
   return `<p style="margin:24px 0"><a href="${href}" style="background:#c94f0a;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold;display:inline-block">${escape(label)}</a></p>`;
 }
 
+type AlertEmail = { staffName: string; headline: string; details: Array<[label: string, value: string]>; url: string; cta: string };
+
+/** The one email every staff alert uses: a headline, the key facts as a table, and a button to the dashboard page. */
+export function staffAlertEmail(e: AlertEmail): { subject: string; html: string; text: string } {
+  const rows = e.details.filter(([, value]) => value).map(([label, value]) => `<tr><td style="padding:6px 12px 6px 0;color:#5b6b7f;font-size:14px;vertical-align:top;white-space:nowrap">${escape(label)}</td><td style="padding:6px 0;font-size:15px">${escape(value).replace(/\n/g, "<br>")}</td></tr>`).join("");
+  const html = layout(`<p>Hello ${escape(e.staffName)},</p><p style="font-size:17px"><strong>${escape(e.headline)}</strong></p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:12px 0;padding:8px 16px;background:#f6f4ef;border-radius:8px">${rows}</table>${button(e.url, e.cta)}`, "You receive this because you are an active member of the CMP staff.");
+  const text = `Hello ${e.staffName},\n\n${e.headline}\n\n${e.details.filter(([, v]) => v).map(([l, v]) => `${l}: ${v}`).join("\n")}\n\n${e.cta}: ${e.url}`;
+  return { subject: e.headline, html, text };
+}
+
 type ReceiptPayload = { reference: string; amountMinor: number; currency: string; locale: string; name: string; token: string };
 
 const receiptCopy: Record<string, { subject: string; hello: string; body: (amount: string) => string; cta: string; reference: string }> = {

@@ -17,6 +17,7 @@ import { ProjectCategories1797300000000 } from "./1797300000000-ProjectCategorie
 import { Sponsorships1797400000000 } from "./1797400000000-Sponsorships";
 import { Notifications1797500000000 } from "./1797500000000-Notifications";
 import { MediaVideo1797600000000 } from "./1797600000000-MediaVideo";
+import { ContactReplies1797700000000 } from "./1797700000000-ContactReplies";
 
 /** Every migration, in order. Listed explicitly so the bundled server can run them too. */
-export const migrations = [Init1796685999916, Donations1796686829940, Sponsorship1796687999059, SponsorshipRecords1796689737435, Settlements1796690734533, Sms1796709583236, RemoveBulkSms1796711000000, Newsletter1796711145587, SponsorPortal1796711366074, SponsorLetters1796713871797, SponsorAccounts1796714276877, ContentAnnouncements1796715000000, AnnualSponsorshipUsd1797000000000, StaffProfile1797100000000, StudentAbout1797200000000, ProjectCategories1797300000000, Sponsorships1797400000000, Notifications1797500000000, MediaVideo1797600000000];
+export const migrations = [Init1796685999916, Donations1796686829940, Sponsorship1796687999059, SponsorshipRecords1796689737435, Settlements1796690734533, Sms1796709583236, RemoveBulkSms1796711000000, Newsletter1796711145587, SponsorPortal1796711366074, SponsorLetters1796713871797, SponsorAccounts1796714276877, ContentAnnouncements1796715000000, AnnualSponsorshipUsd1797000000000, StaffProfile1797100000000, StudentAbout1797200000000, ProjectCategories1797300000000, Sponsorships1797400000000, Notifications1797500000000, MediaVideo1797600000000, ContactReplies1797700000000];

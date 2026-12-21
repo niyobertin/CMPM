@@ -12,7 +12,8 @@ import { audience, newsletterEmail, sendCampaign, verifyUnsubscribe } from "../e
 import { isRichText } from "@cmp/shared/localized";
 import { cleanHtml } from "../../lib/rich-text";
 import { HttpError, param, parse } from "../../lib/http";
-import { notifyStaff } from "../notifications/staff";
+import { alertStaffOfContact } from "./contact-alert";
+import { contactReplySchema, listReplies, replyToMessage } from "./contact-reply";
 import { toCsv } from "../../lib/csv";
 import { rateLimit } from "../../lib/rate-limit";
 
@@ -35,7 +36,7 @@ export const publicInboxRoutes = Router();
 publicInboxRoutes.post("/contact", requireInternalKey, rateLimit({ name: "contact", max: 5, windowMinutes: 10 }), async (request, response) => {
   const data = parse(contactSchema, request.body);
   const { identifiers } = await messages().insert(data);
-  await notifyStaff({ event: "message.contact", dedupeKey: `message.contact:${identifiers[0]?.id}`, title: `New message from ${data.name}`, body: data.message.slice(0, 140), link: "/admin/messages?status=new" });
+  await alertStaffOfContact({ id: identifiers[0].id, ...data });
   response.status(201).json({ ok: true });
 });
 
@@ -58,6 +59,19 @@ adminInboxRoutes.patch("/messages/:id", inboxWrite, async (request, response) =>
   const { status } = parse(z.object({ status: z.enum(messageStatuses) }), request.body);
   await messages().update(param(request, "id"), { status });
   response.status(204).end();
+});
+
+/** Replies sent for one message (newest first), each with who sent it and the live delivery status. */
+adminInboxRoutes.get("/messages/:id/replies", inboxRead, async (request, response) => {
+  response.json(await listReplies(param(request, "id")));
+});
+
+/** Emails an answer to the sender through the outbox (retried on failure) and records it in the history. */
+adminInboxRoutes.post("/messages/:id/replies", inboxWrite, async (request, response) => {
+  const user = currentUser(request);
+  const reply = await replyToMessage(param(request, "id"), parse(contactReplySchema, request.body), user);
+  await audit({ userId: user.id, action: "create", entity: "contact_reply", entityId: reply.id, summary: `Replied to a contact message from ${reply.recipient}` });
+  response.status(201).json(reply);
 });
 
 adminInboxRoutes.delete("/messages/:id", inboxWrite, async (request, response) => {

@@ -17,6 +17,8 @@ export type MediaItem = { id: string; url: string; kind: "image" | "video"; post
 
 export type ContactMessage = { id: string; name: string; email: string; phone: string | null; subject: string; message: string; locale: string; status: MessageStatus; createdAt: string };
 
+export type ContactReply = { id: string; subject: string; body: string; recipient: string; sentBy: string | null; createdAt: string; delivery: "queued" | "sent" | "failed"; attempts: number; error: string | null };
+
 export type Subscriber = { id: string; email: string; locale: string; active: boolean; createdAt: string };
 
 export type StaffAccount = { id: string; name: string; email: string; role: Role; active: boolean; lastLoginAt: string | null; createdAt: string };

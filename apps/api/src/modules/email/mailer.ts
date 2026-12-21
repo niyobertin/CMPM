@@ -3,7 +3,7 @@ import path from "node:path";
 import nodemailer, { type Transporter } from "nodemailer";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
 
-export type Email = { to: string; subject: string; html: string; text: string; headers?: Record<string, string> };
+export type Email = { to: string; subject: string; html: string; text: string; headers?: Record<string, string>; replyTo?: string };
 export type SendResult = { ok: true } | { ok: false; error: string };
 
 const from = () => process.env.MAIL_FROM || "Comfort My People International <no-reply@comfortmypeopleglobal.com>";

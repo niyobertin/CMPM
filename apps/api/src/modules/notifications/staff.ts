@@ -7,7 +7,7 @@ import { addUnsubscribe, staffUnsubscribeUrl } from "./unsubscribe";
 import { publish, staffChannel, type LiveNotification } from "./hub";
 import { allowedOwners } from "./preferences";
 
-export type ReadyEmail = { subject: string; html: string; text: string; headers?: Record<string, string> };
+export type ReadyEmail = { subject: string; html: string; text: string; headers?: Record<string, string>; replyTo?: string };
 
 type Alert = {
   /** The catalog event: decides who is told (by permission), the category, severity and channels. */

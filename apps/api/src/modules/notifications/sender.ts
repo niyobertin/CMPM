@@ -23,7 +23,7 @@ function receiptText(payload: ReceiptPayload): string {
 
 type Result = { ok: true } | { ok: false; error: string } | { deferred: string };
 
-type ReadyEmail = { subject: string; html: string; text: string; headers?: Record<string, string> };
+type ReadyEmail = { subject: string; html: string; text: string; headers?: Record<string, string>; replyTo?: string };
 
 const isReadyEmail = (payload: Record<string, unknown>): payload is ReadyEmail => typeof payload.html === "string" && typeof payload.subject === "string";
 

@@ -8,13 +8,15 @@ import { UrlPagination } from "@/components/ui/url-pagination";
 import { EmptyList } from "@/components/admin/empty-list";
 import { en } from "@/i18n/dictionaries/en";
 import { requirePermission } from "@/auth/guard";
-import { listMessages, type ContactMessage } from "@/cms/inbox-store";
+import { listMessages, listReplies, type ContactMessage } from "@/cms/inbox-store";
 import { messageStatuses, type MessageStatus } from "@cmp/shared/enums";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { deleteMessageAction, setMessageStatusAction } from "./actions";
 import { ActionButton } from "@/components/admin/action-button";
+import { ReplyButton } from "./reply-button";
+import { ReplyHistory } from "./reply-history";
 
 export const metadata: Metadata = { title: "Contact messages" };
 
@@ -60,7 +62,8 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   );
 }
 
-function MessageCard({ message, n }: { message: ContactMessage; n: number }) {
+async function MessageCard({ message, n }: { message: ContactMessage; n: number }) {
+  const replies = await listReplies(message.id);
   return (
     <li className="rounded-xl border border-ink-100 bg-white p-4 shadow-xs sm:p-5">
       <details open={message.status === "new"}>
@@ -78,6 +81,7 @@ function MessageCard({ message, n }: { message: ContactMessage; n: number }) {
             {message.phone && <> · <a href={`tel:${message.phone}`} className="hover:underline">{message.phone}</a></>}
             <span className="ml-2 text-caption uppercase">Language: {message.locale}</span>
           </p>
+          <ReplyHistory replies={replies} />
           <MessageActions message={message} />
         </div>
       </details>
@@ -88,6 +92,7 @@ function MessageCard({ message, n }: { message: ContactMessage; n: number }) {
 function MessageActions({ message }: { message: ContactMessage }) {
   return (
     <div className="flex flex-wrap gap-2">
+      <ReplyButton id={message.id} name={message.name} email={message.email} subject={subjectLabel(message.subject)} />
       {message.status !== "read" && (
         <ActionButton action={setMessageStatusAction.bind(null, message.id, "read")} success="Marked as read."><MailOpen className="size-4" aria-hidden /> Mark read</ActionButton>
       )}

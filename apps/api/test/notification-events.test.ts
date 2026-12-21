@@ -64,6 +64,9 @@ describe("payment events", () => {
     const second = await gift({ sponsorshipId: sponsorship.id });
     await changeDonationStatus(second.id, { status: "succeeded", source: "callback" });
     assert.equal(await staffRows("sponsorship.started"), 2, "admin and finance (the only accounts here), once each");
+    const started = (await dataSource.getRepository(Notification).findBy({ kind: "staff-alert" })).filter((row) => row.dedupeKey.startsWith("sponsorship.started:"));
+    assert.equal(started.length, 2, "each of them is also emailed, once");
+    assert.match(JSON.stringify(started[0].payload), /\/admin\/sponsorships\//);
     await changeDonationStatus(second.id, { status: "reversed", source: "staff", note: "Refunded" });
     assert.equal(await staffRows("payment.reversed"), 2);
   });

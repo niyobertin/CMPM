@@ -60,6 +60,20 @@ export class ContactMessage {
   @CreatedAt() createdAt: Date;
 }
 
+/** An administrator's email answer to a contact message. Delivery state lives on the linked outbox row (retried automatically). */
+@Entity("contact_replies")
+export class ContactReply {
+  @UuidPk() id: string;
+  @Index() @Column({ name: "message_id", type: "uuid" }) messageId: string;
+  @Column({ name: "user_id", type: "uuid", nullable: true }) userId: string | null;
+  @Column({ type: "text" }) subject: string;
+  @Column({ type: "text" }) body: string;
+  @Column({ type: "text" }) recipient: string;
+  /** The outbox message that carries this reply; its status is the delivery status. */
+  @Column({ name: "notification_id", type: "uuid", nullable: true }) notificationId: string | null;
+  @CreatedAt() createdAt: Date;
+}
+
 @Entity("newsletter_subscribers")
 export class NewsletterSubscriber {
   @UuidPk() id: string;

@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { rail } from "@/components/ui/rail";
@@ -115,35 +115,66 @@ function NavSection({ group, pathname, first }: { group: NavGroup; pathname: str
   );
 }
 
+/** Gap between the rail and the flyout (px), and how long it stays after the pointer leaves. */
+const FLYOUT_GAP = 6;
+const CLOSE_DELAY_MS = 120;
+
 function NavSubmenu({ item, pathname }: { item: NavParent; pathname: string }) {
-  const { collapsed, expand } = useSidebar();
+  const { collapsed, drawerOpen } = useSidebar();
   const stored = useOpenMap();
   const active = parentHasActive(pathname, item);
   // The parent of the current route always opens; other parents remember the manual choice.
   const expanded = active || Boolean(stored[item.label]);
+  const [flyout, setFlyout] = useState<{ top: number; left: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const button = useRef<HTMLButtonElement>(null);
+
+  /** The sidebar shows icons only (folded on desktop, or the phone rail): children go in a flyout. */
+  const narrow = () => collapsed || (!window.matchMedia("(min-width: 1024px)").matches && !drawerOpen);
+
+  const open = () => {
+    clearTimeout(timer.current);
+    const box = button.current?.getBoundingClientRect();
+    if (box) setFlyout({ top: box.top, left: box.right + FLYOUT_GAP });
+  };
+  const closeSoon = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setFlyout(null), CLOSE_DELAY_MS);
+  };
+  const hover = () => narrow() && open();
+
+  useEffect(() => {
+    if (!flyout) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setFlyout(null);
+    const onDown = (event: PointerEvent) => !button.current?.closest("li")?.contains(event.target as Node) && setFlyout(null);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [flyout]);
 
   const toggle = () => {
-    if (collapsed) {
-      expand();
-      persistOpen(item.label, true);
-      return;
-    }
+    if (narrow()) return flyout ? setFlyout(null) : open();
     persistOpen(item.label, !expanded);
   };
 
   const Icon = navIcons[item.icon];
   return (
-    <li>
+    <li onMouseEnter={hover} onMouseLeave={closeSoon} onFocus={hover} onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && closeSoon()}>
       <button
+        ref={button}
         type="button"
         onClick={toggle}
-        aria-expanded={expanded}
+        aria-expanded={flyout ? true : expanded}
+        aria-haspopup="menu"
         aria-label={item.label}
-        title={item.label}
         className={cn(
           "flex h-[34px] w-full items-center gap-[10px] rounded-md px-3 text-[13px] font-medium transition-colors",
           rail.item,
-          active ? "text-white" : "text-ink-100 hover:bg-white/5 hover:text-white",
+          active ? "bg-white/10 text-white" : "text-ink-100 hover:bg-white/5 hover:text-white",
+          flyout && "bg-white/5 text-white",
         )}
       >
         <Icon className={cn("size-4 shrink-0", active ? "text-accent-400" : "text-ink-200")} aria-hidden />
@@ -151,13 +182,43 @@ function NavSubmenu({ item, pathname }: { item: NavParent; pathname: string }) {
         <ChevronDown className={cn("hidden size-3.5 shrink-0 text-ink-300 transition-transform lg:group-data-[rail=expanded]/frame:block max-lg:group-data-[drawer=open]/frame:block", expanded && "rotate-180")} aria-hidden />
       </button>
       {expanded && (
-        <ul className={cn("mt-0.5 mb-1 space-y-0.5 pl-5", collapsed ? "hidden" : "block")}>
+        <ul className={cn("mt-0.5 mb-1 space-y-0.5 pl-5", rail.block)}>
           {item.children.map((child) => (
             <NavLink key={child.href} item={child} active={isActive(pathname, child.href)} submenu />
           ))}
         </ul>
       )}
+      {flyout && <Flyout item={item} pathname={pathname} position={flyout} onNavigate={() => setFlyout(null)} />}
     </li>
+  );
+}
+
+/** Floating list of a parent's subsections beside the rail. Fixed position, so the scrolling sidebar cannot clip it. */
+function Flyout({ item, pathname, position, onNavigate }: { item: NavParent; pathname: string; position: { top: number; left: number }; onNavigate: () => void }) {
+  return (
+    <div role="menu" aria-label={item.label} style={{ top: position.top, left: position.left }} className="fixed z-50 min-w-48 max-w-[calc(100vw-5rem)] rounded-lg border border-white/10 bg-ink-900 p-1.5 shadow-card-hover">
+      <p className="px-2.5 pt-1 pb-1.5 text-[10px] font-bold tracking-[0.08em] text-ink-300 uppercase">{item.label}</p>
+      <ul className="space-y-0.5">
+        {item.children.map((child) => {
+          const active = isActive(pathname, child.href);
+          const Icon = navIcons[child.icon];
+          return (
+            <li key={child.href}>
+              <Link
+                href={child.href}
+                role="menuitem"
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn("flex h-9 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium transition-colors", active ? "bg-white/10 font-semibold text-white" : "text-ink-100 hover:bg-white/5 hover:text-white")}
+              >
+                <Icon className={cn("size-4 shrink-0", active ? "text-accent-400" : "text-ink-200")} aria-hidden />
+                {child.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

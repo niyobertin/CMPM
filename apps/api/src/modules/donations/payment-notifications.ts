@@ -2,7 +2,7 @@ import { formatUsd } from "@cmp/shared/donations/config";
 import { config } from "../../config";
 import { dataSource } from "../../data-source";
 import { Donation } from "../../entities";
-import { button, escape, layout } from "../email/templates";
+import { button, escape, layout, staffAlertEmail } from "../email/templates";
 import { notifySponsor } from "../notifications/sponsor";
 import { notifyStaff } from "../notifications/staff";
 import { renderEmail, renderSms } from "../notifications/templates";
@@ -87,7 +87,17 @@ export async function alertStaffOfNewSponsorship(donationId: string): Promise<vo
   if (!donation?.sponsorshipId) return;
   const confirmed = await dataSource.getRepository(Donation).countBy({ sponsorshipId: donation.sponsorshipId, status: "succeeded" });
   if (confirmed !== 1) return;
-  await notifyStaff({ event: "sponsorship.started", title: `${testPrefix(donation)}New sponsorship: ${donation.donor?.name || "a sponsor"}`, body: `${formatUsd(donation.amountMinor, donation.currency)} · ${donation.reference}`, link: `/admin/sponsorships/${donation.sponsorshipId}`, dedupeKey: `sponsorship.started:${donation.sponsorshipId}` });
+  const who = donation.donor?.name || "a sponsor";
+  const amount = formatUsd(donation.amountMinor, donation.currency);
+  const link = `/admin/sponsorships/${donation.sponsorshipId}`;
+  await notifyStaff({
+    event: "sponsorship.started",
+    title: `${testPrefix(donation)}New sponsorship: ${who}`,
+    body: `${amount} · ${donation.reference}`,
+    link,
+    dedupeKey: `sponsorship.started:${donation.sponsorshipId}`,
+    email: (user) => staffAlertEmail({ staffName: user.name, headline: `${testPrefix(donation)}New child sponsorship from ${who}`, details: [["Sponsor", who], ["First payment", amount], ["Reference", donation.reference]], url: `${config.siteUrl}${link}`, cta: "Open the sponsorship" }),
+  });
 }
 
 const portalUrl = (locale: string) => `${config.siteUrl}/${locale}/sponsor/my`;

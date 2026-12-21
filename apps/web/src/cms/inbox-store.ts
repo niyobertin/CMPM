@@ -1,12 +1,16 @@
 import "server-only";
 import type { MessageStatus } from "@cmp/shared/enums";
 import { adminApi } from "@/auth/admin-api";
-import type { AuditRow, ContactMessage, NewsletterCampaignRow, Subscriber } from "@/lib/api-types";
+import type { AuditRow, ContactMessage, ContactReply, NewsletterCampaignRow, Subscriber } from "@/lib/api-types";
 
 export type { ContactMessage, Subscriber };
 
 export function listMessages(status?: MessageStatus): Promise<ContactMessage[]> {
   return adminApi(`/messages${status ? `?status=${status}` : ""}`);
+}
+
+export function listReplies(messageId: string): Promise<ContactReply[]> {
+  return adminApi(`/messages/${messageId}/replies`);
 }
 
 export function listSubscribers(): Promise<Subscriber[]> {
