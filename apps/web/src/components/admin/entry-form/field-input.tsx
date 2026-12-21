@@ -10,7 +10,6 @@ import { Select } from "@/components/ui/select";
 import { ImageInput } from "./image-input";
 import { VideoInput } from "./video-input";
 import { ImagesInput } from "./images-input";
-import { VideoInput } from "./video-input";
 import { LocalizedInput } from "./localized-input";
 import { DateInput, TimeRangeInput } from "./picker-inputs";
 

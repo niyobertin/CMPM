@@ -107,7 +107,7 @@ function fieldSchema(field: FieldDef): z.ZodType {
     case "images":
       return z.array(photoSchema).max(imageUpload.maxGalleryPhotos);
     case "video":
-      return z.union([z.url(`${field.label} must be a full web address.`).max(2_000), z.literal("")]);
+      return z.union([z.url(`${field.label} must be a full web address.`).max(2_000), z.literal("")]).optional();
     case "boolean":
       return z.boolean();
     case "number":
