@@ -501,6 +501,7 @@ export const fr: Dictionary = {
       recurring: "Le don mensuel n'est possible que par carte.",
       generic: "Une erreur s'est produite. Vérifiez le formulaire et réessayez.",
       unavailable: "Ce moyen de paiement n'est pas encore disponible. Choisissez-en un autre.",
+      serviceDown: "Nous n'avons pas pu démarrer votre paiement pour le moment. Rien n'a été débité. Veuillez réessayer dans un instant.",
     },
     status: {
       pendingPhoneTitle: "Validez le paiement sur votre téléphone",

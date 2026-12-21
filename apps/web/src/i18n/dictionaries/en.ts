@@ -499,6 +499,7 @@ export const en = {
       recurring: "Monthly giving is only available by card.",
       generic: "Something went wrong. Please check the form and try again.",
       unavailable: "This payment method isn't available yet. Please choose another.",
+      serviceDown: "We couldn't start your payment right now. Nothing was charged. Please try again in a moment.",
     },
     status: {
       pendingPhoneTitle: "Approve the payment on your phone",

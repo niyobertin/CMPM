@@ -501,6 +501,7 @@ export const rw: Dictionary = {
       recurring: "Gutanga buri kwezi bikorwa n'ikarita gusa.",
       generic: "Habaye ikibazo. Reba ifishi wongere ugerageze.",
       unavailable: "Ubu buryo bwo kwishyura ntiburaboneka. Hitamo ubundi.",
+      serviceDown: "Ntitwashoboye gutangiza ubwishyu bwawe ubu. Nta mafaranga yakuweho. Mwongere mugerageze mu kanya.",
     },
     status: {
       pendingPhoneTitle: "Emeza ubwishyu kuri telefoni yawe",

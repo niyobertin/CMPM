@@ -20,7 +20,9 @@ export async function donate(_state: DonateState, form: FormData): Promise<Donat
     created = await api<Created>("/donations", { method: "POST", body: { ...Object.fromEntries(form), locale } });
   } catch (error) {
     if (error instanceof ApiError && error.status === 400) return { error: "generic", fields: error.fields };
-    throw error;
+    // The payment service refused or could not be reached: say so in the form instead of showing the error page.
+    console.error("Donation could not be started", error);
+    return { error: "serviceDown" };
   }
   if (created.next?.type === "redirect") redirect(created.next.url);
   redirect(`/${locale}/donate/thank-you/${created.reference}?t=${created.token}`);

@@ -61,3 +61,5 @@ Needs review in fr, sw, rw: subject lines, intro sentence, button labels, "When"
 - [ ] `portal.notify.*` (mark all read, unread, email preferences, the "receipts are always emailed" note, category names) in `fr`, `sw`, `rw`.
 - [ ] API wording: `apps/api/src/modules/notifications/templates.ts` (`defaults` and `smsDefaults`: payment received, payment failed, renewal reminder, plus the short SMS texts) in `fr`, `sw`, `rw`. Kinyarwanda SMS is the most important one to check.
 - [ ] API wording: bell titles in `apps/api/src/modules/donations/payment-notifications.ts` (`accountLine`, `failedLine`).
+
+- [ ] `donation.errors.serviceDown` in `fr`, `sw`, `rw` (shown when a payment cannot be started).

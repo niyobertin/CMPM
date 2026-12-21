@@ -501,6 +501,7 @@ export const sw: Dictionary = {
       recurring: "Mchango wa kila mwezi unapatikana kwa kadi tu.",
       generic: "Hitilafu imetokea. Tafadhali kagua fomu ujaribu tena.",
       unavailable: "Njia hii ya malipo bado haipatikani. Tafadhali chagua nyingine.",
+      serviceDown: "Hatukuweza kuanza malipo yako sasa. Hakuna kilichokatwa. Tafadhali jaribu tena baada ya muda mfupi.",
     },
     status: {
       pendingPhoneTitle: "Thibitisha malipo kwenye simu yako",
