@@ -141,8 +141,8 @@ function NavSubmenu({ item, pathname }: { item: NavParent; pathname: string }) {
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setFlyout(null), CLOSE_DELAY_MS);
   };
-  // Hover opens the flyout in every sidebar state; a click still folds/unfolds the inline list when wide.
-  const hover = open;
+  // Hover opens the flyout, except when the wide sidebar already lists the children inline.
+  const hover = () => (narrow() || !expanded) && open();
 
   useEffect(() => {
     if (!flyout) return;
@@ -158,6 +158,7 @@ function NavSubmenu({ item, pathname }: { item: NavParent; pathname: string }) {
 
   const toggle = () => {
     if (narrow()) return flyout ? setFlyout(null) : open();
+    setFlyout(null);
     persistOpen(item.label, !expanded);
   };
 
