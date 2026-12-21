@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { api } from "@/lib/api";
+import { publicUrl } from "@/lib/public-url";
 import { beginGoogleSignIn } from "@/lib/google-sign-in";
 
 /** "Continue with Google": sends the visitor to Google's sign-in page. */
@@ -12,6 +13,6 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { url } = await api<{ url: string }>(`/sponsor/google/url?${new URLSearchParams({ state, challenge })}`);
     return NextResponse.redirect(url);
   } catch {
-    return NextResponse.redirect(new URL(`/${locale}/sponsor/my?google=off`, request.url));
+    return NextResponse.redirect(publicUrl(`/${locale}/sponsor/my?google=off`));
   }
 }
