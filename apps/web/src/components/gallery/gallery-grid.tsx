@@ -78,6 +78,10 @@ function PhotoTile({ photo, onOpen }: { photo: GalleryPhoto; onOpen: () => void 
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
       <span className="absolute inset-0 bg-ink-900/0 transition-colors duration-300 group-hover:bg-ink-900/20" />
+      {/* The description shows on hover (and on keyboard focus), over a soft dark fade at the bottom of the photo. */}
+      <span className="absolute inset-x-0 bottom-0 translate-y-1 bg-gradient-to-t from-ink-950/85 to-transparent p-3 pt-10 text-left text-sm leading-snug font-medium text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+        <span className="line-clamp-3">{photo.alt}</span>
+      </span>
       {photo.video && (
         <span className="absolute inset-0 grid place-items-center" aria-hidden>
           <span className="grid size-14 place-items-center rounded-full bg-ink-900/70 text-white shadow-card backdrop-blur-sm"><Play className="size-6 translate-x-0.5" /></span>

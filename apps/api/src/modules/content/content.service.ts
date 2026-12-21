@@ -51,8 +51,10 @@ export async function createEntry(type: ContentType, input: SaveInput): Promise<
   const data = validateData(type, input.data);
   if (type === "programmes") await assertProjectCategory(data.category);
   const slug = await resolveSlug(type, input.slug, entryTitle(type, data));
-  const { max } = (await entries().createQueryBuilder("e").select("max(e.sort_order)", "max").where("e.type = :type", { type }).getRawOne()) ?? {};
-  return entries().save(entries().create({ type, slug, status: input.status, data, updatedBy: input.userId, sortOrder: (max ?? -1) + 1 }));
+  const { max, min } = (await entries().createQueryBuilder("e").select("max(e.sort_order)", "max").addSelect("min(e.sort_order)", "min").where("e.type = :type", { type }).getRawOne()) ?? {};
+  // Most lists grow at the end; the gallery shows the newest photo first (it can still be moved with the arrows).
+  const sortOrder = type === "gallery" ? (min ?? 1) - 1 : (max ?? -1) + 1;
+  return entries().save(entries().create({ type, slug, status: input.status, data, updatedBy: input.userId, sortOrder }));
 }
 
 export async function updateEntry(type: ContentType, id: string, input: SaveInput): Promise<ContentEntry> {
