@@ -3,6 +3,7 @@ import type { EntityManager } from "typeorm";
 import { dataSource } from "../../data-source";
 import { Donation, DonationEvent, Notification } from "../../entities";
 import { activateSponsorshipOnDonation } from "../sponsorship/sponsor-profile.service";
+import { alertStaffOfPayment } from "./donation-alert";
 import { signReference } from "./tokens";
 
 export type StatusChange = {
@@ -31,7 +32,7 @@ export function canMove(from: DonationStatus, to: DonationStatus): boolean {
  * retried callbacks and staff clicks can never double-confirm. Returns true when this call changed it.
  */
 export async function changeDonationStatus(donationId: string, change: StatusChange): Promise<boolean> {
-  return dataSource.transaction(async (manager) => {
+  const changed = await dataSource.transaction(async (manager) => {
     const donation = await manager.getRepository(Donation).findOne({ where: { id: donationId }, lock: { mode: "pessimistic_write" } });
     if (!donation || !canMove(donation.status, change.status)) return false;
 
@@ -46,6 +47,8 @@ export async function changeDonationStatus(donationId: string, change: StatusCha
     }
     return true;
   });
+  if (changed && change.status === "succeeded") await alertStaffOfPayment(donationId).catch((error) => console.error("Staff payment alert failed", error));
+  return changed;
 }
 
 async function confirm(manager: EntityManager, donation: Donation): Promise<void> {
