@@ -34,6 +34,7 @@ Each app keeps its own dependencies; `@cmp/shared` is plain TypeScript (zod only
 - `docs/payments-and-sms.md` — Paypack (MTN + Airtel), Stripe (cards), optional receipt SMS (bulk SMS is handled outside this platform)
 - `docs/handover/` — staff, finance and admin guides, verification checklist
 - `docs/deploy.md` — Vercel (web), Render (API + Postgres, `render.yaml`), domain, CI
+- `docs/notifications.md` — notification events, recipients, outbox rules, real-time bell, Stripe recurring webhooks
 - `docs/donations.md` — donation settings, provider access, open decisions
 
 ## Skills — load before working in that area

@@ -732,6 +732,16 @@ export const en = {
     receiptNumber: "Receipt no. {number}",
     noReceipts: "Receipts appear here once a gift is confirmed.",
     noNotifications: "Nothing new yet. News about your children and your payments will appear here.",
+    notify: {
+      markAll: "Mark all as read",
+      unread: "Unread",
+      prefsTitle: "Email notifications",
+      prefsNote: "Payment receipts and payment problems are always emailed to you.",
+      payment: "Payments",
+      sponsorship: "Sponsorship reminders",
+      child: "News about your children",
+      email: "Email",
+    },
     notice: {
       update: "New update about {name}: {title}",
       letter: "{name} received your letter “{subject}”",

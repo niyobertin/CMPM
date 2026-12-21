@@ -10,6 +10,7 @@ import { Donation, SponsorAccount, Student, StudentUpdate } from "../../entities
 import { badRequest, isUuid, notFound, param, parse } from "../../lib/http";
 import { checkImage, imageUpload } from "../media/media.routes";
 import { removeImage, storeImage } from "../media/storage";
+import { notifySponsorsOfUpdate } from "../notifications/sponsor-events";
 import { availableFundRwf, generalFund } from "./funding";
 import { readStudentWorkbook, templateWorkbook } from "./import";
 import { createStudent, findStudent, setPublished, studentsWithFunding, updateStudent } from "./students.service";
@@ -251,6 +252,7 @@ adminSponsorshipRoutes.post("/students/:id/updates", write, async (request, resp
   const user = currentUser(request);
   const student = await findStudent(studentId(request));
   const update = await updates().save(updates().create({ ...parse(updateSchema, request.body), studentId: student.id, createdBy: user.id }));
+  await notifySponsorsOfUpdate(student, update).catch((error) => console.error("Sponsor update notification failed", error));
   response.status(201).json(update);
 });
 

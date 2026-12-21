@@ -104,7 +104,7 @@ describe("donations", () => {
   test("in-kind gifts never distribute more than received", async () => {
     const offered = await call("/gifts", { method: "POST", headers: INTERNAL, body: { category: "school", description: "Exercise books", quantity: "100", unit: "books", delivery: "drop_off", name: "Giver", email: "giver@test.local", locale: "en" } });
     assert.equal(offered.status, 201);
-    const alerts = await dataSource.getRepository(StaffNotification).findBy({ kind: "gift-offer" });
+    const alerts = await dataSource.getRepository(StaffNotification).findBy({ kind: "gift.offered" });
     assert.ok(alerts.length > 0, "finance/admin staff are told about the new offer");
     assert.match(alerts[0].title, /New in-kind offer from Giver/);
     const finance = await staff("finance", "finance2@test.local");

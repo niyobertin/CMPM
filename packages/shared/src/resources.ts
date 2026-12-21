@@ -160,11 +160,12 @@ const gallery: ResourceDef = {
   type: "gallery",
   label: "Gallery",
   singular: "photo",
-  description: "Photos on the Gallery page, filtered by focus area.",
+  description: "Photos and videos on the Gallery page, filtered by focus area.",
   titleField: "caption",
   fields: [
     { name: "caption", label: "Caption (also the alt text)", kind: "localized", required: true },
-    { name: "image", label: "Photo", kind: "image", required: true },
+    { name: "image", label: "Photo (also the video's thumbnail)", kind: "image", required: true },
+    { name: "video", label: "Video", kind: "video", help: "Optional. Upload it in Media first (MP4 or WebM). The photo above is shown until someone presses play." },
     {
       name: "tag",
       label: "Category",

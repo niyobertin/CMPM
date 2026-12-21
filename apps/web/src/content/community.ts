@@ -13,7 +13,7 @@ type TestimonialData = {
   focus: FocusArea;
   image: LocalizedPhoto;
 };
-type GalleryData = { caption: LocalizedText; image: LocalizedPhoto; tag: GalleryTag };
+type GalleryData = { caption: LocalizedText; image: LocalizedPhoto; video?: string; tag: GalleryTag };
 type PartnerData = { name: LocalizedText; url: string; logo: LocalizedPhoto | null };
 
 export async function getTestimonials(): Promise<Testimonial[]> {
@@ -44,7 +44,7 @@ export async function getPartners(): Promise<Partner[]> {
 
 export async function getGalleryPhotos(): Promise<GalleryPhoto[]> {
   const [entries, locale] = await Promise.all([getPublishedEntries<GalleryData>("gallery"), getLocale()]);
-  return entries.map(({ data }) => ({ src: data.image.src, alt: pick(data.caption, locale), tag: data.tag }));
+  return entries.map(({ data }) => ({ src: data.image.src, alt: pick(data.caption, locale), tag: data.tag, ...(data.video ? { video: data.video } : {}) }));
 }
 
 /** Figures come from admin Settings; "years of service" is recomputed daily. */

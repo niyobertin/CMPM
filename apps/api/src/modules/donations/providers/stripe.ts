@@ -24,7 +24,7 @@ export function stripeConfigFromEnv(): StripeConfig | null {
 
 type Session = { id: string; url: string | null; status: "open" | "complete" | "expired"; payment_status: "paid" | "unpaid" | "no_payment_required" };
 
-async function stripeApi<T>(config: StripeConfig, path: string, body?: URLSearchParams): Promise<T> {
+export async function stripeApi<T>(config: StripeConfig, path: string, body?: URLSearchParams): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     method: body ? "POST" : "GET",
     headers: { Authorization: `Bearer ${config.secretKey}`, ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
@@ -50,8 +50,11 @@ export function sessionParams(request: PaymentRequest): URLSearchParams {
     "line_items[0][price_data][unit_amount]": String(request.amountMinor),
     "line_items[0][price_data][product_data][name]": request.description,
   });
-  if (isMonthly) params.set("line_items[0][price_data][recurring][interval]", "month");
-  else {
+  if (isMonthly) {
+    params.set("line_items[0][price_data][recurring][interval]", "month");
+    // Later invoices carry this, so a renewal can be matched to the gift even if events arrive out of order.
+    params.set("subscription_data[metadata][reference]", request.reference);
+  } else {
     params.set("submit_type", "donate");
     params.set("payment_intent_data[metadata][reference]", request.reference);
   }

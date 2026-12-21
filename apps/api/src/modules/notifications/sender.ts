@@ -1,9 +1,9 @@
 import { formatUsd } from "@cmp/shared/donations/config";
 import { config } from "../../config";
-import { dataSource } from "../../data-source";
-import { Notification } from "../../entities";
+import type { Notification } from "../../entities";
 import { receiptEmail } from "../email/templates";
-import { sendEmail } from "../email/mailer";
+import { emailMode, sendEmail } from "../email/mailer";
+import { claimDue, defer, markFailed, markSent, recordHeartbeat, recoverAbandoned } from "./outbox";
 import { senderId, smsProvider } from "../sms/providers";
 
 type ReceiptPayload = { reference: string; amountMinor: number; currency: string; locale: string; name: string; token: string };
@@ -21,40 +21,75 @@ function receiptText(payload: ReceiptPayload): string {
   return templates[locale](formatUsd(payload.amountMinor, payload.currency), payload.reference, link);
 }
 
-type Result = { ok: true } | { ok: false; error: string };
+type Result = { ok: true } | { ok: false; error: string } | { deferred: string };
 
-type ReadyEmail = { subject: string; html: string; text: string };
+type ReadyEmail = { subject: string; html: string; text: string; headers?: Record<string, string> };
 
-async function deliver(notification: Notification): Promise<Result | null> {
-  if (notification.kind === "staff-alert" || notification.kind === "email") {
-    return sendEmail({ to: notification.recipient, ...(notification.payload as ReadyEmail) });
-  }
-  const payload = notification.payload as ReceiptPayload;
-  if (notification.channel === "email") {
-    const email = receiptEmail(payload);
-    return sendEmail({ to: notification.recipient, ...email });
-  }
+const isReadyEmail = (payload: Record<string, unknown>): payload is ReadyEmail => typeof payload.html === "string" && typeof payload.subject === "string";
+
+async function sendSms(notification: Notification): Promise<Result> {
   const provider = smsProvider();
-  if (!provider) return null; // SMS not configured: leave it queued
-  return provider.send(notification.recipient, receiptText(payload), senderId()).catch((error: Error) => ({ ok: false as const, error: error.message }));
+  if (!provider) return { deferred: "SMS is not configured (no provider)." };
+  const payload = notification.payload as ReceiptPayload & { smsText?: string };
+  const text = payload.smsText ?? receiptText(payload);
+  return provider.send(notification.recipient, text, senderId()).catch((error: Error) => ({ ok: false as const, error: error.message }));
 }
 
-/** Sends the outbox: donation receipts (email and/or SMS), staff alerts and other ready-made emails. */
-export async function sendQueuedReceipts(): Promise<number> {
-  const queued = await dataSource.getRepository(Notification).find({ where: { status: "queued" }, order: { createdAt: "ASC" }, take: 50 });
-  for (const notification of queued) {
-    const result = await deliver(notification);
-    if (!result) continue;
-    const attempts = notification.attempts + 1;
-    await dataSource.getRepository(Notification).update(notification.id, result.ok
-      ? { status: "sent", sentAt: new Date(), attempts }
-      : { status: attempts >= 5 ? "failed" : "queued", lastError: result.error, attempts });
+async function deliver(notification: Notification): Promise<Result> {
+  if (notification.channel === "sms") return sendSms(notification);
+  if (emailMode() === "off") return { deferred: "Email is not configured (SMTP_HOST or SMTP_URL)." };
+  const payload = notification.payload;
+  const email = isReadyEmail(payload) ? payload : receiptEmail(payload as ReceiptPayload);
+  return sendEmail({ to: notification.recipient, ...email });
+}
+
+async function settle(notification: Notification, result: Result): Promise<"sent" | "retry" | "dead" | "deferred"> {
+  if ("deferred" in result) {
+    await defer(notification.id, result.deferred);
+    return "deferred";
   }
-  return queued.length;
+  const attempts = notification.attempts + 1;
+  if (result.ok) {
+    await markSent(notification.id, attempts);
+    return "sent";
+  }
+  return markFailed(notification.id, attempts, result.error);
 }
 
-/** Checks the outbox every minute while the API runs (and once at start-up). */
+export type SendSummary = { claimed: number; sent: number; retry: number; dead: number; deferred: number; recovered: number };
+
+/**
+ * One pass over the outbox: recovers abandoned messages, claims due ones (safe with several workers),
+ * sends each, and either marks it sent, schedules a retry with backoff, or dead-letters it.
+ */
+export async function sendQueuedMessages(): Promise<SendSummary> {
+  const summary: SendSummary = { claimed: 0, sent: 0, retry: 0, dead: 0, deferred: 0, recovered: await recoverAbandoned() };
+  const claimed = await claimDue();
+  summary.claimed = claimed.length;
+  for (const notification of claimed) {
+    const result = await deliver(notification).catch((error: Error): Result => ({ ok: false, error: error.message }));
+    summary[await settle(notification, result)] += 1;
+  }
+  await recordHeartbeat(summary.claimed);
+  return summary;
+}
+
+let running = false;
+
+async function runOnce(): Promise<void> {
+  if (running) return; // a slow pass must not overlap the next tick
+  running = true;
+  try {
+    await sendQueuedMessages();
+  } catch (error) {
+    console.error("Outbox sender failed", error);
+  } finally {
+    running = false;
+  }
+}
+
+/** Checks the outbox every 30 seconds while the API runs (and once at start-up). Real-time bells do not depend on it. */
 export function startReceiptSender(): void {
-  setTimeout(() => void sendQueuedReceipts().catch((error) => console.error("Receipt sender failed", error)), 5_000).unref();
-  setInterval(() => void sendQueuedReceipts().catch((error) => console.error("Receipt sender failed", error)), 60_000).unref();
+  setTimeout(() => void runOnce(), 5_000).unref();
+  setInterval(() => void runOnce(), 30_000).unref();
 }

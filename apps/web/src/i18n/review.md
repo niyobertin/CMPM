@@ -55,3 +55,9 @@ Needs review in fr, sw, rw: subject lines, intro sentence, button labels, "When"
 - [ ] `donation.convertedToRwf` in `fr`, `sw`, `rw` — the note now takes `{amount}`: the phone will show the converted RWF amount for a USD gift.
 - [ ] `donation.unavailable` in `fr`, `sw`, `rw` — reworded to mention frequency only (currency is always USD now).
 - [ ] `child.giveText` in `fr`, `sw`, `rw` — changed to say the gift covers one month of sponsorship (amounts are monthly and fixed).
+
+## Sponsor notifications (Dec 2026)
+
+- [ ] `portal.notify.*` (mark all read, unread, email preferences, the "receipts are always emailed" note, category names) in `fr`, `sw`, `rw`.
+- [ ] API wording: `apps/api/src/modules/notifications/templates.ts` (`defaults` and `smsDefaults`: payment received, payment failed, renewal reminder, plus the short SMS texts) in `fr`, `sw`, `rw`. Kinyarwanda SMS is the most important one to check.
+- [ ] API wording: bell titles in `apps/api/src/modules/donations/payment-notifications.ts` (`accountLine`, `failedLine`).

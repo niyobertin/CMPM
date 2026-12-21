@@ -2,9 +2,9 @@
 
 import { Loader2, Trash2, Upload } from "lucide-react";
 import { useState, useTransition } from "react";
-import { videoUpload, videoUploadHint } from "@cmp/shared/uploads";
+import { videoUpload, videoUploadHint, videoUploadProblem } from "@cmp/shared/uploads";
 import { buttonStyles } from "@/components/ui/button";
-import { uploadVideo } from "@/app/admin/(panel)/media/actions";
+import { uploadVideo } from "@/lib/upload-video";
 import { helpClass, inputClass } from "../controls";
 import { VideoPlayer } from "@/components/ui/video-player";
 
@@ -18,13 +18,11 @@ export function VideoInput({ id, name, value }: VideoInputProps) {
 
   const upload = (file: File) => {
     setError("");
-    if (!(videoUpload.types as readonly string[]).includes(file.type)) return setError(`Upload an ${videoUpload.formats} video.`);
-    if (file.size > videoUpload.maxBytes) return setError(`This video is too large. ${videoUploadHint}`);
+    const problem = videoUploadProblem(file);
+    if (problem) return setError(problem);
     startTransition(async () => {
-      const form = new FormData();
-      form.set("file", file);
-      const result = await uploadVideo(form).catch(() => ({ ok: false as const, message: "The upload failed. Check your connection and try again." }));
-      if (result.ok) setUrl(result.url);
+      const result = await uploadVideo(file, () => undefined);
+      if (result.ok) setUrl(result.item.url);
       else setError(result.message);
     });
   };

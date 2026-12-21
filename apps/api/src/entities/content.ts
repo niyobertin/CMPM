@@ -27,6 +27,10 @@ export class Media {
   /** Cloudinary public id (null for built-in images under /images). */
   @Column({ name: "storage_key", type: "text", nullable: true }) storageKey: string | null;
   @Column({ type: "jsonb" }) alt: LocalizedText;
+  /** "image" (resized photo) or "video" (MP4/WebM, played in a video player). */
+  @Column({ type: "text", default: "image" }) kind: "image" | "video";
+  /** Thumbnail picture for a video (Cloudinary makes one); null when the player should show the first frame. */
+  @Column({ name: "poster_url", type: "text", nullable: true }) posterUrl: string | null;
   @Column({ type: "integer", nullable: true }) width: number | null;
   @Column({ type: "integer", nullable: true }) height: number | null;
   @Column({ type: "integer", nullable: true }) size: number | null;

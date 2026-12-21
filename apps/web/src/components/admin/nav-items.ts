@@ -3,7 +3,7 @@ import type { Permission } from "@cmp/shared/permissions";
 export type NavIcon =
   | "dashboard" | "news" | "events" | "programmes" | "categories" | "campaigns" | "testimonials" | "team" | "gallery" | "partners"
   | "media" | "texts" | "letters" | "sponsors" | "sponsorships" | "donations" | "students" | "gifts" | "reports" | "reconciliation"
-  | "messages" | "subscribers" | "settings" | "users" | "audit" | "account";
+  | "messages" | "notifications" | "subscribers" | "settings" | "users" | "audit" | "account";
 
 export type NavLeaf = { href: string; label: string; icon: NavIcon; permission: Permission };
 export type NavParent = { label: string; icon: NavIcon; children: NavLeaf[] };
@@ -86,6 +86,7 @@ export const adminNav: NavGroup[] = [
           { href: "/admin/subscribers", label: "Newsletter", icon: "subscribers", permission: "inbox:read" },
         ],
       },
+      { href: "/admin/notifications", label: "Notifications", icon: "notifications", permission: "content:read" },
     ],
   },
   {

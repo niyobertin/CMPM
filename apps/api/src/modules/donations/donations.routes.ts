@@ -10,6 +10,7 @@ import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
 import { campaignTotals } from "../reports/reports.routes";
 import { canMove, changeDonationStatus } from "./lifecycle";
+import { claimStripeEvent, finishStripeEvent, handleSubscriptionEvent, linkSubscription, type StripeWebhookEvent } from "./stripe-webhook";
 import { enabledMethods, getProvider, momoCountryMethods } from "./providers";
 import { paypackConfigFromEnv, verifyPaypackSignature } from "./providers/paypack";
 import { openCheckoutUrl, stripeConfigFromEnv, verifyStripeSignature } from "./providers/stripe";
@@ -104,13 +105,33 @@ publicDonationRoutes.post("/payments/stripe/webhook", async (request, response) 
     response.status(400).json({ error: "Invalid signature" });
     return;
   }
-  const event = request.body as { type?: string; data?: { object?: { id?: string } } };
-  const eventType = event.type ?? "";
-  const sessionId = stripeEvents.has(eventType) ? event.data?.object?.id : undefined;
-  const donation = sessionId ? await dataSource.getRepository(Donation).findOne({ where: { provider: "stripe", providerReference: sessionId }, relations: { donor: true } }) : null;
-  if (donation) await refreshDonation(donation, "callback", eventType);
+  const event = request.body as StripeWebhookEvent;
+  if (!(await claimStripeEvent(event))) {
+    response.status(200).json({ received: true, duplicate: true });
+    return;
+  }
+  try {
+    await handleStripeEvent(stripe, event);
+  } catch (error) {
+    console.error(`Stripe event ${event.id ?? event.type} failed`, error);
+    response.status(500).json({ error: "Event not processed" }); // Stripe retries with backoff
+    return;
+  }
+  await finishStripeEvent(event);
   response.status(200).json({ received: true });
 });
+
+/** Checkout events change the gift they belong to; invoice and subscription events keep recurring gifts in step. */
+async function handleStripeEvent(stripe: NonNullable<ReturnType<typeof stripeConfigFromEnv>>, event: StripeWebhookEvent): Promise<void> {
+  const eventType = event.type ?? "";
+  const object = event.data?.object as { id?: string; subscription?: unknown } | undefined;
+  if (!stripeEvents.has(eventType)) return handleSubscriptionEvent(stripe, event);
+  const sessionId = object?.id;
+  if (!sessionId) return;
+  await linkSubscription(sessionId, object?.subscription);
+  const donation = await dataSource.getRepository(Donation).findOne({ where: { provider: "stripe", providerReference: sessionId }, relations: { donor: true } });
+  if (donation) await refreshDonation(donation, "callback", eventType);
+}
 
 /** Paypack checks the URL with HEAD before sending webhooks. */
 publicDonationRoutes.head("/payments/paypack/webhook", (_request, response) => {

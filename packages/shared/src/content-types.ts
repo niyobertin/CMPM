@@ -61,7 +61,7 @@ export type Testimonial = {
 
 export type GalleryTag = FocusArea | "community";
 
-export type GalleryPhoto = Photo & { tag: GalleryTag };
+export type GalleryPhoto = Photo & { tag: GalleryTag; /** Address of a video to play instead of showing the photo only. */ video?: string };
 
 export type TeamMember = {
   slug: string;

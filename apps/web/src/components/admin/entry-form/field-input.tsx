@@ -8,6 +8,7 @@ import { FieldError } from "@/components/forms/field-error";
 import { helpClass, inputClass, labelClass } from "../controls";
 import { Select } from "@/components/ui/select";
 import { ImageInput } from "./image-input";
+import { VideoInput } from "./video-input";
 import { ImagesInput } from "./images-input";
 import { VideoInput } from "./video-input";
 import { LocalizedInput } from "./localized-input";

@@ -33,6 +33,11 @@ export class StaffNotification {
   @Column({ type: "text" }) title: string;
   @Column({ type: "text", default: "" }) body: string;
   @Column({ type: "text" }) link: string;
+  @Column({ type: "text", default: "system" }) category: string;
+  @Column({ type: "text", default: "info" }) severity: string;
+  /** One bell row per event and user: stops duplicates when an alert is retried. */
+  @Index({ unique: true, where: "dedupe_key IS NOT NULL" }) @Column({ name: "dedupe_key", type: "text", nullable: true }) dedupeKey: string | null;
   @Column({ name: "read_at", type: "timestamptz", nullable: true }) readAt: Date | null;
+  @Column({ name: "archived_at", type: "timestamptz", nullable: true }) archivedAt: Date | null;
   @CreatedAt() createdAt: Date;
 }

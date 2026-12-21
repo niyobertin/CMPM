@@ -1,5 +1,6 @@
 import "server-only";
 import { adminApi } from "@/auth/admin-api";
+import type { NotificationBell } from "@/lib/notification-types";
 import { isUuid } from "./admin-store";
 
 export const letterStatuses = ["new", "read", "delivered"] as const;
@@ -25,8 +26,7 @@ export type Letter = {
   sponsorPhone: string | null;
 };
 
-export type StaffNotification = { id: string; kind: string; title: string; body: string; link: string; read: boolean; createdAt: string };
-export type NotificationFeed = { unread: number; items: StaffNotification[] };
+export type NotificationFeed = NotificationBell;
 
 export function listLetters(status?: LetterStatus): Promise<Letter[]> {
   return adminApi(`/letters${status ? `?status=${status}` : ""}`);

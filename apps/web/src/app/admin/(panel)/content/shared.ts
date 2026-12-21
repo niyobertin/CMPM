@@ -14,7 +14,7 @@ export function resourceFor(type: string): ResourceDef {
 }
 
 export async function pickerItems(): Promise<PickerItem[]> {
-  return (await listMedia()).map(({ id, url, alt }) => ({ id, url, alt }));
+  return (await listMedia()).map(({ id, url, alt, kind, posterUrl }) => ({ id, url, alt, kind, posterUrl }));
 }
 
 /** Public URL of an entry (English version), when its type has pages. */

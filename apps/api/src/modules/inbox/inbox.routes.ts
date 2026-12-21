@@ -34,8 +34,8 @@ export const publicInboxRoutes = Router();
 
 publicInboxRoutes.post("/contact", requireInternalKey, rateLimit({ name: "contact", max: 5, windowMinutes: 10 }), async (request, response) => {
   const data = parse(contactSchema, request.body);
-  await messages().insert(data);
-  await notifyStaff({ permission: "inbox:read", kind: "contact-message", title: `New message from ${data.name}`, body: data.message.slice(0, 140), link: "/admin/messages?status=new" });
+  const { identifiers } = await messages().insert(data);
+  await notifyStaff({ event: "message.contact", dedupeKey: `message.contact:${identifiers[0]?.id}`, title: `New message from ${data.name}`, body: data.message.slice(0, 140), link: "/admin/messages?status=new" });
   response.status(201).json({ ok: true });
 });
 

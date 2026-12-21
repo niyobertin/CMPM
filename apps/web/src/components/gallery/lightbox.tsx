@@ -9,14 +9,17 @@ import { duration, ease } from "@/components/motion/tokens";
 
 export type LightboxLabels = { close: string; next: string; previous: string };
 
+/** A photo, or a video (with the photo as its thumbnail). */
+type Item = Photo & { video?: string };
+
 type LightboxProps = {
-  photos: Photo[];
+  photos: Item[];
   index: number | null;
   labels: LightboxLabels;
   onChange: (index: number | null) => void;
 };
 
-/** Full-screen photo viewer with keyboard (←, →, Esc) support. */
+/** Full-screen photo and video viewer with keyboard (←, →, Esc) support. */
 export function Lightbox({ photos, index, labels, onChange }: LightboxProps) {
   const step = (delta: number) => index !== null && onChange((index + delta + photos.length) % photos.length);
   useLightboxKeys(index !== null, { close: () => onChange(null), next: () => step(1), prev: () => step(-1) });
@@ -42,7 +45,11 @@ export function Lightbox({ photos, index, labels, onChange }: LightboxProps) {
             transition={{ duration: duration.base, ease: ease.out }}
             onClick={(event) => event.stopPropagation()}
           >
-            <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" />
+            {photo.video ? (
+              <video src={photo.video} poster={photo.src} controls autoPlay playsInline preload="metadata" aria-label={photo.alt} className="size-full object-contain" />
+            ) : (
+              <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" />
+            )}
             <figcaption className="absolute inset-x-0 -bottom-8 text-center text-sm text-ink-100">{photo.alt}</figcaption>
           </motion.figure>
           <LightboxButton label={labels.close} className="top-4 right-4" onClick={() => onChange(null)} icon={X} />

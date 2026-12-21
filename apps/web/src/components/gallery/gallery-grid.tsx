@@ -1,6 +1,6 @@
 "use client";
 
-import { Images } from "lucide-react";
+import { Images, Play } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
@@ -78,6 +78,11 @@ function PhotoTile({ photo, onOpen }: { photo: GalleryPhoto; onOpen: () => void 
         className="object-cover transition-transform duration-500 group-hover:scale-105"
       />
       <span className="absolute inset-0 bg-ink-900/0 transition-colors duration-300 group-hover:bg-ink-900/20" />
+      {photo.video && (
+        <span className="absolute inset-0 grid place-items-center" aria-hidden>
+          <span className="grid size-14 place-items-center rounded-full bg-ink-900/70 text-white shadow-card backdrop-blur-sm"><Play className="size-6 translate-x-0.5" /></span>
+        </span>
+      )}
     </button>
   );
 }

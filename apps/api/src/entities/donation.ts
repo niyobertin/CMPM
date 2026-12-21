@@ -38,6 +38,8 @@ export class Donation {
   @Index() @Column({ name: "student_id", type: "uuid", nullable: true }) studentId: string | null;
   /** The sponsorship agreement this gift pays toward, when the gift is for a child. */
   @Index() @Column({ name: "sponsorship_id", type: "uuid", nullable: true }) sponsorshipId: string | null;
+  /** Stripe subscription (monthly card gifts): every renewal invoice becomes its own donation row. */
+  @Index() @Column({ name: "subscription_id", type: "text", nullable: true }) subscriptionId: string | null;
   @Column({ type: "text", default: "once" }) frequency: Frequency;
   @Column({ type: "boolean", default: false }) anonymous: boolean;
   @Column({ type: "text" }) method: PaymentMethod;
@@ -79,11 +81,16 @@ export class Notification {
   @Index({ unique: true }) @Column({ name: "dedupe_key", type: "text" }) dedupeKey: string;
   @Column({ type: "text" }) recipient: string;
   @Column({ type: "jsonb" }) payload: Record<string, unknown>;
-  @Index() @Column({ type: "text", default: "queued" }) status: "queued" | "sent" | "failed" | "skipped";
+  @Index() @Column({ type: "text", default: "queued" }) status: "queued" | "sending" | "sent" | "failed" | "dead" | "skipped";
   @Column({ type: "integer", default: 0 }) attempts: number;
   @Column({ name: "last_error", type: "text", nullable: true }) lastError: string | null;
   @CreatedAt() createdAt: Date;
   @Column({ name: "sent_at", type: "timestamptz", nullable: true }) sentAt: Date | null;
+  /** Not retried before this time (exponential backoff). Null = due now. */
+  @Column({ name: "next_attempt_at", type: "timestamptz", nullable: true }) nextAttemptAt: Date | null;
+  /** Set while a worker holds the message; a stale lock means the worker died and the job is recovered. */
+  @Column({ name: "locked_at", type: "timestamptz", nullable: true }) lockedAt: Date | null;
+  @Column({ type: "text", nullable: true }) category: string | null;
 }
 
 /** In-kind gift (CMPM-10). Estimated values are never counted as cash. */

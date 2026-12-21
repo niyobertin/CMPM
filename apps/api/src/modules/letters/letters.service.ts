@@ -34,8 +34,7 @@ export async function sendLetter(donor: Donor, input: NewLetter): Promise<ChildM
   const sender = donor.organization ?? donor.name;
   const link = `/admin/letters/${letter.id}`;
   await notifyStaff({
-    permission: "sponsorship:read",
-    kind: "child-letter",
+    event: "child.letter",
     title: `New letter for ${student.fullName}`,
     body: `${sender}: ${input.subject}`,
     link,

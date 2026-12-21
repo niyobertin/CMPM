@@ -13,7 +13,7 @@ export type AdminEntry = {
   updatedAt: string;
 };
 
-export type MediaItem = { id: string; url: string; alt: LocalizedText; width: number | null; height: number | null; createdAt: string; usedBy?: number };
+export type MediaItem = { id: string; url: string; kind: "image" | "video"; posterUrl: string | null; alt: LocalizedText; width: number | null; height: number | null; createdAt: string; usedBy?: number };
 
 export type ContactMessage = { id: string; name: string; email: string; phone: string | null; subject: string; message: string; locale: string; status: MessageStatus; createdAt: string };
 

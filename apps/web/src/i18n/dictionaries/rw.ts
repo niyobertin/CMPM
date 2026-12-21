@@ -734,6 +734,16 @@ export const rw: Dictionary = {
     receiptNumber: "Inyemezabwishyu nº {number}",
     noReceipts: "Inyemezabwishyu zizagaragara hano inkunga imaze kwemezwa.",
     noNotifications: "Nta gishya kiraboneka. Amakuru y'abana bawe n'ubwishyu bwawe azagaragara hano.",
+    notify: {
+      markAll: "Yose uyashyire ku yasomwe",
+      unread: "Bitarasomwa",
+      prefsTitle: "Ubutumwa kuri imeri",
+      prefsNote: "Inyemezabwishyu n'ibibazo by'ubwishyu bihora bikoherezwa kuri imeri.",
+      payment: "Ubwishyu",
+      sponsorship: "Ibikumbusho by'inkunga",
+      child: "Amakuru y'abana bawe",
+      email: "Imeri",
+    },
     notice: {
       update: "Amakuru mashya kuri {name}: {title}",
       letter: "{name} yakiriye ibaruwa yawe “{subject}”",

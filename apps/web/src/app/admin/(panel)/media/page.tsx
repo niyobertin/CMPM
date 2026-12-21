@@ -35,13 +35,13 @@ export default async function MediaPage({ searchParams }: { searchParams: Promis
         actions={canWrite && <UploadButton />}
       />
       <StatGrid>
-        <StatCard icon={ImageIcon} label="Images" value={items.length} />
+        <StatCard icon={ImageIcon} label="Photos and videos" value={items.length} hint={`${items.filter((item) => item.kind === "video").length} videos`} />
         <StatCard icon={Link2} label="In use" value={used} tone="sky" />
         <StatCard icon={ImageOff} label="Not used yet" value={items.length - used} tone="ink" />
         <StatCard icon={FileQuestion} label="No description" value={undescribed} tone={undescribed ? "accent" : "ink"} />
       </StatGrid>
       <ListControls params={params} shown={items.length} total={all.length} dateLabel="uploaded" />
-      {items.length === 0 && <EmptyList icon={ImageIcon} title="No images yet" description="Upload photos here once and use them anywhere on the website." filtered={all.length > 0} clearHref="/admin/media" action={canWrite && <UploadButton />} />}
+      {items.length === 0 && <EmptyList icon={ImageIcon} title="Nothing here yet" description="Upload photos and videos here once and use them anywhere on the website." filtered={all.length > 0} clearHref="/admin/media" action={canWrite && <UploadButton />} />}
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((item, i) => (
           <MediaCard key={item.id} n={offset + i + 1} item={item} usedBy={item.usedBy ?? 0} canWrite={canWrite} />
@@ -57,8 +57,12 @@ function MediaCard({ n, item, usedBy, canWrite }: { n: number; item: MediaItem; 
   return (
     <li className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
       <div className="relative aspect-[4/3] bg-ink-100">
-        <Image src={item.url} alt={primaryText(item.alt)} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
-        <span className="absolute top-2 left-2 rounded-md bg-white/90 px-1.5 text-caption font-semibold text-ink-700 tabular-nums shadow-xs">{n}</span>
+        {item.kind === "video" ? (
+          <video src={item.url} poster={item.posterUrl ?? undefined} controls preload="metadata" playsInline aria-label={primaryText(item.alt)} className="absolute inset-0 size-full bg-black object-contain" />
+        ) : (
+          <Image src={item.url} alt={primaryText(item.alt)} fill sizes="(min-width: 1024px) 33vw, 50vw" className="object-cover" />
+        )}
+        <span className="pointer-events-none absolute top-2 left-2 rounded-md bg-white/90 px-1.5 text-caption font-semibold text-ink-700 tabular-nums shadow-xs">{n}</span>
       </div>
       <div className="space-y-2 p-3">
         <p className="line-clamp-2 min-h-10 text-body">{primaryText(item.alt) || "No description yet"}</p>
@@ -70,9 +74,9 @@ function MediaCard({ n, item, usedBy, canWrite }: { n: number; item: MediaItem; 
               {!builtIn && (
                 <form>
                   <ConfirmButton
-                    message={usedBy > 0 ? `This image is used in ${usedBy} item(s). Delete it anyway? Those items will show a broken image.` : "Delete this image? This cannot be undone."}
+                    message={usedBy > 0 ? `This ${item.kind} is used in ${usedBy} item(s). Delete it anyway? Those items will show a broken ${item.kind}.` : `Delete this ${item.kind}? This cannot be undone.`}
                     formAction={deleteMediaAction.bind(null, item.id)}
-                    label="Delete image"
+                    label={`Delete ${item.kind}`}
                     className="text-danger"
                   >
                     <Trash2 className="size-4" aria-hidden />

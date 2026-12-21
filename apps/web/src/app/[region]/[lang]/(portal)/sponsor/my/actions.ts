@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { api, ApiError, hasApi } from "@/lib/api";
 import { emailPattern, readLocale, readText } from "@/lib/form-data";
-import { clearSponsorSession, saveSponsorSession } from "@/lib/sponsor-session";
+import { clearSponsorSession, saveSponsorSession, sponsorToken } from "@/lib/sponsor-session";
 
 export type AuthState = { status: "idle" | "sent" | "invalid" | "wrongPassword" | "unverified" | "expired" | "error"; email?: string; fields?: string[] };
 type Session = { token: string; expiresAt: string };
@@ -69,4 +69,11 @@ export async function resetPassword(_state: AuthState, form: FormData): Promise<
 export async function sponsorSignOut(form: FormData): Promise<void> {
   await clearSponsorSession();
   redirect(portalPath(form));
+}
+
+/** Turns one category of optional email on or off for the signed-in sponsor. */
+export async function setNotificationPreference(category: string, enabled: boolean): Promise<void> {
+  const token = await sponsorToken();
+  if (!token) return;
+  await api("/sponsor/notification-preferences", { method: "PUT", token, body: { category, channel: "email", enabled } });
 }

@@ -734,6 +734,16 @@ export const sw: Dictionary = {
     receiptNumber: "Risiti Na. {number}",
     noReceipts: "Risiti zitaonekana hapa mchango ukithibitishwa.",
     noNotifications: "Bado hakuna jipya. Habari za watoto wako na malipo yako zitaonekana hapa.",
+    notify: {
+      markAll: "Weka zote kuwa zimesomwa",
+      unread: "Hazijasomwa",
+      prefsTitle: "Arifa kwa barua pepe",
+      prefsNote: "Risiti za malipo na matatizo ya malipo daima hutumwa kwa barua pepe.",
+      payment: "Malipo",
+      sponsorship: "Vikumbusho vya udhamini",
+      child: "Habari za watoto wako",
+      email: "Barua pepe",
+    },
     notice: {
       update: "Habari mpya kuhusu {name}: {title}",
       letter: "{name} amepokea barua yako “{subject}”",

@@ -85,3 +85,19 @@ export async function getSponsorPortal(): Promise<SponsorPortal | null> {
     throw error;
   }
 }
+
+export type SponsorNotice = { id: string; kind: string; category: string; severity: string; title: string; body: string; link: string; read: boolean; createdAt: string };
+export type SponsorNotificationFeed = { unread: number; items: SponsorNotice[] };
+
+/** The sponsor's stored notifications (latest first) and how many are unread. */
+export async function getSponsorNotifications(): Promise<SponsorNotificationFeed> {
+  const token = await sponsorToken();
+  if (!token || !hasApi()) return { unread: 0, items: [] };
+  return api<SponsorNotificationFeed>("/sponsor/notifications?pageSize=20", { token }).catch(() => ({ unread: 0, items: [] }));
+}
+
+export async function getSponsorPreferences(): Promise<Record<string, Record<string, boolean>>> {
+  const token = await sponsorToken();
+  if (!token || !hasApi()) return {};
+  return api<{ preferences: Record<string, Record<string, boolean>> }>("/sponsor/notification-preferences", { token }).then((data) => data.preferences).catch(() => ({}));
+}

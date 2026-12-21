@@ -92,7 +92,7 @@ test("a sponsor writes to their child; staff get a bell notification and an emai
   assert.equal((await call(`/admin/letters/${sent.body.id}`, { method: "PATCH", token: editor, body: { status: "delivered" } })).status, 204);
   const after = await call("/sponsor/me", { headers: INTERNAL, token });
   assert.equal(after.body.children[0].letters[0].status, "delivered");
-  assert.ok(await dataSource.getRepository(Notification).findOneBy({ dedupeKey: `letter-delivered:${sent.body.id}` }));
+  assert.ok(await dataSource.getRepository(Notification).findOneBy({ dedupeKey: `letter-delivered:${sent.body.id}:email` }));
 });
 
 test("sponsors can only write to children they support, and only a few letters a day", async () => {

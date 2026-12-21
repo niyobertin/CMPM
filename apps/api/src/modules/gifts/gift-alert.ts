@@ -8,8 +8,7 @@ export async function alertStaffOfGiftOffer(gift: Gift, giver: string): Promise<
   const items = `${gift.quantity} ${gift.unit} · ${gift.description}`;
   const link = `/admin/gifts/${gift.id}`;
   await notifyStaff({
-    permission: "donations:read",
-    kind: "gift-offer",
+    event: "gift.offered",
     title: `New in-kind offer from ${giver}`,
     body: items.slice(0, 140),
     link,

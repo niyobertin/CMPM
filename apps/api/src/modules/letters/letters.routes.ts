@@ -3,8 +3,9 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { ChildMessage, childMessageStatuses, Donor, Notification, Student } from "../../entities";
+import { ChildMessage, childMessageStatuses, Donor, Student } from "../../entities";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
+import { notifySponsor } from "../notifications/sponsor";
 import { markLinkRead } from "../notifications/staff";
 import { deliveredEmail } from "./letters.service";
 
@@ -50,9 +51,7 @@ adminLetterRoutes.patch("/letters/:id", requirePermission("sponsorship:write"), 
   await letters().update(letter.id, { status: "delivered", deliveredAt: new Date(), handledBy: user.id, readAt: letter.readAt ?? new Date() });
   const [donor, student] = await Promise.all([dataSource.getRepository(Donor).findOneByOrFail({ id: letter.donorId }), dataSource.getRepository(Student).findOneByOrFail({ id: letter.studentId })]);
   if (donor.email) {
-    await dataSource.createQueryBuilder().insert().into(Notification)
-      .values({ channel: "email", kind: "email", dedupeKey: `letter-delivered:${letter.id}`, recipient: donor.email, payload: deliveredEmail(letter.locale, student.fullName) })
-      .orIgnore().execute();
+    await notifySponsor({ event: "sponsor.letter-delivered", email: donor.email, title: `${student.fullName} received your letter`, body: letter.subject, link: "/sponsor/my?tab=children", dedupeKey: `letter-delivered:${letter.id}`, mail: deliveredEmail(letter.locale, student.fullName) });
   }
   await markLinkRead(user.id, `/admin/letters/${letter.id}`);
   await audit({ userId: user.id, action: "update", entity: "child_message", entityId: letter.id, summary: `Marked a letter to ${student.fullName} delivered` });

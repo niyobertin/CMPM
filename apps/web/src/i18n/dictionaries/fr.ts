@@ -734,6 +734,16 @@ export const fr: Dictionary = {
     receiptNumber: "Reçu n° {number}",
     noReceipts: "Les reçus apparaîtront ici dès qu'un don sera confirmé.",
     noNotifications: "Rien de nouveau pour l'instant. Les nouvelles de vos enfants et de vos paiements apparaîtront ici.",
+    notify: {
+      markAll: "Tout marquer comme lu",
+      unread: "Non lu",
+      prefsTitle: "Notifications par e-mail",
+      prefsNote: "Les reçus et les problèmes de paiement vous sont toujours envoyés par e-mail.",
+      payment: "Paiements",
+      sponsorship: "Rappels de parrainage",
+      child: "Nouvelles de vos enfants",
+      email: "E-mail",
+    },
     notice: {
       update: "Nouvelle mise à jour sur {name} : {title}",
       letter: "{name} a reçu votre lettre « {subject} »",

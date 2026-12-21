@@ -13,7 +13,8 @@ import { adminDonationRoutes, publicDonationRoutes } from "./modules/donations/d
 import { adminGiftRoutes, publicGiftRoutes } from "./modules/gifts/gifts.routes";
 import { adminInboxRoutes, publicInboxRoutes } from "./modules/inbox/inbox.routes";
 import { adminLetterRoutes } from "./modules/letters/letters.routes";
-import { adminNotificationRoutes } from "./modules/notifications/staff";
+import { adminNotificationRoutes } from "./modules/notifications/notification.routes";
+import { sponsorNotificationRoutes } from "./modules/notifications/sponsor.routes";
 import { adminMediaRoutes, localMediaRoutes } from "./modules/media/media.routes";
 import { adminSettingsRoutes, publicSettingsRoutes } from "./modules/settings/settings.routes";
 import { adminReportRoutes } from "./modules/reports/reports.routes";
@@ -55,7 +56,7 @@ export function createApp() {
   });
   app.use(localMediaRoutes);
   app.use("/api/v1/auth", authRoutes);
-  app.use("/api/v1", publicContentRoutes, publicCategoryRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorAuthRoutes, sponsorPortalRoutes, sponsorProfileRoutes);
+  app.use("/api/v1", publicContentRoutes, publicCategoryRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorAuthRoutes, sponsorPortalRoutes, sponsorProfileRoutes, sponsorNotificationRoutes);
   app.use("/api/v1/admin", adminRouter());
   app.use((_request, response) => {
     response.status(404).json({ error: "Not found" });

@@ -3,7 +3,7 @@ import type { EntityManager } from "typeorm";
 import { dataSource } from "../../data-source";
 import { Donation, DonationEvent, Notification } from "../../entities";
 import { activateSponsorshipOnDonation } from "../sponsorship/sponsor-profile.service";
-import { alertStaffOfPayment } from "./donation-alert";
+import { alertStaffOfFailure, alertStaffOfNewSponsorship, alertStaffOfPayment, alertStaffOfReversal, notifySponsorOfFailure, notifySponsorOfPayment } from "./payment-notifications";
 import { signReference } from "./tokens";
 
 export type StatusChange = {
@@ -47,8 +47,19 @@ export async function changeDonationStatus(donationId: string, change: StatusCha
     }
     return true;
   });
-  if (changed && change.status === "succeeded") await alertStaffOfPayment(donationId).catch((error) => console.error("Staff payment alert failed", error));
+  if (changed) await announce(donationId, change);
   return changed;
+}
+
+/** Tells the right people about the new status. Never throws: a failed alert must not undo a payment (reconcilePaymentAlerts repairs it). */
+async function announce(donationId: string, change: StatusChange): Promise<void> {
+  const tasks: Array<Promise<void>> = [];
+  if (change.status === "succeeded") tasks.push(alertStaffOfPayment(donationId), notifySponsorOfPayment(donationId), alertStaffOfNewSponsorship(donationId));
+  if (change.status === "reversed") tasks.push(alertStaffOfReversal(donationId));
+  if (change.status === "failed") tasks.push(alertStaffOfFailure(donationId, change.source), notifySponsorOfFailure(donationId, change.source));
+  for (const result of await Promise.allSettled(tasks)) {
+    if (result.status === "rejected") console.error("Notification failed", result.reason);
+  }
 }
 
 async function confirm(manager: EntityManager, donation: Donation): Promise<void> {

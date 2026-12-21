@@ -7,7 +7,10 @@ import type { SponsorPortal } from "@/lib/sponsor-session";
 import { Panel } from "@/components/admin/panel";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PagedList } from "@/components/ui/paged-list";
+import { getSponsorNotifications, getSponsorPreferences } from "@/lib/sponsor-session";
 import { formatGift } from "./portal-format";
+import { LiveNotices } from "./live-notices";
+import { NotificationPreferences } from "./notification-preferences";
 import type { ViewProps } from "./portal-views";
 
 type Notice = { id: string; date: string; icon: LucideIcon; text: string };
@@ -34,11 +37,18 @@ export function noticesFor(portal: SponsorPortal, t: Dictionary["portal"], local
   return [...updates, ...letters, ...payments].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function NotificationsView({ portal, t, locale }: ViewProps) {
-  const notices = noticesFor(portal, t.portal, locale);
+export async function NotificationsView({ portal, t, locale }: ViewProps) {
+  const [feed, preferences] = await Promise.all([getSponsorNotifications(), getSponsorPreferences()]);
+  // Payments are announced by the stored notifications; the rest of the history is built from what the portal knows.
+  const notices = noticesFor(portal, t.portal, locale).filter((notice) => !notice.id.startsWith("p-"));
+  const dates = Object.fromEntries(feed.items.map((item) => [item.id, formatDate(item.createdAt, locale)]));
+  const n = t.portal.notify;
+  const categories = [{ key: "payment", label: n.payment }, { key: "sponsorship", label: n.sponsorship }, { key: "child", label: n.child }];
   return (
     <Panel>
-      {notices.length === 0 ? <EmptyState variant="bare" size="sm" icon={Bell} title={t.empty.notifications.title} description={t.portal.noNotifications} /> : <NoticeList notices={notices} locale={locale} labels={t.pagination} />}
+      <LiveNotices feed={feed} labels={n} formatDate={dates} />
+      {notices.length === 0 && feed.items.length === 0 ? <EmptyState variant="bare" size="sm" icon={Bell} title={t.empty.notifications.title} description={t.portal.noNotifications} /> : notices.length > 0 && <NoticeList notices={notices} locale={locale} labels={t.pagination} />}
+      <NotificationPreferences title={n.prefsTitle} note={n.prefsNote} emailLabel={n.email} categories={categories} initial={preferences} />
     </Panel>
   );
 }
