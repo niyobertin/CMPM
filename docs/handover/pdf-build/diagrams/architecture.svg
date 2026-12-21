@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+<rect width="900" height="470" fill="#fff"/>
+<g stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)">
+<path d="M150,92 L150,150"/><path d="M450,92 L450,150"/><path d="M750,92 L750,150"/>
+<path d="M300,215 L380,215"/><path d="M520,215 L600,215"/><path d="M690,255 L690,330"/><path d="M450,255 L450,330"/><path d="M300,255 L300,330"/>
+<path d="M690,380 L760,410" /><path d="M830,92 L830,150" stroke-dasharray="4 3"/>
+</g>
+<g text-anchor="middle">
+<rect x="50" y="40" width="200" height="52" rx="8" fill="#e0ecff" stroke="#1d4ed8"/><text x="150" y="62" font-weight="700">Visitors &amp; donors</text><text x="150" y="80" font-size="11">phones &amp; computers</text>
+<rect x="350" y="40" width="200" height="52" rx="8" fill="#e0ecff" stroke="#1d4ed8"/><text x="450" y="62" font-weight="700">Sponsors</text><text x="450" y="80" font-size="11">portal: /sponsor/my</text>
+<rect x="650" y="40" width="200" height="52" rx="8" fill="#e0ecff" stroke="#1d4ed8"/><text x="750" y="62" font-weight="700">Ministry staff</text><text x="750" y="80" font-size="11">dashboard: /admin</text>
+<rect x="40" y="150" width="260" height="105" rx="10" fill="#fff7ed" stroke="#ea580c"/><text x="170" y="175" font-weight="700">Website — apps/web</text><text x="170" y="195" font-size="11.5">Next.js 16 · React 19 · Tailwind 4</text><text x="170" y="212" font-size="11.5">Public site /[lang]  (en fr sw rw)</text><text x="170" y="229" font-size="11.5">Sponsor portal · Staff dashboard</text><text x="170" y="246" font-size="11.5">Vercel (or Docker host) — no database</text>
+<rect x="380" y="150" width="140" height="105" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="450" y="185" font-weight="700">HTTPS + keys</text><text x="450" y="205" font-size="11">x-internal-key</text><text x="450" y="222" font-size="11">Bearer session token</text>
+<rect x="600" y="150" width="260" height="105" rx="10" fill="#ecfdf5" stroke="#059669"/><text x="730" y="175" font-weight="700">REST API — apps/api</text><text x="730" y="195" font-size="11.5">Express 5 · TypeORM · zod</text><text x="730" y="212" font-size="11.5">Permissions, validation, audit,</text><text x="730" y="229" font-size="11.5">payments, uploads, exports,</text><text x="730" y="246" font-size="11.5">notification worker — Render (Docker)</text>
+<rect x="590" y="330" width="200" height="50" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="690" y="352" font-weight="700">PostgreSQL 16</text><text x="690" y="369" font-size="11">all records · Render</text>
+<rect x="40" y="330" width="260" height="50" rx="8" fill="#fef9c3" stroke="#ca8a04"/><text x="170" y="352" font-weight="700">Shared package — packages/shared</text><text x="170" y="369" font-size="11">content types · validation · enums · seed</text>
+<rect x="350" y="330" width="200" height="50" rx="8" fill="#fce7f3" stroke="#db2777"/><text x="450" y="352" font-weight="700">Cloudinary</text><text x="450" y="369" font-size="11">photos &amp; videos</text>
+<rect x="640" y="410" width="240" height="44" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="760" y="430" font-weight="700">Backups → S3-compatible bucket</text><text x="760" y="446" font-size="11">nightly cmp-backup cron</text>
+<rect x="60" y="410" width="540" height="44" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="330" y="428" font-weight="700">External services called by the API</text><text x="330" y="445" font-size="11.5">Paypack (MTN · Airtel) · Stripe (cards) · SMTP email · Africa's Talking SMS (optional) · Google sign-in</text>
+</g></svg>

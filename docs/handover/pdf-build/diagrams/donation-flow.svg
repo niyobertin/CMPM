@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Helvetica, Arial, sans-serif" font-size="12.5">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+<rect width="900" height="300" fill="#fff"/>
+<g text-anchor="middle">
+<rect x="10" y="30" width="130" height="70" rx="8" fill="#e0ecff" stroke="#1d4ed8"/><text x="75" y="58" font-weight="700">1. Donor</text><text x="75" y="76">fills the 3-step</text><text x="75" y="91">Donate form</text>
+<rect x="170" y="30" width="130" height="70" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="235" y="58" font-weight="700">2. API</text><text x="235" y="76">validates, saves</text><text x="235" y="91">"pending" + CMP ref</text>
+<rect x="330" y="30" width="130" height="70" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="395" y="58" font-weight="700">3. Provider</text><text x="395" y="76">Paypack push to phone</text><text x="395" y="91">or Stripe Checkout</text>
+<rect x="490" y="30" width="130" height="70" rx="8" fill="#e0ecff" stroke="#1d4ed8"/><text x="555" y="58" font-weight="700">4. Donor pays</text><text x="555" y="76">approves on phone</text><text x="555" y="91">or enters card</text>
+<rect x="650" y="30" width="110" height="70" rx="8" fill="#fff7ed" stroke="#ea580c"/><text x="705" y="58" font-weight="700">5. Webhook</text><text x="705" y="76">signed callback</text><text x="705" y="91">+ status polling</text>
+<rect x="780" y="30" width="110" height="70" rx="8" fill="#ecfdf5" stroke="#059669"/><text x="835" y="58" font-weight="700">6. API</text><text x="835" y="76">re-checks with</text><text x="835" y="91">provider → paid</text>
+<rect x="170" y="170" width="150" height="80" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="245" y="196" font-weight="700">Receipt R-000123</text><text x="245" y="214">sequential number</text><text x="245" y="230">email / SMS queued</text>
+<rect x="350" y="170" width="150" height="80" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="425" y="196" font-weight="700">Staff + sponsor bell</text><text x="425" y="214">live over SSE</text><text x="425" y="230">dashboard totals update</text>
+<rect x="530" y="170" width="150" height="80" rx="8" fill="#ede9fe" stroke="#7c3aed"/><text x="605" y="196" font-weight="700">Sponsorship</text><text x="605" y="214">child's agreement</text><text x="605" y="230">becomes "active"</text>
+<rect x="710" y="170" width="170" height="80" rx="8" fill="#f1f5f9" stroke="#475569"/><text x="795" y="196" font-weight="700">Finance later</text><text x="795" y="214">records the bank settlement</text><text x="795" y="230">→ reconciliation</text>
+</g>
+<g stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#a)"><path d="M140,65 L170,65"/><path d="M300,65 L330,65"/><path d="M460,65 L490,65"/><path d="M620,65 L650,65"/><path d="M760,65 L780,65"/><path d="M835,100 L835,135 L245,135 L245,170"/><path d="M425,135 L425,170"/><path d="M605,135 L605,170"/><path d="M795,135 L795,170"/></g>
+</svg>
