@@ -10,7 +10,7 @@ export type RowMenuItem =
   | { label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean };
 
 /** Three-dot dropdown for a row's secondary actions. Closes on outside click, Escape or choosing an item. */
-export function RowMenu({ items, label }: { items: RowMenuItem[]; label: string }) {
+export function RowMenu({ items, label, trigger }: { items: RowMenuItem[]; label: string; /** Replaces the three-dot icon, e.g. a "More actions" button. */ trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -26,8 +26,8 @@ export function RowMenu({ items, label }: { items: RowMenuItem[]; label: string 
   const itemClass = (danger?: boolean) => cn("flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-body hover:bg-ink-50", danger ? "text-danger" : "text-ink-800");
   return (
     <div ref={box} className="relative">
-      <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="grid size-7 place-items-center rounded-md text-ink-600 hover:bg-ink-100">
-        <MoreVertical className="size-4" aria-hidden />
+      <button type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={trigger ? undefined : "grid size-7 place-items-center rounded-md text-ink-600 hover:bg-ink-100"}>
+        {trigger ?? <MoreVertical className="size-4" aria-hidden />}
       </button>
       {open && (
         <div role="menu" className="absolute right-0 z-30 mt-1 w-52 rounded-lg border border-ink-200 bg-white p-1 shadow-lg">

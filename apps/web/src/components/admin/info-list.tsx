@@ -17,16 +17,16 @@ export function DetailCard({ title, icon: Icon, actions, children, className }: 
 
 export type InfoValue = ReactNode | null | undefined;
 
-export function InfoRow({ label, children }: { label: string; children: InfoValue }) {
+export function InfoRow({ label, children, icon: Icon }: { label: string; children: InfoValue; icon?: LucideIcon }) {
   const empty = children === null || children === undefined || children === "";
   return (
-    <div className="grid grid-cols-[8.5rem_1fr] gap-2 border-t border-ink-100 py-1.5 text-body first:border-t-0">
-      <dt className="text-ink-500">{label}</dt>
+    <div className={cn("grid gap-2 py-1.5 text-body", Icon ? "grid-cols-[9.5rem_1fr]" : "grid-cols-[8.5rem_1fr]")}>
+      <dt className="flex items-center gap-2 text-ink-600">{Icon && <Icon className="size-4 shrink-0 text-ink-500" aria-hidden />}{label}</dt>
       <dd className={cn("min-w-0 font-semibold break-words whitespace-pre-line", empty ? "text-ink-400" : "text-ink-900")}>{empty ? "—" : children}</dd>
     </div>
   );
 }
 
-export function InfoList({ rows }: { rows: [string, InfoValue][] }) {
-  return <dl>{rows.map(([label, value]) => <InfoRow key={label} label={label}>{value}</InfoRow>)}</dl>;
+export function InfoList({ rows }: { rows: ([string, InfoValue] | [string, InfoValue, LucideIcon])[] }) {
+  return <dl>{rows.map(([label, value, icon]) => <InfoRow key={label} label={label} icon={icon}>{value}</InfoRow>)}</dl>;
 }

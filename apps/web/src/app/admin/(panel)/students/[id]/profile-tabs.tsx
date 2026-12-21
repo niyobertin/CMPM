@@ -1,7 +1,8 @@
-import { BookOpen, Heart, Home, Megaphone, Palette, Sparkles, UserRound } from "lucide-react";
+import { BookOpen, CalendarDays, Clock, Gamepad2, Globe, GraduationCap, Heart, Home, MapPin, Megaphone, Palette, School, Sparkles, Target, UserRound, Users, Utensils } from "lucide-react";
 import Link from "next/link";
 import { formatMoney } from "@cmp/shared/donations/config";
 import { DetailCard, InfoList } from "@/components/admin/info-list";
+import { buttonStyles } from "@/components/ui/button";
 import { LinkBox } from "@/components/admin/link-box";
 import type { StudentDetail } from "@/lib/api-types";
 import { longDate, shortDate } from "../../giving-labels";
@@ -14,12 +15,7 @@ const born = (s: StudentDetail) => (s.dateOfBirth ? birthDateText(s.dateOfBirth)
 const ageText = (s: StudentDetail) => { const age = ageOf(s); return age === null ? "" : `${age} years`; };
 const columns = "grid gap-3 md:grid-cols-2 xl:grid-cols-3";
 
-const personal = (s: StudentDetail): [string, string | null][] => [
-  ["Full name", s.fullName], ["Date of birth", born(s)], ["Age", ageText(s)], ["Gender", genderText[s.gender] ?? ""], ["Location", s.location],
-  ["Profile status", s.published && s.consent ? "Active · public" : "Active · hidden"], ["Date added", longDate(s.createdAt)],
-];
 const education = (s: StudentDetail): [string, string][] => [["School", s.school], ["Current grade", s.className], ["Favorite subject", s.favoriteSubject]];
-const family = (s: StudentDetail): [string, string | number | null][] => [["Father", s.fatherName], ["Mother", s.motherName], ["Siblings", s.siblings], ["Family information", s.familyInfo]];
 const interests = (s: StudentDetail): [string, string][] => [["Favorite subject", s.favoriteSubject], ["Favorite colour", s.favoriteColour], ["Favorite food", s.favoriteFood], ["Favorite game", s.favoriteGame], ["Dream", s.dream]];
 
 export function OverviewTab({ s, canWrite, publicUrl, addUpdate }: { s: StudentDetail; canWrite: boolean; publicUrl: string | null; addUpdate: React.ReactNode }) {
@@ -27,26 +23,38 @@ export function OverviewTab({ s, canWrite, publicUrl, addUpdate }: { s: StudentD
   const active = sponsors.filter((a) => a.status === "Active");
   const lead = active[0] ?? sponsors[0];
   return (
-    <div className={columns}>
-      <DetailCard title="Personal information" icon={UserRound}><InfoList rows={[...personal(s), ["Last updated", longDate(s.updatedAt)]]} /></DetailCard>
-      <DetailCard title="Education summary" icon={BookOpen}><InfoList rows={education(s)} /></DetailCard>
-      <DetailCard title="Family summary" icon={Home}><InfoList rows={family(s)} /></DetailCard>
-      <DetailCard title="Sponsorship summary" icon={Heart} actions={<Link href="?tab=sponsorship" replace scroll={false} className="text-caption font-semibold text-brand-700 hover:underline">View sponsorship</Link>}>
+    <div className="grid gap-3 xl:grid-cols-3">
+      <DetailCard title="Basic information">
         <InfoList rows={[
-          ["Status", { needs_sponsor: "Available", partial: "Pending (partly funded)", funded: "Sponsored" }[s.funding.status]],
-          ["Active sponsors", String(active.length)],
-          ["Sponsor", canWrite && lead ? lead.sponsor : null],
-          ["Started", lead?.start ? shortDate(lead.start) : null],
-          ["Monthly goal", formatMoney(s.goalMinor, "USD")],
-          ["Frequency", lead ? lead.frequency : null],
-          ["Last payment", lead?.lastPayment ? shortDate(lead.lastPayment) : null],
-          ["Next expected", lead?.nextPayment ? shortDate(lead.nextPayment) : null],
+          ["Full name", s.fullName, UserRound], ["Date of birth", `${born(s)}${ageText(s) ? ` (${ageText(s)})` : ""}`, CalendarDays], ["Gender", genderText[s.gender] ?? "", Users],
+          ["Location", s.location, MapPin], ["School", s.school, School], ["Grade", s.className, GraduationCap], ["Siblings", s.siblings === null ? "" : String(s.siblings), Users],
+          ["Added", longDate(s.createdAt), CalendarDays], ["Last updated", longDate(s.updatedAt), Clock], ["Website visibility", s.published ? "Public" : "Hidden", Globe],
         ]} />
       </DetailCard>
-      <DetailCard title="Interests and aspirations" icon={Palette}><InfoList rows={interests(s)} /></DetailCard>
-      <DetailCard title="Website visibility" icon={Sparkles}>
+      <DetailCard title="Family information">
+        <InfoList rows={[["Father", s.fatherName, UserRound], ["Mother", s.motherName, UserRound], ["Siblings", s.siblings === null ? "" : `${s.siblings}`, Users], ["Family info", s.familyInfo, Home]]} />
+      </DetailCard>
+      <div className="space-y-3">
+        <DetailCard title="Sponsorship summary" icon={Heart}>
+          <InfoList rows={[
+            ["Status", { needs_sponsor: "Available", partial: "Pending (partly funded)", funded: "Sponsored" }[s.funding.status]],
+            ["Active sponsors", String(active.length)],
+            ["Sponsor", canWrite && lead ? lead.sponsor : null],
+            ["Monthly goal", formatMoney(s.goalMinor, "USD")],
+            ["Frequency", lead ? (lead.frequency === "monthly" ? "Monthly" : "One-time") : null],
+            ["Start date", lead?.start ? shortDate(lead.start) : null],
+            ["Last payment", lead?.lastPayment ? shortDate(lead.lastPayment) : null],
+            ["Next payment", lead?.nextPayment ? shortDate(lead.nextPayment) : null],
+          ]} />
+          <Link href="?tab=sponsorship" replace scroll={false} className={`${buttonStyles({ variant: "outline", size: "sm" })} mt-2 w-full`}>View sponsorship</Link>
+        </DetailCard>
+        <DetailCard title="Quick details">
+          <InfoList rows={[["Favorite subject", s.favoriteSubject, BookOpen], ["Favorite colour", s.favoriteColour, Palette], ["Favorite food", s.favoriteFood, Utensils], ["Favorite game", s.favoriteGame, Gamepad2], ["Dream", s.dream, Target]]} />
+        </DetailCard>
+      </div>
+      <DetailCard title="Website visibility" icon={Sparkles} className="xl:col-span-2">
         <div className="mb-2 flex items-center justify-between gap-2 text-body">
-          <span className="text-ink-500">Shown on the public site</span>
+          <span className="text-ink-600">Shown on the public site</span>
           <VisibilityToggle id={s.id} code={s.code} published={s.published} canWrite={canWrite} />
         </div>
         <InfoList rows={[
@@ -56,7 +64,7 @@ export function OverviewTab({ s, canWrite, publicUrl, addUpdate }: { s: StudentD
         {publicUrl && <div className="mt-2"><LinkBox url={publicUrl} message={`Help sponsor ${s.fullName.split(/\s+/)[0]}:`} subject={`Sponsor ${s.fullName.split(/\s+/)[0]}`} /></div>}
         <p className="mt-2 text-caption text-ink-500">Public: first name, age, grade, location, background and the favourites. Staff only: surname, school, family details, documents and sponsors.</p>
       </DetailCard>
-      <DetailCard title="Updates for sponsors" icon={Megaphone} actions={addUpdate} className="md:col-span-2 xl:col-span-3">
+      <DetailCard title="Updates for sponsors" icon={Megaphone} actions={addUpdate}>
         {s.updates.length === 0 ? <p className="text-body text-ink-500">No updates yet.</p> : (
           <ul className="divide-y divide-ink-100 text-body">{s.updates.map((u) => <li key={u.id} className="py-1.5"><p className="font-semibold">{u.title} <span className="text-caption font-normal text-ink-400">{longDate(u.createdAt)}</span></p><p className="text-ink-600">{u.body}</p></li>)}</ul>
         )}

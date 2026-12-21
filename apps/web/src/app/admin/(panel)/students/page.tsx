@@ -4,7 +4,7 @@ import { can } from "@cmp/shared/permissions";
 import { requirePermission } from "@/auth/guard";
 import { listStudents } from "@/cms/sponsorship-store";
 import { CompactStat, CompactStatGrid } from "@/components/admin/compact-stat";
-import { PageHeader } from "@/components/admin/page-header";
+import { SlashTrail } from "@/components/admin/slash-trail";
 import { ChildrenTable } from "./children-table";
 import { FundingOverview, GeneralFundCard } from "./funding-cards";
 import { StudentsHeaderActions } from "./students-header-actions";
@@ -21,7 +21,14 @@ export default async function StudentsPage() {
 
   return (
     <>
-      <PageHeader title="Children" description="Manage child profiles, sponsorships, and website visibility." eyebrow={<span className="font-semibold">Sponsorship</span>} actions={<StudentsHeaderActions canWrite={canWrite} />} />
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <SlashTrail steps={[{ label: "Sponsorship" }, { label: "Children" }]} />
+          <h1 className="text-heading font-extrabold text-ink-900">Children</h1>
+          <p className="text-body text-ink-600">Manage child profiles, sponsorships, and public visibility on the website.</p>
+        </div>
+        <div className="flex flex-wrap gap-2"><StudentsHeaderActions canWrite={canWrite} /></div>
+      </div>
       <CompactStatGrid>
         <CompactStat icon={GraduationCap} label="Total children" value={stats.total} />
         <CompactStat icon={UserCheck} label="Sponsored" value={stats.funded} hint={percent(stats.funded, stats.total)} tone="success" />

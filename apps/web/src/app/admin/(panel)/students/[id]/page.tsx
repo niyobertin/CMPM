@@ -8,7 +8,7 @@ import { CompactStat, CompactStatGrid } from "@/components/admin/compact-stat";
 import { TabBar } from "@/components/admin/tab-bar";
 import { siteConfig } from "@/config/site";
 import { addProgressAction, addUpdateAction, allocateAction, deleteStudentAction, saveStudentAction, uploadDocumentAction } from "../actions";
-import { ChildHeader } from "./child-header";
+import { ProfileCard, TitleBlock } from "./child-header";
 import { EducationTab, FamilyTab, InterestsTab, OverviewTab } from "./profile-tabs";
 import { AllocateButton, DocumentButton, ProgressButton, UpdateButton } from "./record-modals";
 import { ActivityTab, DocumentsTab, LettersTab, ProgressPanel, SponsorshipTab } from "./record-tabs";
@@ -43,15 +43,17 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
   const tabs = tabIds.map((t) => ({ id: t, label: t[0].toUpperCase() + t.slice(1), href: `?tab=${t}` }));
 
   return (
-    <>
-      <ChildHeader s={s} canWrite={canWrite} save={saveStudentAction.bind(null, s.id)} remove={deleteStudentAction.bind(null, s.id)} />
-      <CompactStatGrid>
-        <CompactStat icon={Handshake} label="Active sponsors" value={active.length} />
-        <CompactStat icon={Coins} label="Monthly commitment" value={joinMoney(monthly)} tone="accent" />
-        <CompactStat icon={Wallet} label="Payments received" value={joinMoney(receivedByCurrency(s.contributions))} tone="success" />
-        <CompactStat icon={CalendarClock} label="Sponsorship duration" value={months === null ? "—" : `${months} ${months === 1 ? "month" : "months"}`} tone="sky" />
-      </CompactStatGrid>
+    <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <ProfileCard s={s} canWrite={canWrite} save={saveStudentAction.bind(null, s.id)} remove={deleteStudentAction.bind(null, s.id)} publicUrl={publicUrl} />
+      <div className="min-w-0">
+      <TitleBlock s={s} />
       <TabBar tabs={tabs} active={tab} label="Child profile sections" />
+      <CompactStatGrid>
+        <CompactStat dense icon={Handshake} label="Active sponsors" value={active.length} />
+        <CompactStat dense icon={Coins} label="Monthly commitment" value={joinMoney(monthly)} tone="accent" />
+        <CompactStat dense icon={Wallet} label="Payments received" value={joinMoney(receivedByCurrency(s.contributions))} tone="success" />
+        <CompactStat dense icon={CalendarClock} label="Sponsorship duration" value={months === null ? "—" : `${months} ${months === 1 ? "month" : "months"}`} tone="sky" />
+      </CompactStatGrid>
       {tab === "overview" && <OverviewTab s={s} canWrite={canWrite} publicUrl={publicUrl} addUpdate={canWrite && <UpdateButton action={addUpdateAction.bind(null, s.id, s.code)} />} />}
       {tab === "sponsorship" && <SponsorshipTab s={s} allocate={canFund && <AllocateButton action={allocateAction.bind(null, s.id, s.code)} availableRwf={records.fundAvailableRwf} />} />}
       {tab === "family" && <FamilyTab s={s} />}
@@ -60,6 +62,7 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
       {tab === "documents" && <DocumentsTab s={s} records={records} canWrite={canWrite} upload={canWrite && <DocumentButton action={uploadDocumentAction.bind(null, s.id)} />} />}
       {tab === "letters" && <LettersTab s={s} letters={await getStudentLetters(s.id)} />}
       {tab === "activity" && <ActivityTab items={await getStudentActivity(s.id)} />}
-    </>
+      </div>
+    </div>
   );
 }
