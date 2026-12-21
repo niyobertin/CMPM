@@ -58,7 +58,7 @@ function StatusBody({ donation, token, t, amount, returnTo }: Omit<Props, "local
   if (donation.status !== "pending") {
     return (
       <>
-        <Headline icon={TriangleAlert} tone="text-danger" title={t.status.failedTitle} text={t.status.failedText} />
+        <Headline icon={TriangleAlert} tone="text-danger" title={t.status.failedTitle} text={donation.method === "card" ? t.status.failedCardText : t.status.failedMomoText} />
         <ButtonLink href={retryHref(donation)} variant="donate">{t.status.tryAgain}</ButtonLink>
       </>
     );
