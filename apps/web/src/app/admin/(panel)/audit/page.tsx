@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { History, LogIn, PenLine, Users } from "lucide-react";
 import { ListControls } from "@/components/admin/list-controls";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
@@ -17,14 +18,16 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeS
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requirePermission("audit:read");
-  const [all, params] = await Promise.all([listAudit(300), searchParams]);
+  const params = await searchParams;
+  const record = /^[0-9a-f-]{36}$/i.test(params.entityId ?? "") ? params.entityId : undefined;
+  const all = await listAudit(300, record);
   const events = applyListView(all, await readListView(params), (e) => e.createdAt);
   const signIns = events.filter((e) => ["login", "login_failed", "logout"].includes(e.action)).length;
   const people = new Set(events.map((e) => e.userName).filter(Boolean)).size;
   const { shown, page, pageSize, offset } = pageFromParams(events, params);
   return (
     <>
-      <PageHeader title="Audit log" />
+      <PageHeader title="Audit log" description={record ? "Showing the history of one record." : undefined} actions={record && <Link href="/admin/audit" className="text-body font-semibold text-brand-700 hover:underline">Show everything</Link>} />
       <StatGrid>
         <StatCard icon={History} label="Events" value={events.length} />
         <StatCard icon={LogIn} label="Sign-ins" value={signIns} tone="sky" />

@@ -5,11 +5,12 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requireInternalKey, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { Donation, DonationEvent, Notification, Student } from "../../entities";
+import { Donation, Student } from "../../entities";
 import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
 import { campaignTotals } from "../reports/reports.routes";
 import { canMove, changeDonationStatus } from "./lifecycle";
+import { donationDetail, refundDonation, resendReceipt, verifyPayment } from "./donation-admin";
 import { claimStripeEvent, finishStripeEvent, handleSubscriptionEvent, linkSubscription, type StripeWebhookEvent } from "./stripe-webhook";
 import { enabledMethods, getProvider, momoCountryMethods } from "./providers";
 import { paypackConfigFromEnv, verifyPaypackSignature } from "./providers/paypack";
@@ -36,7 +37,7 @@ publicDonationRoutes.get("/donations/campaign-totals", async (_request, response
   response.json(rows.map(({ key, currency, total }) => ({ slug: key, currency, totalMinor: Number(total) })));
 });
 
-const extrasSchema = z.object({ locale: z.string().transform((v) => (isLocale(v) ? v : "en")), studentId: z.uuid().optional() });
+const extrasSchema = z.object({ locale: z.string().transform((v) => (isLocale(v) ? v : "en")), studentId: z.uuid().optional(), returnTo: z.string().max(300).optional() });
 
 /** Gifts for one child are only accepted while their page is public (consent given, published). */
 async function requireSponsorableStudent(id: string): Promise<void> {
@@ -53,7 +54,7 @@ publicDonationRoutes.post("/donations", requireInternalKey, rateLimit({ name: "d
   if (!provider) throw new HttpError(400, "This payment method isn't available yet.", { method: "unavailable" });
 
   const donation = await createDonation(input, extras, provider);
-  const next = await startPayment(donation, provider);
+  const next = await startPayment(donation, provider, extras.returnTo);
   response.status(201).json({ reference: donation.reference, token: signReference(donation.reference), next });
 });
 
@@ -194,11 +195,40 @@ adminDonationRoutes.get("/donations/:id", read, async (request, response) => {
   const id = param(request, "id");
   const donation = isUuid(id) ? await dataSource.getRepository(Donation).findOne({ where: { id }, relations: { donor: true } }) : null;
   if (!donation) throw notFound();
-  const [events, notifications] = await Promise.all([
-    dataSource.getRepository(DonationEvent).find({ where: { donationId: id }, order: { createdAt: "ASC" } }),
-    dataSource.getRepository(Notification).find({ where: [{ dedupeKey: `donation:${id}:receipt:email` }, { dedupeKey: `donation:${id}:receipt:sms` }] }),
-  ]);
-  response.json({ ...donation, events, notifications, receiptToken: signReference(donation.reference) });
+  response.json(await donationDetail(donation));
+});
+
+async function loadDonation(request: Parameters<typeof param>[0]): Promise<Donation> {
+  const id = param(request, "id");
+  const donation = isUuid(id) ? await dataSource.getRepository(Donation).findOneBy({ id }) : null;
+  if (!donation) throw notFound();
+  return donation;
+}
+
+/** Sends the donor their receipt again (email, and SMS when a phone is known). */
+adminDonationRoutes.post("/donations/:id/resend-receipt", write, async (request, response) => {
+  const donation = await loadDonation(request);
+  const queued = await resendReceipt(donation);
+  await audit({ userId: currentUser(request).id, action: "update", entity: "donation", entityId: donation.id, summary: `Resent the receipt for ${donation.reference} (${queued} message${queued > 1 ? "s" : ""})` });
+  response.json({ queued });
+});
+
+/** Asks the payment provider what really happened and records it (a missed confirmation is picked up here). */
+adminDonationRoutes.post("/donations/:id/verify", write, async (request, response) => {
+  const donation = await loadDonation(request);
+  const { before, after } = await verifyPayment(donation);
+  await audit({ userId: currentUser(request).id, action: before === after ? "update" : "confirm", entity: "donation", entityId: donation.id, summary: `Checked ${donation.reference} with the payment provider: ${before === after ? `still ${after}` : `${before} → ${after}`}` });
+  response.json({ before, after });
+});
+
+/** Full refund of a card payment through Stripe. Needs a written reason; recorded in the history and the audit log. */
+adminDonationRoutes.post("/donations/:id/refund", write, async (request, response) => {
+  const user = currentUser(request);
+  const { note } = parse(z.object({ note: z.string().trim().min(3, "Explain the refund (for the audit trail).").max(500) }), request.body);
+  const donation = await loadDonation(request);
+  const refundId = await refundDonation(donation, user.id, note);
+  await audit({ userId: user.id, action: "reverse", entity: "donation", entityId: donation.id, summary: `Refunded ${donation.reference} in Stripe (${refundId}): ${note}` });
+  response.json({ refundId });
 });
 
 const manualSchema = z.object({

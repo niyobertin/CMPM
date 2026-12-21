@@ -521,6 +521,7 @@ export const rw: Dictionary = {
       cancelFailed: "Ntibishobotse guhagarikwa. Ongera ugerageze.",
       reference: "Nimero yawe y'icyitegererezo",
       viewReceipt: "Reba inyemezabwishyu",
+      backToPage: "Subira aho mwari muri",
       checking: "Dutegereje kwemezwa…",
       testNotice: "Igerageza: nta mafaranga nyayo yimuwe.",
       notFound: "Ntitwabonye iyi nkunga.",

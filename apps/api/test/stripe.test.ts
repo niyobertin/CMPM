@@ -4,6 +4,7 @@ import { createHmac } from "node:crypto";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { dataSource } from "../src/data-source";
 import { Donation } from "../src/entities";
+import { returnPathFromUrl, safeReturnPath } from "@cmp/shared/donations/return-path";
 import { sessionParams, verifyStripeSignature } from "../src/modules/donations/providers/stripe";
 import { apiBase, call, INTERNAL, startApi, stopApi, validDonation } from "./helpers";
 
@@ -109,6 +110,29 @@ describe("stripe", () => {
     assert.equal((await postWebhook(event, signed(event))).status, 200);
     const failed = await dataSource.getRepository(Donation).findOneByOrFail({ reference: gift.reference });
     assert.equal(failed.status, "failed");
+  });
+
+  test("the donor's starting page rides along to the thank-you page, and only if it is a path on our site", async () => {
+    await dataSource.getRepository(Donation).delete({ providerReference: "cs_test_1" });
+    await newCardGift({ returnTo: "/en/campaigns?x=1" });
+    const success = new URLSearchParams(lastSessionBody).get("success_url") ?? "";
+    assert.equal(new URL(success).searchParams.get("r"), "/en/campaigns?x=1");
+    for (const bad of ["https://evil.example/", "//evil.example", "/\\evil", "javascript:alert(1)", "/en/admin/users", "/en/donate/thank-you/x"]) {
+      await dataSource.getRepository(Donation).delete({ providerReference: "cs_test_1" });
+      await newCardGift({ returnTo: bad });
+      assert.equal(new URL(new URLSearchParams(lastSessionBody).get("success_url") ?? "").searchParams.get("r"), null, bad);
+    }
+  });
+
+  test("return paths: plain site paths pass, everything else is dropped", () => {
+    assert.equal(safeReturnPath("/en/campaigns"), "/en/campaigns");
+    assert.equal(safeReturnPath("/en/sponsor/children/abc?tab=x#top"), "/en/sponsor/children/abc?tab=x#top");
+    assert.equal(safeReturnPath("en/campaigns"), null);
+    assert.equal(safeReturnPath("/a\nb"), null);
+    assert.equal(safeReturnPath("/" + "a".repeat(400)), null);
+    assert.equal(returnPathFromUrl("https://site.test/en/campaigns?q=1", "site.test"), "/en/campaigns?q=1");
+    assert.equal(returnPathFromUrl("https://other.test/en/campaigns", "site.test"), null);
+    assert.equal(returnPathFromUrl(null, "site.test"), null);
   });
 
   test("the status page offers a way back to an open Checkout", async () => {

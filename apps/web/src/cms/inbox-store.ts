@@ -13,8 +13,9 @@ export function listSubscribers(): Promise<Subscriber[]> {
   return adminApi("/subscribers");
 }
 
-export function listAudit(limit = 100): Promise<AuditRow[]> {
-  return adminApi(`/audit?limit=${limit}`);
+/** Latest audit events; `entityId` narrows them to the history of one record (e.g. one donation). */
+export function listAudit(limit = 100, entityId?: string): Promise<AuditRow[]> {
+  return adminApi(`/audit?limit=${limit}${entityId ? `&entityId=${encodeURIComponent(entityId)}` : ""}`);
 }
 
 export function listNewsletters(): Promise<{ campaigns: NewsletterCampaignRow[]; emailMode: "smtp" | "preview" | "off" }> {

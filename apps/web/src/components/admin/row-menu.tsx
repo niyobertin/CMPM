@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export type RowMenuItem =
-  | { label: string; icon?: ReactNode; href: string; danger?: boolean }
+  | { label: string; icon?: ReactNode; href: string; danger?: boolean; /** Opens in a new tab (another website). */ external?: boolean }
   | { label: string; icon?: ReactNode; onSelect: () => void; danger?: boolean };
 
 /** Three-dot dropdown for a row's secondary actions. Closes on outside click, Escape or choosing an item. */
@@ -30,9 +30,11 @@ export function RowMenu({ items, label, trigger }: { items: RowMenuItem[]; label
         {trigger ?? <MoreVertical className="size-4" aria-hidden />}
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-30 mt-1 w-52 rounded-lg border border-ink-200 bg-white p-1 shadow-lg">
+        <div role="menu" className="absolute right-0 z-30 mt-1 w-56 rounded-lg border border-ink-200 bg-white p-1 shadow-lg">
           {items.map((item) =>
-            "href" in item ? (
+            "href" in item && item.external ? (
+              <a key={item.label} role="menuitem" href={item.href} target="_blank" rel="noopener noreferrer" className={itemClass(item.danger)}>{item.icon}{item.label}</a>
+            ) : "href" in item ? (
               <Link key={item.label} role="menuitem" href={item.href} className={itemClass(item.danger)}>{item.icon}{item.label}</Link>
             ) : (
               <button key={item.label} type="button" role="menuitem" className={itemClass(item.danger)} onClick={() => { setOpen(false); item.onSelect(); }}>{item.icon}{item.label}</button>

@@ -521,6 +521,7 @@ export const fr: Dictionary = {
       cancelFailed: "Impossible d'annuler. Veuillez réessayer.",
       reference: "Votre référence",
       viewReceipt: "Voir le reçu",
+      backToPage: "Retour à la page précédente",
       checking: "En attente de confirmation…",
       testNotice: "Paiement de test : aucun argent réel n'a été transféré.",
       notFound: "Nous n'avons pas trouvé ce don.",

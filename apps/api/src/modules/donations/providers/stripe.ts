@@ -24,10 +24,10 @@ export function stripeConfigFromEnv(): StripeConfig | null {
 
 type Session = { id: string; url: string | null; status: "open" | "complete" | "expired"; payment_status: "paid" | "unpaid" | "no_payment_required" };
 
-export async function stripeApi<T>(config: StripeConfig, path: string, body?: URLSearchParams): Promise<T> {
+export async function stripeApi<T>(config: StripeConfig, path: string, body?: URLSearchParams, extraHeaders: Record<string, string> = {}): Promise<T> {
   const response = await fetch(`${API}${path}`, {
     method: body ? "POST" : "GET",
-    headers: { Authorization: `Bearer ${config.secretKey}`, ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
+    headers: { Authorization: `Bearer ${config.secretKey}`, ...extraHeaders, ...(body ? { "Content-Type": "application/x-www-form-urlencoded" } : {}) },
     body,
     signal: AbortSignal.timeout(15_000),
   });
@@ -103,4 +103,45 @@ export function verifyStripeSignature(rawBody: Buffer, header: string | undefine
   if (!timestamp || signatures.length === 0 || Math.abs(now / 1000 - Number(timestamp)) > 300) return false;
   const expected = Buffer.from(createHmac("sha256", secret).update(`${timestamp}.${rawBody.toString("utf8")}`).digest("hex"));
   return signatures.some((signature) => signature.length === expected.length && timingSafeEqual(Buffer.from(signature), expected));
+}
+
+type Linked = { payment_intent?: string | { id: string } | null; invoice?: string | { id: string } | null; data?: { payment?: { payment_intent?: string | { id: string } | null } }[] };
+const idOf = (value: string | { id: string } | null | undefined): string | null => (typeof value === "string" ? value : (value?.id ?? null));
+
+/** The PaymentIntent behind a Checkout session (`cs_…`), an invoice (`in_…`) or a PaymentIntent itself, or null when Stripe has none. */
+export async function findPaymentIntent(config: StripeConfig, reference: string): Promise<string | null> {
+  if (reference.startsWith("pi_")) return reference;
+  let invoiceId: string | null = reference.startsWith("in_") ? reference : null;
+  if (reference.startsWith("cs_")) {
+    const session = await stripeApi<Linked>(config, `/checkout/sessions/${encodeURIComponent(reference)}`);
+    const direct = idOf(session.payment_intent);
+    if (direct) return direct;
+    invoiceId = idOf(session.invoice);
+  }
+  if (!invoiceId) return null;
+  const invoice = await stripeApi<Linked>(config, `/invoices/${encodeURIComponent(invoiceId)}`);
+  const legacy = idOf(invoice.payment_intent);
+  if (legacy) return legacy;
+  const payments = await stripeApi<Linked>(config, `/invoice_payments?invoice=${encodeURIComponent(invoiceId)}`).catch(() => null);
+  return idOf(payments?.data?.[0]?.payment?.payment_intent) ?? null;
+}
+
+/**
+ * Refunds a card payment in full at Stripe. The idempotency key makes a double click (or a retry after a
+ * timeout) refund once, never twice. Returns the refund id.
+ */
+export async function refundStripePayment(config: StripeConfig, reference: string, idempotencyKey: string, donationReference: string): Promise<string> {
+  const paymentIntent = await findPaymentIntent(config, reference);
+  if (!paymentIntent) throw new Error("Stripe has no payment to refund for this gift.");
+  const refund = await stripeApi<{ id: string }>(config, "/refunds", new URLSearchParams({ payment_intent: paymentIntent, "metadata[reference]": donationReference }), { "Idempotency-Key": idempotencyKey });
+  return refund.id;
+}
+
+/** Address of a Stripe payment in the Stripe dashboard (test data lives under /test). */
+export function stripeDashboardUrl(reference: string, isTest: boolean): string | null {
+  const base = `https://dashboard.stripe.com/${isTest ? "test/" : ""}`;
+  if (reference.startsWith("cs_")) return `${base}checkout/sessions/${reference}`;
+  if (reference.startsWith("in_")) return `${base}invoices/${reference}`;
+  if (reference.startsWith("pi_")) return `${base}payments/${reference}`;
+  return null;
 }

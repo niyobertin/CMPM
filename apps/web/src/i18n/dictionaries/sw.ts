@@ -521,6 +521,7 @@ export const sw: Dictionary = {
       cancelFailed: "Haikuweza kughairiwa. Tafadhali jaribu tena.",
       reference: "Namba yako ya kumbukumbu",
       viewReceipt: "Angalia risiti",
+      backToPage: "Rudi ulipokuwa",
       checking: "Tunasubiri uthibitisho…",
       testNotice: "Malipo ya majaribio: hakuna pesa halisi iliyohamishwa.",
       notFound: "Hatukuweza kupata mchango huu.",

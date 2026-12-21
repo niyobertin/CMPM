@@ -21,7 +21,7 @@ export type Subscriber = { id: string; email: string; locale: string; active: bo
 
 export type StaffAccount = { id: string; name: string; email: string; role: Role; active: boolean; lastLoginAt: string | null; createdAt: string };
 
-export type AuditRow = { id: string; action: string; entity: string; summary: string; createdAt: string; userName: string | null };
+export type AuditRow = { id: string; action: string; entity: string; entityId?: string | null; summary: string; createdAt: string; userName: string | null };
 
 export type MoneyTotal = { currency: string; amountMinor: number };
 
@@ -223,10 +223,21 @@ export type DonationRow = {
   donor: Donor;
 };
 
+export type DeliveryStatus = "queued" | "sending" | "sent" | "failed" | "dead" | "skipped";
+
 export type DonationDetail = DonationRow & {
-  events: { id: string; status: string; source: string; note: string | null; createdAt: string }[];
-  notifications: { id: string; channel: string; status: string; recipient: string }[];
+  subscriptionId?: string | null;
+  /** Every status change, with who caused it (staff name when a person did it). */
+  events: { id: string; status: string; source: string; note: string | null; createdAt: string; userName: string | null }[];
+  /** The donor's receipt messages (original and resends). */
+  notifications: { id: string; channel: string; status: DeliveryStatus; recipient: string; createdAt: string; sentAt: string | null; lastError: string | null; attempts: number }[];
+  /** How the staff alert went: bell rows created and read, and email counts by status. */
+  staffAlert: { inApp: { sent: number; read: number }; email: Record<string, number> };
   receiptToken: string;
+  /** Link to the payment in the provider's dashboard (Stripe only). */
+  providerUrl: string | null;
+  /** A card gift that was confirmed and can be refunded through Stripe. */
+  canRefund: boolean;
 };
 
 export type GiftRow = {

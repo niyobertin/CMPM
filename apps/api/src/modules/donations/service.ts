@@ -1,4 +1,5 @@
 import { toMinor, usdCentsOf } from "@cmp/shared/donations/config";
+import { safeReturnPath } from "@cmp/shared/donations/return-path";
 import { checkMomoPhone, getMomoCountry } from "@cmp/shared/donations/countries";
 import type { DonationInput } from "@cmp/shared/donations/validation";
 import { dataSource } from "../../data-source";
@@ -85,7 +86,7 @@ function cardCharge(donation: Donation): { amountMinor: number; currency: string
 }
 
 /** Asks the provider to start the payment. A provider error marks the donation failed. */
-export async function startPayment(donation: Donation, provider: PaymentProvider): Promise<NextStep | null> {
+export async function startPayment(donation: Donation, provider: PaymentProvider, returnTo?: string | null): Promise<NextStep | null> {
   // Every gift is recorded in USD. Mobile money providers charge whole units of the payer's local currency (RWF in Rwanda).
   const market = getMomoCountry(donation.payerCountry ?? "RW");
   const charge = donation.method === "card" ? cardCharge(donation) : donation.currency === "RWF" && market?.code === "RW" ? { amountMinor: donation.amountMinor, currency: donation.currency } : market ? chargeInLocalCurrency(market, usdCentsOf(donation.amountMinor, donation.currency)) : null;
@@ -103,7 +104,7 @@ export async function startPayment(donation: Donation, provider: PaymentProvider
       description: "Donation to Comfort My People International",
       frequency: donation.frequency,
       email: donation.donor?.email ?? undefined,
-      returnUrl: thankYouUrl(donation),
+      returnUrl: thankYouUrl(donation, returnTo),
     });
     await donations().update(donation.id, { providerReference: result.providerReference });
     return result.next;
@@ -115,9 +116,10 @@ export async function startPayment(donation: Donation, provider: PaymentProvider
 }
 
 /** The donor's signed thank-you page, where hosted payment pages send them back. */
-export function thankYouUrl(donation: Donation): string {
+export function thankYouUrl(donation: Donation, returnTo?: string | null): string {
   const base = config.siteUrl.replace(/\/$/, "");
-  return `${base}/${donation.locale}/donate/thank-you/${donation.reference}?t=${signReference(donation.reference)}`;
+  const back = safeReturnPath(returnTo);
+  return `${base}/${donation.locale}/donate/thank-you/${donation.reference}?t=${signReference(donation.reference)}${back ? `&r=${encodeURIComponent(back)}` : ""}`;
 }
 
 

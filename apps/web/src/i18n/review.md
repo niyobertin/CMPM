@@ -63,3 +63,4 @@ Needs review in fr, sw, rw: subject lines, intro sentence, button labels, "When"
 - [ ] API wording: bell titles in `apps/api/src/modules/donations/payment-notifications.ts` (`accountLine`, `failedLine`).
 
 - [ ] `donation.errors.serviceDown` in `fr`, `sw`, `rw` (shown when a payment cannot be started).
+- [ ] `donation.status.backToPage` ("Back to where you were") in `fr`, `sw`, `rw`.

@@ -519,6 +519,7 @@ export const en = {
       cancelFailed: "We couldn't cancel it. Please try again.",
       reference: "Your reference",
       viewReceipt: "View receipt",
+      backToPage: "Back to where you were",
       checking: "Waiting for confirmation…",
       testNotice: "Test payment: no real money was moved.",
       notFound: "We couldn't find this donation.",
