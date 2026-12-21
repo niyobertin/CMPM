@@ -13,7 +13,7 @@ export function HomeHero({ t }: { t: Dictionary["home"] }) {
       <HeroBackdrop image={photos.childrenGathering} decorative={false} />
       {/* Bottom padding leaves room for the highlight cards that overlap the hero. */}
       <Container className="pt-40 pb-48 sm:pb-56">
-        <Stagger onMount className="mx-auto max-w-4xl text-center text-white">
+        <Stagger onMount className="mx-auto max-w-4xl text-center text-white text-shadow-md">
           <StaggerItem>
             <h1 className="text-5xl leading-tight font-semibold text-white sm:text-6xl lg:text-7xl">{t.heroTitle}</h1>
           </StaggerItem>

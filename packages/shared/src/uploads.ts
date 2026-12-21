@@ -21,6 +21,17 @@ export const imageUpload = {
   maxGalleryPhotos: 40,
 } as const;
 
+/** What an event video upload accepts. Longer videos belong on YouTube or Vimeo; paste the link instead. */
+export const videoUpload = {
+  /** Largest video the API accepts; the website forwards it in one request (see serverActions.bodySizeLimit). */
+  maxBytes: 9 * 1024 * 1024,
+  types: ["video/mp4", "video/webm"],
+  accept: "video/mp4,video/webm",
+  formats: "MP4 or WebM",
+} as const;
+
+export const videoUploadHint = `${videoUpload.formats} · up to ${Math.round(videoUpload.maxBytes / 1024 / 1024)} MB. For longer videos paste a YouTube or Vimeo link.`;
+
 const megabytes = (bytes: number) => `${Math.round(bytes / 1024 / 1024)} MB`;
 
 /** "JPG, PNG, WebP, AVIF or HEIC · up to 40 MB, shrunk before upload · one photo at a time" */

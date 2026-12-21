@@ -45,6 +45,8 @@ export type EventItem = {
   image: Photo;
   /** TODO(api): computed by the API from the date; stored here to keep pages static. */
   isUpcoming: boolean;
+  /** Optional video: an uploaded mp4/webm file or a YouTube/Vimeo link. */
+  video?: string;
 };
 
 export type Testimonial = {

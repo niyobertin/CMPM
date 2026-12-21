@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { VideoPlayer } from "@/components/ui/video-player";
 import { ButtonLink } from "@/components/ui/button";
 import { Section } from "@/components/ui/layout";
 import { Reveal } from "@/components/motion/reveal";
@@ -36,8 +37,9 @@ export default async function EventPage({ params }: PageProps<"/[region]/[lang]/
       <PageHero breadcrumbs={trail(t, event.title, { href: "/events", label: t.nav.events })} eyebrow={formatDate(event.startsAt, locale)} title={event.title} intro={event.summary} image={event.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">
-          <Reveal className="lg:col-span-2">
+          <Reveal className="space-y-8 lg:col-span-2">
             <div className="rich-text text-lg leading-relaxed text-ink-700" dangerouslySetInnerHTML={{ __html: event.bodyHtml }} />
+            {event.video && <VideoPlayer src={event.video} title={event.title} />}
           </Reveal>
           <Reveal delay={0.1}>
             <EventFacts event={event} locale={locale} t={t} />

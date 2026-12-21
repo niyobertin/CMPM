@@ -15,6 +15,7 @@ type EventData = {
   time: string;
   location: LocalizedText;
   image: LocalizedPhoto;
+  video?: string;
 };
 
 function toEvent({ slug, data }: PublicEntry<EventData>, locale: Locale, today: string): EventItem {
@@ -27,6 +28,7 @@ function toEvent({ slug, data }: PublicEntry<EventData>, locale: Locale, today: 
     time: data.time,
     location: pick(data.location, locale),
     image: toPhoto(data.image, locale),
+    video: data.video || undefined,
     isUpcoming: data.startsAt >= today,
   };
 }

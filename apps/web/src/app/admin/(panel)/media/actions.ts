@@ -33,6 +33,24 @@ export async function uploadMedia(form: FormData): Promise<UploadResult> {
   }
 }
 
+export type VideoUploadResult = { ok: true; url: string } | { ok: false; message: string };
+
+/** Uploads one mp4/webm video through the API and returns its address. */
+export async function uploadVideo(form: FormData): Promise<VideoUploadResult> {
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a video to upload." };
+  const body = new FormData();
+  body.set("file", file);
+  try {
+    const stored = await adminApi<{ url: string }>("/media/video", { method: "POST", body });
+    return { ok: true, url: stored.url };
+  } catch (error) {
+    if (error instanceof ApiError && error.status !== 500) return { ok: false, message: error.message };
+    console.error("Video upload failed", error);
+    return { ok: false, message: "We couldn't upload that video. Try a smaller MP4 or WebM file, or paste a link." };
+  }
+}
+
 export async function updateMediaAction(id: string, _state: ActionState, form: FormData): Promise<ActionState> {
   return fromApi(async () => {
     await adminApi(`/media/${id}`, { method: "PATCH", body: { alt: readFields(form, altField).alt } });

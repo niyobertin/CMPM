@@ -1,6 +1,6 @@
 import { localizedSchema } from "@cmp/shared/validation";
 import type { LocalizedText } from "@cmp/shared/localized";
-import { imageUpload as rules } from "@cmp/shared/uploads";
+import { imageUpload as rules, videoUpload } from "@cmp/shared/uploads";
 import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
@@ -9,9 +9,10 @@ import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { ContentEntry, Media } from "../../entities";
 import { badRequest, notFound, param, parse } from "../../lib/http";
-import { readLocalImage, removeImage, storeImage } from "./storage";
+import { localContentType, readLocalImage, removeImage, storeImage, storeVideo, videoKind } from "./storage";
 
 export const imageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: rules.maxBytes, files: rules.filesPerUpload } });
+const videoUploader = multer({ storage: multer.memoryStorage(), limits: { fileSize: videoUpload.maxBytes, files: 1 } });
 const media = () => dataSource.getRepository(Media);
 
 /** Number of content entries whose data mentions `url`. */
@@ -45,6 +46,18 @@ adminMediaRoutes.post("/media", requirePermission("media:write"), imageUpload.si
   response.status(201).json(item);
 });
 
+/** Stores one mp4/webm video (e.g. for an event) and returns its address. */
+adminMediaRoutes.post("/media/video", requirePermission("media:write"), videoUploader.single("file"), async (request, response) => {
+  const user = currentUser(request);
+  const file = request.file;
+  if (!file) throw badRequest("Choose a video to upload.");
+  const extension = (videoUpload.types as readonly string[]).includes(file.mimetype) ? videoKind(file.buffer) : null;
+  if (!extension) throw badRequest(`Upload an ${videoUpload.formats} video.`);
+  const stored = await storeVideo(file.buffer, extension, "videos");
+  await audit({ userId: user.id, action: "upload", entity: "media", summary: `Uploaded video “${file.originalname}”` });
+  response.status(201).json(stored);
+});
+
 adminMediaRoutes.patch("/media/:id", requirePermission("media:write"), async (request, response) => {
   const { alt } = parse(z.object({ alt: localizedSchema(true) }), request.body);
   await media().update(param(request, "id"), { alt: alt as LocalizedText });
@@ -67,5 +80,5 @@ export const localMediaRoutes = Router();
 localMediaRoutes.get("/media/:file", async (request, response) => {
   const body = await readLocalImage(param(request, "file"));
   if (!body) throw notFound();
-  response.set({ "Content-Type": "image/webp", "Cache-Control": "public, max-age=31536000, immutable", "Cross-Origin-Resource-Policy": "cross-origin" }).send(body);
+  response.set({ "Content-Type": localContentType(param(request, "file")), "Cache-Control": "public, max-age=31536000, immutable", "Cross-Origin-Resource-Policy": "cross-origin" }).send(body);
 });

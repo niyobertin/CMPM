@@ -18,7 +18,9 @@ export type FieldDef =
   | (FieldBase & { kind: "select"; options: readonly Option[]; /** Options come from the database (filled in by the dashboard pages); `options` is then empty. */ optionsFrom?: "projectCategories" })
   | (FieldBase & { kind: "boolean" })
   | (FieldBase & { kind: "image" })
-  | (FieldBase & { kind: "images" });
+  | (FieldBase & { kind: "images" })
+  /** One video: an uploaded mp4/webm file or a YouTube/Vimeo link, saved as a web address. */
+  | (FieldBase & { kind: "video" });
 
 export type FieldKind = FieldDef["kind"];
 

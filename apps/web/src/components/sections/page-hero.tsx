@@ -27,7 +27,7 @@ export function PageHero({ title, intro, image, actions = [], eyebrow, breadcrum
     <section data-hero className="relative isolate -mt-20 overflow-hidden bg-brand-950">
       <HeroBackdrop image={image} />
       <Container className={compact ? "pt-32 pb-8 sm:pt-44 sm:pb-20" : "pt-40 pb-20 sm:pt-48 sm:pb-28"}>
-        <Stagger onMount className="max-w-3xl text-white">
+        <Stagger onMount className="max-w-3xl text-white text-shadow-md">
           {breadcrumbs && (
             <StaggerItem>
               <Breadcrumbs tone="light" label={breadcrumbs.label} items={breadcrumbs.items} className="mb-6" />

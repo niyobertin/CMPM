@@ -9,6 +9,7 @@ import { helpClass, inputClass, labelClass } from "../controls";
 import { Select } from "@/components/ui/select";
 import { ImageInput } from "./image-input";
 import { ImagesInput } from "./images-input";
+import { VideoInput } from "./video-input";
 import { LocalizedInput } from "./localized-input";
 import { DateInput, TimeRangeInput } from "./picker-inputs";
 
@@ -40,6 +41,8 @@ function Control({ id, field, value, active, invalid }: ControlProps) {
       return <LocalizedInput id={id} name={field.name} value={value as LocalizedText} active={active} multiline={field.multiline} rich={field.rich} rows={field.rows} required={field.required} label={field.label} invalid={invalid} />;
     case "image":
       return <ImageInput id={id} name={field.name} value={(value as LocalizedPhoto | null) ?? null} active={active} />;
+    case "video":
+      return <VideoInput id={id} name={field.name} value={String(value ?? "")} />;
     case "images":
       return <ImagesInput id={id} name={field.name} value={(value as LocalizedPhoto[] | undefined) ?? []} />;
     case "select":

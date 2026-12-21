@@ -50,6 +50,7 @@ const events: ResourceDef = {
     { name: "time", label: "Time", kind: "timeRange", help: "The end time is optional." },
     { name: "location", label: "Location", kind: "localized", required: true },
     { name: "image", label: "Image", kind: "image", required: true },
+    { name: "video", label: "Video", kind: "video", help: "Optional. Shown on the event page under the details." },
   ],
 };
 

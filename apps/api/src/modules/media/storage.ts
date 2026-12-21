@@ -11,7 +11,7 @@ export type StoredImage = { url: string; storageKey: string; width: number; heig
 const MAX_WIDTH = 2000;
 const useCloudinary = () => Boolean(process.env.CLOUDINARY_URL);
 const uploadDir = () => path.resolve(process.cwd(), config.uploadDir);
-export const SAFE_FILE_NAME = /^[a-z0-9-]+\.webp$/;
+export const SAFE_FILE_NAME = /^[a-z0-9-]+\.(webp|mp4|webm)$/;
 
 /**
  * Stores an uploaded photo. On Cloudinary (CLOUDINARY_URL set) an incoming transformation resizes it
@@ -79,4 +79,36 @@ export async function removeImage(storageKey: string | null): Promise<void> {
 export async function readLocalImage(name: string): Promise<Buffer | null> {
   if (!SAFE_FILE_NAME.test(name)) return null;
   return readFile(path.join(uploadDir(), name)).catch(() => null);
+}
+
+export type StoredVideo = { url: string };
+
+/** Stores an uploaded video (Cloudinary when configured, local disk in development). */
+export async function storeVideo(body: Buffer, extension: "mp4" | "webm", folder: string): Promise<StoredVideo> {
+  if (useCloudinary()) return uploadVideoToCloudinary(body, folder).catch(cloudinaryFailed);
+  if (config.isProduction) throw storageMissing();
+  const name = `${randomUUID()}.${extension}`;
+  await mkdir(uploadDir(), { recursive: true });
+  await writeFile(path.join(uploadDir(), name), body);
+  return { url: `${config.publicUrl}/media/${name}` };
+}
+
+function uploadVideoToCloudinary(body: Buffer, folder: string): Promise<StoredVideo> {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream({ folder: `cmp/${folder}`, resource_type: "video" }, (error, result?: UploadApiResponse) => {
+      if (error || !result) return reject(error ?? new Error("Cloudinary upload failed"));
+      resolve({ url: result.secure_url });
+    });
+    stream.end(body);
+  });
+}
+
+/** Local file name → content type, for serving development uploads. */
+export const localContentType = (name: string): string => (name.endsWith(".mp4") ? "video/mp4" : name.endsWith(".webm") ? "video/webm" : "image/webp");
+
+/** True when the bytes really start like an MP4 ("ftyp" box) or a WebM (EBML header), whatever the file says it is. */
+export function videoKind(body: Buffer): "mp4" | "webm" | null {
+  if (body.subarray(4, 8).toString("latin1") === "ftyp") return "mp4";
+  if (body.length > 4 && body.readUInt32BE(0) === 0x1a45dfa3) return "webm";
+  return null;
 }
