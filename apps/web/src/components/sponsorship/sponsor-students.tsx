@@ -1,4 +1,4 @@
-import { UserRound } from "lucide-react";
+import { BadgeCheck, UserRound } from "lucide-react";
 import Image from "next/image";
 import { formatMoney } from "@cmp/shared/donations/config";
 import type { StudentCard } from "@/content/students";
@@ -57,11 +57,14 @@ function StudentCardLink({ student, t, intlLocale }: CardProps) {
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <h3 className="text-lg font-bold">{student.firstName}</h3>
+        {student.funding.status === "funded" && (
+          <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800"><BadgeCheck className="size-3.5" aria-hidden />{t.statuses.funded}</span>
+        )}
         <p className="text-sm text-ink-500">{facts.join(" · ")}</p>
         <p className="mt-2 text-sm font-semibold text-ink-800 tabular-nums">{formatMoney(student.goalMinor, "USD", intlLocale)}</p>
         <p className="text-xs text-ink-500">{t.monthlyAmount}</p>
         <div className="mt-auto pt-4">
-          <span className={buttonStyles({ variant: "donate", className: "w-full" })}>{t.sponsorMe}</span>
+          <span className={buttonStyles({ variant: student.funding.status === "funded" ? "outline" : "donate", className: "w-full" })}>{student.funding.status === "funded" ? t.statuses.funded : t.sponsorMe}</span>
         </div>
       </div>
     </LocalizedLink>

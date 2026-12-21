@@ -7,8 +7,8 @@ import { usdCentsFromRwf } from "../sponsorship";
 import { checkMomoPhone } from "./countries";
 
 export const currencies = {
-  RWF: { decimals: 0, presets: [5_000, 10_000, 25_000, 50_000], min: 500, max: 50_000_000 },
   USD: { decimals: 2, presets: [25, 50, 100, 250], min: 1, max: 100_000 },
+  RWF: { decimals: 0, presets: [5_000, 10_000, 25_000, 50_000], min: 500, max: 50_000_000 },
 } as const;
 
 export type Currency = keyof typeof currencies;

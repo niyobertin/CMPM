@@ -77,7 +77,7 @@ publicSponsorshipRoutes.get("/students", async (_request, response) => {
   const order = { needs_sponsor: 0, partial: 1, funded: 2 };
   response.json(
     list
-      .sort((a, b) => order[a.funding.status] - order[b.funding.status])
+      .sort((a, b) => order[a.funding.status] - order[b.funding.status] || (b.goalMinor - b.funding.received) - (a.goalMinor - a.funding.received))
       .map((student) => {
         const { id, code, fullName, className, location, background, goalMinor, photoUrl, funding } = student;
         return { id, code, firstName: publicFirstName(fullName), age: ageOf(student), className, location, background, goalMinor, photoUrl, funding };

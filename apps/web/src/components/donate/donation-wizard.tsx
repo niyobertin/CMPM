@@ -42,17 +42,16 @@ type WizardProps = {
 
 const fieldStep: Record<string, number> = { amount: 0, currency: 0, campaign: 0, purpose: 0, name: 1, email: 1, organization: 1, method: 2, phone: 2, country: 2 };
 
-function initialAmount(search: URLSearchParams, forStudent: boolean, fixedAmountUsd?: number, localCurrency = false): AmountState {
+function initialAmount(search: URLSearchParams, forStudent: boolean, fixedAmountUsd?: number): AmountState {
   if (fixedAmountUsd && fixedAmountUsd > 0) {
     return { currency: "USD", frequency: "once", preset: null, custom: String(fixedAmountUsd / 100), purpose: "student", campaign: "" };
   }
   const requested = forStudent ? "student" : search.get("purpose");
   const purpose = purposes.find((p) => p === requested) ?? "general";
   const monthly = search.get("frequency") === "monthly";
-  // Gifts are quoted in USD; visitors in Rwanda may give in RWF, which the API converts to USD at the published rate.
+  // Gifts are quoted in USD and USD is always selected first; visitors in Rwanda may switch to RWF, which the API converts to USD at the published rate.
   const base = { currency: "USD" as const, frequency: monthly ? ("monthly" as const) : ("once" as const), purpose: purpose as Purpose, campaign: search.get("campaign") ?? "" };
   const retried = retriedGift(search);
-  if (retried === null && localCurrency) return { ...base, currency: "RWF", preset: currencies.RWF.presets[1], custom: "" };
   if (retried === null) return { ...base, preset: currencies.USD.presets[1], custom: "" };
   const isPreset = (currencies[retried.currency].presets as readonly number[]).includes(retried.amount);
   return { ...base, currency: retried.currency, preset: isPreset ? retried.amount : null, custom: isPreset ? "" : String(retried.amount) };
@@ -104,7 +103,7 @@ export function DonationWizard({ t, methods, countries = [], campaigns, studentI
   const params = query ?? search;
   // A retried gift already has its amount: start at the donor details.
   const firstStep = fixed || retriedGift(params) !== null ? 1 : 0;
-  const [amount, setAmount] = useState(() => initialAmount(query ?? search, Boolean(studentId), fixedAmountUsd, mobileMoney));
+  const [amount, setAmount] = useState(() => initialAmount(query ?? search, Boolean(studentId), fixedAmountUsd));
   const [donorType, setDonorType] = useState<DonorType>("individual");
   const [method, setMethod] = useState<PaymentMethod | null>(() => initialMethod(params, mobileMoney));
   const [step, setStep] = useState(firstStep);
