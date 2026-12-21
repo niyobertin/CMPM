@@ -12,8 +12,8 @@ export function TabBar({ tabs, active, label, onSelect }: TabBarProps) {
       <ul className="flex min-w-max gap-1">
         {tabs.map((tab) => {
           const current = tab.id === active;
-          const className = cn("-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-body font-semibold whitespace-nowrap transition-colors", current ? "border-brand-600 text-brand-700" : "border-transparent text-ink-600 hover:text-ink-900");
-          const text = <>{tab.label}{tab.count !== undefined && <span className="text-caption font-semibold text-ink-500 tabular-nums">({tab.count})</span>}</>;
+          const className = cn("-mb-px inline-flex items-center gap-1.5 border-b-2 px-4 py-3 text-body font-bold whitespace-nowrap transition-colors", current ? "border-brand-800 text-brand-900" : "border-transparent text-ink-600 hover:text-ink-900");
+          const text = <>{tab.label}{tab.count !== undefined && <span className="tabular-nums">({tab.count})</span>}</>;
           return (
             <li key={tab.id}>
               {tab.href ? (

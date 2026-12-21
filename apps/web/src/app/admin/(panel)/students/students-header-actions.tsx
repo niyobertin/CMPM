@@ -20,7 +20,7 @@ export function StudentsHeaderActions({ canWrite }: { canWrite: boolean }) {
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/admin/students/export" className={buttonStyles({ variant: "outline", size: "sm" })}><Download className="size-4" aria-hidden /> Export</a>
       {canWrite && (
-        <ModalButton label={<><Plus className="size-4" aria-hidden /> Add child</>} title="Add a child" description="You can add the photo after saving." size="lg" placement="right">
+        <ModalButton label={<><Plus className="size-4" aria-hidden /> Add child</>} title="Add a child" description="You can add the photo after saving." size="lg" placement="right" variant="donate">
           {(close) => <StudentForm student={null} action={saveStudentAction.bind(null, null)} onDone={close} />}
         </ModalButton>
       )}

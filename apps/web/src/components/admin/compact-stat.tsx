@@ -8,13 +8,13 @@ type CompactStatProps = { icon: LucideIcon; label: string; value: number | strin
 /** Small summary card for dense admin pages: icon, label, number and an optional note ("63%"). */
 export function CompactStat({ icon: Icon, label, value, hint, tone = "brand" }: CompactStatProps) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-ink-200 bg-white px-3.5 py-3">
-      <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", tones[tone])}><Icon className="size-4" aria-hidden /></span>
+    <div className="flex items-center gap-3 rounded-xl border border-ink-100 bg-white px-4 py-3.5 shadow-xs">
+      <span className={cn("grid size-12 shrink-0 place-items-center rounded-full", tones[tone])}><Icon className="size-6" strokeWidth={1.75} aria-hidden /></span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-caption font-semibold text-ink-600">{label}</p>
-        <p className="text-title leading-tight font-extrabold text-ink-900 tabular-nums">{value}</p>
+        <p className="truncate text-body font-bold text-ink-900">{label}</p>
+        <p className="text-metric leading-tight font-extrabold text-ink-900 tabular-nums">{value}</p>
       </div>
-      {hint && <span className={cn("rounded-md px-1.5 py-0.5 text-caption font-bold tabular-nums", tones[tone])}>{hint}</span>}
+      {hint && <span className={cn("rounded-md px-2 py-1 text-caption font-bold tabular-nums", tones[tone])}>{hint}</span>}
     </div>
   );
 }

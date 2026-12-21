@@ -14,7 +14,7 @@ import { childColumns, genderText, toggleableColumns } from "./child-columns";
 import { ChildRow } from "./child-row";
 import { applyView, defaultView, periods, sorts, type View } from "./children-view";
 
-const control = "h-9 text-body";
+const control = "h-8 text-[13px]";
 const options = (values: string[], all: string) => [{ value: "all", label: all }, ...values.map((v) => ({ value: v, label: v }))];
 const unique = (values: string[]) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
@@ -63,7 +63,7 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
         <Filter label="Gender" value={view.gender} onChange={(gender) => set({ gender })} options={[{ value: "all", label: "All genders" }, ...Object.entries(genderText).map(([value, label]) => ({ value, label }))]} />
         <Filter label="Status" value={view.status} onChange={(status) => set({ status: status as View["status"] })} options={[{ value: "all", label: "All statuses" }, { value: "funded", label: "Sponsored" }, { value: "needs_sponsor", label: "Available" }, { value: "partial", label: "Pending" }]} />
         <Filter label="Website" value={view.visibility} onChange={(visibility) => set({ visibility: visibility as View["visibility"] })} options={[{ value: "all", label: "Public & hidden" }, { value: "public", label: "Public" }, { value: "hidden", label: "Hidden" }]} />
-        <Filter label="Period added" value={view.period} onChange={(period) => set({ period })} options={periods} />
+        <Filter label="Period" value={view.period} onChange={(period) => set({ period })} options={periods} />
         <Filter label="Sort" value={view.sort} onChange={(sort) => set({ sort })} options={sorts} />
         <div className="ml-auto flex gap-2">
           <ColumnPicker columns={toggleableColumns} hidden={hidden.hidden} onChange={(next) => setHidden({ hidden: next })} />
@@ -74,11 +74,11 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
       </div>
       <div className={`min-h-0 overflow-auto rounded-lg border border-ink-200 bg-white ${expanded ? "flex-1" : "max-h-[calc(100vh-17rem)] min-h-64"}`}>
         <table className="w-max min-w-full border-separate border-spacing-0 text-left">
-          <thead className="sticky top-0 z-[3] bg-[#F8FAFC] text-[11px] font-bold tracking-wide text-ink-600 uppercase">
-            <tr className="h-9">
+          <thead className="sticky top-0 z-[3] bg-[#F8FAFC] text-[12px] font-bold text-ink-900">
+            <tr className="h-11 border-b border-ink-200">
               <th className="sticky left-0 z-[4] w-10 min-w-10 bg-[#F8FAFC] px-2.5">#</th>
-              {shownColumns.map((c) => <th key={c.id} scope="col" className={`bg-[#F8FAFC] px-2.5 ${c.width} ${c.id === "photo" ? "sticky left-10 z-[4]" : ""} ${c.id === "name" ? "sticky left-24 z-[4] shadow-[1px_0_0_#E5E7EB]" : ""}`}>{c.label}</th>)}
-              {!hidden.hidden.includes("visibility") && <th scope="col" className="w-28 min-w-28 bg-[#F8FAFC] px-2.5">Visibility</th>}
+              {shownColumns.map((c) => <th key={c.id} scope="col" className={`bg-[#F8FAFC] px-2.5 ${c.width} ${c.id === "photo" ? "sticky left-10 z-[4]" : ""} ${c.id === "name" ? "sticky left-[112px] z-[4]" : ""}`}>{c.label}</th>)}
+              {!hidden.hidden.includes("visibility") && <th scope="col" className="w-32 min-w-32 bg-[#F8FAFC] px-2.5">Visibility</th>}
               <th scope="col" className="sticky right-0 z-[4] w-24 min-w-24 bg-[#F8FAFC] px-2.5 text-right shadow-[-1px_0_0_#E5E7EB]">Actions</th>
             </tr>
           </thead>
@@ -93,6 +93,12 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
   );
 }
 
+/** A filter drawn as "Label: value" in one bordered box. */
 function Filter({ label, value, onChange, options: opts }: { label: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[] }): ReactNode {
-  return <Select value={value} onChange={onChange} aria-label={label} options={opts} className="w-36" triggerClassName={control} />;
+  return (
+    <div className="flex h-9 items-center rounded-lg border border-ink-200 bg-white pl-2.5 text-[13px]">
+      <span className="text-ink-600">{label}:</span>
+      <Select value={value} onChange={onChange} aria-label={label} options={opts} className="min-w-28" triggerClassName={`${control} !border-0 !bg-transparent !px-2 font-semibold !shadow-none !ring-0`} listClassName="min-w-44" />
+    </div>
+  );
 }

@@ -13,7 +13,7 @@ import { StudentForm } from "./student-form";
 import { VisibilityToggle } from "./visibility-toggle";
 
 // Sticky offsets: # (2.5rem) then Photo (3.5rem), so both stay put while the table scrolls sideways.
-const stickyLeft: Record<string, string> = { photo: "sticky left-10 z-[2]", name: "sticky left-24 z-[2] shadow-[1px_0_0_#E5E7EB]" };
+const stickyLeft: Record<string, string> = { photo: "sticky left-10 z-[2]", name: "sticky left-[112px] z-[2]" };
 
 export const cellClass = "px-2.5 py-2 align-middle";
 
@@ -31,12 +31,12 @@ export function ChildRow({ student: s, n, hidden, canWrite }: RowProps) {
   const [editing, setEditing] = useState(false);
   const href = `/admin/students/${s.code}`;
   return (
-    <tr className="group h-14 border-t border-ink-100 text-[12px] text-ink-700 hover:bg-ink-50/60">
+    <tr className="group h-[72px] border-t border-ink-100 text-[12px] text-ink-800 hover:bg-ink-50/60">
       <td className="sticky left-0 z-[2] w-10 min-w-10 bg-white px-2.5 text-caption font-semibold text-ink-400 tabular-nums group-hover:bg-[#f8fafc]">{n}</td>
       {childColumns.filter((c) => !hidden.includes(c.id)).map((c) => (
         <td key={c.id} className={cn(cellClass, "bg-white group-hover:bg-[#f8fafc]", c.id !== "photo" && c.id !== "name" && "bg-transparent group-hover:bg-transparent", c.width, stickyLeft[c.id])}><Cell column={c} student={s} /></td>
       ))}
-      {!hidden.includes("visibility") && <td className={cn(cellClass, "w-28 min-w-28")}><VisibilityToggle id={s.id} code={s.code} published={s.published} canWrite={canWrite} compact /></td>}
+      {!hidden.includes("visibility") && <td className={cn(cellClass, "w-32 min-w-32")}><VisibilityToggle id={s.id} code={s.code} published={s.published} canWrite={canWrite} compact /></td>}
       <td className="sticky right-0 z-[2] w-24 min-w-24 bg-white px-2.5 shadow-[-1px_0_0_#E5E7EB] group-hover:bg-[#f8fafc]">
         <div className="flex items-center justify-end gap-0.5">
           <Link href={href} aria-label={`View ${s.fullName}`} title="View profile" className="grid size-7 place-items-center rounded-md text-ink-600 hover:bg-ink-100"><Eye className="size-4" aria-hidden /></Link>
