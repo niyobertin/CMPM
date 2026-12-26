@@ -115,6 +115,31 @@ export async function notifySponsorOfPayment(donationId: string): Promise<void> 
   await notifySponsor({ event: "sponsor.payment-received", email, title: pick(accountLine, donation.locale), body: `${amount} · ${donation.reference}`, link: "/sponsor/my?tab=payments", dedupeKey: `sponsor-payment:${donation.id}` });
 }
 
+/** The rejection is in the sponsor's bell; the email with the reason is queued with the decision itself. */
+export async function notifySponsorOfRejection(donationId: string): Promise<void> {
+  const donation = await withDonor(donationId);
+  const email = donation?.donor?.email;
+  if (!donation || !email) return;
+  await notifySponsor({ event: "sponsor.payment-failed", email, title: pick(failedLine, donation.locale), body: `${formatUsd(donation.amountMinor, donation.currency)} · ${donation.reference} · ${donation.rejectionReason ?? ""}`.slice(0, 200), link: "/sponsor/my?tab=payments", dedupeKey: `sponsor-payment-rejected:${donation.id}` });
+}
+
+/** A sponsorship payment is waiting: finance and admins can review it. */
+export async function alertStaffOfSubmission(donationId: string): Promise<void> {
+  const donation = await withDonor(donationId);
+  if (!donation) return;
+  const who = donation.donor?.name || "A sponsor";
+  const amount = formatUsd(donation.amountMinor, donation.currency);
+  const link = `/admin/donations/${donation.id}`;
+  await notifyStaff({
+    event: "payment.submitted",
+    title: `${testPrefix(donation)}Sponsorship payment waiting: ${amount} from ${who}`,
+    body: `${donation.method} · ${donation.reference}`,
+    link,
+    dedupeKey: `payment.submitted:${donation.id}`,
+    email: (user) => staffAlertEmail({ staffName: user.name, headline: `${testPrefix(donation)}Sponsorship payment waiting from ${who}`, details: [["Sponsor", who], ["Amount", amount], ["Status", "Pending"], ["Reference", donation.reference]], url: `${config.siteUrl}${link}`, cta: "Review the payment" }),
+  });
+}
+
 /** Tells the sponsor (bell, email, and SMS when they gave a phone) that a payment did not go through, and that they stay sponsored. */
 export async function notifySponsorOfFailure(donationId: string, source: StatusChange["source"]): Promise<void> {
   const donation = await withDonor(donationId);

@@ -55,6 +55,10 @@ export class Donation {
   /** Made through the payment simulator: never real money. */
   @Column({ name: "is_test", type: "boolean", default: false }) isTest: boolean;
   @Column({ name: "confirmed_at", type: "timestamptz", nullable: true }) confirmedAt: Date | null;
+  /** The staff member who approved or rejected (or manually changed) this payment, and when. */
+  @Column({ name: "reviewed_by", type: "uuid", nullable: true }) reviewedBy: string | null;
+  @Column({ name: "reviewed_at", type: "timestamptz", nullable: true }) reviewedAt: Date | null;
+  @Column({ name: "rejection_reason", type: "text", nullable: true }) rejectionReason: string | null;
   @Index() @CreatedAt() createdAt: Date;
   @UpdatedAt() updatedAt: Date;
 }

@@ -1,6 +1,8 @@
 import "./setup";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 import { createApp } from "../src/app";
 import { hashPassword } from "../src/auth/password";
 import { dataSource } from "../src/data-source";
@@ -50,11 +52,27 @@ export async function rawPost(path: string, body: string): Promise<{ status: num
   return { status: response.status };
 }
 
+/** The six-digit code of the newest sign-in email for `email` (tests run without SMTP, so mail is saved to disk). */
+export async function emailedCode(email: string): Promise<string> {
+  const dir = path.resolve(process.cwd(), process.env.MAIL_PREVIEW_DIR!);
+  const safe = email.replace(/[^a-z0-9@.]/gi, "_");
+  const newest = (await readdir(dir)).filter((name) => name.endsWith(`-${safe}.eml`)).sort().at(-1);
+  const code = newest && /Code: (\d{6})/.exec(await readFile(path.join(dir, newest), "utf8"))?.[1];
+  if (!code) throw new Error(`No sign-in code was emailed to ${email}`);
+  return code;
+}
+
+/** Both steps of staff sign-in. */
+export async function signIn(email: string, password = PASSWORD) {
+  const first = await call("/auth/login", { method: "POST", body: { email, password } });
+  if (first.status !== 200) return first;
+  return call("/auth/verify-otp", { method: "POST", body: { challenge: first.body.challenge, code: await emailedCode(email) } });
+}
+
 /** Creates a staff account directly in the database and signs it in. */
 export async function staff(role: User["role"], email = `${role}@test.local`): Promise<string> {
   await dataSource.getRepository(User).insert({ email, name: `${role} user`, role, passwordHash: await hashPassword(PASSWORD) });
-  const { body } = await call("/auth/login", { method: "POST", body: { email, password: PASSWORD } });
-  return body.token;
+  return (await signIn(email)).body.token;
 }
 
 export const validDonation = {

@@ -1,6 +1,7 @@
 import { donationSchema } from "@cmp/shared/donations/validation";
 import { isLocale } from "@cmp/shared/locales";
 import { Router } from "express";
+import { In } from "typeorm";
 import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requireInternalKey, requirePermission } from "../../auth/middleware";
@@ -9,6 +10,9 @@ import { Donation, Student } from "../../entities";
 import { toCsv } from "../../lib/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
 import { campaignTotals } from "../reports/reports.routes";
+import { alreadySupports } from "../sponsorship/supporters";
+import { studentsWithFunding } from "../sponsorship/students.service";
+import { reviewDonation, reviewSchema } from "./review";
 import { canMove, changeDonationStatus } from "./lifecycle";
 import { donationDetail, refundDonation, resendReceipt, verifyPayment } from "./donation-admin";
 import { claimStripeEvent, finishStripeEvent, handleSubscriptionEvent, linkSubscription, type StripeWebhookEvent } from "./stripe-webhook";
@@ -40,16 +44,20 @@ publicDonationRoutes.get("/donations/campaign-totals", async (_request, response
 const extrasSchema = z.object({ locale: z.string().transform((v) => (isLocale(v) ? v : "en")), studentId: z.uuid().optional(), returnTo: z.string().max(300).optional() });
 
 /** Gifts for one child are only accepted while their page is public (consent given, published). */
-async function requireSponsorableStudent(id: string): Promise<void> {
-  const ok = await dataSource.getRepository(Student).existsBy({ id, published: true, consent: true });
-  if (!ok) throw new HttpError(400, "This child's page is not open for gifts.", { studentId: "unavailable" });
+async function requireSponsorableStudent(id: string, email: string | null): Promise<void> {
+  const closed = () => new HttpError(400, "This child's page is not open for gifts.", { studentId: "unavailable" });
+  const student = await dataSource.getRepository(Student).findOneBy({ id, published: true, consent: true });
+  if (!student) throw closed();
+  const [{ funding }] = await studentsWithFunding([student]);
+  // A fully sponsored child takes no new sponsor, but those already supporting them keep giving.
+  if (!funding.available && !(email && (await alreadySupports(email, id)))) throw closed();
 }
 
 /** Creates the donation, starts the payment and returns the signed link to its status page. */
 publicDonationRoutes.post("/donations", requireInternalKey, rateLimit({ name: "donations", max: 10, windowMinutes: 10 }), async (request, response) => {
   const input = parse(donationSchema, request.body);
   const extras = parse(extrasSchema, request.body);
-  if (extras.studentId) await requireSponsorableStudent(extras.studentId);
+  if (extras.studentId) await requireSponsorableStudent(extras.studentId, input.email);
   const provider = getProvider(input.method, input.country);
   if (!provider) throw new HttpError(400, "This payment method isn't available yet.", { method: "unavailable" });
 
@@ -172,9 +180,17 @@ export const adminDonationRoutes = Router();
 const read = requirePermission("donations:read");
 const write = requirePermission("donations:write");
 
+/** Each row also carries the child it pays for, read fresh so names and photos are never stale. */
+async function withChildren(rows: Donation[]) {
+  const ids = [...new Set(rows.map((row) => row.studentId).filter((id): id is string => Boolean(id)))];
+  const students = ids.length ? await dataSource.getRepository(Student).findBy({ id: In(ids) }) : [];
+  const byId = new Map(students.map((s) => [s.id, { id: s.id, fullName: s.fullName, photoUrl: s.photoUrl }]));
+  return rows.map((row) => ({ ...row, student: (row.studentId && byId.get(row.studentId)) || null }));
+}
+
 /** One page of donations (?page=, ?pageSize=, ?sort=oldest) with the same filters as the summary. */
 adminDonationRoutes.get("/donations", read, async (request, response) => {
-  response.json(await listDonations(donationFilters(request.query), donationPage(request.query)));
+  response.json(await withChildren(await listDonations(donationFilters(request.query), donationPage(request.query))));
 });
 
 /** Totals over every donation matching the filters, whatever page is shown. */
@@ -229,6 +245,13 @@ adminDonationRoutes.post("/donations/:id/refund", write, async (request, respons
   const refundId = await refundDonation(donation, user.id, note);
   await audit({ userId: user.id, action: "reverse", entity: "donation", entityId: donation.id, summary: `Refunded ${donation.reference} in Stripe (${refundId}): ${note}` });
   response.json({ refundId });
+});
+
+/** Staff approve or reject a pending payment. Repeating the same decision changes nothing. */
+adminDonationRoutes.post("/donations/:id/review", write, async (request, response) => {
+  const user = currentUser(request);
+  const donation = await loadDonation(request);
+  response.json(await reviewDonation(donation, parse(reviewSchema, request.body), user.id));
 });
 
 const manualSchema = z.object({

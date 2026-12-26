@@ -49,7 +49,7 @@ export const legalDocuments = {
       {
         heading: "Children's information",
         paragraphs: [
-          "We publish only what the child's guardian has agreed to, and only a first name, class and area. Full records stay with our sponsorship staff.",
+          "We publish only what the child's guardian has agreed to, and only their name, class and area. Full records stay with our sponsorship staff.",
         ],
       },
       {

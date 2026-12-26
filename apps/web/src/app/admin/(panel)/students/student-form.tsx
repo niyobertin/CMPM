@@ -78,8 +78,8 @@ export function StudentForm({ student, action, onDone }: Props) {
             </FormField>
           </div>
           <div className="space-y-2 rounded-xl bg-ink-50 p-4 text-body">
-            <label className="flex items-start gap-3"><input type="checkbox" name="consent" defaultChecked={student ? student.consent : true} className="mt-0.5 size-4 accent-brand-600" /><span><strong>Guardian consent recorded</strong> to share this child’s photo and story publicly.</span></label>
-            <label className="flex items-start gap-3"><input type="checkbox" name="published" defaultChecked={student ? student.published : true} className="mt-0.5 size-4 accent-brand-600" /><span><strong>Show on the public website</strong> straight away (untick to keep this child hidden; needs consent).</span></label>
+            <label className="flex items-start gap-3"><input type="checkbox" name="consent" defaultChecked={student?.consent ?? false} className="mt-0.5 size-4 accent-brand-600" /><span><strong>Guardian consent recorded</strong> to share this child’s photo and story publicly.</span></label>
+            <label className="flex items-start gap-3"><input type="checkbox" name="published" defaultChecked={student?.published ?? false} className="mt-0.5 size-4 accent-brand-600" /><span><strong>Show on the public website</strong> straight away (untick to keep this child hidden; needs consent).</span></label>
           </div>
         </>
       )}

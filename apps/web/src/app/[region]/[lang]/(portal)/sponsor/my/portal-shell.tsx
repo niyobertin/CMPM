@@ -1,6 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { SponsorPortal } from "@/lib/sponsor-session";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { NotificationsBell } from "./notifications-bell";
 import { PortalFrame, PortalMenuButton } from "./portal-frame";
@@ -28,6 +29,7 @@ export function PortalShell({ portal, section, t, locale, children }: PortalShel
       <PortalFrame sidebar={nav}>
         <PortalTopBar t={t} locale={locale} start={<PortalMenuButton label={t.nav.openMenu} />} end={account} />
         <main id="content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 print:p-0">{children}</main>
+        <AutoRefresh />
       </PortalFrame>
     </div>
   );

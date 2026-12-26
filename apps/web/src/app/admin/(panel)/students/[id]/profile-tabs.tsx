@@ -62,7 +62,7 @@ export function OverviewTab({ s, canWrite, publicUrl, addUpdate }: { s: StudentD
           ["Public page", publicUrl ? <a key="p" href={publicUrl} target="_blank" rel="noreferrer" className="text-brand-700 hover:underline">Preview public profile</a> : "Not available"],
         ]} />
         {publicUrl && <div className="mt-2"><LinkBox url={publicUrl} message={`Help sponsor ${s.fullName.split(/\s+/)[0]}:`} subject={`Sponsor ${s.fullName.split(/\s+/)[0]}`} /></div>}
-        <p className="mt-2 text-caption text-ink-500">Public: first name, age, grade, location, background and the favourites. Staff only: surname, school, family details, documents and sponsors.</p>
+        <p className="mt-2 text-caption text-ink-500">Public: full name, age, grade, location, background and the favourites. Staff only: school, family details, documents and sponsors.</p>
       </DetailCard>
       <DetailCard title="Updates for sponsors" icon={Megaphone} actions={addUpdate}>
         {s.updates.length === 0 ? <p className="text-body text-ink-500">No updates yet.</p> : (

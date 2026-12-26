@@ -7,6 +7,8 @@ import { Donation, DonationEvent } from "../../entities";
 import { config } from "../../config";
 import { ensureSponsorshipForDonation } from "../sponsorship/sponsor-profile.service";
 import { findOrCreateDonor } from "./donors";
+import { isSponsorshipPayment, queueSubmission } from "./payment-emails";
+import { alertStaffOfSubmission } from "./payment-notifications";
 import { chargeInLocalCurrency } from "./momo-markets";
 import { changeDonationStatus } from "./lifecycle";
 import { providerByName, type PaymentProvider } from "./providers";
@@ -22,7 +24,7 @@ export async function createDonation(input: DonationInput, extras: Extras, provi
   const mobileMoney = input.method !== "card";
   const check = input.phone && mobileMoney ? checkMomoPhone(input.country, input.phone) : null;
   const payerPhone = check?.ok ? check.msisdn : null;
-  return dataSource.transaction(async (manager) => {
+  const created = await dataSource.transaction(async (manager) => {
     const donor = await findOrCreateDonor(manager, {
       type: input.donorType,
       name: input.name,
@@ -68,8 +70,12 @@ export async function createDonation(input: DonationInput, extras: Extras, provi
     await manager.save(donation);
     donation.donor = donor;
     await manager.insert(DonationEvent, { donationId: donation.id, status: "pending", source: "donor", note: "Donation form submitted" });
+    if (isSponsorshipPayment(donation)) await queueSubmission(manager, donation, donor);
     return donation;
   });
+  // Never fail a payment because an alert could not be written.
+  if (isSponsorshipPayment(created)) await alertStaffOfSubmission(created.id).catch((error) => console.error("Submission alert failed", error));
+  return created;
 }
 
 async function uniqueReference(): Promise<string> {

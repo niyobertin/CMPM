@@ -6,12 +6,16 @@ import { api, ApiError, hasApi } from "@/lib/api";
 const COOKIE = "cmp_sponsor";
 
 export type MoneyTotal = { currency: string; amountMinor: number };
-export type PaymentStatus = "succeeded" | "pending" | "failed";
+export type PaymentStatus = "succeeded" | "pending" | "failed" | "rejected";
+export type SponsorshipState = "pending" | "active" | "paused" | "completed" | "cancelled" | "archived";
 
 export type SponsoredChild = {
   id: string;
   code: string | null;
   fullName: string;
+  age: number | null;
+  sponsorship: { amountMinor: number; currency: string; frequency: "once" | "monthly"; status: SponsorshipState; startedAt: string | null } | null;
+  paymentStatus: PaymentStatus | null;
   photoUrl: string | null;
   school: string;
   className: string;
@@ -38,6 +42,7 @@ export type SponsorGift = {
   /** Only confirmed gifts have a receipt. */
   receiptToken: string | null;
   forChild: string | null;
+  rejectionReason: string | null;
 };
 
 export type SponsorAccountSummary = {
@@ -56,6 +61,7 @@ export type SponsorPortal = {
   account: SponsorAccountSummary;
   /** Confirmed gifts only, per currency. */
   totals: MoneyTotal[];
+  activeSponsorships: number;
   children: SponsoredChild[];
   gifts: SponsorGift[];
 };
@@ -81,7 +87,8 @@ export async function getSponsorPortal(): Promise<SponsorPortal | null> {
   try {
     return await api<SponsorPortal>("/sponsor/me", { token });
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return null;
+    // 403: the account was deactivated while signed in; show the sign-in card, not an error page.
+    if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return null;
     throw error;
   }
 }

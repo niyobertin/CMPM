@@ -29,14 +29,6 @@ function studentId(request: Parameters<typeof param>[0]): string {
 
 export const publicSponsorshipRoutes = Router();
 
-/**
- * Safeguarding: the public sees a first name only, never the surname or school, so a child can't be
- * located from the page. Sponsors signed in to their portal still see full details of their own children.
- */
-export function publicFirstName(fullName: string): string {
-  return fullName.trim().split(/\s+/)[0] ?? "";
-}
-
 const MAX_CHILD_AGE = 30;
 
 /** Age this year from the birth year staff entered; null when unknown or not believable (e.g. a future year). */
@@ -70,7 +62,7 @@ publicSponsorshipRoutes.get("/students/:code", async (request, response) => {
   const [withFunding] = await studentsWithFunding([student]);
   const news = await updates().find({ where: { studentId: student.id }, order: { createdAt: "DESC" }, take: 10 });
   const { id, code, fullName, className, location, background, goalMinor, photoUrl, funding } = withFunding;
-  response.json({ id, code, firstName: publicFirstName(fullName), age: ageOf(withFunding), className, location, background, ...aboutFields(withFunding), goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
+  response.json({ id, code, fullName, age: ageOf(withFunding), className, location, background, ...aboutFields(withFunding), goalMinor, photoUrl, funding, updates: news.map(({ id: uid, title, body, createdAt }) => ({ id: uid, title, body, createdAt })) });
 });
 
 /** Children shown on the public Sponsor page: published, with guardian consent; those still needing help first. */
@@ -79,10 +71,11 @@ publicSponsorshipRoutes.get("/students", async (_request, response) => {
   const order = { needs_sponsor: 0, partial: 1, funded: 2 };
   response.json(
     list
+      .filter((student) => student.funding.available)
       .sort((a, b) => order[a.funding.status] - order[b.funding.status] || (b.goalMinor - b.funding.received) - (a.goalMinor - a.funding.received))
       .map((student) => {
         const { id, code, fullName, className, location, background, goalMinor, photoUrl, funding } = student;
-        return { id, code, firstName: publicFirstName(fullName), age: ageOf(student), className, location, background, goalMinor, photoUrl, funding };
+        return { id, code, fullName, age: ageOf(student), className, location, background, goalMinor, photoUrl, funding };
       }),
   );
 });
@@ -241,8 +234,10 @@ adminSponsorshipRoutes.delete("/students/:id", write, async (request, response) 
 adminSponsorshipRoutes.post("/students/:id/photo", write, imageUpload.single("file"), async (request, response) => {
   const student = await findStudent(studentId(request));
   const stored = await storeImage(checkImage(request.file).buffer, "students");
-  await removeImage(student.photoKey);
+  // Point the profile at the new photo first: if anything fails, the old one is still there.
   await students().update(student.id, { photoUrl: stored.url, photoKey: stored.storageKey });
+  await removeImage(student.photoKey).catch((error) => console.error("Could not delete the replaced photo", error));
+  await audit({ userId: currentUser(request).id, action: "upload", entity: "student", entityId: student.id, summary: `Replaced the photo of ${student.fullName}` });
   response.json({ photoUrl: stored.url });
 });
 

@@ -15,7 +15,7 @@ import type { ViewProps } from "./portal-views";
 
 type Notice = { id: string; date: string; icon: LucideIcon; text: string };
 
-const paymentIcons = { succeeded: CircleCheck, pending: Clock, failed: CircleAlert };
+const paymentIcons = { succeeded: CircleCheck, pending: Clock, failed: CircleAlert, rejected: CircleAlert };
 
 /**
  * A feed built from what the portal already knows (child news, delivered letters, payment results),

@@ -31,6 +31,7 @@ export type NotificationEvent = {
  * rules, preferences and the delivery monitor all read from this one list.
  */
 export const notificationEvents = {
+  "payment.submitted": { category: "payment", audience: "staff", permission: "donations:read", severity: "info", channels: ["in_app", "email"], label: "Sponsorship payment waiting" },
   "payment.received": { category: "payment", audience: "staff", permission: "donations:read", severity: "success", channels: ["in_app", "email"], label: "Payment received" },
   "payment.failed": { category: "payment", audience: "staff", permission: "donations:read", severity: "warning", channels: ["in_app", "email"], label: "Payment failed" },
   "payment.renewal-failed": { category: "payment", audience: "staff", permission: "donations:read", severity: "warning", channels: ["in_app", "email"], label: "Recurring payment failed" },

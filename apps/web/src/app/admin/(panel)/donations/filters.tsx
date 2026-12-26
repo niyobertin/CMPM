@@ -3,7 +3,7 @@
 import { Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { donationStatuses, paymentMethods } from "@cmp/shared/enums";
+import { paymentMethods } from "@cmp/shared/enums";
 import { cn } from "@/lib/cn";
 import type { Period, SortOrder } from "@/lib/list-view";
 import { inputClass } from "@/components/admin/controls";
@@ -58,14 +58,21 @@ export function DonationFilters({ params, className }: Props) {
     >
       <div className="relative min-w-0 flex-1 basis-56">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-        <input name="q" defaultValue={params.q} placeholder="Reference, name or email" aria-label="Search" className={`${inputClass} h-10 pl-9`} />
+        <input name="q" defaultValue={params.q} placeholder="Reference, sponsor, child or email" aria-label="Search" className={`${inputClass} h-10 pl-9`} />
       </div>
       <Select
         aria-label="Status"
         value={params.status ?? ""}
         className="w-36"
-        options={[{ value: "", label: "All statuses" }, ...donationStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))]}
+        options={[{ value: "", label: "All statuses" }, { value: "pending", label: "Pending" }, { value: "succeeded", label: "Approved" }, { value: "rejected", label: "Rejected" }, { value: "failed", label: "Failed" }, { value: "cancelled", label: "Cancelled" }, { value: "reversed", label: "Reversed" }]}
         onChange={(value) => update({ status: value || undefined })}
+      />
+      <Select
+        aria-label="Type"
+        value={params.scope ?? ""}
+        className="w-40"
+        options={[{ value: "", label: "All payments" }, { value: "sponsorship", label: "Sponsorships" }]}
+        onChange={(value) => update({ scope: value || undefined })}
       />
       <Select
         aria-label="Channel"
@@ -98,7 +105,7 @@ export function DonationFilters({ params, className }: Props) {
         aria-label="Order"
         value={sort}
         className="w-36"
-        options={(Object.keys(sortLabels) as SortOrder[]).map((s) => ({ value: s, label: sortLabels[s] ?? s }))}
+        options={[...(Object.keys(sortLabels) as SortOrder[]).map((s) => ({ value: s as string, label: sortLabels[s] ?? s })), { value: "amount_desc", label: "Largest first" }, { value: "amount_asc", label: "Smallest first" }]}
         onChange={(value) => update({ sort: value === "newest" ? undefined : value })}
       />
       <button type="submit" className={buttonStyles({ size: "sm", className: "h-10" })}>

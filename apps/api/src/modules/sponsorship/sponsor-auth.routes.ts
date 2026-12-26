@@ -25,7 +25,7 @@ export const sponsorAuthRoutes = Router();
 sponsorAuthRoutes.use("/sponsor", requireInternalKey);
 /** Sign-in, sign-up and password emails: limited per visitor to stop guessing and email floods. */
 const signInLimit = rateLimit({ name: "sponsor-auth", max: 10, windowMinutes: 10 });
-for (const path of ["/sponsor/register", "/sponsor/password-login", "/sponsor/login", "/sponsor/forgot", "/sponsor/reset", "/sponsor/session", "/sponsor/link"]) sponsorAuthRoutes.post(path, signInLimit);
+for (const path of ["/sponsor/register", "/sponsor/password-login", "/sponsor/login", "/sponsor/forgot", "/sponsor/reset", "/sponsor/session", "/sponsor/link", "/sponsor/resend-verification"]) sponsorAuthRoutes.post(path, signInLimit);
 
 /** New account: saved unconfirmed, and a confirmation link is emailed. Existing accounts get a "you already have one" email. */
 sponsorAuthRoutes.post("/sponsor/register", async (request, response) => {
@@ -49,9 +49,17 @@ sponsorAuthRoutes.post("/sponsor/password-login", async (request, response) => {
   const account = await accounts().createQueryBuilder("a").addSelect("a.passwordHash").where("a.email = :email", { email: input.email }).getOne();
   const valid = account?.passwordHash ? await verifyPassword(input.password, account.passwordHash) : false;
   if (!account || !valid) throw new HttpError(401, "Email or password is incorrect.");
-  if (!account.emailVerifiedAt) throw new HttpError(403, "Please confirm your email first.");
+  if (!account.emailVerifiedAt) throw new HttpError(403, "Please confirm your email first.", { email: "unverified" });
   if (!account.active || account.archivedAt) throw new HttpError(403, "This sponsor account is deactivated. Please contact the ministry.");
   response.json(await startSession(account.email));
+});
+
+/** Sends the confirmation link again. The answer is the same whether or not there is anything to confirm. */
+sponsorAuthRoutes.post("/sponsor/resend-verification", async (request, response) => {
+  const input = parse(z.object({ email, locale }), request.body);
+  const account = await accounts().findOneBy({ email: input.email });
+  if (account && !account.emailVerifiedAt) await emailLink(input.email, "verify", input.locale);
+  response.json({ ok: true });
 });
 
 /** Passwordless: emails a one-time sign-in link to an account holder or past donor. */

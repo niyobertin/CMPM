@@ -25,11 +25,12 @@ type ChildrenBrowserProps = {
 /** Pages of ten, so rows of five always come out full. */
 const childPageSizes = [10, 20, 40, 80] as const;
 
-const statusFilters: StatusFilter[] = ["all", "needs_sponsor", "partial", "funded"];
+/** Fully sponsored children are not listed, so there is no filter for them. */
+const statusFilters: StatusFilter[] = ["all", "needs_sponsor", "partial"];
 
 function matches(student: StudentCard, filters: { query: string; status: StatusFilter; area: string }): boolean {
   const query = filters.query.trim().toLowerCase();
-  if (query && !student.firstName.toLowerCase().includes(query)) return false;
+  if (query && !student.fullName.toLowerCase().includes(query)) return false;
   if (filters.status !== "all" && student.funding.status !== filters.status) return false;
   return !filters.area || student.location === filters.area;
 }

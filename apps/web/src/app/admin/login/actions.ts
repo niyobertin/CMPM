@@ -5,19 +5,48 @@ import { clearSession, saveSession } from "@/auth/session";
 import { api, ApiError } from "@/lib/api";
 import { failure, type ActionState } from "../action-state";
 
-type LoginResponse = { token: string; expiresAt: string };
+type LoginResponse = { challenge: string };
+type Session = { token: string; expiresAt: string };
+/** `challenge` set = the password was right and a code was emailed. */
+export type LoginState = ActionState & { challenge?: string };
 
-/** Signs in through the API (which handles lockout and auditing) and keeps the token in an httpOnly cookie. */
-export async function signIn(_state: ActionState, form: FormData): Promise<ActionState> {
+const apiFailure = (error: unknown): ActionState => {
+  if (error instanceof ApiError) return failure(error.fields?.code ?? error.message);
+  throw error;
+};
+
+/** Step 1 checks the password; step 2 exchanges the emailed code for a session kept in an httpOnly cookie. */
+export async function signIn(state: LoginState, form: FormData): Promise<LoginState> {
+  const intent = String(form.get("intent") ?? "password");
+  if (intent === "restart") return {};
+  const { challenge } = state;
+  if (challenge && intent === "resend") return { ...(await resend(challenge)), challenge };
+  if (challenge) return { ...(await verify(challenge, String(form.get("code") ?? "").trim())), challenge };
   const email = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");
   if (!email || !password) return failure("Email or password is incorrect.");
   try {
-    const session = await api<LoginResponse>("/auth/login", { method: "POST", body: { email, password } });
+    return { challenge: (await api<LoginResponse>("/auth/login", { method: "POST", body: { email, password } })).challenge };
+  } catch (error) {
+    return apiFailure(error);
+  }
+}
+
+async function resend(challenge: string): Promise<ActionState> {
+  try {
+    await api("/auth/resend-otp", { method: "POST", body: { challenge } });
+    return { ok: true, message: "We sent a new code." };
+  } catch (error) {
+    return apiFailure(error);
+  }
+}
+
+async function verify(challenge: string, code: string): Promise<ActionState> {
+  try {
+    const session = await api<Session>("/auth/verify-otp", { method: "POST", body: { challenge, code } });
     await saveSession(session.token, session.expiresAt);
   } catch (error) {
-    if (error instanceof ApiError && error.status < 500) return failure(error.message);
-    throw error;
+    return apiFailure(error);
   }
   redirect("/admin");
 }

@@ -3,7 +3,7 @@ import type { StudentInput } from "@cmp/shared/sponsorship";
 import { dataSource } from "../../data-source";
 import { Student } from "../../entities";
 import { badRequest, notFound } from "../../lib/http";
-import { fundingByStudent, withStatus } from "./funding";
+import { committedByStudent, fundingByStudent, withStatus } from "./funding";
 
 const students = () => dataSource.getRepository(Student);
 const CODE_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -22,7 +22,7 @@ const withBirthYear = <T extends { dateOfBirth: string | null; birthYear: number
 
 export async function createStudent(input: StudentInput, userId: string | null): Promise<Student> {
   const { monthlyAmountUsd, ...profile } = input;
-  return students().save(students().create({ ...withBirthYear(profile), goalMinor: goalMinorOf(monthlyAmountUsd), code: newCode(), createdBy: userId }));
+  return students().save(students().create({ ...withBirthYear(profile), published: input.published && input.consent, goalMinor: goalMinorOf(monthlyAmountUsd), code: newCode(), createdBy: userId }));
 }
 
 export async function updateStudent(id: string, input: StudentInput): Promise<Student> {
@@ -48,6 +48,7 @@ export async function findStudent(id: string): Promise<Student> {
 
 /** Students with how much each has received and their funding status. */
 export async function studentsWithFunding(list: Student[]) {
-  const sums = await fundingByStudent(list.map((s) => s.id));
-  return list.map((student) => ({ ...student, funding: withStatus(student.goalMinor, sums.get(student.id)) }));
+  const ids = list.map((s) => s.id);
+  const [sums, committed] = await Promise.all([fundingByStudent(ids), committedByStudent(ids)]);
+  return list.map((student) => ({ ...student, funding: withStatus(student.goalMinor, sums.get(student.id), committed.get(student.id)) }));
 }

@@ -29,6 +29,7 @@ export function OverviewView({ portal, t, locale }: ViewProps) {
     <>
       <SummaryCards portal={portal} t={t.portal} locale={locale} />
       <ActionCenter portal={portal} t={t.portal} locale={locale} />
+      <PendingPayments portal={portal} t={t} locale={locale} />
       <div className="grid items-start gap-6 xl:grid-cols-3">
         <GivingChart gifts={portal.gifts} t={t.portal} locale={locale} className="xl:col-span-2" />
         <Panel title={t.portal.recentActivity} actions={seeAll}>
@@ -48,16 +49,28 @@ export function ChildrenView({ portal, t, locale }: ViewProps) {
   );
 }
 
+/** Payments still waiting for approval; they leave this list once decided and stay in the history. */
+function PendingPayments({ portal, t, locale }: ViewProps) {
+  const pending = portal.gifts.filter((gift) => gift.status === "pending");
+  return (
+    <Panel title={t.portal.ledger.pendingTitle} className="mb-6">
+      {pending.length === 0 ? <p className="text-body text-ink-600">{t.portal.ledger.noPending}</p> : <PaymentsList gifts={pending} t={t} locale={locale} />}
+    </Panel>
+  );
+}
+
 /** Every payment with its status, with the confirmed total and what is still open. */
 export function PaymentsView({ portal, t, locale }: ViewProps) {
   const count = (status: string) => formatNumber(portal.gifts.filter((g) => g.status === status).length, locale);
   return (
     <>
       <StatGrid>
-        <StatCard icon={Wallet} label={t.portal.totalConfirmed} value={formatTotals(portal.totals, intlLocales[locale]).replaceAll(" + ", " · ") || "—"} />
+        <StatCard icon={Wallet} label={t.portal.totalConfirmed} value={formatTotals(portal.totals, intlLocales[locale])} />
         <StatCard icon={Clock} tone="accent" label={t.portal.paymentStatuses.pending} value={count("pending")} />
+        <StatCard icon={CircleAlert} tone="danger" label={t.portal.paymentStatuses.rejected} value={count("rejected")} />
         <StatCard icon={CircleAlert} tone="danger" label={t.portal.paymentStatuses.failed} value={count("failed")} />
       </StatGrid>
+      <PendingPayments portal={portal} t={t} locale={locale} />
       <Panel title={t.portal.historyTitle}>
         {portal.gifts.length === 0 ? <EmptyGifts t={t} icon={Wallet} title={t.empty.payments.title} /> : <PaymentsList gifts={portal.gifts} t={t} locale={locale} />}
       </Panel>

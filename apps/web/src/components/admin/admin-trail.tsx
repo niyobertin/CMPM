@@ -22,5 +22,5 @@ export function AdminTrail({ current }: { current: string }) {
   const crumbs: Crumb[] = [{ href: "/admin", label: "Dashboard" }];
   if (section && pathname !== section.href) crumbs.push({ href: section.href, label: section.label });
   crumbs.push({ label: current });
-  return <Breadcrumbs items={crumbs} label="Breadcrumb" className="mb-2" />;
+  return <Breadcrumbs items={crumbs} label="Breadcrumb" localized={false} className="mb-2" />;
 }

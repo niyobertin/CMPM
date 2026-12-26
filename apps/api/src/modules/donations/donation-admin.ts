@@ -24,15 +24,16 @@ async function staffAlertSummary(donationId: string): Promise<StaffAlertSummary>
 export async function donationDetail(donation: Donation) {
   const [events, notifications, staffAlert] = await Promise.all([
     dataSource.getRepository(DonationEvent).find({ where: { donationId: donation.id }, order: { createdAt: "ASC" } }),
-    dataSource.getRepository(Notification).createQueryBuilder("n").where("n.dedupe_key LIKE :key", { key: `donation:${donation.id}:receipt:%` }).orderBy("n.createdAt", "ASC").getMany(),
+    dataSource.getRepository(Notification).createQueryBuilder("n").where("n.dedupe_key LIKE :key", { key: `donation:${donation.id}:%` }).orderBy("n.createdAt", "ASC").getMany(),
     staffAlertSummary(donation.id),
   ]);
-  const userIds = [...new Set(events.map((event) => event.userId).filter((id): id is string => Boolean(id)))];
+  const userIds = [...new Set([...events.map((event) => event.userId), donation.reviewedBy].filter((id): id is string => Boolean(id)))];
   const users = userIds.length ? await dataSource.getRepository(User).findBy({ id: In(userIds) }) : [];
   const names = new Map(users.map((user) => [user.id, user.name]));
   const stripe = donation.provider === "stripe" && donation.providerReference;
   return {
     ...donation,
+    reviewedByName: donation.reviewedBy ? (names.get(donation.reviewedBy) ?? null) : null,
     events: events.map((event) => ({ ...event, userName: event.userId ? (names.get(event.userId) ?? null) : null })),
     notifications: notifications.map(({ id, channel, status, recipient, createdAt, sentAt, lastError, attempts }) => ({ id, channel, status, recipient, createdAt, sentAt, lastError, attempts })),
     staffAlert,

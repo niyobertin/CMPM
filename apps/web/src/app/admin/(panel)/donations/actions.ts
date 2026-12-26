@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { adminApi } from "@/auth/admin-api";
+import { studentTag, studentsTag } from "@/content/students";
 import { success, type ActionState } from "../../action-state";
 import { fromApi } from "../../from-api";
 
@@ -33,5 +34,17 @@ export async function refundDonationAction(id: string, _state: ActionState, form
     await adminApi(`/donations/${id}/refund`, { method: "POST", body: { note: String(form.get("note") ?? "") } });
     revalidatePath(`/admin/donations/${id}`);
     return success("Refunded in Stripe. The donation is now marked as reversed.");
+  });
+}
+
+/** Approves or rejects a pending payment, then refreshes everything that shows its child. */
+export async function reviewDonationAction(id: string, decision: "approve" | "reject", _state: ActionState, form: FormData): Promise<ActionState> {
+  return fromApi(async () => {
+    const { studentCode } = await adminApi<{ studentCode: string | null }>(`/donations/${id}/review`, { method: "POST", body: { decision, reason: String(form.get("reason") ?? "") } });
+    if (studentCode) updateTag(studentTag(studentCode));
+    updateTag(studentsTag);
+    revalidatePath("/admin/donations");
+    revalidatePath(`/admin/donations/${id}`);
+    return success(decision === "approve" ? "Payment approved. The sponsor is being emailed." : "Payment rejected. The sponsor is being told why.");
   });
 }

@@ -5,7 +5,7 @@ import { api, ApiError, hasApi } from "@/lib/api";
 import { emailPattern, readLocale, readText } from "@/lib/form-data";
 import { clearSponsorSession, saveSponsorSession, sponsorToken } from "@/lib/sponsor-session";
 
-export type AuthState = { status: "idle" | "sent" | "invalid" | "wrongPassword" | "unverified" | "expired" | "error"; email?: string; fields?: string[] };
+export type AuthState = { status: "idle" | "sent" | "invalid" | "wrongPassword" | "unverified" | "deactivated" | "expired" | "error"; email?: string; fields?: string[] };
 type Session = { token: string; expiresAt: string };
 
 const portalPath = (form: FormData) => `/${readLocale(form)}/sponsor/my`;
@@ -13,7 +13,7 @@ const portalPath = (form: FormData) => `/${readLocale(form)}/sponsor/my`;
 function failure(error: unknown, email?: string): AuthState {
   if (!(error instanceof ApiError)) return { status: "error" };
   if (error.status === 401) return { status: "wrongPassword", email };
-  if (error.status === 403) return { status: "unverified", email };
+  if (error.status === 403) return { status: error.fields?.email === "unverified" ? "unverified" : "deactivated", email };
   if (error.status === 400 && error.fields) return { status: "invalid", fields: Object.keys(error.fields), email };
   if (error.status === 400) return { status: "expired" };
   return { status: "error" };
@@ -52,6 +52,13 @@ export async function requestLink(_state: AuthState, form: FormData): Promise<Au
   if (readText(form, "company")) return { status: "sent", email };
   const path = readText(form, "kind", 10) === "reset" ? "/sponsor/forgot" : "/sponsor/login";
   if (hasApi()) await api(path, { method: "POST", body: { email, locale: readLocale(form) } }).catch(() => undefined);
+  return { status: "sent", email };
+}
+
+/** Sends the account confirmation link again. */
+export async function resendVerification(_state: AuthState, form: FormData): Promise<AuthState> {
+  const email = readText(form, "email", 200).toLowerCase();
+  if (hasApi()) await api("/sponsor/resend-verification", { method: "POST", body: { email, locale: readLocale(form) } }).catch(() => undefined);
   return { status: "sent", email };
 }
 

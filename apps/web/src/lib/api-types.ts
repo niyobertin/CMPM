@@ -223,11 +223,16 @@ export type DonationRow = {
   confirmedAt: string | null;
   createdAt: string;
   donor: Donor;
+  rejectionReason: string | null;
+  reviewedAt: string | null;
+  /** Only in the list: the child this pays for, read fresh. */
+  student?: { id: string; fullName: string; photoUrl: string | null } | null;
 };
 
 export type DeliveryStatus = "queued" | "sending" | "sent" | "failed" | "dead" | "skipped";
 
 export type DonationDetail = DonationRow & {
+  reviewedByName: string | null;
   subscriptionId?: string | null;
   /** Every status change, with who caused it (staff name when a person did it). */
   events: { id: string; status: string; source: string; note: string | null; createdAt: string; userName: string | null }[];

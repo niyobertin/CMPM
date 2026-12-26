@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { Heart, LogIn } from "lucide-react";
 import { mainNav, withLabels } from "@/config/navigation";
 import { getCategoryLinks } from "@/content/programmes";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
@@ -10,7 +10,6 @@ import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { NavLinks } from "./nav-links";
 import { RegionSwitch } from "./region-switch";
-import { SignInChooser } from "./sign-in-chooser";
 
 export async function SiteHeader() {
   const [t, locale, region, categories] = await Promise.all([getDictionary(), getLocale(), getRegion(), getCategoryLinks()]);
@@ -26,7 +25,10 @@ export async function SiteHeader() {
           {/* Language switcher commented out - i18n disabled for simplified UI */}
           {/* <LanguageSwitcher current={locale} label={t.nav.language} className="hidden sm:inline-flex" /> */}
           <RegionSwitch region={region} labels={t.region} className="hidden xl:block" />
-          <SignInChooser t={t.nav} />
+          <ButtonLink href="/sponsor/my" size="sm" aria-label={t.nav.signIn}>
+            <LogIn className="size-4 sm:hidden" aria-hidden />
+            <span className="hidden sm:inline">{t.nav.signIn}</span>
+          </ButtonLink>
           <ButtonLink href="/donate" variant="donate" size="sm">
             <Heart className="hidden size-4 sm:block" aria-hidden />
             {t.nav.donate}

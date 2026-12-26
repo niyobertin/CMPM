@@ -9,7 +9,7 @@ import { PasswordField } from "@/components/forms/password-field";
 import { FormExtras } from "@/components/forms/form-extras";
 import { rules, useInlineValidation, type Rules } from "@/components/forms/inline-validation";
 import { fill } from "@/lib/fill";
-import { passwordSignIn, register, requestLink, resetPassword, type AuthState } from "./actions";
+import { passwordSignIn, register, requestLink, resendVerification, resetPassword, type AuthState } from "./actions";
 
 type T = Dictionary["portal"];
 type Action = (state: AuthState, form: FormData) => Promise<AuthState>;
@@ -29,7 +29,7 @@ function useAuthForm(action: Action, fieldRules: Rules, messages: Record<string,
 }
 
 function Problem({ state, t }: { state: AuthState; t: T }) {
-  const message = { wrongPassword: t.wrongPassword, unverified: t.unverified, expired: t.expired, error: t.error }[state.status as "wrongPassword"];
+  const message = { deactivated: t.error, wrongPassword: t.wrongPassword, unverified: t.unverified, expired: t.expired, error: t.error }[state.status as "wrongPassword"];
   return message ? <p role="alert" className="rounded-lg bg-danger/5 px-3 py-2 text-sm font-medium text-danger">{message}</p> : null;
 }
 
@@ -47,6 +47,7 @@ const eye = (t: T) => ({ showLabel: t.showPassword, hideLabel: t.hidePassword })
 export function SignInForm({ t, locale, onForgot }: { t: T; locale: string; onForgot: () => void }) {
   const { state, pending, errors, formProps } = useAuthForm(passwordSignIn, { email: rules.email(t.invalidEmail), password: rules.required(t.passwordRequired) }, { email: t.invalidEmail });
   return (
+    <div className="space-y-4">
     <form {...formProps} className="space-y-5">
       <input type="hidden" name="locale" value={locale} />
       <Field label={t.emailLabel} name="email" type="email" autoComplete="email" defaultValue={state.email} error={errors.email} />
@@ -55,6 +56,23 @@ export function SignInForm({ t, locale, onForgot }: { t: T; locale: string; onFo
       <Button type="submit" size="lg" disabled={pending} aria-busy={pending} className="w-full">
         {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
         {t.signIn}
+      </Button>
+    </form>
+    {state.status === "unverified" && <ResendVerification t={t} locale={locale} email={state.email ?? ""} />}
+    </div>
+  );
+}
+
+function ResendVerification({ t, locale, email }: { t: T; locale: string; email: string }) {
+  const [state, action, pending] = useActionState<AuthState, FormData>(resendVerification, { status: "idle" });
+  if (state.status === "sent") return <Sent>{t.ledger.resent}</Sent>;
+  return (
+    <form action={action}>
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="email" value={email} />
+      <Button type="submit" variant="outline" disabled={pending} aria-busy={pending} className="w-full">
+        {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}
+        {t.ledger.resend}
       </Button>
     </form>
   );

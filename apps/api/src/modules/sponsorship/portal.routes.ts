@@ -9,6 +9,7 @@ import { HttpError, parse } from "../../lib/http";
 import { signReference } from "../donations/tokens";
 import { sendLetter } from "../letters/letters.service";
 import { accounts, hashToken, tokens } from "./sponsor-auth.service";
+import { ageOf } from "./sponsorship.routes";
 import { studentsWithFunding } from "./students.service";
 
 /** The email behind a valid sponsor session bearer token, or a 401. */
@@ -22,8 +23,11 @@ export async function sponsorEmail(request: Request): Promise<string> {
   return session.email;
 }
 
+/** Every donor profile with this email, whatever its capitals. The first is the one new records use. */
+const donorsFor = (email: string) => dataSource.getRepository(Donor).createQueryBuilder("d").where("lower(d.email) = lower(:email)", { email }).orderBy("d.sponsor_account_id", "ASC", "NULLS LAST").addOrderBy("d.created_at", "ASC").getMany();
+
 async function sponsorDonor(request: Request): Promise<Donor> {
-  const donor = await dataSource.getRepository(Donor).findOneBy({ email: await sponsorEmail(request) });
+  const [donor] = await donorsFor(await sponsorEmail(request));
   if (!donor) throw new HttpError(403, "You can only write to children you support.");
   return donor;
 }
@@ -41,6 +45,9 @@ export const sponsorPortalRoutes = Router();
 /** Gift statuses a sponsor sees in their payment history (cancelled and reversed stay staff-only). */
 const visibleStatuses: DonationStatus[] = ["succeeded", "pending", "failed"];
 
+/** A failed gift that staff turned down is shown as rejected, with their reason. */
+const sponsorStatus = (gift: Donation) => (gift.status === "failed" && gift.rejectionReason ? "rejected" : gift.status);
+
 /** Totals per currency, so RWF and USD gifts are never added together. */
 function totalsByCurrency(gifts: Donation[]): { currency: string; amountMinor: number }[] {
   const totals = new Map<string, number>();
@@ -48,25 +55,37 @@ function totalsByCurrency(gifts: Donation[]): { currency: string; amountMinor: n
   return [...totals].map(([currency, amountMinor]) => ({ currency, amountMinor }));
 }
 
-/** What one sponsor gave to one child, and since when. */
+/** What one sponsor gave to one child (confirmed gifts only), and since when. */
 function givenToChild(gifts: Donation[], studentId: string) {
-  const own = gifts.filter((gift) => gift.studentId === studentId);
+  const own = gifts.filter((gift) => gift.studentId === studentId && gift.status === "succeeded");
   const since = own.reduce<Date | null>((first, gift) => (!first || gift.createdAt < first ? gift.createdAt : first), null);
   return { given: totalsByCurrency(own), since };
 }
 
-async function childForSponsor(student: Awaited<ReturnType<typeof studentsWithFunding>>[number], gifts: Donation[], letters: ChildMessage[]) {
+/** The sponsor's agreement for a child (newest first in `agreements`) and the state of their latest payment. */
+function agreementAndPayment(studentId: string, gifts: Donation[], agreements: Sponsorship[]) {
+  const agreement = agreements.find((s) => s.studentId === studentId && ["active", "paused"].includes(s.status)) ?? agreements.find((s) => s.studentId === studentId);
+  const latest = gifts.find((gift) => gift.studentId === studentId);
+  return {
+    sponsorship: agreement ? { amountMinor: agreement.amountMinor, currency: agreement.currency, frequency: agreement.frequency, status: agreement.status, startedAt: agreement.startedAt } : null,
+    paymentStatus: latest ? sponsorStatus(latest) : null,
+  };
+}
+
+async function childForSponsor(student: Awaited<ReturnType<typeof studentsWithFunding>>[number], gifts: Donation[], agreements: Sponsorship[], letters: ChildMessage[]) {
   const updates = await dataSource.getRepository(StudentUpdate).find({ where: { studentId: student.id }, order: { createdAt: "DESC" }, take: 3 });
   return {
     id: student.id,
     code: student.published && student.consent ? student.code : null,
     fullName: student.fullName,
+    age: ageOf(student),
     photoUrl: student.consent ? student.photoUrl : null,
     school: student.school,
     className: student.className,
     goalMinor: student.goalMinor,
     funding: student.funding,
     ...givenToChild(gifts, student.id),
+    ...agreementAndPayment(student.id, gifts, agreements),
     letters: letters.filter((l) => l.studentId === student.id).slice(0, 5).map(({ id, subject, status, createdAt, deliveredAt }) => ({ id, subject, status: status === "delivered" ? "delivered" : "sent", createdAt, deliveredAt })),
     updates: updates.map(({ id, title, body, createdAt }) => ({ id, title, body, createdAt })),
   };
@@ -74,6 +93,7 @@ async function childForSponsor(student: Awaited<ReturnType<typeof studentsWithFu
 
 function giftForSponsor(gift: Donation, students: Student[]) {
   const succeeded = gift.status === "succeeded";
+  const child = students.find((s) => s.id === gift.studentId);
   return {
     reference: gift.reference,
     amountMinor: gift.amountMinor,
@@ -81,11 +101,13 @@ function giftForSponsor(gift: Donation, students: Student[]) {
     purpose: gift.purpose,
     method: gift.method,
     frequency: gift.frequency,
-    status: gift.status,
+    status: sponsorStatus(gift),
+    rejectionReason: gift.status === "failed" ? gift.rejectionReason : null,
+    reviewedAt: gift.reviewedAt,
     createdAt: gift.createdAt,
     receiptNumber: succeeded ? gift.receiptNumber : null,
     receiptToken: succeeded ? signReference(gift.reference) : null,
-    forChild: students.find((s) => s.id === gift.studentId)?.fullName ?? null,
+    forChild: child?.fullName ?? null,
   };
 }
 
@@ -102,29 +124,32 @@ async function accountSummary(email: string, lettersSent: number) {
   };
 }
 
-/** The sponsor's own gifts (all visible statuses, receipts for confirmed ones) and the children they support. */
+/** The sponsor's own gifts (with receipts for confirmed ones), agreements and the children they support. */
 sponsorPortalRoutes.get("/sponsor/me", async (request, response) => {
   const email = await sponsorEmail(request);
-  const [account, donor] = await Promise.all([accounts().findOneBy({ email }), dataSource.getRepository(Donor).findOneBy({ email })]);
+  const [account, donors] = await Promise.all([accounts().findOneBy({ email }), donorsFor(email)]);
+  const [donor] = donors;
   if (!account && !donor) throw new HttpError(401, "Please sign in again.");
-  const all = donor ? await dataSource.getRepository(Donation).find({ where: { donorId: donor.id, status: In(visibleStatuses) }, order: { createdAt: "DESC" } }) : [];
+  const donorId = In(donors.map((d) => d.id));
+  const all = donor ? await dataSource.getRepository(Donation).find({ where: { donorId, status: In(visibleStatuses) }, order: { createdAt: "DESC" } }) : [];
   const confirmed = all.filter((gift) => gift.status === "succeeded");
-  // Children are those with a confirmed gift or a live sponsorship agreement created by staff.
-  const liveSponsorships = donor
-    ? await dataSource.getRepository(Sponsorship).find({ where: { donorId: donor.id, status: In(["active", "paused"]) } })
-    : [];
-  const studentIds = [...new Set([
+  const agreements = donor ? await dataSource.getRepository(Sponsorship).find({ where: { donorId }, order: { createdAt: "DESC" } }) : [];
+  // Children are those with a confirmed gift or a live agreement; an unpaid attempt alone earns no profile.
+  const supported = new Set([
     ...confirmed.map((gift) => gift.studentId).filter((id): id is string => Boolean(id)),
-    ...liveSponsorships.map((sponsorship) => sponsorship.studentId),
-  ])];
+    ...agreements.filter((s) => ["active", "paused"].includes(s.status)).map((s) => s.studentId),
+  ]);
+  const studentIds = [...new Set([...supported, ...all.map((gift) => gift.studentId).filter((id): id is string => Boolean(id))])];
   const students = studentIds.length ? await dataSource.getRepository(Student).findBy({ id: In(studentIds) }) : [];
-  const letters = donor && studentIds.length ? await dataSource.getRepository(ChildMessage).find({ where: { donorId: donor.id }, order: { createdAt: "DESC" } }) : [];
-  const children = await Promise.all((await studentsWithFunding(students)).map((s) => childForSponsor(s, confirmed, letters)));
+  const letters = donor && supported.size ? await dataSource.getRepository(ChildMessage).find({ where: { donorId }, order: { createdAt: "DESC" } }) : [];
+  const funded = await studentsWithFunding(students.filter((s) => supported.has(s.id)));
+  const children = await Promise.all(funded.map((s) => childForSponsor(s, all, agreements, letters)));
   response.json({
     name: account?.name ?? donor?.organization ?? donor?.name ?? email,
     email,
     account: await accountSummary(email, letters.length),
     totals: totalsByCurrency(confirmed),
+    activeSponsorships: agreements.filter((s) => s.status === "active").length,
     children,
     gifts: all.map((gift) => giftForSponsor(gift, students)),
   });

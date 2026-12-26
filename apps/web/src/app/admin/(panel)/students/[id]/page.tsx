@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { CalendarClock, Coins, Handshake, Wallet } from "lucide-react";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
@@ -34,6 +35,8 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
   const canFund = can(user.role, "donations:write");
   const records = await getStudentRecords(s.id);
 
+  // Who is still paying depends on today's date, so this is worked out per request.
+  await connection();
   const agreements = agreementsOf(s.contributions);
   const active = agreements.filter((a) => a.status === "Active");
   const monthly = new Map<string, number>();

@@ -1,7 +1,13 @@
 import { fundingStatus, RWF_PER_USD, type FundingStatus } from "@cmp/shared/sponsorship";
 import { dataSource } from "../../data-source";
 
-export type Funding = { received: number; donations: number; status: FundingStatus };
+export type Funding = {
+  received: number;
+  donations: number;
+  status: FundingStatus;
+  /** Still open to a new sponsor: not funded, and active agreements don't yet cover the monthly amount. */
+  available: boolean;
+};
 
 /**
  * Which gifts count as received money. Every confirmed gift counts, test-mode or live, so this server
@@ -39,9 +45,22 @@ export async function availableFundRwf(): Promise<number> {
   return fund - allocated;
 }
 
-export function withStatus(goal: number, sums?: { received: number; donations: number }): Funding {
+/** Monthly amount already promised by active agreements, per student, in USD cents. */
+export async function committedByStudent(ids: string[]): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
+  const rows: { student_id: string; committed: string }[] = await dataSource.query(
+    `SELECT student_id, sum(CASE WHEN currency = 'USD' THEN amount_minor ELSE round(amount_minor * 100.0 / $2::numeric) END)::text AS committed
+     FROM sponsorships WHERE status = 'active' AND frequency = 'monthly' AND student_id = ANY($1) GROUP BY student_id`,
+    [ids, RWF_PER_USD],
+  );
+  return new Map(rows.map((row) => [row.student_id, Number(row.committed)]));
+}
+
+export function withStatus(goal: number, sums?: { received: number; donations: number }, committed = 0): Funding {
   const received = sums?.received ?? 0;
-  return { received, donations: sums?.donations ?? 0, status: fundingStatus(received, goal) };
+  const status = fundingStatus(received, goal);
+  const available = status !== "funded" && (goal <= 0 || committed < goal);
+  return { received, donations: sums?.donations ?? 0, status, available };
 }
 
 /** The general sponsorship fund: student gifts not tied to one child. */

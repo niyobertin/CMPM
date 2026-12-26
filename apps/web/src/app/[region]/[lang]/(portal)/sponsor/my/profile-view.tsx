@@ -73,7 +73,7 @@ function ProfileHero({ portal, t, locale }: PartProps) {
 
 /** What their giving adds up to. */
 function ImpactStats({ portal, t, locale }: PartProps) {
-  const given = formatTotals(portal.totals, intlLocales[locale]).replaceAll(" + ", " · ") || "—";
+  const given = formatTotals(portal.totals, intlLocales[locale]);
   return (
     <StatGrid>
       <StatCard icon={HeartHandshake} label={t.statChildren} value={formatNumber(portal.children.length, locale)} href={`/${locale}/sponsor/my?tab=children`} />

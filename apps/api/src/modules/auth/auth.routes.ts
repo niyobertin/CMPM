@@ -4,10 +4,12 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requireAuth } from "../../auth/middleware";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "../../auth/password";
+import { resendCode, startChallenge, verifyCode } from "../../auth/otp";
 import { createSession, deleteSession, deleteUserSessions } from "../../auth/sessions";
 import { dataSource } from "../../data-source";
 import { AuditLog, User } from "../../entities";
 import { HttpError, badRequest, parse } from "../../lib/http";
+import { rateLimit } from "../../lib/rate-limit";
 
 const MAX_FAILURES = 5;
 const LOCK_MINUTES = 15;
@@ -39,10 +41,24 @@ authRoutes.post("/login", async (request, response) => {
     await audit({ userId: null, action: "login_failed", entity: "auth", entityId: email, summary: `Failed sign-in for ${email}` });
     throw new HttpError(401, WRONG);
   }
+  // No session yet: the password only earns an emailed code.
+  response.json({ otpRequired: true, ...(await startChallenge(user)) });
+});
+
+const challenge = z.string().min(20).max(200);
+const codeLimit = rateLimit({ name: "staff-otp", max: 20, windowMinutes: 10 });
+
+authRoutes.post("/verify-otp", codeLimit, async (request, response) => {
+  const input = parse(z.object({ challenge, code: z.string().trim().regex(/^\d{6}$/, "Enter the six digits.") }), request.body);
+  const user = await verifyCode(input.challenge, input.code);
   const session = await createSession(user.id);
   await users().update(user.id, { lastLoginAt: new Date() });
   await audit({ userId: user.id, action: "login", entity: "auth", summary: `${user.name} signed in` });
   response.json({ ...session, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+});
+
+authRoutes.post("/resend-otp", codeLimit, async (request, response) => {
+  response.json(await resendCode(parse(z.object({ challenge }), request.body).challenge));
 });
 
 authRoutes.post("/logout", requireAuth, async (request, response) => {

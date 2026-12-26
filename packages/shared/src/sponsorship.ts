@@ -43,7 +43,7 @@ export const studentSchema = z.object({
   motherName: text(120),
   siblings: nullableInt(0, 30),
   familyInfo: text(2000),
-  /** Shown publicly (first name only) once the guardian has consented. */
+  /** Shown publicly (full name) once the guardian has consented. */
   favoriteSubject: text(80),
   favoriteColour: text(80),
   favoriteFood: text(80),

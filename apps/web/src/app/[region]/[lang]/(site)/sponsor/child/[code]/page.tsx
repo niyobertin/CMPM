@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { UserRound } from "lucide-react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getMomoCountries, getPaymentMethods } from "@/content/donations";
@@ -10,6 +8,8 @@ import { intlLocales } from "@/i18n/config";
 import { getDictionary, getLocale, type Dictionary } from "@/i18n/dictionaries";
 import { fill } from "@/lib/fill";
 import { formatDate } from "@/lib/format";
+import { getSponsorPortal } from "@/lib/sponsor-session";
+import { ChildPhoto } from "@/components/sponsorship/child-photo";
 import { ShareChild } from "@/components/sponsorship/share-child";
 import { SponsorChildButton } from "@/components/sponsorship/sponsor-child-button";
 import { Section } from "@/components/ui/layout";
@@ -23,12 +23,12 @@ export const instant = false;
 
 type Props = { params: Promise<{ code: string; lang: string }> };
 
-/** Link previews show the first name only; the page is never indexed. */
+/** Link previews carry the child's name; the page is never indexed. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [{ code }, t] = await Promise.all([params, getDictionary()]);
   const student = await getPublicStudent(code);
   if (!student) return { robots: { index: false } };
-  const title = fill(t.child.title, { name: student.firstName });
+  const title = fill(t.child.title, { name: student.fullName });
   return { title, description: student.background.slice(0, 160), robots: { index: false }, openGraph: { title, images: student.photoUrl ? [student.photoUrl] : undefined } };
 }
 
@@ -44,23 +44,29 @@ async function Child({ params }: Props) {
   const { code } = await params;
   const [t, locale, student, methods, countries] = await Promise.all([getDictionary(), getLocale(), getPublicStudent(code), getPaymentMethods(), getMomoCountries()]);
   if (!student) notFound();
+  // A fully sponsored child takes no new sponsor; those already supporting them can still give.
+  const canGive = student.funding.available || Boolean((await getSponsorPortal())?.children.some((child) => child.id === student.id));
   return (
     <>
       <Section tone="sand">
-        <Breadcrumbs {...trail(t, fill(t.child.title, { name: student.firstName }), { href: "/sponsor", label: t.nav.sponsor })} className="mb-8" />
+        <Breadcrumbs {...trail(t, fill(t.child.title, { name: student.fullName }), { href: "/sponsor", label: t.nav.sponsor })} className="mb-8" />
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <Profile student={student} t={t.child} />
           <div className="space-y-6 rounded-3xl bg-white p-6 shadow-card sm:p-8">
-            <h1 className="text-3xl font-semibold">{fill(t.child.title, { name: student.firstName })}</h1>
+            <h1 className="text-3xl font-semibold">{fill(t.child.title, { name: student.fullName })}</h1>
             <MonthlyAmount student={student} t={t.child} intlLocale={intlLocales[locale]} />
             <div className="space-y-3 border-t border-ink-100 pt-6">
-              <SponsorChildButton t={t.donation} methods={methods} countries={countries} studentId={student.id} amountMinor={student.goalMinor} label={fill(t.child.title, { name: student.firstName })}
+              {canGive ? (
+              <SponsorChildButton t={t.donation} methods={methods} countries={countries} studentId={student.id} amountMinor={student.goalMinor} label={fill(t.child.title, { name: student.fullName })}
                 description={`${formatMoney(student.goalMinor, "USD", intlLocales[locale])} · ${t.child.giveText}`} />
+              ) : (
+                <p className="rounded-xl bg-brand-50 p-4 text-center font-semibold text-brand-800">{fill(t.child.taken, { name: student.fullName })}</p>
+              )}
               <p className="text-center text-sm text-ink-600">
                 <LocalizedLink href="/donate?purpose=student#give" className="font-semibold text-brand-700 hover:underline">{t.child.generalFund}</LocalizedLink>
               </p>
             </div>
-            <ShareChild message={fill(t.child.shareText, { name: student.firstName })} t={t.child} />
+            <ShareChild message={fill(t.child.shareText, { name: student.fullName })} t={t.child} />
           </div>
         </div>
       </Section>
@@ -83,11 +89,7 @@ function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"
   return (
     <div className="space-y-5">
       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-brand-50 shadow-card">
-        {student.photoUrl ? (
-          <Image src={student.photoUrl} alt={student.firstName} fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-        ) : (
-          <UserRound aria-hidden className="absolute inset-0 m-auto size-24 text-brand-400" />
-        )}
+        <ChildPhoto src={student.photoUrl} alt={student.fullName} className="object-contain" priority sizes="(min-width: 1024px) 50vw, 100vw" />
       </div>
       <dl className="flex flex-wrap gap-x-6 gap-y-2">
         {facts.map(([label, value]) => <div key={label}><dt className="text-xs text-ink-500 uppercase">{label}</dt><dd className="font-semibold">{value}</dd></div>)}
@@ -100,7 +102,7 @@ function Profile({ student, t }: { student: PublicStudent; t: Dictionary["child"
 
 /** "About {name}": a sentence from the age and grade, what the child likes, their dream and the family story. Only fields that are filled in appear. */
 function About({ student, t }: { student: PublicStudent; t: Dictionary["child"] }) {
-  const { firstName, age, className, background, dream } = student;
+  const { fullName, age, className, background, dream } = student;
   const intro = age && className ? t.aboutAgeGrade : age ? t.aboutAge : className ? t.aboutGrade : "";
   const favorites = [
     [t.favSubject, student.favoriteSubject],
@@ -111,8 +113,8 @@ function About({ student, t }: { student: PublicStudent; t: Dictionary["child"] 
   if (!intro && favorites.length === 0 && !dream && !background) return null;
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold">{fill(t.story, { name: firstName })}</h2>
-      {intro && <p className="leading-relaxed text-ink-700">{fill(intro, { name: firstName, age: String(age ?? ""), grade: className })}</p>}
+      <h2 className="text-xl font-bold">{fill(t.story, { name: fullName })}</h2>
+      {intro && <p className="leading-relaxed text-ink-700">{fill(intro, { name: fullName, age: String(age ?? ""), grade: className })}</p>}
       {favorites.length > 0 && (
         <div>
           <h3 className="mb-2 text-sm font-semibold text-ink-500 uppercase">{t.favoritesTitle}</h3>

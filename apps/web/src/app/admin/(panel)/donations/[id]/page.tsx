@@ -9,7 +9,11 @@ import { getDonorDonation } from "@/content/donation-view";
 import { PageHeader } from "@/components/admin/page-header";
 import { getBaseDictionaries } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
+import { AutoRefresh } from "@/components/ui/auto-refresh";
+import { longDate } from "../../giving-labels";
 import { formatGiftUsd } from "../format";
+import { ReviewButtons } from "../review-buttons";
+import { paymentState } from "../status";
 import { DonorPanel } from "./donor-panel";
 import { HeaderActions } from "./header-actions";
 import { NotificationsPanel } from "./notifications-panel";
@@ -42,6 +46,15 @@ export default async function DonationPage({ params }: { params: Promise<{ id: s
         description="View donation information, payment status, confirmations and history."
         actions={d.isTest && <span className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-accent-500/15 px-3 text-caption font-bold text-accent-700"><FlaskConical className="size-4" aria-hidden /> Test mode</span>}
       />
+      <AutoRefresh />
+      {d.status === "pending" && can(user.role, "donations:write") && (
+        <div className="mb-4"><ReviewButtons id={d.id} reference={d.reference} amount={formatGiftUsd(d.amountMinor, d.currency)} sponsor={d.donor.organization ?? d.donor.name} /></div>
+      )}
+      {d.reviewedAt && (
+        <p className="mb-4 rounded-lg bg-ink-50 px-3 py-2 text-body text-ink-700">
+          {paymentState(d).label} · reviewed by {d.reviewedByName ?? "a former staff member"} on {longDate(d.reviewedAt)}{d.rejectionReason && ` · Reason: ${d.rejectionReason}`}
+        </p>
+      )}
       <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center">
         <SummaryBanner donation={d} />
         <HeaderActions

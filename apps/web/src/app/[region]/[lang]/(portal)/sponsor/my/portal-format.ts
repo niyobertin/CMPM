@@ -14,9 +14,10 @@ export function totalsOf(gifts: SponsorGift[]): MoneyTotal[] {
   return amountMinor > 0 ? [{ currency: "USD", amountMinor }] : [];
 }
 
-/** `US$120.00` for the totals above. */
+/** Money totals as one USD figure, `US$120.00`, whatever each part was paid in. */
 export function formatTotals(totals: MoneyTotal[], intlLocale: string): string {
-  return totals.map((total) => formatMoney(total.amountMinor, total.currency, intlLocale)).join(" + ") || formatMoney(0, "USD", intlLocale);
+  const usd = totals.reduce((sum, total) => sum + usdCentsOf(total.amountMinor, total.currency), 0);
+  return formatMoney(usd, "USD", intlLocale);
 }
 
 /** The currency the sponsor's giving is shown in; always USD. */

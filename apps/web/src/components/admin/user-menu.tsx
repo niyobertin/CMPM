@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { signOut } from "@/app/admin/login/actions";
 import { cn } from "@/lib/cn";
+import { ConfirmButton } from "./confirm-button";
 
 type UserMenuProps = { name: string; email: string; roleLabel: string };
 
@@ -60,11 +61,11 @@ export function UserMenu({ name, email, roleLabel }: UserMenuProps) {
             <MenuLink href="/admin/account" icon={UserRound} onSelect={() => setOpen(false)}>My account</MenuLink>
             <MenuLink href="/en" icon={ExternalLink} external onSelect={() => setOpen(false)}>View website</MenuLink>
           </div>
-          <form action={signOut} className="border-t border-ink-100 p-1.5">
-            <button type="submit" role="menuitem" className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-body font-medium text-danger hover:bg-danger/5">
+          <div className="border-t border-ink-100 p-1.5">
+            <ConfirmButton title="Sign out?" message="You will need your password and a new emailed code to sign in again." confirmLabel="Sign out" pendingLabel="Signing out…" successMessage="Signed out." formAction={signOut} className="w-full justify-start gap-3 px-3 text-danger hover:bg-danger/5">
               <LogOut className="size-4" aria-hidden /> Sign out
-            </button>
-          </form>
+            </ConfirmButton>
+          </div>
         </div>
       )}
     </div>

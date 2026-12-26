@@ -92,7 +92,7 @@ describe("importing children from a register", () => {
     await call(`/admin/students/${child.id}`, { method: "PUT", token, body: { fullName: child.fullName, monthlyAmountUsd: 35, consent: true, published: true, dateOfBirth: "2010-07-23", fatherName: "Secret Father", familyInfo: "private", favoriteSubject: "Kinyarwanda", dream: "Nurse" } });
     const publicPage = await call(`/students/${child.code}`);
     assert.equal(publicPage.status, 200);
-    assert.equal(publicPage.body.firstName, "Ishimwe");
+    assert.equal(publicPage.body.fullName, "Ishimwe Elina");
     assert.equal(publicPage.body.favoriteSubject, "Kinyarwanda");
     assert.equal(publicPage.body.dream, "Nurse");
     const exposed = JSON.stringify(publicPage.body);
@@ -131,9 +131,9 @@ describe("importing children from a register", () => {
     assert.deepEqual(saved.body.created.map((c: { fullName: string }) => c.fullName), ["Corrected Name", "Ishimwe Elina"]);
     assert.equal(saved.body.errors.length, 1); // the one-letter name is refused, the others still saved
     assert.deepEqual(saved.body.created.map((c: { published: boolean }) => c.published), [false, true]);
-    const publicNames = (await call("/students")).body.map((c: { firstName: string }) => c.firstName);
-    assert.ok(publicNames.includes("Ishimwe")); // consent + published: on the Sponsor page
-    assert.ok(!publicNames.includes("Corrected")); // published without consent: not shown
+    const publicNames = (await call("/students")).body.map((c: { fullName: string }) => c.fullName);
+    assert.ok(publicNames.includes("Ishimwe Elina")); // consent + published: on the Sponsor page
+    assert.ok(!publicNames.includes("Corrected Name")); // published without consent: not shown
     assert.equal(await dataSource.getRepository(Student).count(), before + 2);
     assert.equal((await call("/admin/students/import/commit", { method: "POST", token, body: { children: [] } })).status, 400);
   });

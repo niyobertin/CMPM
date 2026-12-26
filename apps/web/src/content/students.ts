@@ -5,8 +5,8 @@ import { api, ApiError, hasApi } from "@/lib/api";
 export type PublicStudent = {
   id: string;
   code: string;
-  /** First name only: the API never sends a child's surname or school to the public. */
-  firstName: string;
+  /** The full name; the school and family details are never sent to the public. */
+  fullName: string;
   /** Age this year, from the birth year staff entered; null when unknown. */
   age: number | null;
   className: string;
@@ -20,7 +20,7 @@ export type PublicStudent = {
   dream: string;
   goalMinor: number;
   photoUrl: string | null;
-  funding: { received: number; donations: number; status: FundingStatus };
+  funding: { received: number; donations: number; status: FundingStatus; available: boolean };
   updates: { id: string; title: string; body: string; createdAt: string }[];
 };
 
@@ -30,7 +30,8 @@ export const studentTag = (code: string) => `student:${code}`;
 export async function getPublicStudent(code: string): Promise<PublicStudent | null> {
   "use cache";
   cacheTag(studentTag(code));
-  cacheLife("minutes");
+  cacheTag(studentsTag);
+  cacheLife(listLife);
   if (!hasApi() || !/^[a-z0-9]{6,20}$/.test(code)) return null;
   try {
     return await api<PublicStudent>(`/students/${code}`);
@@ -40,15 +41,30 @@ export async function getPublicStudent(code: string): Promise<PublicStudent | nu
   }
 }
 
-export type StudentCard = Pick<PublicStudent, "id" | "code" | "firstName" | "age" | "className" | "location" | "background" | "goalMinor" | "photoUrl" | "funding">;
+export type StudentCard = Pick<PublicStudent, "id" | "code" | "fullName" | "age" | "className" | "location" | "background" | "goalMinor" | "photoUrl" | "funding">;
 
 export const studentsTag = "students";
 
-/** Published children for the Sponsor page (those still needing help first). */
+/** Short enough that a payment confirmed by a provider shows within a minute; staff edits refresh at once. */
+const listLife = { stale: 30, revalidate: 30, expire: 3600 };
+/** After a failed read: try again almost at once, so an API restart never leaves the list empty for long. */
+const retryLife = { stale: 30, revalidate: 5, expire: 300 };
+
+/** Published children still open to sponsorship (those with nothing received first). */
 export async function getPublicStudents(): Promise<StudentCard[]> {
   "use cache";
   cacheTag(studentsTag);
-  cacheLife("minutes");
-  if (!hasApi()) return [];
-  return api<StudentCard[]>("/students").catch(() => []);
+  if (!hasApi()) {
+    cacheLife(retryLife);
+    return [];
+  }
+  try {
+    const students = await api<StudentCard[]>("/students");
+    cacheLife(listLife);
+    return students;
+  } catch (error) {
+    console.error("Could not load the children list", error);
+    cacheLife(retryLife);
+    return [];
+  }
 }

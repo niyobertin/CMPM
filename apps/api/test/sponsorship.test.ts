@@ -61,12 +61,12 @@ describe("child sponsorship", () => {
     assert.equal((await call(`/students/${code}`)).status, 200);
   });
 
-  test("the public sees a first name only, never the surname or school", async () => {
+  test("the public sees the full name, never the school or private details", async () => {
     await call(`/admin/students/${id}`, { method: "PUT", token: editor, body: { ...child, consent: true } });
     const [page, list] = await Promise.all([call(`/students/${code}`), call("/students")]);
     for (const profile of [page.body, list.body[0]]) {
-      assert.equal(profile.firstName, "Test");
-      assert.equal(JSON.stringify(profile).includes("Test Child"), false);
+      assert.equal(profile.fullName, "Test Child");
+      assert.equal(JSON.stringify(profile).includes("Secret"), false);
       assert.equal(JSON.stringify(profile).includes("GS Test"), false);
     }
   });

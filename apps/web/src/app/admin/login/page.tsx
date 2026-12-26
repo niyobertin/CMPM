@@ -6,7 +6,7 @@ import { hasApi } from "@/lib/api";
 import { AuthShell } from "@/components/layout/auth-shell";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 /** Staff sign-in: the same card as the sponsor portal. Accounts are created by an administrator. */
 export default function LoginPage() {

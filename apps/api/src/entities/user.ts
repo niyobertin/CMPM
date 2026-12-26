@@ -26,6 +26,20 @@ export class Session {
   @CreatedAt() createdAt: Date;
 }
 
+/** A sign-in waiting for its emailed code. `id` is the SHA-256 of the challenge the browser holds. */
+@Entity("staff_otps")
+export class StaffOtp {
+  @PrimaryColumn({ type: "text" }) id: string;
+  @Index() @Column({ name: "user_id", type: "uuid" }) userId: string;
+  @ManyToOne(() => User, { onDelete: "CASCADE" }) @JoinColumn({ name: "user_id" }) user: User;
+  @Column({ name: "code_hash", type: "text" }) codeHash: string;
+  @Column({ type: "integer", default: 0 }) attempts: number;
+  @Column({ name: "expires_at", type: "timestamptz" }) expiresAt: Date;
+  @Column({ name: "sent_at", type: "timestamptz" }) sentAt: Date;
+  @Column({ name: "used_at", type: "timestamptz", nullable: true }) usedAt: Date | null;
+  @CreatedAt() createdAt: Date;
+}
+
 @Entity("audit_logs")
 export class AuditLog {
   @Column({ type: "bigint", primary: true, generated: "increment" }) id: string;
