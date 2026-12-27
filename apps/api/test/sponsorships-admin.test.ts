@@ -421,3 +421,30 @@ describe("unified sponsors and sponsorship agreements", () => {
     assert.equal((await call("/admin/sponsors/not-a-uuid", { token: editor })).status, 404);
   });
 });
+
+describe("deleting a child", () => {
+  const save = <T extends object>(entity: new () => T, row: Partial<T>) => dataSource.getRepository(entity).save(row as T);
+  let admin = "";
+
+  before(async () => {
+    await startApi();
+    admin = await staff("admin", "admin-delete@test.local");
+  });
+  after(stopApi);
+
+  test("a child with no money history is removed", async () => {
+    const child = await save(Student, { code: "childdelete1", fullName: "Dina Child" });
+    assert.equal((await call(`/admin/students/${child.id}`, { method: "DELETE", token: admin })).status, 204);
+    assert.equal(await dataSource.getRepository(Student).existsBy({ id: child.id }), false);
+  });
+
+  test("a child with a sponsorship is kept, with a reason", async () => {
+    const child = await save(Student, { code: "childdelete2", fullName: "Eric Child" });
+    const donor = await save(Donor, { name: "Sam Sponsor", email: "sam-delete@test.local", locale: "en" });
+    await save(Sponsorship, { reference: "SP-DELETE01", donorId: donor.id, studentId: child.id, amountMinor: 1000, currency: "USD", frequency: "monthly", status: "pending" });
+    const refused = await call(`/admin/students/${child.id}`, { method: "DELETE", token: admin });
+    assert.equal(refused.status, 400);
+    assert.match(JSON.stringify(refused.body), /sponsorship on record/);
+    assert.equal(await dataSource.getRepository(Student).existsBy({ id: child.id }), true);
+  });
+});

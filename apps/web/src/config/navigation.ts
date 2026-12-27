@@ -88,6 +88,20 @@ function withCategories(item: NavItem, nav: Dictionary["nav"], categories: Categ
   return [...categories.map((category) => ({ href: categoryHref(category.slug), label: category.label })), ...all];
 }
 
+/**
+ * Leaves out links to sections that have nothing published yet (`empty` holds their addresses).
+ * A menu whose own page is empty points at its first remaining entry, or goes if none is left.
+ */
+export function withoutEmpty(links: NavLink[], empty: ReadonlySet<string>): NavLink[] {
+  const shown = (href: string) => !empty.has(href) && !(empty.has("/programmes") && href.startsWith("/programmes/"));
+  return links.flatMap((link) => {
+    const children = link.children?.filter((child) => shown(child.href));
+    if (shown(link.href)) return [{ ...link, children }];
+    // With no projects the whole Projects menu goes, categories and all.
+    return children?.length ? [{ ...link, href: children[0].href, children }] : [];
+  });
+}
+
 /** Suggested next stops on the 404 page. */
 export const notFoundLinks: NavItem[] = [
   { href: "/programmes", key: "work" },

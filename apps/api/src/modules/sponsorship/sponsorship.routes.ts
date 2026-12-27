@@ -6,7 +6,7 @@ import { audit } from "../../auth/audit";
 import { toCsv } from "../../lib/csv";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
-import { Donation, SponsorAccount, Student, StudentUpdate } from "../../entities";
+import { Donation, SponsorAccount, Sponsorship, Student, StudentUpdate } from "../../entities";
 import { badRequest, isUuid, notFound, param, parse } from "../../lib/http";
 import { checkImage, imageUpload } from "../media/media.routes";
 import { removeImage, storeImage } from "../media/storage";
@@ -224,7 +224,9 @@ adminSponsorshipRoutes.patch("/students/:id/visibility", write, async (request, 
 adminSponsorshipRoutes.delete("/students/:id", write, async (request, response) => {
   const user = currentUser(request);
   const student = await findStudent(studentId(request));
+  // Money records must keep pointing at a child: such a profile can only be hidden.
   if (await dataSource.getRepository(Donation).existsBy({ studentId: student.id })) throw badRequest("This child has contributions. Unpublish the profile instead of deleting it.");
+  if (await dataSource.getRepository(Sponsorship).existsBy({ studentId: student.id })) throw badRequest("This child has a sponsorship on record. Unpublish the profile instead of deleting it.");
   await students().delete(student.id);
   await removeImage(student.photoKey);
   await audit({ userId: user.id, action: "delete", entity: "student", entityId: student.id, summary: `Deleted student ${student.fullName}` });

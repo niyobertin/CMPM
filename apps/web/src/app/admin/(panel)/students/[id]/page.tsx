@@ -47,7 +47,7 @@ export default async function StudentPage({ params, searchParams }: { params: Pr
 
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <ProfileCard s={s} canWrite={canWrite} save={saveStudentAction.bind(null, s.id)} remove={deleteStudentAction.bind(null, s.id)} publicUrl={publicUrl} />
+      <ProfileCard s={s} canWrite={canWrite} save={saveStudentAction.bind(null, s.id)} remove={deleteStudentAction.bind(null, s.id, s.code)} publicUrl={publicUrl} />
       <div className="min-w-0">
       <TitleBlock s={s} />
       <TabBar tabs={tabs} active={tab} label="Child profile sections" />

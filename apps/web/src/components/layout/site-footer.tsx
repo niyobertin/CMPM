@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { cacheLife } from "next/cache";
 import { getSettings } from "@/cms/store";
 import type { ContactSettings, SocialSettings } from "@cmp/shared/settings";
-import { footerExplore, footerInvolved, withLabels } from "@/config/navigation";
+import { footerExplore, footerInvolved, withLabels, withoutEmpty } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { getBrand } from "@/lib/region";
 import { legalDocuments } from "@/content/legal";
+import { getEmptySections } from "@/content/sections";
 import { getDictionary, type Dictionary } from "@/i18n/dictionaries";
 import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Container } from "@/components/ui/layout";
@@ -18,7 +19,7 @@ import { RegionSwitch } from "./region-switch";
 
 /** Navy footer: brand, two link columns, contact with the newsletter form under it, and a copyright bar. */
 export async function SiteFooter() {
-  const [t, contact, social, brand] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social"), getBrand()]);
+  const [t, contact, social, brand, empty] = await Promise.all([getDictionary(), getSettings("contact"), getSettings("social"), getBrand(), getEmptySections()]);
   return (
     <footer className="bg-brand-900 text-brand-50 print:hidden">
       <Container className="grid gap-10 py-16 sm:grid-cols-2 lg:grid-cols-12">
@@ -31,8 +32,8 @@ export async function SiteFooter() {
           </p>
           <SocialLinks title={t.footer.followUs} social={social} />
         </div>
-        <FooterColumn title={t.footer.explore} links={withLabels(footerExplore, t.nav)} className="lg:col-span-2" />
-        <FooterColumn title={t.footer.involved} links={withLabels(footerInvolved, t.nav)} className="lg:col-span-2" />
+        <FooterColumn title={t.footer.explore} links={withoutEmpty(withLabels(footerExplore, t.nav), empty)} className="lg:col-span-2" />
+        <FooterColumn title={t.footer.involved} links={withoutEmpty(withLabels(footerInvolved, t.nav), empty)} className="lg:col-span-2" />
         <FooterColumn title={t.footer.legal} links={legalLinks} className="lg:col-span-2" />
         <div className="space-y-10 lg:col-span-3">
           <ContactColumn title={t.footer.connect} contactLabel={t.nav.contact} contact={contact} />

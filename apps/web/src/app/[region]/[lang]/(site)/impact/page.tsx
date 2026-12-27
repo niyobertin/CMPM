@@ -32,22 +32,24 @@ export default async function ImpactPage() {
         ]}
       />
       <ImpactStats />
-      <Section>
-        <SectionHeading title={impact.storiesTitle} intro={impact.storiesIntro} />
-        <CardGrid cols={2}>
-          {programmes.map((programme) => (
-            <StoryCard
-              key={programme.slug}
-              href={`/programmes/${programme.slug}`}
-              image={programme.image}
-              focus={programme.focus}
-              title={t.focus[programme.focus].title}
-              text={programme.summary}
-              moreLabel={t.common.readStory}
-            />
-          ))}
-        </CardGrid>
-      </Section>
+      {programmes.length > 0 && (
+        <Section>
+          <SectionHeading title={impact.storiesTitle} intro={impact.storiesIntro} />
+          <CardGrid cols={2}>
+            {programmes.map((programme) => (
+              <StoryCard
+                key={programme.slug}
+                href={`/programmes/${programme.slug}`}
+                image={programme.image}
+                focus={programme.focus}
+                title={t.focus[programme.focus].title}
+                text={programme.summary}
+                moreLabel={t.common.readStory}
+              />
+            ))}
+          </CardGrid>
+        </Section>
+      )}
       <TestimonialBand />
       <CtaBand />
     </>

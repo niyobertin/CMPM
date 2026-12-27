@@ -1,4 +1,4 @@
-import { CalendarDays, History } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import { getPastEvents, getUpcomingEvents } from "@/content/events";
 import { photos } from "@/content/photos";
 import type { EventItem } from "@/content/types";
@@ -33,14 +33,19 @@ export default async function EventsPage() {
           { href: "/programmes", label: t.nav.work },
         ]}
       />
-      <Section>
-        <SectionHeading title={events.upcoming} intro={events.upcomingIntro} />
-        {upcoming.length > 0 ? <EventList events={upcoming} locale={locale} moreLabel={t.common.learnMore} t={t} /> : <SiteEmpty icon={CalendarDays} {...t.empty.upcomingEvents} href="/contact" actionLabel={events.getInvolved} />}
-      </Section>
-      <Section tone="sand">
-        <SectionHeading title={events.past} intro={events.pastIntro} />
-        {past.length > 0 ? <EventList events={past} locale={locale} moreLabel={t.common.readMore} t={t} /> : <SiteEmpty icon={History} {...t.empty.pastEvents} />}
-      </Section>
+      {/* A list with nothing in it is left out; with no events at all, one friendly note stays. */}
+      {(upcoming.length > 0 || past.length === 0) && (
+        <Section>
+          <SectionHeading title={events.upcoming} intro={events.upcomingIntro} />
+          {upcoming.length > 0 ? <EventList events={upcoming} locale={locale} moreLabel={t.common.learnMore} t={t} /> : <SiteEmpty icon={CalendarDays} {...t.empty.upcomingEvents} href="/contact" actionLabel={events.getInvolved} />}
+        </Section>
+      )}
+      {past.length > 0 && (
+        <Section tone="sand">
+          <SectionHeading title={events.past} intro={events.pastIntro} />
+          <EventList events={past} locale={locale} moreLabel={t.common.readMore} t={t} />
+        </Section>
+      )}
       <CtaBand />
     </>
   );

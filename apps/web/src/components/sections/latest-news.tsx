@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 
 export async function LatestNews() {
   const [t, locale, posts] = await Promise.all([getDictionary(), getLocale(), getNewsPosts(3)]);
+  if (posts.length === 0) return null;
   return (
     <Section>
       <SectionHeading title={t.home.newsTitle} action={{ href: "/news", label: t.common.viewAll }} />

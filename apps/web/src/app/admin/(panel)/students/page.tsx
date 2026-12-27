@@ -6,7 +6,6 @@ import { listStudents } from "@/cms/sponsorship-store";
 import { CompactStat, CompactStatGrid } from "@/components/admin/compact-stat";
 import { SlashTrail } from "@/components/admin/slash-trail";
 import { ChildrenTable } from "./children-table";
-import { FundingOverview, GeneralFundCard } from "./funding-cards";
 import { StudentsHeaderActions } from "./students-header-actions";
 
 export const metadata: Metadata = { title: "Children" };
@@ -15,7 +14,7 @@ const percent = (part: number, total: number) => (total ? `${Math.round((part / 
 
 export default async function StudentsPage() {
   const user = await requirePermission("sponsorship:read");
-  const { students, stats, generalFund } = await listStudents();
+  const { students, stats } = await listStudents();
   const canWrite = can(user.role, "sponsorship:write");
   const counts = { all: stats.total, funded: stats.funded, needs_sponsor: stats.needsSponsor, partial: stats.partial };
 
@@ -36,10 +35,6 @@ export default async function StudentsPage() {
         <CompactStat icon={HandCoins} label="Pending" value={stats.partial} hint={percent(stats.partial, stats.total)} tone="accent" />
       </CompactStatGrid>
       <ChildrenTable students={students} canWrite={canWrite} counts={counts} />
-      <div className="mt-4 grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <FundingOverview receivedUsd={stats.receivedUsd} monthlyUsd={stats.monthlyUsd} />
-        <GeneralFundCard totals={generalFund} />
-      </div>
     </>
   );
 }

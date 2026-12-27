@@ -1,13 +1,14 @@
 "use client";
 
-import { Check, Copy, Eye, EyeOff, HandCoins, Pencil, UserRound } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, HandCoins, Pencil, Trash2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { ConfirmButton } from "@/components/admin/confirm-button";
 import { RowMenu, type RowMenuItem } from "@/components/admin/row-menu";
 import { Modal } from "@/components/ui/modal";
 import type { StudentRow } from "@/lib/api-types";
 import { cn } from "@/lib/cn";
-import { saveStudentAction, setStudentPublicAction } from "./actions";
+import { deleteStudentAction, saveStudentAction, setStudentPublicAction } from "./actions";
 import { childColumns, type ChildColumn } from "./child-columns";
 import { StudentForm } from "./student-form";
 import { VisibilityToggle } from "./visibility-toggle";
@@ -37,10 +38,15 @@ export function ChildRow({ student: s, n, hidden, canWrite }: RowProps) {
         <td key={c.id} className={cn(cellClass, "bg-white group-hover:bg-[#f8fafc]", c.id !== "photo" && c.id !== "name" && "bg-transparent group-hover:bg-transparent", c.width, stickyLeft[c.id])}><Cell column={c} student={s} /></td>
       ))}
       {!hidden.includes("visibility") && <td className={cn(cellClass, "w-32 min-w-32")}><VisibilityToggle id={s.id} code={s.code} published={s.published} canWrite={canWrite} compact /></td>}
-      <td className="sticky right-0 z-[2] w-24 min-w-24 bg-white px-2.5 shadow-[-1px_0_0_#E5E7EB] group-hover:bg-[#f8fafc]">
+      <td className="sticky right-0 z-[2] w-32 min-w-32 bg-white px-2.5 shadow-[-1px_0_0_#E5E7EB] group-hover:bg-[#f8fafc]">
         <div className="flex items-center justify-end gap-0.5">
           <Link href={href} aria-label={`View ${s.fullName}`} title="View profile" className="grid size-7 place-items-center rounded-md text-ink-600 hover:bg-ink-100"><Eye className="size-4" aria-hidden /></Link>
           {canWrite && <button type="button" aria-label={`Edit ${s.fullName}`} title="Edit" onClick={() => setEditing(true)} className="grid size-7 place-items-center rounded-md text-ink-600 hover:bg-ink-100"><Pencil className="size-4" aria-hidden /></button>}
+          {canWrite && (
+            <ConfirmButton label={`Delete ${s.fullName}`} message={`Delete ${s.fullName}'s profile? This cannot be undone.`} formAction={deleteStudentAction.bind(null, s.id, s.code)} className="size-7 rounded-md px-0 text-danger">
+              <Trash2 className="size-4" aria-hidden />
+            </ConfirmButton>
+          )}
           <ChildMenu student={s} canWrite={canWrite} onEdit={() => setEditing(true)} />
         </div>
         {canWrite && (

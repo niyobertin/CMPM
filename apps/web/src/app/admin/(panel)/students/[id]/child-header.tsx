@@ -12,7 +12,7 @@ import { ageOf } from "../student-age";
 import { PhotoUpload } from "./photo-upload";
 import { EditStudentButton } from "./record-modals";
 
-type Props = { s: StudentDetail; canWrite: boolean; save: (state: ActionState, form: FormData) => Promise<ActionState>; remove: () => Promise<void>; publicUrl: string | null };
+type Props = { s: StudentDetail; canWrite: boolean; save: (state: ActionState, form: FormData) => Promise<ActionState>; remove: () => Promise<unknown>; publicUrl: string | null };
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 

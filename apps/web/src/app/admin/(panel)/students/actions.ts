@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { adminApi } from "@/auth/admin-api";
 import { studentTag, studentsTag } from "@/content/students";
 import { ApiError } from "@/lib/api";
-import { success, type ActionState } from "../../action-state";
+import { failure, success, type ActionState } from "../../action-state";
 import { fromApi } from "../../from-api";
 
 type Saved = { id: string; code: string };
@@ -93,8 +93,15 @@ export async function addUpdateAction(id: string, code: string, _state: ActionSt
   });
 }
 
-export async function deleteStudentAction(id: string): Promise<void> {
-  await adminApi(`/students/${id}`, { method: "DELETE" });
+/** Deletes a child with no money history; otherwise says why not. */
+export async function deleteStudentAction(id: string, code: string): Promise<ActionState | void> {
+  try {
+    await adminApi(`/students/${id}`, { method: "DELETE" });
+  } catch (error) {
+    if (error instanceof ApiError && error.status < 500) return failure(error.message);
+    throw error;
+  }
+  updateTag(studentTag(code));
   updateTag(studentsTag);
   redirect("/admin/students");
 }

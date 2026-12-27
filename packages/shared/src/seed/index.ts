@@ -2,62 +2,11 @@ import type { Photo } from "../content-types";
 import { L, type LocalizedPhoto } from "../localized";
 import type { ContentType } from "../resources";
 import { gallerySeed, partnersSeed, testimonialsSeed } from "./community";
-import { eventsSeed } from "./events";
-import { newsSeed } from "./news";
-import { programmesSeed } from "./programmes";
 import { teamSeed } from "./team";
 
 export type SeedEntry = { slug: string; sortOrder: number; data: Record<string, unknown>; createdAt?: string; updatedAt?: string };
 
 const photo = (image: Photo): LocalizedPhoto => ({ src: image.src, alt: L(image.alt) });
-const joined = (body: string[]) => L(body.join("\n\n"));
-
-const news = newsSeed.map((post, index) => ({
-  slug: post.slug,
-  sortOrder: index,
-  createdAt: post.publishedAt,
-  updatedAt: post.publishedAt,
-  data: {
-    title: L(post.title),
-    excerpt: L(post.excerpt),
-    body: joined(post.body),
-    focus: post.focus,
-    image: photo(post.image),
-    featured: Boolean(post.featured),
-  },
-}));
-
-const events = eventsSeed.map((event, index) => ({
-  slug: event.slug,
-  sortOrder: index,
-  data: {
-    title: L(event.title),
-    summary: L(event.summary),
-    body: joined(event.body),
-    startsAt: event.startsAt,
-    time: event.time,
-    location: L(event.location),
-    image: photo(event.image),
-  },
-}));
-
-const programmes = programmesSeed.map((programme, index) => ({
-  slug: programme.slug,
-  sortOrder: index,
-  data: {
-    title: L(programme.title),
-    summary: L(programme.summary),
-    body: joined(programme.body),
-    category: programme.category,
-    audience: programme.audience,
-    focus: programme.focus,
-    location: L(programme.location),
-    status: programme.status,
-    image: photo(programme.image),
-    gallery: programme.gallery.map(photo),
-  },
-}));
-
 const testimonials = testimonialsSeed.map((story, index) => ({
   slug: story.slug,
   sortOrder: index,
@@ -95,9 +44,10 @@ const partners = partnersSeed.map((partner, index) => ({
 
 /** Built-in content: loaded into the database by the seed script and served when no database is configured. */
 export const seedContent: Record<ContentType, SeedEntry[]> = {
-  news,
-  events,
-  programmes,
+  // News, events, projects and campaigns come only from what staff publish: nothing is built in.
+  news: [],
+  events: [],
+  programmes: [],
   campaigns: [],
   testimonials,
   team,

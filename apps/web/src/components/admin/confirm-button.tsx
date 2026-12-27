@@ -22,7 +22,7 @@ type ConfirmButtonProps = {
   pendingLabel?: string;
   /** The toast shown once it worked. */
   successMessage?: string;
-  formAction: (formData: FormData) => void | Promise<void>;
+  formAction: (formData: FormData) => unknown;
 };
 
 /**

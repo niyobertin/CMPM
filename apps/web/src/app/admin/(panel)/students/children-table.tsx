@@ -80,7 +80,7 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
               <th className="sticky left-0 z-[4] w-10 min-w-10 bg-[#F8FAFC] px-2.5">#</th>
               {shownColumns.map((c) => <th key={c.id} scope="col" className={`bg-[#F8FAFC] px-2.5 ${c.width} ${c.id === "photo" ? "sticky left-10 z-[4]" : ""} ${c.id === "name" ? "sticky left-[112px] z-[4]" : ""}`}>{c.label}</th>)}
               {!hidden.hidden.includes("visibility") && <th scope="col" className="w-32 min-w-32 bg-[#F8FAFC] px-2.5">Visibility</th>}
-              <th scope="col" className="sticky right-0 z-[4] w-24 min-w-24 bg-[#F8FAFC] px-2.5 text-right shadow-[-1px_0_0_#E5E7EB]">Actions</th>
+              <th scope="col" className="sticky right-0 z-[4] w-32 min-w-32 bg-[#F8FAFC] px-2.5 text-right shadow-[-1px_0_0_#E5E7EB]">Actions</th>
             </tr>
           </thead>
           <tbody>

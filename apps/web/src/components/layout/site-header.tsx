@@ -1,6 +1,7 @@
 import { Heart, LogIn } from "lucide-react";
-import { mainNav, withLabels } from "@/config/navigation";
+import { mainNav, withLabels, withoutEmpty } from "@/config/navigation";
 import { getCategoryLinks } from "@/content/programmes";
+import { getEmptySections } from "@/content/sections";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { getRegion } from "@/lib/region";
 import { ButtonLink } from "@/components/ui/button";
@@ -12,8 +13,8 @@ import { NavLinks } from "./nav-links";
 import { RegionSwitch } from "./region-switch";
 
 export async function SiteHeader() {
-  const [t, locale, region, categories] = await Promise.all([getDictionary(), getLocale(), getRegion(), getCategoryLinks()]);
-  const links = withLabels(mainNav, t.nav, t.focus, categories);
+  const [t, locale, region, categories, empty] = await Promise.all([getDictionary(), getLocale(), getRegion(), getCategoryLinks(), getEmptySections()]);
+  const links = withoutEmpty(withLabels(mainNav, t.nav, t.focus, categories), empty);
   const mobileLabels = { open: t.nav.openMenu, close: t.nav.closeMenu, language: t.nav.language };
 
   return (
