@@ -17,6 +17,8 @@ type SettingsFormProps = {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
 };
 
+const display = (value: unknown) => (typeof value === "boolean" ? (value ? "On" : "Off") : String(value));
+
 /** Shows a settings group; "Edit" opens its form in a modal. */
 export function SettingsForm({ title, description, fields, values, action }: SettingsFormProps) {
   return (
@@ -41,7 +43,7 @@ export function SettingsForm({ title, description, fields, values, action }: Set
         {fields.map((field) => (
           <div key={field.name}>
             <dt className="text-caption font-semibold text-ink-500 uppercase">{field.label}</dt>
-            <dd className="mt-0.5 truncate text-body">{values[field.name] === null || values[field.name] === "" || values[field.name] === undefined ? <span className="text-ink-400">Not set</span> : String(values[field.name])}</dd>
+            <dd className="mt-0.5 truncate text-body">{values[field.name] === null || values[field.name] === "" || values[field.name] === undefined ? <span className="text-ink-400">Not set</span> : display(values[field.name])}</dd>
           </div>
         ))}
       </dl>

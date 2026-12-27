@@ -6,6 +6,7 @@ import { after, before, describe, test } from "node:test";
 import { dataSource } from "../src/data-source";
 import { AuditLog, ChildMessage, Donation, Donor, SponsorAccount, Sponsorship, SponsorToken, Student } from "../src/entities";
 import { changeDonationStatus } from "../src/modules/donations/lifecycle";
+import { sendAutomaticReminders } from "../src/modules/sponsorship/reminders";
 import { apiBase, call, INTERNAL, staff, startApi, stopApi, validDonation } from "./helpers";
 
 const MAIL_DIR = path.resolve(".mail-test");
@@ -446,5 +447,62 @@ describe("deleting a child", () => {
     assert.equal(refused.status, 400);
     assert.match(JSON.stringify(refused.body), /sponsorship on record/);
     assert.equal(await dataSource.getRepository(Student).existsBy({ id: child.id }), true);
+  });
+});
+
+describe("late payments and reminders", () => {
+  const save = <T extends object>(entity: new () => T, row: Partial<T>) => dataSource.getRepository(entity).save(row as T);
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+  let admin = "";
+  let recent = "";
+  let old = "";
+
+  async function agreement(tag: string, dueDaysAgo: number): Promise<string> {
+    const child = await save(Student, { code: `childlate${tag}`, fullName: `Late Child ${tag}` });
+    const donor = await save(Donor, { name: `Late ${tag}`, email: `late-${tag}@test.local`, locale: "fr" });
+    const row = await save(Sponsorship, { reference: `SP-LATE-${tag}`, donorId: donor.id, studentId: child.id, amountMinor: 3000, currency: "USD", frequency: "monthly", status: "active", nextPaymentAt: daysAgo(dueDaysAgo) });
+    return row.id;
+  }
+  const statusOf = async (id: string) => (await call(`/admin/sponsorships/${id}`, { token: admin })).body.sponsorship.paymentStatus;
+  const remind = (id: string) => call(`/admin/sponsorships/${id}/reminder`, { method: "POST", token: admin });
+  const reminded = async (id: string) => (await dataSource.getRepository(Sponsorship).findOneByOrFail({ id })).lastReminderAt;
+
+  before(async () => {
+    await startApi();
+    admin = await staff("admin", "admin-late@test.local");
+    recent = await agreement("a", 30);
+    old = await agreement("b", 120);
+  });
+  after(stopApi);
+
+  test("past due starts after 90 days by default, and the limit can be changed", async () => {
+    assert.equal(await statusOf(recent), "overdue");
+    assert.equal(await statusOf(old), "past_due");
+    const saved = await call("/admin/settings/sponsorship", { method: "PUT", token: admin, body: { pastDueAfterDays: 14, autoReminders: false } });
+    assert.equal(saved.status, 204);
+    assert.equal(await statusOf(recent), "past_due");
+    await call("/admin/settings/sponsorship", { method: "PUT", token: admin, body: { pastDueAfterDays: 90, autoReminders: false } });
+  });
+
+  test("nothing is sent automatically until it is switched on", async () => {
+    assert.equal(await sendAutomaticReminders(), 0);
+    assert.equal(await reminded(old), null);
+  });
+
+  test("a reminder is sent once a day", async () => {
+    assert.equal((await remind(recent)).status, 204);
+    assert.ok(await reminded(recent));
+    const again = await remind(recent);
+    assert.equal(again.status, 400);
+    assert.match(JSON.stringify(again.body), /last 24 hours/);
+  });
+
+  test("automatic reminders go once for each missed payment", async () => {
+    await call("/admin/settings/sponsorship", { method: "PUT", token: admin, body: { pastDueAfterDays: 90, autoReminders: true } });
+    assert.ok((await sendAutomaticReminders()) >= 1);
+    assert.ok(await reminded(old));
+    await dataSource.getRepository(Sponsorship).update(old, { lastReminderAt: daysAgo(3) });
+    assert.equal(await sendAutomaticReminders(), 0);
+    await call("/admin/settings/sponsorship", { method: "PUT", token: admin, body: { pastDueAfterDays: 90, autoReminders: false } });
   });
 });

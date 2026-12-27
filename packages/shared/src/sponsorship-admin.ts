@@ -11,7 +11,7 @@ export const sponsorshipCurrencies = ["USD", "RWF"] as const;
 export type SponsorshipCurrency = (typeof sponsorshipCurrencies)[number];
 
 /** Payment health derived from the donations attached to an agreement (never a stored duplicate). */
-export const paymentStatuses = ["paid", "due", "overdue", "pending", "failed", "none"] as const;
+export const paymentStatuses = ["paid", "due", "overdue", "past_due", "pending", "failed", "none"] as const;
 export type PaymentStatus = (typeof paymentStatuses)[number];
 
 export const sponsorTypes = ["all", "registered", "guest"] as const;
@@ -74,6 +74,7 @@ export const paymentStatusLabels: Record<PaymentStatus, string> = {
   paid: "Paid",
   due: "Due",
   overdue: "Overdue",
+  past_due: "Past due",
   pending: "Pending",
   failed: "Failed",
   none: "No payment yet",

@@ -73,7 +73,7 @@ export type SponsorList = {
   stats: SponsorStats;
 };
 
-export type PaymentStatus = "paid" | "due" | "overdue" | "pending" | "failed" | "none";
+export type PaymentStatus = "paid" | "due" | "overdue" | "past_due" | "pending" | "failed" | "none";
 
 export type SponsorshipRow = {
   id: string;
@@ -89,6 +89,7 @@ export type SponsorshipRow = {
   lastPaymentAt: string | null;
   notes: string | null;
   createdAt: string;
+  lastReminderAt: string | null;
   paymentStatus: PaymentStatus;
   paid: MoneyTotal[];
   pendingAttempts: number;
@@ -101,6 +102,7 @@ export type SponsorshipStats = {
   active: number;
   pending: number;
   overdue: number;
+  pastDue: number;
   monthlyByCurrency: MoneyTotal[];
   paidByCurrency: MoneyTotal[];
 };

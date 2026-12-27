@@ -2,6 +2,7 @@ import { dataSource } from "../../data-source";
 import { SponsorAccount } from "../../entities";
 import { badRequest, notFound } from "../../lib/http";
 import { ensureSponsorDonor } from "./sponsor-profile.service";
+import { readSettings } from "../settings/settings.routes";
 
 export type MoneyTotal = { currency: string; amountMinor: number };
 export type SponsorStatus = "active" | "pending" | "inactive" | "archived";
@@ -258,7 +259,7 @@ export async function sponsorById(id: string): Promise<SponsorRow> {
   return row;
 }
 
-export type SponsorshipPaymentStatus = "paid" | "due" | "overdue" | "pending" | "failed" | "none";
+export type SponsorshipPaymentStatus = "paid" | "due" | "overdue" | "past_due" | "pending" | "failed" | "none";
 
 export type SponsorshipRow = {
   id: string;
@@ -272,6 +273,7 @@ export type SponsorshipRow = {
   startedAt: string | null;
   nextPaymentAt: string | null;
   lastPaymentAt: string | null;
+  lastReminderAt: string | null;
   notes: string | null;
   createdAt: string;
   paymentStatus: SponsorshipPaymentStatus;
@@ -283,7 +285,7 @@ export type SponsorshipRow = {
 
 const SPONSORSHIPS_SQL = `
   SELECT s.id, s.reference, s.donor_id, s.student_id, s.amount_minor, s.currency, s.frequency, s.status,
-         s.started_at, s.next_payment_at, s.last_payment_at, s.notes, s.created_at,
+         s.started_at, s.next_payment_at, s.last_payment_at, s.last_reminder_at, s.notes, s.created_at,
          d.name AS sponsor_name, d.email AS sponsor_email, d.sponsor_account_id,
          st.full_name AS child_name, st.code AS child_code, st.school AS child_school, st.class_name AS child_class, st.photo_url AS child_photo,
          coalesce(pay.paid, '[]'::json) AS paid,
@@ -310,7 +312,14 @@ const SPONSORSHIPS_SQL = `
   ) pay ON pay.sponsorship_id = s.id
 `;
 
-function paymentStatusFor(row: RawRow): SponsorshipPaymentStatus {
+const DAY = 86_400_000;
+
+/** Late payments are "overdue" at first, then "past due" once later than the limit set in Settings. */
+function lateness(nextPaymentAt: string, pastDueAfterDays: number): "overdue" | "past_due" {
+  return Date.now() - new Date(nextPaymentAt).getTime() > pastDueAfterDays * DAY ? "past_due" : "overdue";
+}
+
+function paymentStatusFor(row: RawRow, pastDueAfterDays: number): SponsorshipPaymentStatus {
   const pendingAttempts = Number(row.pending_attempts ?? 0);
   const failedAttempts = Number(row.failed_attempts ?? 0);
   const paid = money(row.paid);
@@ -319,16 +328,16 @@ function paymentStatusFor(row: RawRow): SponsorshipPaymentStatus {
   if (!hasPaid) {
     if (row.status === "pending") return failedAttempts > 0 ? "failed" : "none";
     if (row.status !== "active") return "none";
-    if (row.next_payment_at && new Date(row.next_payment_at).getTime() < Date.now()) return "overdue";
+    if (row.next_payment_at && new Date(row.next_payment_at).getTime() < Date.now()) return lateness(row.next_payment_at, pastDueAfterDays);
     if (row.next_payment_at) return "due";
     return failedAttempts > 0 ? "failed" : "none";
   }
-  if (row.status === "active" && row.next_payment_at && new Date(row.next_payment_at).getTime() < Date.now()) return "overdue";
+  if (row.status === "active" && row.next_payment_at && new Date(row.next_payment_at).getTime() < Date.now()) return lateness(row.next_payment_at, pastDueAfterDays);
   if (row.status === "active" && row.next_payment_at && new Date(row.next_payment_at).getTime() - Date.now() <= 7 * 86_400_000) return "due";
   return "paid";
 }
 
-function mapSponsorship(row: RawRow): SponsorshipRow {
+function mapSponsorship(row: RawRow, pastDueAfterDays: number): SponsorshipRow {
   return {
     id: row.id,
     reference: row.reference,
@@ -354,9 +363,10 @@ function mapSponsorship(row: RawRow): SponsorshipRow {
     startedAt: row.started_at ?? null,
     nextPaymentAt: row.next_payment_at ?? null,
     lastPaymentAt: row.last_payment_at ?? null,
+    lastReminderAt: row.last_reminder_at ?? null,
     notes: row.notes ?? null,
     createdAt: row.created_at,
-    paymentStatus: paymentStatusFor(row),
+    paymentStatus: paymentStatusFor(row, pastDueAfterDays),
     paid: money(row.paid),
     pendingAttempts: Number(row.pending_attempts ?? 0),
     failedAttempts: Number(row.failed_attempts ?? 0),
@@ -369,6 +379,7 @@ export type SponsorshipStats = {
   active: number;
   pending: number;
   overdue: number;
+  pastDue: number;
   monthlyByCurrency: MoneyTotal[];
   paidByCurrency: MoneyTotal[];
 };
@@ -386,6 +397,7 @@ export function sponsorshipStats(rows: SponsorshipRow[]): SponsorshipStats {
     active: rows.filter((row) => row.status === "active").length,
     pending: rows.filter((row) => row.status === "pending").length,
     overdue: rows.filter((row) => row.paymentStatus === "overdue").length,
+    pastDue: rows.filter((row) => row.paymentStatus === "past_due").length,
     monthlyByCurrency: toList(monthly),
     paidByCurrency: toList(paid),
   };
@@ -417,9 +429,10 @@ export function readSponsorshipFilters(query: Record<string, unknown>): Sponsors
 }
 
 async function allSponsorshipRows(): Promise<SponsorshipRow[]> {
+  const { pastDueAfterDays } = (await readSettings()).sponsorship;
   await syncSponsorProfiles();
   const rows: RawRow[] = await dataSource.query(SPONSORSHIPS_SQL);
-  return rows.map(mapSponsorship).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  return rows.map((row) => mapSponsorship(row, pastDueAfterDays)).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 }
 
 function filteredSponsorships(rows: SponsorshipRow[], filters: SponsorshipFilters): SponsorshipRow[] {

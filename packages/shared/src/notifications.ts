@@ -49,6 +49,7 @@ export const notificationEvents = {
   "sponsor.payment-received": { category: "payment", audience: "sponsor", severity: "success", transactional: true, channels: ["in_app", "email", "sms"], label: "Payment received" },
   "sponsor.payment-failed": { category: "payment", audience: "sponsor", severity: "warning", transactional: true, channels: ["in_app", "email", "sms"], label: "Payment failed" },
   "sponsor.renewal-upcoming": { category: "sponsorship", audience: "sponsor", severity: "info", channels: ["in_app", "email"], label: "Upcoming renewal" },
+  "sponsor.payment-reminder": { category: "sponsorship", audience: "sponsor", severity: "warning", channels: ["in_app", "email"], label: "Late payment reminder" },
   "sponsor.child-update": { category: "child", audience: "sponsor", severity: "info", channels: ["in_app", "email"], label: "Child update" },
   "sponsor.letter-delivered": { category: "child", audience: "sponsor", severity: "info", channels: ["in_app", "email"], label: "Letter delivered" },
 } as const satisfies Record<string, NotificationEvent>;

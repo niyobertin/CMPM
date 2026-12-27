@@ -28,6 +28,15 @@ const childPageSizes = [10, 20, 40, 80] as const;
 /** Fully sponsored children are not listed, so there is no filter for them. */
 const statusFilters: StatusFilter[] = ["all", "needs_sponsor", "partial"];
 
+/** "need" keeps the order the server sends: children waiting longest for support first. */
+type Sort = "az" | "za" | "need";
+
+function sorted(students: StudentCard[], sort: Sort, intlLocale: string): StudentCard[] {
+  if (sort === "need") return students;
+  const byName = [...students].sort((a, b) => a.fullName.localeCompare(b.fullName, intlLocale, { sensitivity: "base" }));
+  return sort === "az" ? byName : byName.reverse();
+}
+
 function matches(student: StudentCard, filters: { query: string; status: StatusFilter; area: string }): boolean {
   const query = filters.query.trim().toLowerCase();
   if (query && !student.fullName.toLowerCase().includes(query)) return false;
@@ -40,9 +49,10 @@ export function ChildrenBrowser({ students, t, intlLocale, labels }: ChildrenBro
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [area, setArea] = useState("");
+  const [sort, setSort] = useState<Sort>("az");
   const areas = [...new Set(students.map((s) => s.location).filter(Boolean))].sort();
-  const shown = students.filter((student) => matches(student, { query, status, area }));
-  const { visible, pager, top } = usePagedItems(shown, { sizes: childPageSizes, resetKey: `${query}|${status}|${area}` });
+  const shown = sorted(students.filter((student) => matches(student, { query, status, area })), sort, intlLocale);
+  const { visible, pager, top } = usePagedItems(shown, { sizes: childPageSizes, resetKey: `${query}|${status}|${area}|${sort}` });
   const clear = () => {
     setQuery("");
     setStatus("all");
@@ -50,7 +60,7 @@ export function ChildrenBrowser({ students, t, intlLocale, labels }: ChildrenBro
   };
   return (
     <div ref={top} className="scroll-mt-28 space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <label className="relative block">
           <span className="sr-only">{t.searchLabel}</span>
           <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
@@ -59,6 +69,7 @@ export function ChildrenBrowser({ students, t, intlLocale, labels }: ChildrenBro
         {areas.length > 1 && (
           <Select tone="site" aria-label={t.areaLabel} value={area} onChange={setArea} options={[{ value: "", label: t.allAreas }, ...areas.map((a) => ({ value: a, label: a }))]} />
         )}
+        <Select tone="site" aria-label={t.sortLabel} value={sort} onChange={(value) => setSort(value as Sort)} options={[{ value: "az", label: t.sortAz }, { value: "za", label: t.sortZa }, { value: "need", label: t.sortNeed }]} />
       </div>
       <StatusChips active={status} onChange={setStatus} t={t} />
       {shown.length > 0 ? (

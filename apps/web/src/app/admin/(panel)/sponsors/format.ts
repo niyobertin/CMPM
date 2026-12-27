@@ -37,6 +37,7 @@ export const paymentStatusLabels: Record<string, string> = {
   paid: "Paid",
   due: "Due",
   overdue: "Overdue",
+  past_due: "Past due",
   pending: "Pending",
   failed: "Failed",
   none: "No payment yet",

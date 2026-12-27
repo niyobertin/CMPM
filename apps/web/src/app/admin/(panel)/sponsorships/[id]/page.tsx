@@ -16,6 +16,7 @@ import { ApiError } from "@/lib/api";
 import { formatTotals, frequencyLabels, longDate, paymentStatusLabels, shortDate } from "../../sponsors/format";
 import { paymentTone, sponsorshipStatusTone } from "../../sponsors/tones";
 import { archiveSponsorshipAction, changeSponsorshipStatusAction } from "../actions";
+import { ReminderButton } from "../reminder-button";
 import { EditSponsorshipButton } from "../sponsorship-form";
 
 export const metadata: Metadata = { title: "Sponsorship" };
@@ -42,6 +43,7 @@ export default async function SponsorshipDetailPage({ params }: Props) {
         actions={
           canWrite && (
             <>
+              <ReminderButton row={row} />
               {!stopped && <EditSponsorshipButton row={row} />}
               {row.status === "active" && (
                 <ActionButton action={changeSponsorshipStatusAction.bind(null, row.id, "paused")} success="Sponsorship paused." variant="outline">

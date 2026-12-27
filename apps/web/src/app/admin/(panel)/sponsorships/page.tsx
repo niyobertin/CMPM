@@ -11,6 +11,7 @@ import { StatCard } from "@/components/admin/stat-card";
 import { UrlPagination } from "@/components/ui/url-pagination";
 import { buttonStyles } from "@/components/ui/button";
 import { formatTotals } from "../sponsors/format";
+import { RemindPastDueButton } from "./reminder-button";
 import { AddSponsorshipButton, type ChildChoice } from "./sponsorship-form";
 import { SponsorshipsTable } from "./sponsorships-table";
 
@@ -48,14 +49,16 @@ export default async function SponsorshipsPage({ searchParams }: Props) {
             <a href={`/admin/sponsorships/export${filterQuery(params, filterKeys)}`} download className={buttonStyles({ variant: "outline", size: "sm" })}>
               <Download className="size-4" aria-hidden /> Export
             </a>
+            {canWrite && stats.pastDue > 0 && <RemindPastDueButton count={stats.pastDue} />}
             {canWrite && <AddSponsorshipButton sponsors={sponsorChoices} childOptions={children} />}
           </>
         }
       />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
         <StatCard icon={HeartHandshake} label="Sponsorships" value={stats.total} />
         <StatCard icon={CheckCircle2} label="Active" value={stats.active} tone="sky" />
-        <StatCard icon={AlertTriangle} label="Overdue" value={stats.overdue} tone={stats.overdue ? "danger" : "ink"} />
+        <StatCard icon={AlertTriangle} label="Overdue" value={stats.overdue} tone={stats.overdue ? "accent" : "ink"} />
+        <StatCard icon={AlertTriangle} label="Past due" value={stats.pastDue} tone={stats.pastDue ? "danger" : "ink"} />
         <StatCard icon={Wallet} label="Monthly commitments" value={formatTotals(stats.monthlyByCurrency, "—")} tone="accent" />
         <StatCard icon={HandCoins} label="Paid to date" value={formatTotals(stats.paidByCurrency, "—")} tone="ink" />
       </div>
@@ -86,6 +89,7 @@ export default async function SponsorshipsPage({ searchParams }: Props) {
               { value: "paid", label: "Paid" },
               { value: "due", label: "Due" },
               { value: "overdue", label: "Overdue" },
+              { value: "past_due", label: "Past due" },
               { value: "pending", label: "Pending" },
               { value: "failed", label: "Failed" },
               { value: "none", label: "No payment yet" },

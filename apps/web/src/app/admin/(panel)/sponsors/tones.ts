@@ -10,7 +10,8 @@ export const statusTone: Record<string, BadgeTone> = {
 export const paymentTone: Record<string, BadgeTone> = {
   paid: "succeeded",
   due: "offered",
-  overdue: "failed",
+  overdue: "pending",
+  past_due: "failed",
   pending: "pending",
   failed: "failed",
   none: "draft",

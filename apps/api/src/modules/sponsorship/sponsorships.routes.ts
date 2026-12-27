@@ -16,6 +16,7 @@ import {
   readSponsorshipFilters,
   sponsorshipById,
 } from "./admin-sponsors.service";
+import { remindPastDue, remindSponsorship } from "./reminders";
 import { newSponsorshipReference } from "./sponsor-profile.service";
 
 const sponsorships = () => dataSource.getRepository(Sponsorship);
@@ -169,6 +170,20 @@ adminSponsorshipAgreementRoutes.patch("/sponsorships/:id", write, async (request
     summary: `Updated sponsorship ${sponsorship.reference}${before.status !== sponsorship.status ? ` (${before.status} → ${sponsorship.status})` : ""}`,
   });
   response.json(await sponsorshipById(sponsorship.id));
+});
+
+adminSponsorshipAgreementRoutes.post("/sponsorships/reminders", write, async (request, response) => {
+  const result = await remindPastDue();
+  await audit({ userId: currentUser(request).id, action: "update", entity: "sponsorship", summary: `Sent ${result.sent} past-due reminder(s), skipped ${result.skipped}` });
+  response.json(result);
+});
+
+adminSponsorshipAgreementRoutes.post("/sponsorships/:id/reminder", write, async (request, response) => {
+  const id = param(request, "id");
+  if (!isUuid(id)) throw notFound("Sponsorship not found");
+  const row = await remindSponsorship(id);
+  await audit({ userId: currentUser(request).id, action: "update", entity: "sponsorship", entityId: row.id, summary: `Sent a payment reminder for ${row.reference}` });
+  response.status(204).end();
 });
 
 /** Archival instead of deletion: financial history stays intact. */

@@ -7,6 +7,7 @@ import { paypackConfigFromEnv } from "./modules/donations/providers/paypack";
 import { emailMode } from "./modules/email/mailer";
 import { startOutboxMonitor } from "./modules/notifications/monitor";
 import { startReceiptSender } from "./modules/notifications/sender";
+import { startPaymentReminders } from "./modules/sponsorship/reminders";
 
 async function main() {
   await dataSource.initialize();
@@ -14,6 +15,7 @@ async function main() {
   startReceiptSender();
   startOutboxMonitor();
   startPaymentExpiry();
+  startPaymentReminders();
   const email = { smtp: "sent by SMTP", preview: "saved as files in .mail/ (not delivered)", off: "NOT configured: nothing is sent" }[emailMode()];
   createApp().listen(config.port, () => console.log(`CMP API listening on http://localhost:${config.port} · email ${email}`));
   warnIfPaymentsInTestMode();

@@ -7,7 +7,7 @@ import { TemplateEditor } from "./template-editor";
 
 type Params = Record<string, string | undefined>;
 
-const labels: Record<string, string> = { "sponsor.payment-received": "Payment received", "sponsor.payment-failed": "Payment failed", "sponsor.renewal-upcoming": "Renewal reminder" };
+const labels: Record<string, string> = { "sponsor.payment-received": "Payment received", "sponsor.payment-failed": "Payment failed", "sponsor.payment-reminder": "Late payment reminder", "sponsor.renewal-upcoming": "Renewal reminder" };
 
 /** Sponsor email templates: choose one and a language, edit the wording, preview it exactly as sent, send yourself a test. */
 export async function TemplatesView({ params, canEdit }: { params: Params; canEdit: boolean }) {

@@ -5,7 +5,7 @@ import { button, escape, layout } from "../email/templates";
 import type { ReadyEmail } from "./staff";
 
 /** Editable sponsor emails. Staff change the wording; the layout, link button and variables stay fixed. */
-export const templateKeys = ["sponsor.payment-received", "sponsor.payment-failed", "sponsor.renewal-upcoming"] as const;
+export const templateKeys = ["sponsor.payment-received", "sponsor.payment-failed", "sponsor.renewal-upcoming", "sponsor.payment-reminder"] as const;
 export type TemplateKey = (typeof templateKeys)[number];
 
 /** The only placeholders a template may use. Anything else is removed, so a template can never leak other data. */
@@ -32,6 +32,12 @@ const defaults: Record<TemplateKey, Record<Locale, Copy>> = {
     fr: { subject: "Votre parrainage sera bientôt renouvelé", body: "Cher/Chère {{name}},\n\nRappel : votre parrainage mensuel de {{amount}} sera prélevé le {{date}}. Merci de soutenir un enfant." },
     sw: { subject: "Udhamini wako unafanywa upya hivi karibuni", body: "Mpendwa {{name}},\n\nKumbusho: udhamini wako wa kila mwezi wa {{amount}} utatozwa tarehe {{date}}. Asante kwa kusimama na mtoto." },
     rw: { subject: "Inkunga yanyu iri hafi kongera kwishyurwa", body: "Nshuti {{name}},\n\nIkiratiro: inkunga yanyu ya buri kwezi ya {{amount}} izakurwaho ku wa {{date}}. Murakoze gushyigikira umwana." },
+  },
+  "sponsor.payment-reminder": {
+    en: { subject: "A reminder about your sponsorship", body: "Dear {{name}},\n\nYour sponsorship payment of {{amount}} (ref {{reference}}) was due on {{date}} and we have not received it yet. When you are able to, please send it so the support can continue. If you have already paid, thank you, and please ignore this message." },
+    fr: { subject: "Rappel concernant votre parrainage", body: "Cher/Chère {{name}},\n\nVotre paiement de parrainage de {{amount}} (réf. {{reference}}) était attendu le {{date}} et nous ne l'avons pas encore reçu. Dès que possible, merci de l'envoyer pour que le soutien continue. Si vous avez déjà payé, merci, et veuillez ignorer ce message." },
+    sw: { subject: "Kikumbusho kuhusu udhamini wako", body: "Mpendwa {{name}},\n\nMalipo yako ya udhamini ya {{amount}} (kumb. {{reference}}) yalitakiwa tarehe {{date}} na bado hatujayapokea. Ukiweza, tafadhali yatume ili msaada uendelee. Ikiwa umeshalipa, asante, na tafadhali puuza ujumbe huu." },
+    rw: { subject: "Ikiratiro ku nkunga yanyu", body: "Nshuti {{name}},\n\nUbwishyu bw'inkunga yanyu bwa {{amount}} (ref {{reference}}) bwagombaga gutangwa ku wa {{date}} kandi ntiturabubona. Nimubishobora, mubwohereze kugira ngo inkunga ikomeze. Niba mwarishyuye, murakoze, mwirengagize ubu butumwa." },
   },
 };
 

@@ -21,6 +21,7 @@ export class Sponsorship {
   @Column({ name: "started_at", type: "timestamptz", nullable: true }) startedAt: Date | null;
   @Index() @Column({ name: "next_payment_at", type: "timestamptz", nullable: true }) nextPaymentAt: Date | null;
   @Column({ name: "last_payment_at", type: "timestamptz", nullable: true }) lastPaymentAt: Date | null;
+  @Column({ name: "last_reminder_at", type: "timestamptz", nullable: true }) lastReminderAt: Date | null;
   @Column({ type: "text", nullable: true }) notes: string | null;
   @Column({ name: "created_by", type: "uuid", nullable: true }) createdBy: string | null;
   @CreatedAt() createdAt: Date;

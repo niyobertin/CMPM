@@ -9,6 +9,7 @@ import type { SponsorshipRow } from "@/lib/api-types";
 import { formatTotals, frequencyLabels, paymentStatusLabels, shortDate } from "../sponsors/format";
 import { paymentTone, sponsorshipStatusTone } from "../sponsors/tones";
 import { archiveSponsorshipAction, changeSponsorshipStatusAction } from "./actions";
+import { ReminderButton } from "./reminder-button";
 import { EditSponsorshipButton } from "./sponsorship-form";
 
 type Props = {
@@ -62,7 +63,10 @@ export function SponsorshipsTable({ sponsorships, offset, canWrite, filtered }: 
               <td className="px-3 py-2.5 font-semibold tabular-nums">{formatTotals([{ currency: row.currency, amountMinor: row.amountMinor }])}</td>
               <td className="px-3 py-2.5">{frequencyLabels[row.frequency] ?? row.frequency}</td>
               <td className="px-3 py-2.5 text-ink-600">{shortDate(row.startedAt)}</td>
-              <td className="px-3 py-2.5 text-ink-600">{shortDate(row.nextPaymentAt)}</td>
+              <td className="px-3 py-2.5 text-ink-600">
+                {shortDate(row.nextPaymentAt)}
+                {row.lastReminderAt && <span className="block text-[11px] text-ink-500">Reminded {shortDate(row.lastReminderAt)}</span>}
+              </td>
               <td className="px-3 py-2.5">
                 <StatusBadge tone={paymentTone[row.paymentStatus] ?? "draft"}>{paymentStatusLabels[row.paymentStatus] ?? row.paymentStatus}</StatusBadge>
                 {row.pendingAttempts > 0 && <span className="mt-1 block text-[11px] font-semibold text-accent-700">{row.pendingAttempts} pending</span>}
@@ -73,6 +77,7 @@ export function SponsorshipsTable({ sponsorships, offset, canWrite, filtered }: 
               <td className="px-3 py-2.5">
                 <div className="flex items-center justify-end gap-1">
                   <Link href={`/admin/sponsorships/${row.id}`} className={buttonStyles({ variant: "outline", size: "sm", className: "h-8 px-2 text-caption" })}>View</Link>
+                  {canWrite && <ReminderButton row={row} />}
                   {canWrite && !["archived", "cancelled", "completed"].includes(row.status) && <EditSponsorshipButton row={row} />}
                   {canWrite && row.status === "active" && (
                     <ActionButton look="icon" action={changeSponsorshipStatusAction.bind(null, row.id, "paused")} success="Sponsorship paused." label={`Pause ${row.reference}`}>

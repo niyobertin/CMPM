@@ -5,7 +5,10 @@ export type ImpactSettings = { students: number | null; families: number | null;
 export type ContactSettings = { email: string; phone: string; usOffice: string; rwandaOffice: string; mapUrl: string };
 export type SocialSettings = { facebook: string; youtube: string; instagram: string; x: string };
 
+export type SponsorshipSettings = { pastDueAfterDays: number; autoReminders: boolean };
+
 export type SettingsMap = {
+  sponsorship: SponsorshipSettings;
   impact: ImpactSettings;
   contact: ContactSettings;
   social: SocialSettings;
@@ -74,7 +77,18 @@ const social: SettingsGroup<"social"> = {
 };
 
 
-export const settingsGroups = { impact, contact, social } as const;
+const sponsorship: SettingsGroup<"sponsorship"> = {
+  key: "sponsorship",
+  label: "Sponsorship payments",
+  description: "When a late monthly payment counts as past due, and whether sponsors are reminded automatically.",
+  fields: [
+    { name: "pastDueAfterDays", label: "Past due after (days late)", kind: "number", required: true, help: "Until then a late payment shows as Overdue." },
+    { name: "autoReminders", label: "Email a reminder automatically", kind: "boolean", help: "One email for each missed payment, sent once it is past due." },
+  ],
+  defaults: { pastDueAfterDays: 90, autoReminders: false },
+};
+
+export const settingsGroups = { impact, contact, social, sponsorship } as const;
 export const settingsKeys = Object.keys(settingsGroups) as SettingsKey[];
 
 export function isSettingsKey(value: string): value is SettingsKey {
