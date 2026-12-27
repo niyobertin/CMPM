@@ -4,7 +4,7 @@ import { CheckCircle2, Download, FileSpreadsheet, Loader2, Trash2, UploadCloud }
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { importColumns, optionalImportColumns } from "@cmp/shared/sponsorship";
+import { DEFAULT_MONTHLY_USD, importColumns, optionalImportColumns } from "@cmp/shared/sponsorship";
 import { inputClass } from "@/components/admin/controls";
 import { buttonStyles } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
@@ -67,7 +67,7 @@ function ChooseStep({ onPreview }: { onPreview: (preview: PreviewState, fileName
 
       <div>
         <label htmlFor="monthlyAmountUsd" className="mb-1 block text-body font-semibold text-ink-800">Monthly sponsorship amount (USD)</label>
-        <input id="monthlyAmountUsd" name="monthlyAmountUsd" inputMode="decimal" placeholder="65" defaultValue={65} className={`${inputClass} max-w-40`} />
+        <input id="monthlyAmountUsd" name="monthlyAmountUsd" inputMode="decimal" placeholder={String(DEFAULT_MONTHLY_USD)} defaultValue={DEFAULT_MONTHLY_USD} className={`${inputClass} max-w-40`} />
         <p className="mt-1 text-caption text-ink-500">Used for every child whose row has no amount of its own. You can change it per child in the next step.</p>
       </div>
 

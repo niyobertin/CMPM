@@ -77,3 +77,6 @@ export const importColumns = [
 
 /** Optional extra columns the importer also understands. */
 export const optionalImportColumns = ["School", "Location", "Family background", "Monthly amount (USD)", "Guardian consent (yes/no)"] as const;
+
+/** What staff forms pre-fill as a child's monthly sponsorship, in US dollars. */
+export const DEFAULT_MONTHLY_USD = 40;

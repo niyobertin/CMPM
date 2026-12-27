@@ -1,5 +1,6 @@
 "use client";
 
+import { DEFAULT_MONTHLY_USD } from "@cmp/shared/sponsorship";
 import { Pencil, Plus } from "lucide-react";
 import type { ActionState } from "@/app/admin/action-state";
 import { fieldAria, FormField } from "@/components/admin/form-field";
@@ -49,7 +50,7 @@ function Fields({ row, errors }: { row?: SponsorshipRow; errors: Record<string, 
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField name="amount" label="Amount" required error={errors.amount}>
-          <input {...fieldAria("amount", errors.amount)} inputMode="decimal" defaultValue={row ? majorAmount(row.amountMinor, currency) : "65"} className={inputClass} />
+          <input {...fieldAria("amount", errors.amount)} inputMode="decimal" defaultValue={row ? majorAmount(row.amountMinor, currency) : String(DEFAULT_MONTHLY_USD)} className={inputClass} />
         </FormField>
         <FormField name="currency" label="Currency">
           <Select id="currency" name="currency" options={currencyOptions} defaultValue={currency} />
