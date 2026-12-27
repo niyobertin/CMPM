@@ -813,6 +813,7 @@ export const fr: Dictionary = {
     sponsorRole: "Parrain",
     historyTitle: "Historique des paiements",
     cancel: "Annuler",
+    idle: "Vous avez été déconnecté après 30 minutes d'inactivité. Veuillez vous reconnecter.",
     signOutTitle: "Se déconnecter ?",
     signOutText: "Pour revenir, il vous faudra votre e-mail et mot de passe, Google ou un lien de connexion.",
     signOutHint: "Terminer votre session sur cet appareil.",

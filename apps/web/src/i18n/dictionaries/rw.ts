@@ -813,6 +813,7 @@ export const rw: Dictionary = {
     sponsorRole: "Umufasha",
     historyTitle: "Amateka y'ubwishyu",
     cancel: "Reka",
+    idle: "Mwasohotse muri konti nyuma y'iminota 30 nta cyo mukora. Mwongere mwinjire.",
     signOutTitle: "Urashaka gusohoka?",
     signOutText: "Kugira ngo ugaruke uzakenera imeri n'ijambo ry'ibanga, Google cyangwa umurongo wo kwinjira.",
     signOutHint: "Funga konti yawe kuri iki gikoresho.",

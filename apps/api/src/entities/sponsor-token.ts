@@ -12,6 +12,8 @@ export class SponsorToken {
   @Index() @Column({ type: "text" }) email: string;
   @Column({ type: "text" }) kind: "login" | "verify" | "reset" | "link" | "session";
   @Column({ name: "expires_at", type: "timestamptz" }) expiresAt: Date;
+  /** Sessions only: when it was last used. */
+  @Column({ name: "last_seen_at", type: "timestamptz", default: () => "now()" }) lastSeenAt: Date;
   @Column({ name: "used_at", type: "timestamptz", nullable: true }) usedAt: Date | null;
   @CreatedAt() createdAt: Date;
 }

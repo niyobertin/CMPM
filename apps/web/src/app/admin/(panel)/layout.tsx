@@ -5,6 +5,8 @@ import { getNotifications } from "@/cms/letters-store";
 import { adminNav, isNavParent, type NavGroup, type NavItem } from "@/components/admin/nav-items";
 import { Sidebar } from "@/components/admin/sidebar";
 import { AdminFrame } from "@/components/admin/sidebar-context";
+import { IdleLogout } from "@/components/auth/idle-logout";
+import { idleSignOut, keepSessionAlive } from "../login/actions";
 import { PageSkeleton } from "@/components/admin/page-skeletons";
 import { SidebarSkeleton, TopBarSkeleton } from "@/components/admin/skeletons";
 import { TopBar } from "@/components/admin/top-bar";
@@ -16,6 +18,7 @@ import { TopBar } from "@/components/admin/top-bar";
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdminFrame>
+      <IdleLogout storageKey="cmp-active-staff" signOut={idleSignOut} ping={keepSessionAlive} />
       <Suspense fallback={<SidebarSkeleton />}>
         <PanelSidebar />
       </Suspense>

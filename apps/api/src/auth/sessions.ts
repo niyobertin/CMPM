@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { MoreThan } from "typeorm";
 import { dataSource } from "../data-source";
 import { Session, User } from "../entities";
+import { idleSince, needsTouch } from "./idle";
 
 const SESSION_DAYS = 7;
 
@@ -29,10 +30,11 @@ export async function deleteUserSessions(userId: string): Promise<void> {
 /** The active staff member who owns `token`, or null. */
 export async function userForToken(token: string): Promise<StaffUser | null> {
   const session = await sessions().findOne({
-    where: { id: hashToken(token), expiresAt: MoreThan(new Date()), user: { active: true } },
+    where: { id: hashToken(token), expiresAt: MoreThan(new Date()), lastSeenAt: MoreThan(idleSince()), user: { active: true } },
     relations: { user: true },
   });
   if (!session) return null;
+  if (needsTouch(session.lastSeenAt)) await sessions().update({ id: session.id }, { lastSeenAt: new Date() });
   const { id, name, email, role, phone, jobTitle } = session.user;
   return { id, name, email, role, phone, jobTitle };
 }

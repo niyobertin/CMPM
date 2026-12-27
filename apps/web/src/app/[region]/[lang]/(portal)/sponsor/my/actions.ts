@@ -1,5 +1,6 @@
 "use server";
 
+import { isLocale } from "@cmp/shared/locales";
 import { redirect } from "next/navigation";
 import { api, ApiError, hasApi } from "@/lib/api";
 import { emailPattern, readLocale, readText } from "@/lib/form-data";
@@ -76,6 +77,21 @@ export async function resetPassword(_state: AuthState, form: FormData): Promise<
 export async function sponsorSignOut(form: FormData): Promise<void> {
   await clearSponsorSession();
   redirect(portalPath(form));
+}
+
+export async function sponsorIdleSignOut(locale: string): Promise<void> {
+  await clearSponsorSession();
+  redirect(`/${isLocale(locale) ? locale : "en"}/sponsor/my?idle=1`);
+}
+
+/** Keeps the session open while the sponsor is active on a page that sends nothing. */
+export async function keepSponsorAlive(locale: string): Promise<void> {
+  const token = await sponsorToken();
+  try {
+    await api("/sponsor/notification-preferences", { token });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) await sponsorIdleSignOut(locale);
+  }
 }
 
 /** Turns one category of optional email on or off for the signed-in sponsor. */

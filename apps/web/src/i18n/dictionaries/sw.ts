@@ -813,6 +813,7 @@ export const sw: Dictionary = {
     sponsorRole: "Mfadhili",
     historyTitle: "Historia ya malipo",
     cancel: "Ghairi",
+    idle: "Umeondolewa kwenye akaunti baada ya dakika 30 bila shughuli. Tafadhali ingia tena.",
     signOutTitle: "Utoke?",
     signOutText: "Ili kurudi utahitaji barua pepe na nenosiri, Google au kiungo cha kuingia.",
     signOutHint: "Maliza kipindi chako kwenye kifaa hiki.",

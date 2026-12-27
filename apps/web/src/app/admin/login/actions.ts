@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { clearSession, saveSession } from "@/auth/session";
+import { clearSession, getSessionUser, saveSession } from "@/auth/session";
 import { api, ApiError } from "@/lib/api";
 import { failure, type ActionState } from "../action-state";
 
@@ -54,4 +54,14 @@ async function verify(challenge: string, code: string): Promise<ActionState> {
 export async function signOut(): Promise<void> {
   await clearSession();
   redirect("/admin/login");
+}
+
+export async function idleSignOut(): Promise<void> {
+  await clearSession();
+  redirect("/admin/login?idle=1");
+}
+
+/** Keeps the session open while the person is active on a page that sends nothing. */
+export async function keepSessionAlive(): Promise<void> {
+  if (!(await getSessionUser())) redirect("/admin/login?idle=1");
 }

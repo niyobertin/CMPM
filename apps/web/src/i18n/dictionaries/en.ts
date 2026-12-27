@@ -811,6 +811,7 @@ export const en = {
     sponsorRole: "Sponsor",
     historyTitle: "Payment history",
     cancel: "Cancel",
+    idle: "You were signed out after 30 minutes without activity. Please sign in again.",
     signOutTitle: "Sign out?",
     signOutText: "You will need your email and password, Google or a sign-in link to come back.",
     signOutHint: "End your session on this device.",

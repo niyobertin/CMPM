@@ -11,13 +11,15 @@ import { sendLetter } from "../letters/letters.service";
 import { accounts, hashToken, tokens } from "./sponsor-auth.service";
 import { ageOf } from "./sponsorship.routes";
 import { studentsWithFunding } from "./students.service";
+import { idleSince, needsTouch } from "../../auth/idle";
 
 /** The email behind a valid sponsor session bearer token, or a 401. */
 export async function sponsorEmail(request: Request): Promise<string> {
   const header = request.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
-  const session = token ? await tokens().findOneBy({ id: hashToken(token), kind: "session", expiresAt: MoreThan(new Date()) }) : null;
+  const session = token ? await tokens().findOneBy({ id: hashToken(token), kind: "session", expiresAt: MoreThan(new Date()), lastSeenAt: MoreThan(idleSince()) }) : null;
   if (!session) throw new HttpError(401, "Please sign in again.");
+  if (needsTouch(session.lastSeenAt)) await tokens().update({ id: session.id }, { lastSeenAt: new Date() });
   const account = await accounts().findOneBy({ email: session.email });
   if (account && (!account.active || account.archivedAt)) throw new HttpError(403, "This sponsor account is deactivated. Please contact the ministry.");
   return session.email;

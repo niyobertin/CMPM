@@ -139,7 +139,7 @@ Go to `https://<website>/admin`, enter your email and password, and press **Sign
 
 - Passwords have at least 10 characters.
 - **Five wrong passwords lock the email for 15 minutes.** Wait, or ask an administrator.
-- You stay signed in for 7 days on that browser. Use **Sign out** from your name menu on shared computers.
+- You are signed out after 30 minutes without doing anything, and after 7 days at the latest. Still use **Sign out** from your name menu on shared computers.
 
 ### 3.2 The dashboard page
 

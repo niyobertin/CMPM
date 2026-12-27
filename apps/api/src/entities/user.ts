@@ -23,6 +23,7 @@ export class Session {
   @Index() @Column({ name: "user_id", type: "uuid" }) userId: string;
   @ManyToOne(() => User, { onDelete: "CASCADE" }) @JoinColumn({ name: "user_id" }) user: User;
   @Column({ name: "expires_at", type: "timestamptz" }) expiresAt: Date;
+  @Column({ name: "last_seen_at", type: "timestamptz", default: () => "now()" }) lastSeenAt: Date;
   @CreatedAt() createdAt: Date;
 }
 
