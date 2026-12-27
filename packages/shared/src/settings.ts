@@ -70,7 +70,7 @@ const social: SettingsGroup<"social"> = {
   // From comfortmypeople.org; the ministry can update these in Settings.
   defaults: {
     facebook: "https://www.facebook.com/Comfort-My-People-238205029549505",
-    youtube: "",
+    youtube: "https://www.youtube.com/@ComfortMyPeople_International",
     instagram: "https://www.instagram.com/comfortmypeoplerwanda/",
     x: "https://twitter.com/CMP_Ministry",
   },
