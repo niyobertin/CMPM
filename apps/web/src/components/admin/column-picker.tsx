@@ -19,7 +19,7 @@ export function ColumnPicker({ columns, hidden, onChange }: ColumnPickerProps) {
   const toggle = (id: string) => onChange(hidden.includes(id) ? hidden.filter((h) => h !== id) : [...hidden, id]);
   return (
     <div ref={box} className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 text-body font-semibold text-ink-800 hover:bg-ink-50">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 text-body font-semibold text-ink-800 hover:bg-ink-50">
         <Columns3 className="size-4" aria-hidden /> Columns{hidden.length > 0 && <span className="text-caption text-ink-500">({columns.length - hidden.length}/{columns.length})</span>}
       </button>
       {open && (

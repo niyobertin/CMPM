@@ -1,7 +1,7 @@
 "use client";
 
 import type { FundingStatus } from "@cmp/shared/sponsorship";
-import { Search, UserRoundSearch } from "lucide-react";
+import { Search, UserRoundSearch, MapPin, ArrowDownUp } from "lucide-react";
 import { useState } from "react";
 import type { StudentCard } from "@/content/students";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -67,9 +67,9 @@ export function ChildrenBrowser({ students, t, intlLocale, labels }: ChildrenBro
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchLabel} className={cn(inputStyles, "pl-11")} />
         </label>
         {areas.length > 1 && (
-          <Select tone="site" aria-label={t.areaLabel} value={area} onChange={setArea} options={[{ value: "", label: t.allAreas }, ...areas.map((a) => ({ value: a, label: a }))]} />
+          <Select tone="site" icon={MapPin} aria-label={t.areaLabel} value={area} onChange={setArea} options={[{ value: "", label: t.allAreas }, ...areas.map((a) => ({ value: a, label: a }))]} />
         )}
-        <Select tone="site" aria-label={t.sortLabel} value={sort} onChange={(value) => setSort(value as Sort)} options={[{ value: "az", label: t.sortAz }, { value: "za", label: t.sortZa }, { value: "need", label: t.sortNeed }]} />
+        <Select tone="site" icon={ArrowDownUp} aria-label={t.sortLabel} value={sort} onChange={(value) => setSort(value as Sort)} options={[{ value: "az", label: t.sortAz }, { value: "za", label: t.sortZa }, { value: "need", label: t.sortNeed }]} />
       </div>
       <StatusChips active={status} onChange={setStatus} t={t} />
       {shown.length > 0 ? (

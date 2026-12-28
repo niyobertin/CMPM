@@ -42,33 +42,17 @@ export function ListControls({ params, shown, total, manualOrder, statuses, date
   return (
     <div className={cn("mb-4 flex flex-wrap items-center gap-2 whitespace-nowrap transition-opacity", pending && "opacity-60")} aria-busy={pending}>
       {statuses && (
-        <Labelled icon={ListFilter} label="Status">
-          <Select aria-label="Status" value={params.status ?? ""} className="w-36" options={[{ value: "", label: "All statuses" }, ...statuses]} onChange={(value) => update({ status: value || undefined })} />
-        </Labelled>
+        <Select aria-label="Status" icon={ListFilter} value={params.status ?? ""} className="w-44" options={[{ value: "", label: "All statuses" }, ...statuses]} onChange={(value) => update({ status: value || undefined })} />
       )}
-      <Labelled icon={CalendarRange} label="Period">
-        <Select aria-label="Time period" value={period} className="w-36" options={(Object.keys(periodLabels) as Period[]).map((p) => ({ value: p, label: periodLabels[p] }))}
-          onChange={(p) => update({ period: p === "all" ? undefined : p, from: p === "custom" ? params.from : undefined, to: p === "custom" ? params.to : undefined })} />
-      </Labelled>
+      <Select aria-label="Time period" icon={CalendarRange} value={period} className="w-44" options={(Object.keys(periodLabels) as Period[]).map((p) => ({ value: p, label: periodLabels[p] }))}
+        onChange={(p) => update({ period: p === "all" ? undefined : p, from: p === "custom" ? params.from : undefined, to: p === "custom" ? params.to : undefined })} />
       {period === "custom" && <CustomRange from={params.from} to={params.to} onChange={(from, to) => update({ from, to })} />}
-      <Labelled icon={ArrowDownUp} label="Sort">
-        <Select aria-label="Sort" value={params.sort ?? sorts[0]} className="w-36" options={sorts.map((s) => ({ value: s, label: sortLabels[s] }))}
-          onChange={(value) => update({ sort: value === sorts[0] ? undefined : value })} />
-      </Labelled>
+      <Select aria-label="Sort" icon={ArrowDownUp} value={params.sort ?? sorts[0]} className="w-44" options={sorts.map((s) => ({ value: s, label: sortLabels[s] }))}
+        onChange={(value) => update({ sort: value === sorts[0] ? undefined : value })} />
       <p className="ml-auto text-caption text-ink-500" aria-live="polite">
         {shown === total ? `${total} ${total === 1 ? "item" : "items"}` : `${shown} of ${total}`}
         {period !== "all" && dateLabel && ` · by date ${dateLabel}`}
       </p>
-    </div>
-  );
-}
-
-function Labelled({ icon: Icon, label, children }: { icon: typeof ListFilter; label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-2">
-      <Icon className="size-4 shrink-0 text-ink-400" aria-hidden />
-      <span className="hidden text-caption font-semibold text-ink-600 sm:inline">{label}</span>
-      {children}
     </div>
   );
 }

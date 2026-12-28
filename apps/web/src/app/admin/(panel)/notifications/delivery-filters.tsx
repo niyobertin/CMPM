@@ -1,5 +1,6 @@
 "use client";
 
+import { ListFilter, Send } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Select } from "@/components/ui/select";
@@ -18,8 +19,8 @@ export function DeliveryFilters({ params }: { params: Record<string, string | un
   };
   return (
     <>
-      <Select aria-label="Status" value={params.status ?? ""} className="w-36" options={statuses} onChange={(value) => update({ status: value || undefined })} />
-      <Select aria-label="Channel" value={params.channel ?? ""} className="w-36" options={channels} onChange={(value) => update({ channel: value || undefined })} />
+      <Select aria-label="Status" icon={ListFilter} value={params.status ?? ""} className="w-44" options={statuses} onChange={(value) => update({ status: value || undefined })} />
+      <Select aria-label="Channel" icon={Send} value={params.channel ?? ""} className="w-44" options={channels} onChange={(value) => update({ channel: value || undefined })} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 import { useFloatingList } from "./use-floating-list";
@@ -21,7 +21,9 @@ type SelectProps = {
   "aria-label"?: string;
   "aria-describedby"?: string;
   className?: string;
-  /** Extra classes for the button (e.g. room for an icon). */
+  /** Drawn inside the box, before the value. */
+  icon?: LucideIcon;
+  /** Extra classes for the button. */
   triggerClassName?: string;
   /** Extra classes for the open list (e.g. wider than a compact trigger). */
   listClassName?: string;
@@ -39,7 +41,7 @@ const triggerTones = {
  * Keyboard: Enter/Space/↓ opens, ↑/↓ move, Home/End, typing jumps to a matching option, Esc closes.
  * The value is submitted through a hidden input, which also fires an "input" event for inline validation.
  */
-export function Select({ name, options, value, defaultValue, onChange, placeholder = "Select…", id, invalid, disabled, className, triggerClassName, listClassName, tone = "admin", ...aria }: SelectProps) {
+export function Select({ name, options, value, defaultValue, onChange, placeholder = "Select…", id, invalid, disabled, className, triggerClassName, listClassName, icon: Icon, tone = "admin", ...aria }: SelectProps) {
   const [internal, setInternal] = useState(defaultValue ?? "");
   const current = value ?? internal;
   const [open, setOpen] = useState(false);
@@ -113,7 +115,8 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
           triggerClassName,
         )}
       >
-        <span className={cn("truncate", !selected && "text-ink-400")}>{selected?.short ?? selected?.label ?? placeholder}</span>
+        {Icon && <Icon className="size-4 shrink-0 text-ink-400" aria-hidden />}
+        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-ink-400")}>{selected?.short ?? selected?.label ?? placeholder}</span>
         <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform over-hero:text-white/80", open && "rotate-180")} aria-hidden />
       </button>
       {open && (

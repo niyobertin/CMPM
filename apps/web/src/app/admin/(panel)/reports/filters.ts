@@ -8,8 +8,8 @@ export const giftFilterKeys = ["from", "to", "method", "purpose"];
 const everything = (label: string) => ({ value: "", label });
 
 export const giftFields: QueryFilterField[] = [
-  { key: "method", label: "Channel", options: [everything("All channels"), ...paymentMethods.map((value) => ({ value, label: methodLabels[value] }))] },
-  { key: "purpose", label: "Purpose", width: "w-52", options: [everything("All purposes"), ...Object.entries(purposeLabels).map(([value, label]) => ({ value, label }))] },
+  { key: "method", label: "Channel", icon: "channel", options: [everything("All channels"), ...paymentMethods.map((value) => ({ value, label: methodLabels[value] }))] },
+  { key: "purpose", label: "Purpose", width: "w-52", icon: "purpose", options: [everything("All purposes"), ...Object.entries(purposeLabels).map(([value, label]) => ({ value, label }))] },
 ];
 
 export const statusField = (values: string[]): QueryFilterField => ({

@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap, Maximize2, Minimize2, Search, SlidersHorizontal } from "lucide-react";
+import { GraduationCap, Maximize2, Minimize2, Search, SlidersHorizontal, School, Users, CalendarRange, Globe, ArrowDownUp, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ColumnPicker } from "@/components/admin/column-picker";
 import { EmptyRow } from "@/components/admin/empty-list";
@@ -57,19 +57,19 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
         <label className="relative block w-full sm:w-56">
           <span className="sr-only">Search children</span>
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-          <input type="search" value={view.query} onChange={(e) => set({ query: e.target.value })} placeholder="Search name, school, parent…" className="block h-9 w-full rounded-lg border border-ink-200 bg-white pr-3 pl-8 text-body placeholder:text-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none" />
+          <input type="search" value={view.query} onChange={(e) => set({ query: e.target.value })} placeholder="Search name, school, parent…" className="block h-10 w-full rounded-lg border border-ink-200 bg-white pr-3 pl-8 text-body placeholder:text-ink-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 focus:outline-none" />
         </label>
-        <Filter label="School" value={view.school} onChange={(school) => set({ school })} options={options(schools, "All schools")} />
-        <Filter label="Grade" value={view.grade} onChange={(grade) => set({ grade })} options={options(grades, "All grades")} />
-        <Filter label="Gender" value={view.gender} onChange={(gender) => set({ gender })} options={[{ value: "all", label: "All genders" }, ...Object.entries(genderText).map(([value, label]) => ({ value, label }))]} />
-        <Filter label="Period" value={view.period} onChange={(period) => set({ period })} options={periods} />
+        <Filter icon={School} label="School" value={view.school} onChange={(school) => set({ school })} options={options(schools, "All schools")} />
+        <Filter icon={GraduationCap} label="Grade" value={view.grade} onChange={(grade) => set({ grade })} options={options(grades, "All grades")} />
+        <Filter icon={Users} label="Gender" value={view.gender} onChange={(gender) => set({ gender })} options={[{ value: "all", label: "All genders" }, ...Object.entries(genderText).map(([value, label]) => ({ value, label }))]} />
+        <Filter icon={CalendarRange} label="Period" value={view.period} onChange={(period) => set({ period })} options={periods} />
         <MoreFilters>
-          <Filter label="Website" value={view.visibility} onChange={(visibility) => set({ visibility: visibility as View["visibility"] })} options={[{ value: "all", label: "Public & hidden" }, { value: "public", label: "Public" }, { value: "hidden", label: "Hidden" }]} />
-          <Filter label="Sort" value={view.sort} onChange={(sort) => set({ sort })} options={sorts} />
+          <Filter icon={Globe} label="Website" value={view.visibility} onChange={(visibility) => set({ visibility: visibility as View["visibility"] })} options={[{ value: "all", label: "Public & hidden" }, { value: "public", label: "Public" }, { value: "hidden", label: "Hidden" }]} />
+          <Filter icon={ArrowDownUp} label="Sort" value={view.sort} onChange={(sort) => set({ sort })} options={sorts} />
         </MoreFilters>
         <div className="ml-auto flex gap-2">
           <ColumnPicker columns={toggleableColumns} hidden={hidden.hidden} onChange={(next) => setHidden({ hidden: next })} />
-          <button type="button" onClick={() => setExpanded((v) => !v)} aria-pressed={expanded} aria-label={expanded ? "Exit full screen" : "Expand table"} title={expanded ? "Exit full screen" : "Expand table"} className="grid size-9 place-items-center rounded-lg border border-ink-200 bg-white text-ink-800 hover:bg-ink-50">
+          <button type="button" onClick={() => setExpanded((v) => !v)} aria-pressed={expanded} aria-label={expanded ? "Exit full screen" : "Expand table"} title={expanded ? "Exit full screen" : "Expand table"} className="grid size-10 place-items-center rounded-lg border border-ink-200 bg-white text-ink-800 hover:bg-ink-50">
             {expanded ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
           </button>
         </div>
@@ -96,11 +96,12 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
 }
 
 /** A filter drawn as "Label: value" in one bordered box. */
-function Filter({ label, value, onChange, options: opts }: { label: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[] }): ReactNode {
+function Filter({ icon: Icon, label, value, onChange, options: opts }: { icon: LucideIcon; label: string; value: string; onChange: (value: string) => void; options: { value: string; label: string }[] }): ReactNode {
   return (
-    <div className="flex h-9 items-center rounded-lg border border-ink-200 bg-white pl-2.5 text-[13px]">
+    <div className="flex h-10 items-center rounded-lg border border-ink-200 bg-white pl-2.5 text-[13px]">
+      <Icon className="mr-1.5 size-4 shrink-0 text-ink-400" aria-hidden />
       <span className="text-ink-600">{label}:</span>
-      <Select value={value} onChange={onChange} aria-label={label} options={opts} className="min-w-28" triggerClassName={`${control} !border-0 !bg-transparent !px-2 font-semibold !shadow-none !ring-0`} listClassName="min-w-44" />
+      <Select value={value} onChange={onChange} aria-label={label} options={opts} className="min-w-28" triggerClassName={`${control} !min-h-0 !border-0 !bg-transparent !px-2 font-semibold !shadow-none !ring-0`} listClassName="min-w-44" />
     </div>
   );
 }
@@ -117,7 +118,7 @@ function MoreFilters({ children }: { children: ReactNode }) {
   }, [open]);
   return (
     <div ref={box} className="relative">
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 text-[13px] font-semibold text-ink-800 hover:bg-ink-50">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 text-[13px] font-semibold text-ink-800 hover:bg-ink-50">
         <SlidersHorizontal className="size-4" aria-hidden /> More
       </button>
       {open && <div className="absolute left-0 z-30 mt-1 flex w-64 flex-col gap-2 rounded-lg border border-ink-200 bg-white p-2 shadow-lg">{children}</div>}

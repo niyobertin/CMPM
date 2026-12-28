@@ -45,11 +45,11 @@ export function PeriodFilter({ params, className }: Props) {
       )}
       aria-busy={pending}
     >
-      <CalendarRange className="size-4 shrink-0 text-ink-400" aria-hidden />
       <Select
+        icon={CalendarRange}
         aria-label="Time period"
         value={period}
-        className="w-40"
+        className="w-44"
         options={(Object.keys(periodLabels) as Period[]).map((p) => ({ value: p, label: periodLabels[p] }))}
         onChange={(p) =>
           update({

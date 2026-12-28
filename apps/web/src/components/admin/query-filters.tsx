@@ -1,9 +1,10 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, ListFilter, CreditCard, HandCoins } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { inputClass } from "@/components/admin/controls";
+import { DateInput } from "@/components/admin/entry-form/picker-inputs";
 import { buttonStyles } from "@/components/ui/button";
 import { Select, type SelectOption } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
@@ -13,7 +14,11 @@ export type QueryFilterField = {
   label: string;
   options: SelectOption[];
   width?: string;
+  /** A name, not a component: server pages pass these fields to this client form. */
+  icon?: keyof typeof icons;
 };
+
+const icons = { filter: ListFilter, channel: CreditCard, purpose: HandCoins };
 
 type Props = {
   params: Record<string, string | undefined>;
@@ -70,16 +75,17 @@ export function QueryFilters({ params, fields = [], placeholder = "Search", clas
       {dates && (["from", "to"] as const).map((name) => (
         <label key={name} className="flex items-center gap-1.5 text-caption font-semibold text-ink-600">
           {name === "from" ? "From" : "To"}
-          <input key={params[name] ?? ""} type="date" name={name} defaultValue={params[name]} className={`${inputClass} h-10 w-40`} />
+          <DateInput key={params[name] ?? ""} name={name} defaultValue={params[name]} className="h-10 w-40" />
         </label>
       ))}
       {fields.map((field) => (
         <Select
           key={field.key}
           aria-label={field.label}
+          icon={icons[field.icon ?? "filter"]}
           value={params[field.key] ?? ""}
           options={field.options}
-          className={field.width ?? "w-40"}
+          className={field.width ?? "w-44"}
           onChange={(value) => update({ [field.key]: value || undefined })}
         />
       ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, ListFilter, HandCoins, CreditCard, CalendarRange, ArrowDownUp } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { paymentMethods } from "@cmp/shared/enums";
@@ -62,29 +62,33 @@ export function DonationFilters({ params, className }: Props) {
       </div>
       <Select
         aria-label="Status"
+        icon={ListFilter}
         value={params.status ?? ""}
-        className="w-36"
+        className="w-44"
         options={[{ value: "", label: "All statuses" }, { value: "pending", label: "Pending" }, { value: "succeeded", label: "Approved" }, { value: "rejected", label: "Rejected" }, { value: "failed", label: "Failed" }, { value: "cancelled", label: "Cancelled" }, { value: "reversed", label: "Reversed" }]}
         onChange={(value) => update({ status: value || undefined })}
       />
       <Select
         aria-label="Type"
+        icon={HandCoins}
         value={params.scope ?? ""}
-        className="w-40"
+        className="w-44"
         options={[{ value: "", label: "All payments" }, { value: "sponsorship", label: "Sponsorships" }]}
         onChange={(value) => update({ scope: value || undefined })}
       />
       <Select
         aria-label="Channel"
+        icon={CreditCard}
         value={params.method ?? ""}
-        className="w-36"
+        className="w-44"
         options={[{ value: "", label: "All channels" }, ...paymentMethods.map((m) => ({ value: m, label: methodLabels[m] }))]}
         onChange={(value) => update({ method: value || undefined })}
       />
       <Select
         aria-label="Time period"
+        icon={CalendarRange}
         value={period}
-        className="w-36"
+        className="w-44"
         options={(Object.keys(periodLabels) as Period[]).map((p) => ({ value: p, label: periodLabels[p] }))}
         onChange={(value) =>
           update({
@@ -103,8 +107,9 @@ export function DonationFilters({ params, className }: Props) {
       )}
       <Select
         aria-label="Order"
+        icon={ArrowDownUp}
         value={sort}
-        className="w-36"
+        className="w-44"
         options={[...(Object.keys(sortLabels) as SortOrder[]).map((s) => ({ value: s as string, label: sortLabels[s] ?? s })), { value: "amount_desc", label: "Largest first" }, { value: "amount_asc", label: "Smallest first" }]}
         onChange={(value) => update({ sort: value === "newest" ? undefined : value })}
       />
