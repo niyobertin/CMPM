@@ -5,7 +5,7 @@ import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
 import type { DonationRow } from "@/lib/api-types";
 import { formatGiftUsd } from "../../../../donations/format";
-import { methodLabels, shortDate } from "../../../../giving-labels";
+import { methodLabels, longDate } from "../../../../giving-labels";
 
 /** The newest gifts made to this campaign, whatever their status, with a link to all of them. */
 export function LatestGifts({ donations, allHref }: { donations: DonationRow[]; allHref: string }) {
@@ -19,7 +19,7 @@ export function LatestGifts({ donations, allHref }: { donations: DonationRow[]; 
           <tbody className="divide-y divide-ink-100">
             {donations.map((d) => (
               <tr key={d.id}>
-                <td className="px-5 py-2.5 text-ink-500">{shortDate(d.createdAt)}</td>
+                <td className="px-5 py-2.5 text-ink-500">{longDate(d.createdAt)}</td>
                 <td className="px-5 py-2.5 font-mono"><Link href={`/admin/donations/${d.id}`} className="font-semibold text-brand-700 hover:underline">{d.reference}</Link></td>
                 <td className="px-5 py-2.5">{d.anonymous ? <span className="text-ink-500">Anonymous</span> : (d.donor.organization ?? d.donor.name)}</td>
                 <td className="px-5 py-2.5 font-semibold tabular-nums">{formatGiftUsd(d.amountMinor, d.currency)}</td>

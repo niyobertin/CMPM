@@ -8,7 +8,7 @@ type TabBarProps = { tabs: TabItem[]; active: string; label: string; onSelect?: 
 /** Scrollable underline tabs. Pass `href`s for page tabs (server-rendered) or `onSelect` for in-page filters. */
 export function TabBar({ tabs, active, label, onSelect }: TabBarProps) {
   return (
-    <nav aria-label={label} className="mb-3 overflow-x-auto border-b border-ink-200">
+    <nav aria-label={label} className="mb-3 overflow-x-auto overflow-y-hidden border-b border-ink-200">
       <ul className="flex min-w-max gap-1">
         {tabs.map((tab) => {
           const current = tab.id === active;

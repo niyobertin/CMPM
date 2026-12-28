@@ -1,3 +1,4 @@
+import { pagesQuery } from "@/lib/list-pages";
 import { FlaskConical } from "lucide-react";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
@@ -24,11 +25,13 @@ import { TransactionPanel } from "./transaction-panel";
 
 export const metadata = { title: "Donation details" };
 
-export default async function DonationPage({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
+
+export default async function DonationPage({ params, searchParams }: Props) {
   const user = await requirePermission("donations:read");
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
-  const d = await getDonation(id);
+  const d = await getDonation(id, pagesQuery(query, ["notifications"]));
   const [student, campaigns, donorView, dictionaries] = await Promise.all([
     d.studentId ? getStudent(d.studentId).catch(() => null) : Promise.resolve(null),
     d.campaignSlug ? listEntries("campaigns").catch(() => []) : Promise.resolve([]),
@@ -77,7 +80,7 @@ export default async function DonationPage({ params }: { params: Promise<{ id: s
         <TransactionPanel donation={d} student={student} campaign={campaign} />
         <div className="space-y-4">
           <DonorPanel donation={d} />
-          <NotificationsPanel donation={d} />
+          <NotificationsPanel donation={d} params={query} />
           <ReceiptPanel donation={d} receiptUrl={receiptUrl} donorView={donorView} t={t} />
         </div>
       </div>

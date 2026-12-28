@@ -6,8 +6,9 @@ import { formatDate } from "@/lib/format";
 import type { SponsorPortal } from "@/lib/sponsor-session";
 import { Panel } from "@/components/admin/panel";
 import { EmptyState } from "@/components/ui/empty-state";
-import { PagedList } from "@/components/ui/paged-list";
+import { UrlPagination } from "@/components/ui/url-pagination";
 import { getSponsorNotifications, getSponsorPreferences } from "@/lib/sponsor-session";
+import { pageFromParams } from "@/lib/pagination";
 import { formatGift } from "./portal-format";
 import { LiveNotices } from "./live-notices";
 import { NotificationPreferences } from "./notification-preferences";
@@ -37,27 +38,27 @@ export function noticesFor(portal: SponsorPortal, t: Dictionary["portal"], local
   return [...updates, ...letters, ...payments].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export async function NotificationsView({ portal, t, locale }: ViewProps) {
+export async function NotificationsView({ portal, params, t, locale }: ViewProps) {
   const [feed, preferences] = await Promise.all([getSponsorNotifications(), getSponsorPreferences()]);
   // Payments are announced by the stored notifications; the rest of the history is built from what the portal knows.
   const notices = noticesFor(portal, t.portal, locale).filter((notice) => !notice.id.startsWith("p-"));
+  // The history is assembled from the portal data, so its page is cut here on the server.
+  const history = pageFromParams(notices, params);
   const dates = Object.fromEntries(feed.items.map((item) => [item.id, formatDate(item.createdAt, locale)]));
   const n = t.portal.notify;
   const categories = [{ key: "payment", label: n.payment }, { key: "sponsorship", label: n.sponsorship }, { key: "child", label: n.child }];
   return (
     <Panel>
       <LiveNotices feed={feed} labels={n} formatDate={dates} />
-      {notices.length === 0 && feed.items.length === 0 ? <EmptyState variant="bare" size="sm" icon={Bell} title={t.empty.notifications.title} description={t.portal.noNotifications} /> : notices.length > 0 && <NoticeList notices={notices} locale={locale} labels={t.pagination} />}
+      {notices.length === 0 && feed.items.length === 0 ? <EmptyState variant="bare" size="sm" icon={Bell} title={t.empty.notifications.title} description={t.portal.noNotifications} /> : notices.length > 0 && <NoticeList notices={history.shown} locale={locale} />}
+      <UrlPagination params={params} page={history.page} pageSize={history.pageSize} total={notices.length} labels={t.pagination} />
       <NotificationPreferences title={n.prefsTitle} note={n.prefsNote} emailLabel={n.email} categories={categories} initial={preferences} />
     </Panel>
   );
 }
 
-/** The feed; with `labels` it is split into pages (the full list), without it shows every notice given (the short overview). */
-export function NoticeList({ notices, locale, labels }: { notices: Notice[]; locale: Locale; labels?: Dictionary["pagination"] }) {
-  const rows = notices.map((notice) => <NoticeRow key={notice.id} notice={notice} locale={locale} />);
-  if (labels) return <PagedList listClassName="-my-2 divide-y divide-ink-100" labels={labels}>{rows}</PagedList>;
-  return <ul className="-my-2 divide-y divide-ink-100">{rows}</ul>;
+export function NoticeList({ notices, locale }: { notices: Notice[]; locale: Locale }) {
+  return <ul className="-my-2 divide-y divide-ink-100">{notices.map((notice) => <NoticeRow key={notice.id} notice={notice} locale={locale} />)}</ul>;
 }
 
 function NoticeRow({ notice: { date, icon: Icon, text }, locale }: { notice: Notice; locale: Locale }) {

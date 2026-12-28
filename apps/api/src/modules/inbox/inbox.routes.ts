@@ -1,3 +1,4 @@
+import { countByStatus, pageOfQuery, wantsPage, withinDays } from "../../lib/paged-query";
 import { messageStatuses } from "@cmp/shared/enums";
 import { isLocale } from "@cmp/shared/locales";
 import { Router } from "express";
@@ -14,7 +15,7 @@ import { cleanHtml } from "../../lib/rich-text";
 import { HttpError, param, parse } from "../../lib/http";
 import { alertStaffOfContact } from "./contact-alert";
 import { contactReplySchema, listReplies, replyToMessage } from "./contact-reply";
-import { toCsv } from "../../lib/csv";
+import { toCsv } from "@cmp/shared/csv";
 import { rateLimit } from "../../lib/rate-limit";
 
 const messages = () => dataSource.getRepository(ContactMessage);
@@ -52,6 +53,12 @@ const inboxWrite = requirePermission("inbox:write");
 
 adminInboxRoutes.get("/messages", inboxRead, async (request, response) => {
   const status = messageStatuses.find((s) => s === request.query.status);
+  if (wantsPage(request.query)) {
+    const found = withinDays(messages().createQueryBuilder("m"), request.query);
+    const statusCounts = await countByStatus(found);
+    if (status) found.andWhere("m.status = :status", { status });
+    return void response.json({ ...(await pageOfQuery(found, request.query)), statusCounts });
+  }
   response.json(await messages().find({ where: status ? { status } : {}, order: { createdAt: "DESC" }, take: 200 }));
 });
 

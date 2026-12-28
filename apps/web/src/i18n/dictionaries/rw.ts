@@ -107,6 +107,9 @@ export const rw: Dictionary = {
     next: "Ibikurikira",
     pageOf: "Urupapuro {page} kuri {pages}",
     pages: "Impapuro",
+    sizeOption: "{size} / urupapuro",
+    goTo: "Jya ku",
+    page: "rupapuro",
   },
   focus: {
     eyebrow: "Igishushanyo cyacu",
@@ -465,7 +468,7 @@ export const rw: Dictionary = {
       airtel_money: "Airtel Money",
     },
     methodHints: {
-      card: "Ishyura mu mutekano ukoresheje Stripe mu madolari y'Amerika.",
+      card: "Ishyura mu mutekano ukoresheje ikarita mu madolari y'Amerika.",
       mtn_momo: "Emeza ubusabe ukoresheje PIN ya MoMo.",
       airtel_money: "Emeza ubusabe ukoresheje PIN ya Airtel Money.",
     },
@@ -480,7 +483,7 @@ export const rw: Dictionary = {
     back: "Subira inyuma",
     submit: "Tanga {amount}",
     submitting: "Birimo gukorwa…",
-    monthlyNote: "Inkunga ya buri kwezi y'ikarita ikurwa na Stripe buri kwezi. Twandikire niba ushaka kuyihagarika igihe icyo ari cyo cyose.",
+    monthlyNote: "Inkunga ya buri kwezi y'ikarita ikurwaho yonyine buri kwezi. Twandikire niba ushaka kuyihagarika igihe icyo ari cyo cyose.",
     secureNote: "Ubwishyu bwawe bujya ku utanga serivisi ako kanya. Ntitubona nimero y'ikarita yawe cyangwa PIN.",
     errors: {
       amount: "Andika amafaranga ari mu rugero rwemewe.",
@@ -500,7 +503,7 @@ export const rw: Dictionary = {
       pendingPhoneTitle: "Emeza ubwishyu kuri telefoni yawe",
       pendingPhoneText: "Twohereje ubusabe bwo kwishyura kuri {phone}. Andika PIN yawe wemeze. Iyi paji irihindura ubwayo.",
       pendingCardTitle: "Turarangiza kwishyura kwawe ukoresheje ikarita",
-      pendingCardText: "Turimo kwemeza ubwishyu bwawe kuri Stripe. Iyi paji yivugurura ubwayo.",
+      pendingCardText: "Turimo kwemeza ubwishyu bwawe bw'ikarita. Iyi paji yivugurura ubwayo.",
       resumePayment: "Garuka ku kwishyura mu mutekano",
       succeededTitle: "Murakoze!",
       paymentReceived: "Ubwishyu wakiriwe",

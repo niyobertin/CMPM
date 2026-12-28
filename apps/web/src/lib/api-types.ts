@@ -1,3 +1,4 @@
+import type { Paged } from "./list-pages";
 import type { EntryStatus, MessageStatus, Role } from "@cmp/shared/enums";
 import type { LocalizedText } from "@cmp/shared/localized";
 
@@ -116,6 +117,7 @@ export type SponsorshipList = {
 };
 
 export type SponsorshipDetail = {
+  pages: { payments: Paged<SponsorshipDetail["payments"][number]> };
   sponsorship: SponsorshipRow;
   payments: {
     id: string;
@@ -168,6 +170,7 @@ export type SponsorLetter = {
 export type SponsorActivity = { id: string; kind: string; title: string; detail: string; createdAt: string };
 
 export type SponsorDetail = {
+  pages: { sponsorships: Paged<SponsorDetail["sponsorships"][number]>; children: Paged<SponsorDetail["children"][number]>; payments: Paged<SponsorDetail["payments"][number]>; letters: Paged<SponsorDetail["letters"][number]>; activity: Paged<SponsorDetail["activity"][number]> };
   sponsor: SponsorRow;
   summary: { activeChildren: number; monthlyPledges: MoneyTotal[]; totalPaid: MoneyTotal[]; outstanding: MoneyTotal[] };
   sponsorships: SponsorshipRow[];
@@ -234,6 +237,7 @@ export type DonationRow = {
 export type DeliveryStatus = "queued" | "sending" | "sent" | "failed" | "dead" | "skipped";
 
 export type DonationDetail = DonationRow & {
+  pages: { notifications: Paged<DonationDetail["notifications"][number]> };
   reviewedByName: string | null;
   subscriptionId?: string | null;
   /** Every status change, with who caused it (staff name when a person did it). */
@@ -267,6 +271,7 @@ export type GiftRow = {
 };
 
 export type GiftDetail = GiftRow & {
+  pages: { distributions: Paged<GiftDetail["distributions"][number]>; events: Paged<GiftDetail["events"][number]> };
   events: { id: string; status: string; note: string | null; createdAt: string }[];
   distributions: { id: string; quantity: number; recipient: string; distributedOn: string; note: string | null }[];
   distributed: number;
@@ -274,6 +279,25 @@ export type GiftDetail = GiftRow & {
 };
 
 export type ReportRow = { key: string | null; currency: string; total: string; count: string };
+
+/** A row of a report table; which fields are filled depends on the view. Money is in USD cents. */
+export type ReportTableRow = {
+  key: string | null;
+  /** Date and time of the latest record behind the row. */
+  at: string | null;
+  name?: string;
+  status?: string;
+  gifts?: number;
+  total?: number;
+  allocated?: number;
+  goal?: number | string | null;
+  ends?: string | null;
+  currency?: string;
+  received?: number;
+  estimated?: number;
+};
+
+export type ReportTablePage = { rows: ReportTableRow[]; total: number; page: number; pageSize: number };
 
 export type Report = {
   from: string | null;
@@ -287,8 +311,7 @@ export type Report = {
   campaignTotals: ReportRow[];
   gifts: { key: string; count: string; estimated: string; received: string }[];
   pendingCount: number;
-  byDonor: ReportRow[];
-  byStudent: { key: string; goal: string; gifts: string; allocated: string }[];
+  donorCount: number;
   sponsors?: SponsorMetrics;
 };
 
@@ -331,6 +354,7 @@ export type StudentList = {
 };
 
 export type StudentDetail = StudentRow & {
+  pages: { contributions: Paged<StudentDetail["contributions"][number]>; updates: Paged<StudentDetail["updates"][number]> };
   updates: { id: string; title: string; body: string; createdAt: string }[];
   /** Gifts for this child; `registeredSponsor` is true when the giver has a sponsor portal account (otherwise a guest). */
   contributions: (DonationRow & { registeredSponsor: boolean })[];
@@ -341,6 +365,7 @@ export type StudentLetter = { id: string; subject: string; status: "new" | "read
 export type StudentActivity = { id: string; kind: "profile" | "document" | "fund" | "payment" | "letter"; summary: string; at: string; by: string | null };
 
 export type StudentRecords = {
+  pages: { progress: Paged<StudentRecords["progress"][number]>; documents: Paged<StudentRecords["documents"][number]> };
   allocations: { id: string; amountMinor: number; note: string; createdAt: string }[];
   progress: { id: string; term: string; average: string | null; position: string; attendance: string; comment: string; createdAt: string }[];
   documents: { id: string; name: string; kind: string; contentType: string; size: number; createdAt: string }[];
@@ -362,6 +387,7 @@ export type SettlementRow = {
 };
 
 export type SettlementDetail = {
+  pages: { items: Paged<SettlementDetail["items"][number]> };
   id: string;
   provider: string;
   bankReference: string;

@@ -1,3 +1,4 @@
+import { StatGrid } from "./stat-card";
 import { cn } from "@/lib/cn";
 import { rail } from "@/components/ui/rail";
 import { Bone, TextLines } from "@/components/ui/skeleton";
@@ -38,20 +39,20 @@ export function HeaderSkeleton({ action = true }: { action?: boolean }) {
   );
 }
 
-/** The row of four summary cards: icon tile, label, big number. */
+/** The row of summary cards: icon, divider, title and number. */
 export function StatsSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <StatGrid>
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex items-center gap-4 rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
-          <Bone className="size-12 shrink-0 rounded-2xl sm:size-14" />
+        <div key={i} className="flex min-h-19 max-w-55 items-center gap-2.5 rounded-lg border border-ink-100 bg-white p-2.5 shadow-xs md:min-h-20 md:gap-3 md:p-3 lg:min-h-21">
+          <Bone className="size-kpi-icon shrink-0" />
           <div className="flex-1 space-y-2">
-            <Bone className="h-3.5 w-24" />
-            <Bone className="h-7 w-16" />
+            <Bone className="h-3 w-20" />
+            <Bone className="h-5 w-14" />
           </div>
         </div>
       ))}
-    </div>
+    </StatGrid>
   );
 }
 

@@ -3,6 +3,7 @@ import { config } from "../../config";
 import type { Notification } from "../../entities";
 import { receiptEmail } from "../email/templates";
 import { emailMode, sendEmail } from "../email/mailer";
+import { receiptAttachments } from "./receipt-attachment";
 import { claimDue, defer, markFailed, markSent, recordHeartbeat, recoverAbandoned } from "./outbox";
 import { senderId, smsProvider } from "../sms/providers";
 
@@ -40,7 +41,7 @@ async function deliver(notification: Notification): Promise<Result> {
   if (emailMode() === "off") return { deferred: "Email is not configured (SMTP_HOST or SMTP_URL)." };
   const payload = notification.payload;
   const email = isReadyEmail(payload) ? payload : receiptEmail(payload as ReceiptPayload);
-  return sendEmail({ to: notification.recipient, ...email });
+  return sendEmail({ to: notification.recipient, ...email, attachments: await receiptAttachments(notification) });
 }
 
 async function settle(notification: Notification, result: Result): Promise<"sent" | "retry" | "dead" | "deferred"> {

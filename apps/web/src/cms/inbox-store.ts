@@ -1,4 +1,6 @@
 import "server-only";
+import type { Paged } from "@/lib/list-pages";
+import type { ListPage } from "@/lib/list-page";
 import type { MessageStatus } from "@cmp/shared/enums";
 import { adminApi } from "@/auth/admin-api";
 import type { AuditRow, ContactMessage, ContactReply, NewsletterCampaignRow, Subscriber } from "@/lib/api-types";
@@ -25,3 +27,9 @@ export function listAudit(limit = 100, entityId?: string): Promise<AuditRow[]> {
 export function listNewsletters(): Promise<{ campaigns: NewsletterCampaignRow[]; emailMode: "smtp" | "preview" | "off" }> {
   return adminApi("/newsletters");
 }
+
+/** One page, filtered and ordered by the API. */
+export const listMessagePage = (query: string) => adminApi<ListPage<ContactMessage>>(`/messages${query}`);
+
+export type AuditPage = Paged<AuditRow> & { all: number; signIns: number; people: number };
+export const listAuditPage = (query: string) => adminApi<AuditPage>(`/audit${query}`);

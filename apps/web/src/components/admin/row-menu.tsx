@@ -4,6 +4,7 @@ import { MoreVertical } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { useFloatingList } from "@/components/ui/use-floating-list";
 
 export type RowMenuItem =
   | { label: string; icon?: ReactNode; href: string; danger?: boolean; /** Opens in a new tab (another website). */ external?: boolean }
@@ -13,6 +14,8 @@ export type RowMenuItem =
 export function RowMenu({ items, label, trigger }: { items: RowMenuItem[]; label: string; /** Replaces the three-dot icon, e.g. a "More actions" button. */ trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  useFloatingList(open, box, menu, { align: "end", maxHeight: 420 });
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +33,7 @@ export function RowMenu({ items, label, trigger }: { items: RowMenuItem[]; label
         {trigger ?? <MoreVertical className="size-4" aria-hidden />}
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-30 mt-1 w-56 rounded-lg border border-ink-200 bg-white p-1 shadow-lg">
+        <div ref={menu} popover="manual" role="menu" className="fixed z-30 w-56 overflow-y-auto rounded-lg border border-ink-200 bg-white p-1 shadow-lg">
           {items.map((item) =>
             "href" in item && item.external ? (
               <a key={item.label} role="menuitem" href={item.href} target="_blank" rel="noopener noreferrer" className={itemClass(item.danger)}>{item.icon}{item.label}</a>

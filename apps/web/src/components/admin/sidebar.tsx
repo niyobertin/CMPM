@@ -16,7 +16,8 @@ const OPEN_KEY = "cmp-nav-open";
 const OPEN_EVENT = "cmp-nav-open";
 
 function isActive(pathname: string, href: string): boolean {
-  return href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  // Dashboard and the report summary have pages under them that are menu items of their own.
+  return href === "/admin" || href === "/admin/reports" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 function parentHasActive(pathname: string, parent: NavParent): boolean {

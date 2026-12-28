@@ -8,9 +8,10 @@ import { fromApi } from "../../from-api";
 
 export async function createUserAction(_state: ActionState, form: FormData): Promise<ActionState> {
   return fromApi(async () => {
-    const user = await adminApi<{ name: string }>("/users", { method: "POST", body: Object.fromEntries(form) });
+    const user = await adminApi<{ name: string; invited: boolean }>("/users", { method: "POST", body: Object.fromEntries(form) });
     revalidatePath("/admin/users");
-    return success(`Account created. Share the password with ${user.name} securely; they can change it under “My account”.`);
+    if (!user.invited) return success(`Account created, but the invitation email to ${user.name} failed. Check the email settings, then ask them to use “Forgot password?”.`);
+    return success(`Account created. We emailed ${user.name} an invitation with the password.`);
   });
 }
 
@@ -29,5 +30,21 @@ export async function updateUserAction(id: string, isSelf: boolean, _state: Acti
     await adminApi(`/users/${id}`, { method: "PATCH", body });
     revalidatePath("/admin/users");
     return success(body.password ? "Saved. Share the new password securely; they were signed out everywhere." : "Saved.");
+  });
+}
+
+export async function setUserActiveAction(id: string, active: boolean): Promise<ActionState> {
+  return fromApi(async () => {
+    await adminApi(`/users/${id}`, { method: "PATCH", body: { active } });
+    revalidatePath("/admin/users");
+    return success("Saved.");
+  });
+}
+
+export async function removeUserAction(id: string): Promise<ActionState> {
+  return fromApi(async () => {
+    await adminApi(`/users/${id}`, { method: "DELETE" });
+    revalidatePath("/admin/users");
+    return success("Account removed.");
   });
 }

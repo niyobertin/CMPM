@@ -1,3 +1,4 @@
+import { countByStatus, pageOfQuery, wantsPage, withinDays } from "../../lib/paged-query";
 import { giftStatuses } from "@cmp/shared/enums";
 import { giftSchema } from "@cmp/shared/donations/gift-validation";
 import { isLocale } from "@cmp/shared/locales";
@@ -34,6 +35,12 @@ function giftId(request: Parameters<typeof param>[0]): string {
 
 adminGiftRoutes.get("/gifts", read, async (request, response) => {
   const status = giftStatuses.find((s) => s === request.query.status);
+  if (wantsPage(request.query)) {
+    const found = withinDays(dataSource.getRepository(Gift).createQueryBuilder("g").leftJoinAndSelect("g.donor", "donor"), request.query);
+    const statusCounts = await countByStatus(found);
+    if (status) found.andWhere("g.status = :status", { status });
+    return void response.json({ ...(await pageOfQuery(found, request.query)), statusCounts });
+  }
   response.json(await dataSource.getRepository(Gift).find({ where: status ? { status } : {}, relations: { donor: true }, order: { createdAt: "DESC" }, take: 300 }));
 });
 

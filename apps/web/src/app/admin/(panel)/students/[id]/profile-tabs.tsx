@@ -1,3 +1,4 @@
+import { ListPager } from "@/components/ui/list-pager";
 import { BookOpen, CalendarDays, Clock, Gamepad2, Globe, GraduationCap, Heart, Home, MapPin, Megaphone, Palette, School, Sparkles, Target, UserRound, Users, Utensils } from "lucide-react";
 import Link from "next/link";
 import { formatMoney } from "@cmp/shared/donations/config";
@@ -18,7 +19,7 @@ const columns = "grid gap-3 md:grid-cols-2 xl:grid-cols-3";
 const education = (s: StudentDetail): [string, string][] => [["School", s.school], ["Current grade", s.className], ["Favorite subject", s.favoriteSubject]];
 const interests = (s: StudentDetail): [string, string][] => [["Favorite subject", s.favoriteSubject], ["Favorite colour", s.favoriteColour], ["Favorite food", s.favoriteFood], ["Favorite game", s.favoriteGame], ["Dream", s.dream]];
 
-export function OverviewTab({ s, canWrite, publicUrl, addUpdate }: { s: StudentDetail; canWrite: boolean; publicUrl: string | null; addUpdate: React.ReactNode }) {
+export function OverviewTab({ s, params, canWrite, publicUrl, addUpdate }: { s: StudentDetail; params: Record<string, string | undefined>; canWrite: boolean; publicUrl: string | null; addUpdate: React.ReactNode }) {
   const sponsors = agreementsOf(s.contributions);
   const active = sponsors.filter((a) => a.status === "Active");
   const lead = active[0] ?? sponsors[0];
@@ -66,7 +67,7 @@ export function OverviewTab({ s, canWrite, publicUrl, addUpdate }: { s: StudentD
       </DetailCard>
       <DetailCard title="Updates for sponsors" icon={Megaphone} actions={addUpdate}>
         {s.updates.length === 0 ? <p className="text-body text-ink-500">No updates yet.</p> : (
-          <ul className="divide-y divide-ink-100 text-body">{s.updates.map((u) => <li key={u.id} className="py-1.5"><p className="font-semibold">{u.title} <span className="text-caption font-normal text-ink-400">{longDate(u.createdAt)}</span></p><p className="text-ink-600">{u.body}</p></li>)}</ul>
+          <><ul className="divide-y divide-ink-100 text-body">{s.pages.updates.items.map((u) => <li key={u.id} className="py-1.5"><p className="font-semibold">{u.title} <span className="text-caption font-normal text-ink-400">{longDate(u.createdAt)}</span></p><p className="text-ink-600">{u.body}</p></li>)}</ul><ListPager params={params} name="updates" list={s.pages.updates} /></>
         )}
       </DetailCard>
     </div>

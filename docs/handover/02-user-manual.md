@@ -139,6 +139,8 @@ Go to `https://<website>/admin`, enter your email and password, and press **Sign
 
 - Passwords have at least 10 characters.
 - **Five wrong passwords lock the email for 15 minutes.** Wait, or ask an administrator.
+- **Forgot your password?** Use the link under the password box. If a staff account uses that email, it receives a link that works once, for 30 minutes.
+- If someone else chose your password (an invitation or a reset by an administrator), the dashboard offers to change it or keep it.
 - You are signed out after 30 minutes without doing anything, and after 7 days at the latest. Still use **Sign out** from your name menu on shared computers.
 
 ### 3.2 The dashboard page
@@ -253,7 +255,7 @@ Press **Edit** on a group, choose the language, change the text and save. Clear 
 
 1. The donor fills the three steps and gets a reference like `CMP-261221-7GPWQ` (status **pending**).
 2. **Mobile money (MTN/Airtel via Paypack):** the donor approves on the phone; the gift confirms by itself.
-3. **Card (Stripe):** the donor pays on Stripe's page; the gift confirms by itself.
+3. **Card:** the donor pays on Stripe's page; the gift confirms by itself.
 4. A confirmed gift (**succeeded**) gets a sequential receipt number (R-000123), a receipt email (and SMS for mobile money if configured), and a bell alert for finance.
 5. When the provider pays out to the bank, finance records the settlement (§5.5).
 
@@ -305,7 +307,16 @@ Open a gift and press **Next step**: *offered → approved → received* (enter 
 
 ![Reports](screenshots/admin-reports.jpg)
 
-Choose **From / To** dates and press **Apply**. The report shows totals per currency, the monthly trend, and breakdowns by channel, purpose, campaign, top donors, per child and in-kind gifts. Buttons: **Excel (CSV)**, **Gifts (CSV)** and **Print / PDF** (use your browser's *Save as PDF*).
+**Reports** opens a menu with four pages:
+
+| Page | What it shows | Filters |
+| --- | --- | --- |
+| **Summary** | Small summary cards and graphs: donations per month, by channel, by purpose | From / To, channel, purpose |
+| **Donations** | Tabs: by month, channel, purpose, campaign and top donors | From / To, channel, purpose; search for a campaign or donor |
+| **Children** | Money received for each child against the monthly amount | Search, funding status |
+| **Campaigns & in-kind** | Tabs: campaign progress and in-kind gifts | Search and status (campaigns) |
+
+Every table shows the date and time (Kigali) of the latest gift behind each row. **Excel (CSV)** downloads every row matching the filters, not only the page on screen. **Every gift (CSV)** downloads the individual records, and **Print / PDF** prints the page (use your browser's *Save as PDF*).
 
 ### 5.6 Reconciliation (recording a payout)
 
@@ -396,11 +407,11 @@ A sponsor can send up to 5 letters a day.
 
 ![Staff accounts](screenshots/admin-users.jpg)
 
-**Add staff member:** name, email, role, temporary password (10+ characters).
+**Add staff member:** name, email, role and, if you like, a password (10+ characters). Leave the password empty to generate one. The person receives an email invitation with it, and can change or keep it when they sign in.
 
 ![Add staff member](screenshots/admin-users-add.jpg)
 
-Share the password in person or by phone (never in a group chat) and ask them to change it under *My account*. **Edit access** changes a role or deactivates an account — the person is signed out everywhere at once. There is always at least one active administrator. **When someone leaves, deactivate their account the same day.**
+**Edit** changes a role or sets a new password. **Deactivate** signs the person out everywhere and blocks sign-in until you **Reactivate** them. **Remove** takes them off the list for good; their past actions stay in the history, and adding the same email again restores the account. There is always at least one active administrator. **When someone leaves, deactivate or remove their account the same day.**
 
 ### 7.2 Site settings
 

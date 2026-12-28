@@ -101,6 +101,32 @@ describe("donations", () => {
     assert.deepEqual(report.campaignTotals.find((t) => t.key === "christmas-food" && t.currency === "RWF"), { key: "christmas-food", currency: "RWF", total: "25000", count: "2" });
   });
 
+  test("reports narrow confirmed gifts by channel and purpose, and ignore unknown values", async () => {
+    const finance = await staff("finance", "finance-reports@test.local");
+    const read = async (query: string) => (await call(`/admin/reports${query}`, { token: finance })).body as { byMethod: { key: string }[]; byPurpose: { key: string }[] };
+    const card = await read("?method=card");
+    assert.ok(card.byMethod.length > 0 && card.byMethod.every((row) => row.key === "card"));
+    const campaign = await read("?purpose=campaign");
+    assert.ok(campaign.byPurpose.length > 0 && campaign.byPurpose.every((row) => row.key === "campaign"));
+    assert.deepEqual((await read("?method=cash&purpose=1;drop")).byMethod, (await read("")).byMethod);
+  });
+
+  test("report tables are filtered and paged by the API, with the latest gift's date and time", async () => {
+    const finance = await staff("finance", "finance-tables@test.local");
+    type Table = { rows: { key: string; at: string | null; name?: string }[]; total: number; page: number; pageSize: number };
+    const read = async (query: string) => (await call(`/admin/reports/table?${query}`, { token: finance })).body as Table;
+    for (const view of ["months", "channels", "purposes", "campaigns", "donors", "children", "progress", "in-kind"]) {
+      assert.equal((await call(`/admin/reports/table?view=${view}&q=a&status=Draft`, { token: finance })).status, 200, view);
+    }
+    const all = await read("view=channels");
+    assert.ok(all.total >= 2 && all.rows.every((row) => !Number.isNaN(Date.parse(row.at ?? ""))));
+    const second = await read("view=channels&page=2&pageSize=1");
+    assert.deepEqual([second.rows.length, second.total, second.page, second.rows[0].key], [1, all.total, 2, all.rows[1].key]);
+    assert.equal((await read("view=channels&method=card")).total, 1);
+    assert.equal((await read("view=donors&q=%25")).total, 0);
+    assert.equal((await call("/admin/reports/table?view=constructor", { token: finance })).status, 404);
+  });
+
   test("in-kind gifts never distribute more than received", async () => {
     const offered = await call("/gifts", { method: "POST", headers: INTERNAL, body: { category: "school", description: "Exercise books", quantity: "100", unit: "books", delivery: "drop_off", name: "Giver", email: "giver@test.local", locale: "en" } });
     assert.equal(offered.status, 201);

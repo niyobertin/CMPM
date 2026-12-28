@@ -3,6 +3,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
+import { useFloatingList } from "./use-floating-list";
 
 /** `short` replaces the label on the closed trigger (e.g. "RW" for Kinyarwanda); the list still shows `label`. */
 export type SelectOption = { value: string; label: string; short?: string; hint?: string; disabled?: boolean };
@@ -46,6 +47,8 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
   const root = useRef<HTMLDivElement>(null);
   const hidden = useRef<HTMLInputElement>(null);
   const listId = useId();
+  const list = useRef<HTMLUListElement>(null);
+  useFloatingList(open, root, list, { matchWidth: true });
   const selected = options.find((option) => option.value === current);
 
   useEffect(() => {
@@ -114,7 +117,7 @@ export function Select({ name, options, value, defaultValue, onChange, placehold
         <ChevronDown className={cn("size-4 shrink-0 text-ink-400 transition-transform over-hero:text-white/80", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
-        <ul id={listId} role="listbox" className={cn("absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-card-hover", listClassName)}>
+        <ul ref={list} popover="manual" id={listId} role="listbox" className={cn("fixed z-50 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-card-hover", listClassName)}>
           {options.map((option, index) => (
             <li
               key={option.value}

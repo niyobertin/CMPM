@@ -1,3 +1,7 @@
+import { ListPager } from "@/components/ui/list-pager";
+import { offsetOf, pagesQuery } from "@/lib/list-pages";
+import { UrlPagination } from "@/components/ui/url-pagination";
+import { pageFromParams } from "@/lib/pagination";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Banknote, CircleCheck, Hourglass, Landmark, Receipt, Scale } from "lucide-react";
@@ -24,23 +28,21 @@ type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function SettlementsPage({ searchParams }: Props) {
   const user = await requirePermission("donations:read");
-  const [all, outstanding, params] = await Promise.all([listSettlements(), listOutstanding(), searchParams]);
+  const [all, outstanding, params] = await Promise.all([listSettlements(), searchParams.then((p) => listOutstanding(pagesQuery(p, ["all"]))), searchParams]);
   const settlements = applyListView(all, await readListView(params), (s) => s.settled_on);
+  const { shown, page, pageSize, offset } = pageFromParams(settlements, { page: params.settlements, pageSize: params.settlementsSize });
 
   return (
     <>
       <PageHeader title="Reconciliation" actions={can(user.role, "donations:write") && <NewSettlementButton />} />
-      <SettlementStats settlements={settlements} outstanding={outstanding} />
+      <SettlementStats settlements={settlements} outstanding={outstanding.all} />
       <ListControls params={params} shown={settlements.length} total={all.length} dateLabel="settled" />
       <div className="grid gap-6">
         <Panel title="Settlements">
-          <div className="overflow-x-auto">
-            <table className="w-full whitespace-nowrap text-left text-body">
-              <thead className="bg-brand-50 text-caption font-bold text-ink-700 uppercase"><tr><NumberHeader />{["Date", "Provider", "Bank ref.", "Gross", "Fees", "Net", "Lines matched", ""].map((h) => <th key={h} className="px-3 py-2">{h}</th>)}</tr></thead>
-              <tbody className="divide-y divide-ink-100">
-                {settlements.map((s, i) => (
+          <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left text-body"><thead className="bg-brand-50 text-caption font-bold text-ink-700 uppercase"><tr><NumberHeader />{["Date", "Provider", "Bank ref.", "Gross", "Fees", "Net", "Lines matched", ""].map((h) => <th key={h} className="px-3 py-2">{h}</th>)}</tr></thead><tbody className="divide-y divide-ink-100">
+                {shown.map((s, i) => (
                   <tr key={s.id}>
-                    <RowNumber n={i + 1} />
+                    <RowNumber n={offset + i + 1} />
                     <td className="px-3 py-2">{shortDate(s.settled_on)}</td>
                     <td className="px-3 py-2">{providerLabels[s.provider] ?? s.provider}</td>
                     <td className="px-3 py-2 font-mono">{s.bank_reference}</td>
@@ -52,16 +54,15 @@ export default async function SettlementsPage({ searchParams }: Props) {
                   </tr>
                 ))}
                 {settlements.length === 0 && <EmptyRow colSpan={9} icon={Scale} title="No settlements recorded yet" description="Upload a provider or bank statement to match payouts with donations." filtered={all.length > 0} clearHref="/admin/settlements" />}
-              </tbody>
-            </table>
-          </div>
+              </tbody></table></div>
+          <UrlPagination params={params} page={page} pageSize={pageSize} total={settlements.length} pageKey="settlements" sizeKey="settlementsSize" />
         </Panel>
         <Panel title="Collected but not yet settled" description="Confirmed gifts that don't appear in any settlement yet.">
-          {outstanding.length === 0 ? <EmptyState variant="bare" size="sm" icon={CircleCheck} title="All settled" description="Every confirmed gift appears in a settlement." /> : (
+          {outstanding.all.length === 0 ? <EmptyState variant="bare" size="sm" icon={CircleCheck} title="All settled" description="Every confirmed gift appears in a settlement." /> : (
             <ul className="divide-y divide-ink-100 text-body">
-              {outstanding.map((d, i) => (
+              {outstanding.pages.all.items.map((d, i) => (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span className="w-6 text-caption font-semibold text-ink-400 tabular-nums">{i + 1}</span>
+                  <span className="w-6 text-caption font-semibold text-ink-400 tabular-nums">{offsetOf(outstanding.pages.all) + i + 1}</span>
                   <Link href={`/admin/donations/${d.id}`} className="font-mono text-brand-700 hover:underline">{d.reference}</Link>
                   <span>{providerLabels[d.provider] ?? d.provider}</span>
                   <span className="text-ink-500">{d.confirmed_at ? longDate(d.confirmed_at) : "—"}</span>
@@ -70,6 +71,7 @@ export default async function SettlementsPage({ searchParams }: Props) {
               ))}
             </ul>
           )}
+          {outstanding.all.length > 0 && <ListPager params={params} name="all" list={outstanding.pages.all} />}
         </Panel>
       </div>
     </>

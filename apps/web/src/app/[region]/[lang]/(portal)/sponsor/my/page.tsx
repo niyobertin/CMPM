@@ -1,3 +1,4 @@
+import { pagesQuery } from "@/lib/list-pages";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import type { Locale } from "@/i18n/config";
@@ -24,7 +25,8 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 /** Per-visitor page (session cookie), so it is rendered on request. */
 export const instant = false;
 
-type Props = { searchParams: Promise<{ expired?: string; idle?: string; google?: string; tab?: string }> };
+type Query = Record<string, string | undefined>;
+type Props = { searchParams: Promise<Query> };
 
 export default function SponsorPortalPage(props: Props) {
   return (
@@ -35,8 +37,10 @@ export default function SponsorPortalPage(props: Props) {
 }
 
 async function Portal({ searchParams }: Props) {
-  const [{ expired, idle, google, tab }, t, locale, portal] = await Promise.all([searchParams, getDictionary(), getLocale(), getSponsorPortal()]);
-  if (portal) return <Dashboard portal={portal} section={toPortalSection(tab)} t={t} locale={locale} />;
+  const [query, t, locale] = await Promise.all([searchParams, getDictionary(), getLocale()]);
+  const { expired, idle, google, tab } = query;
+  const portal = await getSponsorPortal(pagesQuery(query, ["payments", "receipts"]));
+  if (portal) return <Dashboard portal={portal} section={toPortalSection(tab)} params={query} t={t} locale={locale} />;
   const notice = idle ? t.portal.idle : expired ? t.portal.expired : google === "off" ? t.portal.googleOff : google === "failed" ? t.portal.googleFailed : undefined;
   return (
     <AuthFrame t={t} locale={locale}>
@@ -56,13 +60,13 @@ const views: Record<PortalSection, (props: ViewProps) => React.ReactNode> = {
   profile: ProfileView,
 };
 
-function Dashboard({ portal, section, t, locale }: { portal: SponsorPortal; section: PortalSection; t: Dictionary; locale: Locale }) {
+function Dashboard({ portal, section, params, t, locale }: { portal: SponsorPortal; section: PortalSection; params: Query; t: Dictionary; locale: Locale }) {
   const View = views[section];
   return (
     <PortalShell portal={portal} section={section} t={t} locale={locale}>
       <IdleLogout storageKey="cmp-active-sponsor" signOut={sponsorIdleSignOut.bind(null, locale)} ping={keepSponsorAlive.bind(null, locale)} />
       <PageHeader title={section === "dashboard" ? fill(t.portal.hello, { name: portal.name }) : t.portal.nav[section]} description={t.portal.descriptions[section]} breadcrumbs={portalTrail(section, t)} />
-      <View portal={portal} t={t} locale={locale} />
+      <View portal={portal} params={params} t={t} locale={locale} />
     </PortalShell>
   );
 }

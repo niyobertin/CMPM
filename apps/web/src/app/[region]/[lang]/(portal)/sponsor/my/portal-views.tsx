@@ -1,3 +1,4 @@
+import { ListPager } from "@/components/ui/list-pager";
 import { Bell, CircleAlert, Clock, HeartHandshake, Wallet, type LucideIcon } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { intlLocales } from "@/i18n/config";
@@ -17,7 +18,7 @@ import { PaymentsList } from "./payments-list";
 import { formatTotals } from "./portal-format";
 import { SummaryCards } from "./summary-cards";
 
-export type ViewProps = { portal: SponsorPortal; t: Dictionary; locale: Locale };
+export type ViewProps = { portal: SponsorPortal; params: Record<string, string | undefined>; t: Dictionary; locale: Locale };
 
 const RECENT = 5;
 
@@ -50,7 +51,7 @@ export function ChildrenView({ portal, t, locale }: ViewProps) {
 }
 
 /** Payments still waiting for approval; they leave this list once decided and stay in the history. */
-function PendingPayments({ portal, t, locale }: ViewProps) {
+function PendingPayments({ portal, t, locale }: Omit<ViewProps, "params">) {
   const pending = portal.gifts.filter((gift) => gift.status === "pending");
   return (
     <Panel title={t.portal.ledger.pendingTitle} className="mb-6">
@@ -60,7 +61,7 @@ function PendingPayments({ portal, t, locale }: ViewProps) {
 }
 
 /** Every payment with its status, with the confirmed total and what is still open. */
-export function PaymentsView({ portal, t, locale }: ViewProps) {
+export function PaymentsView({ portal, params, t, locale }: ViewProps) {
   const count = (status: string) => formatNumber(portal.gifts.filter((g) => g.status === status).length, locale);
   return (
     <>
@@ -72,7 +73,8 @@ export function PaymentsView({ portal, t, locale }: ViewProps) {
       </StatGrid>
       <PendingPayments portal={portal} t={t} locale={locale} />
       <Panel title={t.portal.historyTitle}>
-        {portal.gifts.length === 0 ? <EmptyGifts t={t} icon={Wallet} title={t.empty.payments.title} /> : <PaymentsList gifts={portal.gifts} t={t} locale={locale} />}
+        {portal.gifts.length === 0 ? <EmptyGifts t={t} icon={Wallet} title={t.empty.payments.title} /> : <PaymentsList gifts={portal.pages?.payments.items ?? portal.gifts} t={t} locale={locale} />}
+        {portal.pages && <ListPager params={params} name="payments" list={portal.pages.payments} labels={t.pagination} />}
       </Panel>
     </>
   );

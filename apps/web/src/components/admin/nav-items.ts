@@ -72,7 +72,16 @@ export const adminNav: NavGroup[] = [
     items: [
       { href: "/admin/donations", label: "Donations", icon: "donations", permission: "donations:read" },
       { href: "/admin/gifts", label: "In-kind gifts", icon: "gifts", permission: "donations:read" },
-      { href: "/admin/reports", label: "Reports", icon: "reports", permission: "donations:read" },
+      {
+        label: "Reports",
+        icon: "reports",
+        children: [
+          { href: "/admin/reports", label: "Summary", icon: "reports", permission: "donations:read" },
+          { href: "/admin/reports/donations", label: "Donations", icon: "reports", permission: "donations:read" },
+          { href: "/admin/reports/children", label: "Children", icon: "reports", permission: "donations:read" },
+          { href: "/admin/reports/campaigns", label: "Campaigns & in-kind", icon: "reports", permission: "donations:read" },
+        ],
+      },
     ],
   },
   {

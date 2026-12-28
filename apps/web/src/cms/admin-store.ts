@@ -1,3 +1,4 @@
+import type { Paged } from "@/lib/list-pages";
 import "server-only";
 import type { ProjectCategory } from "@cmp/shared/project-categories";
 import type { ContentType } from "@cmp/shared/resources";
@@ -12,6 +13,10 @@ export type { AdminEntry, MediaItem };
 export type AdminCategory = ProjectCategory & { projects: number };
 
 /** Every project category (active or not) in menu order. */
+export function listCategoryPage(pages: string): Promise<{ all: AdminCategory[]; pages: { all: Paged<AdminCategory> } }> {
+  return adminApi(`/project-categories${pages}`);
+}
+
 export function listCategories(): Promise<AdminCategory[]> {
   return adminApi("/project-categories");
 }

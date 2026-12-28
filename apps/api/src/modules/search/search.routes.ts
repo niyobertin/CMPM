@@ -2,7 +2,7 @@ import { can } from "@cmp/shared/permissions";
 import { isContentType, resources } from "@cmp/shared/resources";
 import { primaryText, type LocalizedText } from "@cmp/shared/localized";
 import { Router } from "express";
-import { ILike } from "typeorm";
+import { ILike, IsNull } from "typeorm";
 import { currentUser } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { ContactMessage, ContentEntry, User } from "../../entities";
@@ -38,7 +38,7 @@ async function searchMessages(query: string): Promise<SearchHit[]> {
 
 async function searchStaff(query: string): Promise<SearchHit[]> {
   const pattern = ILike(`%${query}%`);
-  const rows = await dataSource.getRepository(User).find({ where: [{ name: pattern }, { email: pattern }], take: LIMIT });
+  const rows = await dataSource.getRepository(User).find({ where: [{ name: pattern, removedAt: IsNull() }, { email: pattern, removedAt: IsNull() }], take: LIMIT });
   return rows.map((row) => ({ kind: "staff", title: row.name, subtitle: `${row.email} · ${row.role}`, href: "/admin/users" }));
 }
 

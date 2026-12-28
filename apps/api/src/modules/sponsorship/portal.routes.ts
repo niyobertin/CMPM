@@ -146,6 +146,8 @@ sponsorPortalRoutes.get("/sponsor/me", async (request, response) => {
   const letters = donor && supported.size ? await dataSource.getRepository(ChildMessage).find({ where: { donorId }, order: { createdAt: "DESC" } }) : [];
   const funded = await studentsWithFunding(students.filter((s) => supported.has(s.id)));
   const children = await Promise.all(funded.map((s) => childForSponsor(s, all, agreements, letters)));
+  const gifts = all.map((gift) => giftForSponsor(gift, students));
+  response.locals.lists = { payments: gifts, receipts: gifts.filter((gift) => gift.status === "succeeded") };
   response.json({
     name: account?.name ?? donor?.organization ?? donor?.name ?? email,
     email,
@@ -153,7 +155,7 @@ sponsorPortalRoutes.get("/sponsor/me", async (request, response) => {
     totals: totalsByCurrency(confirmed),
     activeSponsorships: agreements.filter((s) => s.status === "active").length,
     children,
-    gifts: all.map((gift) => giftForSponsor(gift, students)),
+    gifts,
   });
 });
 

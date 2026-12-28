@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
 import type { DonationRow } from "@/lib/api-types";
-import { shortDate } from "../giving-labels";
+import { longDate } from "../giving-labels";
 import { formatGiftUsd } from "./format";
 
 /** Failed and pending payments that need a person to check or reconcile them. */
@@ -48,7 +48,7 @@ function ReviewItem({ donation }: { donation: DonationRow }) {
         <StatusBadge tone={donation.status}>{donation.status}</StatusBadge>
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-caption text-ink-500">
-        <span>{shortDate(donation.createdAt)}</span>
+        <span>{longDate(donation.createdAt)}</span>
         <strong className="text-body text-ink-900 tabular-nums">
           {formatGiftUsd(donation.amountMinor, donation.currency)}
         </strong>

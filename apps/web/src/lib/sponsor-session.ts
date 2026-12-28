@@ -1,3 +1,4 @@
+import type { Paged } from "./list-pages";
 import "server-only";
 import type { FundingStatus } from "@cmp/shared/sponsorship";
 import { cookies } from "next/headers";
@@ -64,6 +65,8 @@ export type SponsorPortal = {
   activeSponsorships: number;
   children: SponsoredChild[];
   gifts: SponsorGift[];
+  /** Present when one page of each history was asked for. */
+  pages?: { payments: Paged<SponsorGift>; receipts: Paged<SponsorGift> };
 };
 
 export async function saveSponsorSession(token: string, expiresAt: string): Promise<void> {
@@ -81,11 +84,11 @@ export async function clearSponsorSession(): Promise<void> {
 }
 
 /** The signed-in sponsor's portal data, or null when signed out, the session expired or no API is configured (so the sign-in card still shows). */
-export async function getSponsorPortal(): Promise<SponsorPortal | null> {
+export async function getSponsorPortal(pages = ""): Promise<SponsorPortal | null> {
   const token = await sponsorToken();
   if (!token || !hasApi()) return null;
   try {
-    return await api<SponsorPortal>("/sponsor/me", { token });
+    return await api<SponsorPortal>(`/sponsor/me${pages}`, { token });
   } catch (error) {
     // 403: the account was deactivated while signed in; show the sign-in card, not an error page.
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) return null;

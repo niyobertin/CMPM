@@ -1,3 +1,4 @@
+import { ListPager } from "@/components/ui/list-pager";
 import { Bell, Mail, MessageSquare, type LucideIcon } from "lucide-react";
 import { Panel } from "@/components/admin/panel";
 import { StatusBadge, type BadgeTone } from "@/components/admin/status-badge";
@@ -26,7 +27,7 @@ export function overallStatus(counts: Record<string, number>): Shown | null {
 type Item = { key: string; icon: LucideIcon; title: string; detail: string; status: Shown; when: string | null; error?: string | null };
 
 function items(d: DonationDetail): Item[] {
-  const receipts: Item[] = d.notifications.map((n) => ({
+  const receipts: Item[] = d.pages.notifications.items.map((n) => ({
     key: n.id,
     icon: n.channel === "sms" ? MessageSquare : Mail,
     title: `Donation receipt (${n.channel})`,
@@ -49,7 +50,7 @@ function items(d: DonationDetail): Item[] {
 }
 
 /** Real delivery status of the donor's receipt and of the alert to staff (from the outbox, not assumed). */
-export function NotificationsPanel({ donation }: { donation: DonationDetail }) {
+export function NotificationsPanel({ donation, params }: { donation: DonationDetail; params: Record<string, string | undefined> }) {
   const list = items(donation);
   return (
     <Panel title="Notifications" className="p-4 sm:p-4">
@@ -71,6 +72,7 @@ export function NotificationsPanel({ donation }: { donation: DonationDetail }) {
           ))}
         </ul>
       )}
+      <ListPager params={params} name="notifications" list={donation.pages.notifications} />
     </Panel>
   );
 }

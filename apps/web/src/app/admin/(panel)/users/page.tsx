@@ -1,3 +1,5 @@
+import { ListPager } from "@/components/ui/list-pager";
+import { offsetOf, pagesQuery } from "@/lib/list-pages";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { LogIn, ShieldCheck, UserCheck, UserX } from "lucide-react";
@@ -11,14 +13,16 @@ import { PageHeader } from "@/components/admin/page-header";
 import { Panel } from "@/components/admin/panel";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { EditUserButton, NewUserButton } from "./new-user-form";
+import { UserAccessButtons } from "./user-access-buttons";
 
 export const metadata: Metadata = { title: "Staff accounts" };
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Kigali" });
 
-export default async function UsersPage() {
+export default async function UsersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const admin = await requirePermission("users:manage");
-  const users = await listUsers();
+  const params = await searchParams;
+  const { all: users, pages } = await listUsers(pagesQuery(params, ["all"]));
   await connection();
   return (
     <>
@@ -27,8 +31,9 @@ export default async function UsersPage() {
       <div className="space-y-6">
         <Panel>
           <ul className="divide-y divide-ink-100">
-            {users.map((user, i) => <UserRow key={user.id} n={i + 1} user={user} isSelf={user.id === admin.id} />)}
+            {pages.all.items.map((user, i) => <UserRow key={user.id} n={offsetOf(pages.all) + i + 1} user={user} isSelf={user.id === admin.id} />)}
           </ul>
+          <ListPager params={params} name="all" list={pages.all} />
         </Panel>
         <Panel title="Roles">
           <dl className="grid gap-3 text-body sm:grid-cols-2">
@@ -69,6 +74,7 @@ function UserRow({ user, isSelf, n }: { user: StaffAccount; isSelf: boolean; n: 
       <StatusBadge tone={user.active ? "active" : "inactive"}>{user.active ? "Active" : "Deactivated"}</StatusBadge>
       <span className="text-body font-semibold text-ink-700">{roleLabels[user.role]}</span>
       <EditUserButton id={user.id} name={user.name} email={user.email} role={user.role} active={user.active} isSelf={isSelf} />
+      {!isSelf && <UserAccessButtons id={user.id} name={user.name} active={user.active} />}
     </li>
   );
 }

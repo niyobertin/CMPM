@@ -11,21 +11,13 @@ export function PageSkeleton() {
   return <TableScreen columns={6} />;
 }
 
-/** Donation dashboard: five metrics, chart and review, then recent transactions. */
+/** Donation dashboard: the metrics, chart and review, then recent transactions. */
 export function DashboardSkeleton() {
-  const summaryGrid = "mb-6 grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
   return (
     <SkeletonScreen>
       <HeaderSkeleton action />
       <Bone className="mb-5 h-24 w-full rounded-2xl" />
-      <div className={summaryGrid}>
-        {Array.from({ length: 5 }, (_, index) => (
-          <div key={index} className="flex min-w-0 items-center gap-4 rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
-            <Bone className="size-12 shrink-0 rounded-2xl" />
-            <div className="min-w-0 flex-1 space-y-2"><Bone className="h-3.5 w-24" /><Bone className="h-7 w-24" /></div>
-          </div>
-        ))}
-      </div>
+      <StatsSkeleton />
       <div className="mb-5"><Bone className="h-14 w-full rounded-2xl" /></div>
       <div className="mb-6 grid min-w-0 gap-6 xl:grid-cols-[1.6fr_1fr]">
         <PanelSkeleton><ChartSkeleton /></PanelSkeleton>

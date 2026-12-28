@@ -20,13 +20,17 @@ type Props = {
   fields?: QueryFilterField[];
   placeholder?: string;
   className?: string;
+  /** Adds From and To dates (?from=&to=), applied with the button. */
+  dates?: boolean;
+  /** Set to false where there is nothing to search. */
+  search?: boolean;
 };
 
 /**
  * Search + dropdown filters backed by the page's address (?q=&status=…). Changing a filter
  * resets to page 1 and keeps every other parameter, so filters work with the server list.
  */
-export function QueryFilters({ params, fields = [], placeholder = "Search", className }: Props) {
+export function QueryFilters({ params, fields = [], placeholder = "Search", className, dates, search = true }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -45,21 +49,30 @@ export function QueryFilters({ params, fields = [], placeholder = "Search", clas
       aria-busy={pending}
       onSubmit={(event) => {
         event.preventDefault();
-        const typed = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-        update({ q: typed || undefined });
+        const form = new FormData(event.currentTarget);
+        const typed = (name: string) => String(form.get(name) ?? "").trim() || undefined;
+        update({ ...(search && { q: typed("q") }), ...(dates && { from: typed("from"), to: typed("to") }) });
       }}
     >
-      <div className="relative min-w-0 flex-1 basis-56">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
-        <input
-          key={params.q ?? ""}
-          name="q"
-          defaultValue={params.q}
-          placeholder={placeholder}
-          aria-label={placeholder}
-          className={`${inputClass} h-10 pl-9`}
-        />
-      </div>
+      {search && (
+        <div className="relative min-w-0 flex-1 basis-56">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-400" aria-hidden />
+          <input
+            key={params.q ?? ""}
+            name="q"
+            defaultValue={params.q}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            className={`${inputClass} h-10 pl-9`}
+          />
+        </div>
+      )}
+      {dates && (["from", "to"] as const).map((name) => (
+        <label key={name} className="flex items-center gap-1.5 text-caption font-semibold text-ink-600">
+          {name === "from" ? "From" : "To"}
+          <input key={params[name] ?? ""} type="date" name={name} defaultValue={params[name]} className={`${inputClass} h-10 w-40`} />
+        </label>
+      ))}
       {fields.map((field) => (
         <Select
           key={field.key}
@@ -70,7 +83,7 @@ export function QueryFilters({ params, fields = [], placeholder = "Search", clas
           onChange={(value) => update({ [field.key]: value || undefined })}
         />
       ))}
-      <button type="submit" className={buttonStyles({ size: "sm", className: "h-10" })}>Search</button>
+      <button type="submit" className={buttonStyles({ size: "sm", className: "h-10" })}>{search ? "Search" : "Apply"}</button>
     </form>
   );
 }

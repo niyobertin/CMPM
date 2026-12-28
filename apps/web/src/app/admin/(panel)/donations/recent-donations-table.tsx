@@ -5,7 +5,7 @@ import { EmptyRow } from "@/components/admin/empty-list";
 import { NumberHeader, RowNumber } from "@/components/admin/row-number";
 import { StatusBadge } from "@/components/admin/status-badge";
 import type { DonationRow } from "@/lib/api-types";
-import { methodLabels, purposeLabels, shortDate } from "../giving-labels";
+import { methodLabels, purposeLabels, longDate } from "../giving-labels";
 import { formatGiftUsd } from "./format";
 
 const headers = [
@@ -95,7 +95,7 @@ function DonationTableRow({
     <tr className="hover:bg-ink-50/60">
       <RowNumber n={n} />
       <td className="px-4 py-3 whitespace-nowrap text-ink-500">
-        {shortDate(donation.createdAt)}
+        {longDate(donation.createdAt)}
       </td>
       <td className="px-4 py-3 font-mono">
         <Link

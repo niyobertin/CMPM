@@ -107,6 +107,9 @@ export const sw: Dictionary = {
     next: "Inayofuata",
     pageOf: "Ukurasa {page} kati ya {pages}",
     pages: "Kurasa",
+    sizeOption: "{size} / ukurasa",
+    goTo: "Nenda",
+    page: "ukurasa",
   },
   focus: {
     eyebrow: "Mpango wetu",
@@ -465,7 +468,7 @@ export const sw: Dictionary = {
       airtel_money: "Airtel Money",
     },
     methodHints: {
-      card: "Lipa kwa usalama kupitia Stripe kwa dola za Marekani.",
+      card: "Lipa kwa usalama kwa kadi kwa dola za Marekani.",
       mtn_momo: "Thibitisha ombi kwa PIN yako ya MoMo.",
       airtel_money: "Thibitisha ombi kwa PIN yako ya Airtel Money.",
     },
@@ -480,7 +483,7 @@ export const sw: Dictionary = {
     back: "Rudi",
     submit: "Toa {amount}",
     submitting: "Inashughulikiwa…",
-    monthlyNote: "Michango ya kila mwezi kwa kadi hukatwa na Stripe kila mwezi. Wasiliana nasi kuisimamisha wakati wowote.",
+    monthlyNote: "Michango ya kila mwezi kwa kadi hukatwa moja kwa moja kila mwezi. Wasiliana nasi kuisimamisha wakati wowote.",
     secureNote: "Malipo yako huenda moja kwa moja kwa mtoa huduma. Hatuoni namba ya kadi wala PIN yako.",
     errors: {
       amount: "Tafadhali weka kiasi kilicho ndani ya kiwango kinachoruhusiwa.",
@@ -500,7 +503,7 @@ export const sw: Dictionary = {
       pendingPhoneTitle: "Thibitisha malipo kwenye simu yako",
       pendingPhoneText: "Tumetuma ombi la malipo kwa {phone}. Weka PIN yako kuthibitisha. Ukurasa huu utajisasisha.",
       pendingCardTitle: "Tunakamilisha malipo yako ya kadi",
-      pendingCardText: "Tunathibitisha malipo yako na Stripe. Ukurasa huu utajisasisha wenyewe.",
+      pendingCardText: "Tunathibitisha malipo yako ya kadi. Ukurasa huu utajisasisha wenyewe.",
       resumePayment: "Rudi kwenye malipo salama",
       succeededTitle: "Asante!",
       paymentReceived: "Malipo yamepokelewa",

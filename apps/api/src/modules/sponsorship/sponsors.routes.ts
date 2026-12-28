@@ -5,7 +5,7 @@ import { audit } from "../../auth/audit";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { Donor, SponsorAccount, SponsorToken } from "../../entities";
-import { toCsv } from "../../lib/csv";
+import { toCsv } from "@cmp/shared/csv";
 import { badRequest, isUuid, notFound, param, parse } from "../../lib/http";
 import { rateLimit } from "../../lib/rate-limit";
 import {

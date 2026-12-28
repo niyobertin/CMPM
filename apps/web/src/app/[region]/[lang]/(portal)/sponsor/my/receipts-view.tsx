@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { confirmedGifts, formatGift, formatTotals, totalsOf } from "./portal-format";
 import type { ViewProps } from "./portal-views";
+import { ListPager } from "@/components/ui/list-pager";
 
 /** Confirmed gifts grouped by year, newest first. */
 function byYear(gifts: SponsorGift[]): [string, SponsorGift[]][] {
@@ -21,18 +22,21 @@ function byYear(gifts: SponsorGift[]): [string, SponsorGift[]][] {
 }
 
 /** A receipt for every confirmed gift, with a total per year for the sponsor's records. */
-export function ReceiptsView({ portal, t, locale }: ViewProps) {
-  const years = byYear(confirmedGifts(portal.gifts));
+export function ReceiptsView({ portal, params, t, locale }: ViewProps) {
+  // One page of receipts, grouped by year; each year's total still counts every gift of that year.
+  const confirmed = confirmedGifts(portal.gifts);
+  const years = byYear(portal.pages?.receipts.items ?? confirmed);
   if (years.length === 0) return <Panel><EmptyState variant="bare" size="sm" icon={ReceiptText} title={t.empty.receipts.title} description={t.portal.noReceipts} /></Panel>;
   return (
     <div className="space-y-6">
       {years.map(([year, gifts]) => (
-        <Panel key={year} title={year} description={fill(t.portal.yearTotal, { amount: formatTotals(totalsOf(gifts), intlLocales[locale]) })} actions={<StatementLink year={year} label={t.portal.statement.open} />}>
+        <Panel key={year} title={year} description={fill(t.portal.yearTotal, { amount: formatTotals(totalsOf(confirmed.filter((gift) => gift.createdAt.startsWith(year))), intlLocales[locale]) })} actions={<StatementLink year={year} label={t.portal.statement.open} />}>
           <ul className="-my-2 divide-y divide-ink-100">
             {gifts.map((gift) => <ReceiptRow key={gift.reference} gift={gift} t={t.portal} locale={locale} />)}
           </ul>
         </Panel>
       ))}
+      {portal.pages && <ListPager params={params} name="receipts" list={portal.pages.receipts} labels={t.pagination} />}
     </div>
   );
 }

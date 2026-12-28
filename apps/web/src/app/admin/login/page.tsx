@@ -23,7 +23,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ id
       </Suspense>
       {hasApi() ? <LoginForm /> : <NoDatabase />}
       <p className="mt-6 border-t border-ink-100 pt-6 text-center text-sm text-ink-600">
-        No account, or forgot your password? Ask an administrator: accounts are managed in Dashboard → Staff accounts.
+        No account? Ask an administrator: accounts are managed in Dashboard → Staff accounts.
       </p>
     </AuthShell>
   );

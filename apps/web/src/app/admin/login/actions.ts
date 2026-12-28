@@ -6,7 +6,7 @@ import { api, ApiError } from "@/lib/api";
 import { failure, type ActionState } from "../action-state";
 
 type LoginResponse = { challenge: string };
-type Session = { token: string; expiresAt: string };
+type Session = { token: string; expiresAt: string; user: { passwordTemporary: boolean } };
 /** `challenge` set = the password was right and a code was emailed. */
 export type LoginState = ActionState & { challenge?: string };
 
@@ -42,13 +42,16 @@ async function resend(challenge: string): Promise<ActionState> {
 }
 
 async function verify(challenge: string, code: string): Promise<ActionState> {
+  let next = "/admin";
   try {
     const session = await api<Session>("/auth/verify-otp", { method: "POST", body: { challenge, code } });
     await saveSession(session.token, session.expiresAt);
+    // A password someone else chose: offer to change it before carrying on.
+    if (session.user.passwordTemporary) next = "/admin/welcome";
   } catch (error) {
     return apiFailure(error);
   }
-  redirect("/admin");
+  redirect(next);
 }
 
 export async function signOut(): Promise<void> {

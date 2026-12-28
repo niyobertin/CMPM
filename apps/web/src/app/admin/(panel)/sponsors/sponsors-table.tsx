@@ -11,7 +11,7 @@ import { buttonStyles } from "@/components/ui/button";
 import type { SponsorRow } from "@/lib/api-types";
 import { cn } from "@/lib/cn";
 import { archiveSponsorAction, inviteSponsorAction, setSponsorActiveAction } from "./actions";
-import { accountTypeLabels, formatTotals, initials, shortDate, sponsorStatusLabels } from "./format";
+import { accountTypeLabels, formatTotals, initials, sponsorStatusLabels, longDate } from "./format";
 
 const statusTone: Record<string, BadgeTone> = {
   active: "active",
@@ -132,9 +132,9 @@ export function SponsorsTable({ sponsors, offset, canWrite, filtered }: Props) {
                     {sponsor.gifts > 0 && <span className="block text-[11px] text-ink-500">{sponsor.gifts} {sponsor.gifts === 1 ? "gift" : "gifts"}</span>}
                   </td>
                 )}
-                {visible("lastGift") && <td className="px-3 py-2.5 text-ink-600">{shortDate(sponsor.lastGiftAt)}</td>}
-                {visible("joined") && <td className="px-3 py-2.5 text-ink-600">{shortDate(sponsor.createdAt)}</td>}
-                {visible("lastSignIn") && <td className="px-3 py-2.5 text-ink-600">{sponsor.lastLoginAt ? shortDate(sponsor.lastLoginAt) : "Never"}</td>}
+                {visible("lastGift") && <td className="px-3 py-2.5 text-ink-600">{longDate(sponsor.lastGiftAt)}</td>}
+                {visible("joined") && <td className="px-3 py-2.5 text-ink-600">{longDate(sponsor.createdAt)}</td>}
+                {visible("lastSignIn") && <td className="px-3 py-2.5 text-ink-600">{sponsor.lastLoginAt ? longDate(sponsor.lastLoginAt) : "Never"}</td>}
                 <td className="px-3 py-2.5">
                   <div className="flex items-center justify-end gap-1">
                     <Link href={`/admin/sponsors/${sponsor.id}`} className={buttonStyles({ variant: "ghost", size: "sm", className: "h-8 px-2 text-caption" })} aria-label={`View ${sponsor.name}`}>

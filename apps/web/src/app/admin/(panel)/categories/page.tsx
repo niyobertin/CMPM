@@ -1,9 +1,11 @@
+import { ListPager } from "@/components/ui/list-pager";
+import { offsetOf, pagesQuery } from "@/lib/list-pages";
 import type { Metadata } from "next";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Tags, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { can } from "@cmp/shared/permissions";
 import { requirePermission } from "@/auth/guard";
-import { listCategories, type AdminCategory } from "@/cms/admin-store";
+import { listCategoryPage, type AdminCategory } from "@/cms/admin-store";
 import { ActionButton } from "@/components/admin/action-button";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { EmptyList } from "@/components/admin/empty-list";
@@ -14,10 +16,11 @@ import { EditCategoryButton, NewCategoryButton } from "./category-forms";
 
 export const metadata: Metadata = { title: "Project categories" };
 
-export default async function CategoriesPage() {
+export default async function CategoriesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requirePermission("content:read");
   const canWrite = can(user.role, "content:write");
-  const categories = await listCategories();
+  const params = await searchParams;
+  const { all: categories, pages } = await listCategoryPage(pagesQuery(params, ["all"]));
   return (
     <>
       <PageHeader title="Project categories" description="The Projects menu on the website and the category choice on every project are built from this list." actions={canWrite && <NewCategoryButton />} />
@@ -25,11 +28,13 @@ export default async function CategoriesPage() {
         <EmptyList icon={Tags} title="No categories yet" description="Add a category and it appears in the Projects menu and on the project form." />
       ) : (
         <ul className="divide-y divide-ink-100 overflow-hidden rounded-xl border border-ink-100 bg-white shadow-xs">
-          {categories.map((category, index) => (
-            <CategoryRow key={category.id} n={index + 1} category={category} canWrite={canWrite} isFirst={index === 0} isLast={index === categories.length - 1} />
-          ))}
+          {pages.all.items.map((category, i) => {
+            const index = offsetOf(pages.all) + i;
+            return <CategoryRow key={category.id} n={index + 1} category={category} canWrite={canWrite} isFirst={index === 0} isLast={index === categories.length - 1} />;
+          })}
         </ul>
       )}
+      {categories.length > 0 && <ListPager params={params} name="all" list={pages.all} />}
     </>
   );
 }

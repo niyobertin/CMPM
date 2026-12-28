@@ -1,3 +1,7 @@
+import { Boxes, Gift, PackageCheck } from "lucide-react";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { ListPager } from "@/components/ui/list-pager";
+import { pagesQuery } from "@/lib/list-pages";
 import { notFound } from "next/navigation";
 import { can } from "@cmp/shared/permissions";
 import { formatMoney, usdCentsOf } from "@cmp/shared/donations/config";
@@ -13,21 +17,23 @@ import { DistributionForm, GiftStatusForm } from "./gift-forms";
 
 export const metadata = { title: "In-kind gift" };
 
-export default async function GiftPage({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
+
+export default async function GiftPage({ params, searchParams }: Props) {
   const user = await requirePermission("donations:read");
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
-  const g = await getGift(id);
+  const g = await getGift(id, pagesQuery(query, ["distributions", "events"]));
   const canWrite = can(user.role, "donations:write");
 
   return (
     <>
       <PageHeader title={g.reference} actions={<StatusBadge tone={g.status}>{g.status}</StatusBadge>} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Stock label="Offered" value={`${g.quantity} ${g.unit}`} />
-        <Stock label="Received" value={`${g.receivedQuantity} ${g.unit}`} />
-        <Stock label="Remaining to distribute" value={`${g.remaining} ${g.unit}`} />
-      </div>
+      <StatGrid>
+        <StatCard icon={Gift} label="Offered" value={`${g.quantity} ${g.unit}`} />
+        <StatCard icon={PackageCheck} label="Received" value={`${g.receivedQuantity} ${g.unit}`} tone="success" />
+        <StatCard icon={Boxes} label="Remaining to distribute" value={`${g.remaining} ${g.unit}`} tone="accent" />
+      </StatGrid>
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
           <Panel title="Gift">
@@ -37,14 +43,16 @@ export default async function GiftPage({ params }: { params: Promise<{ id: strin
           </Panel>
           <Panel title="Distributions">
             {g.distributions.length === 0 ? <p className="text-body text-ink-500">Nothing distributed yet.</p> : (
-              <ul className="divide-y divide-ink-100 text-body">
-                {g.distributions.map((d) => <li key={d.id} className="py-2"><strong>{d.quantity} {g.unit}</strong> to {d.recipient} · {shortDate(d.distributedOn)}{d.note && <span className="block text-ink-500">{d.note}</span>}</li>)}
+              <><ul className="divide-y divide-ink-100 text-body">
+                {g.pages.distributions.items.map((d) => <li key={d.id} className="py-2"><strong>{d.quantity} {g.unit}</strong> to {d.recipient} · {shortDate(d.distributedOn)}{d.note && <span className="block text-ink-500">{d.note}</span>}</li>)}
               </ul>
+<ListPager params={query} name="distributions" list={g.pages.distributions} /></>
             )}
             {canWrite && g.status === "received" && g.remaining > 0 && <div className="mt-5"><DistributionForm remaining={g.remaining} unit={g.unit} action={distributeGiftAction.bind(null, g.id)} /></div>}
           </Panel>
           <Panel title="History">
-            <ul className="space-y-2 text-body">{g.events.map((e) => <li key={e.id}><StatusBadge tone={e.status as never}>{e.status}</StatusBadge> {e.note} <span className="text-caption text-ink-400">{longDate(e.createdAt)}</span></li>)}</ul>
+            <ul className="space-y-2 text-body">{g.pages.events.items.map((e) => <li key={e.id}><StatusBadge tone={e.status as never}>{e.status}</StatusBadge> {e.note} <span className="text-caption text-ink-400">{longDate(e.createdAt)}</span></li>)}</ul>
+<ListPager params={query} name="events" list={g.pages.events} />
           </Panel>
         </div>
         <div className="space-y-6">
@@ -58,14 +66,5 @@ export default async function GiftPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
     </>
-  );
-}
-
-function Stock({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
-      <p className="text-body font-semibold text-ink-600">{label}</p>
-      <p className="mt-1 text-metric font-extrabold">{value}</p>
-    </div>
   );
 }

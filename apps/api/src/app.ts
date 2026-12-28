@@ -1,3 +1,4 @@
+import { listPages } from "./lib/list-pages";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -55,6 +56,7 @@ export function createApp() {
     response.json({ status: "ok", database: "up and running..." });
   });
   app.use(localMediaRoutes);
+  app.use("/api/v1", listPages);
   app.use("/api/v1/auth", authRoutes);
   app.use("/api/v1", publicContentRoutes, publicCategoryRoutes, publicSettingsRoutes, publicInboxRoutes, publicDonationRoutes, publicGiftRoutes, publicSponsorshipRoutes, sponsorAuthRoutes, sponsorPortalRoutes, sponsorProfileRoutes, sponsorNotificationRoutes);
   app.use("/api/v1/admin", adminRouter());

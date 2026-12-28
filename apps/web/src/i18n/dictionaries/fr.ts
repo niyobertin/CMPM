@@ -107,6 +107,9 @@ export const fr: Dictionary = {
     next: "Suivant",
     pageOf: "Page {page} sur {pages}",
     pages: "Pages",
+    sizeOption: "{size} / page",
+    goTo: "Aller à la",
+    page: "page",
   },
   focus: {
     eyebrow: "Notre plan d'action",
@@ -465,7 +468,7 @@ export const fr: Dictionary = {
       airtel_money: "Airtel Money",
     },
     methodHints: {
-      card: "Paiement sécurisé avec Stripe en dollars américains.",
+      card: "Paiement sécurisé par carte en dollars américains.",
       mtn_momo: "Validez la demande avec votre code MoMo.",
       airtel_money: "Validez la demande avec votre code Airtel Money.",
     },
@@ -480,7 +483,7 @@ export const fr: Dictionary = {
     back: "Retour",
     submit: "Donner {amount}",
     submitting: "Traitement…",
-    monthlyNote: "Les dons mensuels par carte sont prélevés automatiquement par Stripe chaque mois. Contactez-nous pour les arrêter à tout moment.",
+    monthlyNote: "Les dons mensuels par carte sont prélevés automatiquement chaque mois. Contactez-nous pour les arrêter à tout moment.",
     secureNote: "Votre paiement va directement au prestataire. Nous ne voyons jamais votre numéro de carte ni votre code.",
     errors: {
       amount: "Veuillez saisir un montant dans la plage autorisée.",
@@ -500,7 +503,7 @@ export const fr: Dictionary = {
       pendingPhoneTitle: "Validez le paiement sur votre téléphone",
       pendingPhoneText: "Nous avons envoyé une demande de paiement au {phone}. Saisissez votre code pour confirmer. Cette page se met à jour toute seule.",
       pendingCardTitle: "Finalisation de votre paiement par carte",
-      pendingCardText: "Nous confirmons votre paiement auprès de Stripe. Cette page se met à jour toute seule.",
+      pendingCardText: "Nous confirmons votre paiement par carte. Cette page se met à jour toute seule.",
       resumePayment: "Revenir au paiement sécurisé",
       succeededTitle: "Merci !",
       paymentReceived: "Paiement reçu",

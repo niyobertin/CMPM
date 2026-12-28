@@ -18,7 +18,7 @@ import { paymentState } from "./status";
 import { PageHeader } from "@/components/admin/page-header";
 import { buttonStyles } from "@/components/ui/button";
 import { StatusBadge } from "@/components/admin/status-badge";
-import { methodLabels, purposeLabels, shortDate } from "../giving-labels";
+import { methodLabels, purposeLabels, longDate } from "../giving-labels";
 import { DonationFilters } from "./filters";
 import { receivedUsd } from "./donation-stats";
 import { formatGiftUsd } from "./format";
@@ -80,7 +80,7 @@ function TransactionRow({ d, n, canReview }: { d: DonationRow; n: number; canRev
   return (
     <tr className="hover:bg-ink-50/60">
       <RowNumber n={n} />
-      <td className="px-4 py-3 text-ink-500">{shortDate(d.createdAt)}</td>
+      <td className="px-4 py-3 text-ink-500">{longDate(d.createdAt)}</td>
       <td className="px-4 py-3 font-mono"><Link href={`/admin/donations/${d.id}`} className="font-semibold text-brand-700 hover:underline">{d.reference}</Link></td>
       <td className="px-4 py-3">{sponsor}{d.anonymous && <span className="ml-1 text-caption text-ink-400">(anonymous)</span>}<span className="block text-caption text-ink-500">{d.donor.email}</span></td>
       <td className="px-4 py-3">

@@ -7,7 +7,7 @@ import { audit } from "../../auth/audit";
 import { currentUser, requireInternalKey, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { Donation, Student } from "../../entities";
-import { toCsv } from "../../lib/csv";
+import { toCsv } from "@cmp/shared/csv";
 import { HttpError, isUuid, notFound, param, parse } from "../../lib/http";
 import { campaignTotals } from "../reports/reports.routes";
 import { alreadySupports } from "../sponsorship/supporters";

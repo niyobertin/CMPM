@@ -9,9 +9,9 @@ import { SponsorToken } from "./sponsor-token";
 import { Sponsorship } from "./sponsorship";
 import { Settlement, SettlementItem } from "./settlement";
 import { Allocation, ProgressReport, Student, StudentDocument, StudentUpdate } from "./student";
-import { AuditLog, Session, StaffOtp, User } from "./user";
+import { AuditLog, Session, StaffOtp, StaffPasswordReset, User } from "./user";
 
-export const entities = [User, Session, AuditLog, ContentEntry, Media, Setting, ContactMessage, ContactReply, NewsletterSubscriber, Donor, Donation, DonationEvent, Notification, Gift, GiftEvent, GiftDistribution, Student, StudentUpdate, Allocation, ProgressReport, StudentDocument, Settlement, SettlementItem, NewsletterCampaign, SponsorToken, Sponsorship, ChildMessage, StaffNotification, SponsorAccount, ProjectCategory, SponsorNotification, NotificationPreference, NotificationTemplate, StripeEvent, StaffOtp];
+export const entities = [User, Session, AuditLog, ContentEntry, Media, Setting, ContactMessage, ContactReply, NewsletterSubscriber, Donor, Donation, DonationEvent, Notification, Gift, GiftEvent, GiftDistribution, Student, StudentUpdate, Allocation, ProgressReport, StudentDocument, Settlement, SettlementItem, NewsletterCampaign, SponsorToken, Sponsorship, ChildMessage, StaffNotification, SponsorAccount, ProjectCategory, SponsorNotification, NotificationPreference, NotificationTemplate, StripeEvent, StaffOtp, StaffPasswordReset];
 
 export * from "./content";
 export * from "./donation";

@@ -70,6 +70,14 @@
   --text-heading--line-height: 1.2;
   --text-metric: clamp(1.5rem, 1.33rem + 0.74vw, 2rem); /* 24 → 32px: key numbers on stat cards */
   --text-metric--line-height: 1.1;
+  /* Statistic (KPI) cards: compact on every screen. Only StatCard uses these. */
+  --text-kpi-value: clamp(1rem, 1.1vw, 1.25rem);
+  --text-kpi-value--line-height: 1.25;
+  --text-kpi-title: clamp(0.6875rem, 0.8vw, 0.8125rem);
+  --text-kpi-title--line-height: 1.25;
+  --text-kpi-hint: clamp(0.625rem, 0.7vw, 0.75rem);
+  --text-kpi-hint--line-height: 1.3;
+  --spacing-kpi-icon: clamp(0.875rem, 1vw, 1.25rem);
 
   --shadow-card: 0 1px 2px rgb(6 38 74 / 0.05), 0 4px 16px rgb(6 38 74 / 0.05);
   --shadow-card-hover: 0 4px 8px rgb(6 38 74 / 0.07), 0 18px 40px rgb(6 38 74 / 0.12);
@@ -233,4 +241,9 @@
   @media (prefers-reduced-motion: reduce) {
     .panel-in[open] { animation: none; }
   }
+}
+
+/* Hidden labels inside a scrolling table stay inside it, so they cannot widen the whole page. */
+@layer components {
+  .overflow-x-auto:has(> table) { position: relative; }
 }

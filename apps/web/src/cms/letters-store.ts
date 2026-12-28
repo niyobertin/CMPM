@@ -1,4 +1,5 @@
 import "server-only";
+import type { ListPage } from "@/lib/list-page";
 import { adminApi } from "@/auth/admin-api";
 import type { NotificationBell } from "@/lib/notification-types";
 import { isUuid } from "./admin-store";
@@ -28,10 +29,6 @@ export type Letter = {
 
 export type NotificationFeed = NotificationBell;
 
-export function listLetters(status?: LetterStatus): Promise<Letter[]> {
-  return adminApi(`/letters${status ? `?status=${status}` : ""}`);
-}
-
 /** Opening a letter marks it read (and clears its bell notification). */
 export async function getLetter(id: string): Promise<Letter | undefined> {
   if (!isUuid(id)) return undefined;
@@ -41,3 +38,6 @@ export async function getLetter(id: string): Promise<Letter | undefined> {
 export function getNotifications(): Promise<NotificationFeed> {
   return adminApi("/notifications");
 }
+
+/** One page, filtered and ordered by the API. */
+export const listLetterPage = (query: string) => adminApi<ListPage<Letter>>(`/letters${query}`);

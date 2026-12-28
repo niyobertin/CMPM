@@ -1,9 +1,10 @@
+import { viewChildren } from "./children-view";
 import { studentSchema } from "@cmp/shared/sponsorship";
 import { Router } from "express";
 import multer from "multer";
 import { z } from "zod";
 import { audit } from "../../auth/audit";
-import { toCsv } from "../../lib/csv";
+import { toCsv } from "@cmp/shared/csv";
 import { currentUser, requirePermission } from "../../auth/middleware";
 import { dataSource } from "../../data-source";
 import { Donation, SponsorAccount, Sponsorship, Student, StudentUpdate } from "../../entities";
@@ -90,8 +91,9 @@ export const adminSponsorshipRoutes = Router();
 const read = requirePermission("sponsorship:read");
 const write = requirePermission("sponsorship:write");
 
-adminSponsorshipRoutes.get("/students", read, async (_request, response) => {
+adminSponsorshipRoutes.get("/students", read, async (request, response) => {
   const list = await studentsWithFunding(await students().find({ order: { createdAt: "DESC" } }));
+  if (request.query.pages) response.locals.lists = { matching: viewChildren(list, request.query) };
   const sum = (status: string) => list.filter((s) => s.funding.status === status).length;
   response.json({
     students: list,

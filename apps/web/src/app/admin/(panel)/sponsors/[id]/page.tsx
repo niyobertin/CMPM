@@ -1,3 +1,5 @@
+import { ListPager } from "@/components/ui/list-pager";
+import { pagesQuery } from "@/lib/list-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -44,12 +46,14 @@ const tabs: { id: Tab; label: string }[] = [
   { id: "activity", label: "Activity" },
 ];
 
+type Query = Record<string, string | undefined>;
+
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
 export default async function SponsorDetailPage({ params, searchParams }: Props) {
   const user = await requirePermission("sponsorship:read");
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  const detail = await getSponsor(id).catch((error) => {
+  const detail = await getSponsor(id, pagesQuery(query, ["sponsorships", "children", "payments", "letters", "activity"])).catch((error) => {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
     throw error;
   });
@@ -130,16 +134,16 @@ export default async function SponsorDetailPage({ params, searchParams }: Props)
         ))}
       </nav>
 
-      {tab === "overview" && <Overview detail={detail} />}
-      {tab === "children" && <ChildrenTab detail={detail} />}
-      {tab === "payments" && <PaymentsTab detail={detail} />}
-      {tab === "letters" && <LettersTab detail={detail} />}
-      {tab === "activity" && <ActivityTab detail={detail} />}
+      {tab === "overview" && <Overview detail={detail} query={query} />}
+      {tab === "children" && <ChildrenTab detail={detail} query={query} />}
+      {tab === "payments" && <PaymentsTab detail={detail} query={query} />}
+      {tab === "letters" && <LettersTab detail={detail} query={query} />}
+      {tab === "activity" && <ActivityTab detail={detail} query={query} />}
     </>
   );
 }
 
-function Overview({ detail }: { detail: SponsorDetail }) {
+function Overview({ detail, query }: { detail: SponsorDetail; query: Query }) {
   const { sponsor, sponsorships } = detail;
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -148,9 +152,7 @@ function Overview({ detail }: { detail: SponsorDetail }) {
           {sponsorships.length === 0 ? (
             <EmptyList icon={HeartHandshake} variant="bare" title="No sponsorships yet" description="Create one under Sponsorships, or wait for the sponsor's first gift to a child." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px] whitespace-nowrap">
-                <thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
+            <><div className="overflow-x-auto"><table className="w-full text-left text-[13px] whitespace-nowrap"><thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
                   <tr>
                     <th className="py-2 pr-3">Reference</th>
                     <th className="py-2 pr-3">Child</th>
@@ -159,9 +161,8 @@ function Overview({ detail }: { detail: SponsorDetail }) {
                     <th className="py-2 pr-3">Payment</th>
                     <th className="py-2">Status</th>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-ink-100">
-                  {sponsorships.map((row) => (
+                </thead><tbody className="divide-y divide-ink-100">
+                  {detail.pages.sponsorships.items.map((row) => (
                     <tr key={row.id}>
                       <td className="py-2.5 pr-3 font-mono text-caption">{row.reference}</td>
                       <td className="py-2.5 pr-3">
@@ -173,9 +174,8 @@ function Overview({ detail }: { detail: SponsorDetail }) {
                       <td className="py-2.5"><StatusBadge tone={sponsorshipStatusTone[row.status] ?? "draft"}>{sponsorStatusLabels[row.status] ?? row.status}</StatusBadge></td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </tbody></table></div>
+<ListPager params={query} name="sponsorships" list={detail.pages.sponsorships} /></>
           )}
         </Panel>
         <Panel title="Contact and profile">
@@ -220,15 +220,13 @@ function Overview({ detail }: { detail: SponsorDetail }) {
   );
 }
 
-function ChildrenTab({ detail }: { detail: SponsorDetail }) {
+function ChildrenTab({ detail, query }: { detail: SponsorDetail; query: Query }) {
   if (detail.children.length === 0) {
     return <EmptyList icon={Users} title="No sponsored children yet" description="Children appear here once a sponsorship is created or a gift is given for them." />;
   }
   return (
     <Panel>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13px] whitespace-nowrap">
-          <thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
+      <div className="overflow-x-auto"><table className="w-full text-left text-[13px] whitespace-nowrap"><thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
             <tr>
               <th className="py-2 pr-3">Child</th>
               <th className="py-2 pr-3">Code</th>
@@ -238,9 +236,8 @@ function ChildrenTab({ detail }: { detail: SponsorDetail }) {
               <th className="py-2 pr-3">Frequency</th>
               <th className="py-2">Status</th>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-ink-100">
-            {detail.children.map((child) => (
+          </thead><tbody className="divide-y divide-ink-100">
+            {detail.pages.children.items.map((child) => (
               <tr key={child.id}>
                 <td className="py-2.5 pr-3 font-semibold">
                   <Link href={`/admin/students/${child.code}`} className="text-brand-700 hover:underline">{child.fullName}</Link>
@@ -253,23 +250,20 @@ function ChildrenTab({ detail }: { detail: SponsorDetail }) {
                 <td className="py-2.5"><StatusBadge tone={sponsorshipStatusTone[child.status] ?? "draft"}>{sponsorStatusLabels[child.status] ?? child.status}</StatusBadge></td>
               </tr>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </tbody></table></div>
+<ListPager params={query} name="children" list={detail.pages.children} />
       <p className="mt-4 text-caption text-ink-500">Child details are limited to what sponsorship staff need; family records stay on the child profile.</p>
     </Panel>
   );
 }
 
-function PaymentsTab({ detail }: { detail: SponsorDetail }) {
+function PaymentsTab({ detail, query }: { detail: SponsorDetail; query: Query }) {
   if (detail.payments.length === 0) {
     return <EmptyList icon={HandCoins} title="No payments yet" description="Gifts started by this sponsor, including pending and failed attempts, will be listed here." />;
   }
   return (
     <Panel>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-[13px] whitespace-nowrap">
-          <thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
+      <div className="overflow-x-auto"><table className="w-full text-left text-[13px] whitespace-nowrap"><thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
             <tr>
               <th className="py-2 pr-3">Reference</th>
               <th className="py-2 pr-3">Child</th>
@@ -280,9 +274,8 @@ function PaymentsTab({ detail }: { detail: SponsorDetail }) {
               <th className="py-2 pr-3">Date</th>
               <th className="py-2">Receipt</th>
             </tr>
-          </thead>
-          <tbody className="divide-y divide-ink-100">
-            {detail.payments.map((payment) => (
+          </thead><tbody className="divide-y divide-ink-100">
+            {detail.pages.payments.items.map((payment) => (
               <tr key={payment.id}>
                 <td className="py-2.5 pr-3 font-mono">
                   <Link href={`/admin/donations/${payment.id}`} className="font-semibold text-brand-700 hover:underline">{payment.reference}</Link>
@@ -292,51 +285,54 @@ function PaymentsTab({ detail }: { detail: SponsorDetail }) {
                 <td className="py-2.5 pr-3 capitalize">{payment.frequency}</td>
                 <td className="py-2.5 pr-3">{payment.method}</td>
                 <td className="py-2.5 pr-3"><StatusBadge tone={(payment.status as BadgeTone) ?? "draft"}>{payment.status}</StatusBadge></td>
-                <td className="py-2.5 pr-3 text-ink-600">{shortDate(payment.createdAt)}</td>
+                <td className="py-2.5 pr-3 text-ink-600">{longDate(payment.createdAt)}</td>
                 <td className="py-2.5 text-ink-600">{payment.receiptNumber ?? "—"}</td>
               </tr>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </tbody></table></div>
+<ListPager params={query} name="payments" list={detail.pages.payments} />
     </Panel>
   );
 }
 
-function LettersTab({ detail }: { detail: SponsorDetail }) {
+function LettersTab({ detail, query }: { detail: SponsorDetail; query: Query }) {
   if (detail.letters.length === 0) {
     return <EmptyList icon={Mail} title="No letters yet" description="Letters this sponsor writes to their children in the sponsor portal appear here for delivery." />;
   }
   return (
+    <div>
     <ul className="space-y-3">
-      {detail.letters.map((letter) => (
+      {detail.pages.letters.items.map((letter) => (
         <li key={letter.id} className="rounded-xl border border-ink-100 bg-white p-4 shadow-xs">
           <div className="flex flex-wrap items-center gap-2">
             <Link href={`/admin/letters/${letter.id}`} className="font-semibold text-brand-700 hover:underline">{letter.subject}</Link>
             <StatusBadge tone={(letter.status === "delivered" ? "delivered" : letter.status === "read" ? "read" : "new") as BadgeTone}>{letter.status}</StatusBadge>
-            <span className="text-caption text-ink-500">To {letter.childName} ({letter.childCode}) · {shortDate(letter.createdAt)}</span>
+            <span className="text-caption text-ink-500">To {letter.childName} ({letter.childCode}) · {longDate(letter.createdAt)}</span>
           </div>
           <p className="mt-1 line-clamp-2 text-body text-ink-600">{letter.body}</p>
         </li>
       ))}
     </ul>
+<ListPager params={query} name="letters" list={detail.pages.letters} />
+    </div>
   );
 }
 
-function ActivityTab({ detail }: { detail: SponsorDetail }) {
+function ActivityTab({ detail, query }: { detail: SponsorDetail; query: Query }) {
   if (detail.activity.length === 0) {
     return <EmptyList icon={Clock} title="No activity yet" description="Profile changes, invitations, sponsorship agreements and payment events are recorded here." />;
   }
   return (
     <Panel>
-      <ol className="divide-y divide-ink-100">
-        {detail.activity.map((item) => (
+      <ul className="divide-y divide-ink-100">
+        {detail.pages.activity.items.map((item) => (
           <li key={item.id} className="flex flex-col gap-0.5 py-3">
             <span className="text-body font-semibold text-ink-900">{item.title}</span>
             <span className="text-caption text-ink-500">{item.detail} · {longDate(item.createdAt)}</span>
           </li>
         ))}
-      </ol>
+      </ul>
+<ListPager params={query} name="activity" list={detail.pages.activity} />
     </Panel>
   );
 }

@@ -6,7 +6,6 @@ import { formatDate } from "@/lib/format";
 import type { SponsorGift } from "@/lib/sponsor-session";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { LocalizedLink } from "@/components/ui/localized-link";
-import { PagedList } from "@/components/ui/paged-list";
 import { formatGift } from "./portal-format";
 
 type PaymentsListProps = { gifts: SponsorGift[]; t: Dictionary; locale: Locale };
@@ -14,9 +13,9 @@ type PaymentsListProps = { gifts: SponsorGift[]; t: Dictionary; locale: Locale }
 /** Payment history: amount, status, what it was for, method, reference and a receipt once confirmed. */
 export function PaymentsList({ gifts, t, locale }: PaymentsListProps) {
   return (
-    <PagedList listClassName="-my-2 divide-y divide-ink-100" labels={t.pagination}>
+    <ul className="-my-2 divide-y divide-ink-100">
       {gifts.map((gift) => <PaymentRow key={gift.reference} gift={gift} t={t} locale={locale} />)}
-    </PagedList>
+    </ul>
   );
 }
 

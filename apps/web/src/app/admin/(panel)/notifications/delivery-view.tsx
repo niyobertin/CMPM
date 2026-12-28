@@ -7,7 +7,7 @@ import { getDeliveryHealth, listDelivery } from "@/cms/notifications-store";
 import { timeAgo } from "@/lib/notification-types";
 import { retryAllDeadAction, retryMessageAction } from "./actions";
 import { DeliveryFilters } from "./delivery-filters";
-import { SummaryCard } from "./summary-card";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
 
 type Params = Record<string, string | undefined>;
 
@@ -22,12 +22,12 @@ export async function DeliveryView({ params, canRetry }: { params: Params; canRe
       {health.configProblems.length > 0 && (
         <p role="alert" className="mb-3 flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 p-3 text-caption text-ink-900"><MailWarning className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />{health.configProblems.join(" ")}</p>
       )}
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <SummaryCard icon={Send} label="Sent, last 24 h" value={health.sent24h} hint={`Sender last ran ${heartbeat}`} tone="bg-success/10 text-success" />
-        <SummaryCard icon={Inbox} label="Waiting" value={health.queued} hint={health.oldestDueMinutes ? `Oldest ${health.oldestDueMinutes} min` : "Nothing overdue"} tone="bg-brand-50 text-brand-700" />
-        <SummaryCard icon={TimerReset} label="Sending now" value={health.sending} tone="bg-sky-100 text-ink-800" />
-        <SummaryCard icon={MailWarning} label="Undelivered" value={health.dead} hint="Gave up after retries" tone="bg-danger/10 text-danger" />
-      </div>
+      <StatGrid>
+        <StatCard icon={Send} label="Sent, last 24 h" value={health.sent24h} hint={`Sender last ran ${heartbeat}`} tone="success" />
+        <StatCard icon={Inbox} label="Waiting" value={health.queued} hint={health.oldestDueMinutes ? `Oldest ${health.oldestDueMinutes} min` : "Nothing overdue"} tone="brand" />
+        <StatCard icon={TimerReset} label="Sending now" value={health.sending} tone="sky" />
+        <StatCard icon={MailWarning} label="Undelivered" value={health.dead} hint="Gave up after retries" tone="danger" />
+      </StatGrid>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <DeliveryFilters params={params} />
         {canRetry && health.dead > 0 && <ActionButton action={retryAllDeadAction} success="Undelivered messages queued again" variant="outline" className="ml-auto h-9 px-3 text-caption"><RefreshCw className="size-4" aria-hidden /> Retry all undelivered</ActionButton>}

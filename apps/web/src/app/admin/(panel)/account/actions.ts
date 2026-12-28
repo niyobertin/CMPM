@@ -14,6 +14,7 @@ export async function changePasswordAction(_state: ActionState, form: FormData):
     const token = await sessionToken();
     const session = await api<{ token: string; expiresAt: string }>("/auth/password", { method: "POST", token, body: { current: String(form.get("current") ?? ""), next } });
     await saveSession(session.token, session.expiresAt);
+    revalidatePath("/admin", "layout");
     return success("Password changed. Other devices have been signed out.");
   });
 }

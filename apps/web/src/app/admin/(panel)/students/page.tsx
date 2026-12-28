@@ -3,7 +3,7 @@ import { GraduationCap, HandCoins, UserCheck, UserRoundSearch } from "lucide-rea
 import { can } from "@cmp/shared/permissions";
 import { requirePermission } from "@/auth/guard";
 import { listStudents } from "@/cms/sponsorship-store";
-import { CompactStat, CompactStatGrid } from "@/components/admin/compact-stat";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { SlashTrail } from "@/components/admin/slash-trail";
 import { ChildrenTable } from "./children-table";
 import { StudentsHeaderActions } from "./students-header-actions";
@@ -28,12 +28,12 @@ export default async function StudentsPage() {
         </div>
         <div className="flex flex-wrap gap-2"><StudentsHeaderActions canWrite={canWrite} /></div>
       </div>
-      <CompactStatGrid>
-        <CompactStat icon={GraduationCap} label="Total children" value={stats.total} />
-        <CompactStat icon={UserCheck} label="Sponsored" value={stats.funded} hint={percent(stats.funded, stats.total)} tone="success" />
-        <CompactStat icon={UserRoundSearch} label="Available" value={stats.needsSponsor} hint={percent(stats.needsSponsor, stats.total)} tone="sky" />
-        <CompactStat icon={HandCoins} label="Pending" value={stats.partial} hint={percent(stats.partial, stats.total)} tone="accent" />
-      </CompactStatGrid>
+      <StatGrid>
+        <StatCard icon={GraduationCap} label="Total children" value={stats.total} />
+        <StatCard icon={UserCheck} label="Sponsored" value={stats.funded} hint={percent(stats.funded, stats.total)} tone="success" />
+        <StatCard icon={UserRoundSearch} label="Available" value={stats.needsSponsor} hint={percent(stats.needsSponsor, stats.total)} tone="sky" />
+        <StatCard icon={HandCoins} label="Pending" value={stats.partial} hint={percent(stats.partial, stats.total)} tone="accent" />
+      </StatGrid>
       <ChildrenTable students={students} canWrite={canWrite} counts={counts} />
     </>
   );

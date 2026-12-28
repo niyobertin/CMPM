@@ -1,4 +1,7 @@
-import { Trash2, Unlink } from "lucide-react";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
+import { ListPager } from "@/components/ui/list-pager";
+import { pagesQuery } from "@/lib/list-pages";
+import { Banknote, Landmark, ListChecks, Receipt, Scale, Trash2, Unlink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatMoney, fromMinor } from "@cmp/shared/donations/config";
@@ -20,12 +23,14 @@ export const metadata = { title: "Settlement" };
 const statusText = { matched: "Matched", amount_differs: "Amount differs", no_donation: "No matching gift" };
 const statusTone = { matched: "bg-success/10 text-success", amount_differs: "bg-accent-500/10 text-accent-700", no_donation: "bg-danger/10 text-danger" };
 
-export default async function SettlementPage({ params }: { params: Promise<{ id: string }> }) {
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
+
+export default async function SettlementPage({ params, searchParams }: Props) {
   const user = await requirePermission("donations:read");
   const canWrite = can(user.role, "donations:write");
-  const { id } = await params;
+  const [{ id }, query] = await Promise.all([params, searchParams]);
   if (!isUuid(id)) notFound();
-  const s = await getSettlement(id);
+  const s = await getSettlement(id, pagesQuery(query, ["items"]));
   const money = (amount: number) => formatMoney(amount, s.currency);
   const counts = { matched: 0, amount_differs: 0, no_donation: 0 };
   s.items.forEach((item) => (counts[item.status] += 1));
@@ -45,19 +50,16 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
             </form>
           </>
         )} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {[["Gross", money(s.grossMinor)], ["Fees", money(s.feesMinor)], ["Net to bank", money(s.netMinor)], ["Statement lines", money(s.linesTotal)], ["Gross − lines", money(s.difference)]].map(([label, value]) => (
-          <div key={label} className={cn("rounded-2xl border bg-white p-5 shadow-card", label === "Gross − lines" && s.difference !== 0 ? "border-danger" : "border-ink-100")}>
-            <p className="text-body font-semibold text-ink-600">{label}</p>
-            <p className="mt-1 text-heading font-extrabold tabular-nums break-words">{value}</p>
-          </div>
-        ))}
-      </div>
+      <StatGrid>
+        <StatCard icon={Banknote} label="Gross" value={money(s.grossMinor)} />
+        <StatCard icon={Receipt} label="Fees" value={money(s.feesMinor)} tone="accent" />
+        <StatCard icon={Landmark} label="Net to bank" value={money(s.netMinor)} tone="success" />
+        <StatCard icon={ListChecks} label="Statement lines" value={money(s.linesTotal)} tone="sky" />
+        <StatCard icon={Scale} label="Gross − lines" value={money(s.difference)} tone={s.difference !== 0 ? "danger" : "ink"} alert={s.difference !== 0} />
+      </StatGrid>
       <Panel title="Statement lines" description={`${counts.matched} matched · ${counts.amount_differs} amount differs · ${counts.no_donation} without a gift`}>
-        <table className="w-full text-left text-body">
-          <thead className="text-caption text-ink-500 uppercase"><tr><th className="py-2">Provider reference</th><th>Amount</th><th>Fee</th><th>Gift</th><th>Result</th>{canWrite && <th><span className="sr-only">Fix</span></th>}</tr></thead>
-          <tbody className="divide-y divide-ink-100">
-            {s.items.map((item) => (
+        <div className="overflow-x-auto"><table className="w-full text-left text-body"><thead className="text-caption text-ink-500 uppercase"><tr><th className="py-2">Provider reference</th><th>Amount</th><th>Fee</th><th>Gift</th><th>Result</th>{canWrite && <th><span className="sr-only">Fix</span></th>}</tr></thead><tbody className="divide-y divide-ink-100">
+            {s.pages.items.items.map((item) => (
               <tr key={item.id}>
                 <td className="py-2 font-mono text-caption">{item.externalReference}</td>
                 <td className="tabular-nums">{money(item.amountMinor)}</td>
@@ -79,8 +81,8 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
               </tr>
             ))}
             {s.items.length === 0 && <tr><td colSpan={canWrite ? 6 : 5} className="py-6 text-center text-ink-500">No statement lines were attached.</td></tr>}
-          </tbody>
-        </table>
+          </tbody></table></div>
+        <ListPager params={query} name="items" list={s.pages.items} />
       </Panel>
     </>
   );

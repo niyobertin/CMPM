@@ -17,16 +17,16 @@ const roleOptions = roles.map((role) => ({ value: role, label: roleLabels[role],
 
 export function NewUserButton() {
   return (
-    <ModalButton label={<><UserPlus className="size-4" aria-hidden /> Add staff member</>} title="Add a staff member" description="Share the temporary password securely; they can change it under “My account”.">
+    <ModalButton label={<><UserPlus className="size-4" aria-hidden /> Add staff member</>} title="Add a staff member" description="They get an email invitation with the password, and can change or keep it when they sign in.">
       {(close) => (
         <ModalForm action={createUserAction} submitLabel="Create account" onDone={close}
-          rules={{ name: rules.minLength(2, "Enter a name."), email: rules.email("Enter a valid email."), password: rules.minLength(10, "Use at least 10 characters.") }}>
+          rules={{ name: rules.minLength(2, "Enter a name."), email: rules.email("Enter a valid email."), password: optionalPassword }}>
           {(errors) => (
             <>
               <FormField name="name" label="Name" required error={errors.name}><input {...fieldAria("name", errors.name)} className={inputClass} /></FormField>
               <FormField name="email" label="Email" required error={errors.email}><input {...fieldAria("email", errors.email)} type="email" autoComplete="off" className={inputClass} /></FormField>
               <FormField name="role" label="Role"><Select id="role" name="role" options={roleOptions} defaultValue="editor" /></FormField>
-              <FormField name="password" label="Temporary password" required error={errors.password}><PasswordInput {...fieldAria("password", errors.password)} autoComplete="new-password" /></FormField>
+              <FormField name="password" label="Password (optional)" error={errors.password}><PasswordInput {...fieldAria("password", errors.password)} autoComplete="new-password" placeholder="Leave empty to generate one" /></FormField>
             </>
           )}
         </ModalForm>

@@ -1,3 +1,5 @@
+import { ListPager } from "@/components/ui/list-pager";
+import { pagesQuery } from "@/lib/list-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,12 +23,12 @@ import { EditSponsorshipButton } from "../sponsorship-form";
 
 export const metadata: Metadata = { title: "Sponsorship" };
 
-type Props = { params: Promise<{ id: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
-export default async function SponsorshipDetailPage({ params }: Props) {
+export default async function SponsorshipDetailPage({ params, searchParams }: Props) {
   const user = await requirePermission("sponsorship:read");
-  const { id } = await params;
-  const detail = await getSponsorship(id).catch((error) => {
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const detail = await getSponsorship(id, pagesQuery(query, ["payments"])).catch((error) => {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
     throw error;
   });
@@ -86,9 +88,7 @@ export default async function SponsorshipDetailPage({ params }: Props) {
           {detail.payments.length === 0 ? (
             <EmptyList icon={HandCoins} variant="bare" title="No payments yet" description="Confirmed or attempted gifts for this agreement will appear here." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px] whitespace-nowrap">
-                <thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
+            <><div className="overflow-x-auto"><table className="w-full text-left text-[13px] whitespace-nowrap"><thead className="text-[11px] font-bold tracking-wide text-ink-500 uppercase">
                   <tr>
                     <th className="py-2 pr-3">Reference</th>
                     <th className="py-2 pr-3">Amount</th>
@@ -97,9 +97,8 @@ export default async function SponsorshipDetailPage({ params }: Props) {
                     <th className="py-2 pr-3">Date</th>
                     <th className="py-2">Receipt</th>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-ink-100">
-                  {detail.payments.map((payment) => (
+                </thead><tbody className="divide-y divide-ink-100">
+                  {detail.pages.payments.items.map((payment) => (
                     <tr key={payment.id}>
                       <td className="py-2.5 pr-3 font-mono">
                         <Link href={`/admin/donations/${payment.id}`} className="font-semibold text-brand-700 hover:underline">{payment.reference}</Link>
@@ -107,13 +106,12 @@ export default async function SponsorshipDetailPage({ params }: Props) {
                       <td className="py-2.5 pr-3 tabular-nums">{formatTotals([{ currency: payment.currency, amountMinor: payment.amountMinor }])}</td>
                       <td className="py-2.5 pr-3">{payment.method}</td>
                       <td className="py-2.5 pr-3"><StatusBadge tone={payment.status === "succeeded" ? "succeeded" : payment.status === "pending" ? "pending" : "failed"}>{payment.status}</StatusBadge></td>
-                      <td className="py-2.5 pr-3 text-ink-600">{shortDate(payment.createdAt)}</td>
+                      <td className="py-2.5 pr-3 text-ink-600">{longDate(payment.createdAt)}</td>
                       <td className="py-2.5 text-ink-600">{payment.receiptNumber ?? "—"}</td>
                     </tr>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </tbody></table></div>
+<ListPager params={query} name="payments" list={detail.pages.payments} /></>
           )}
         </Panel>
         <aside className="space-y-6">

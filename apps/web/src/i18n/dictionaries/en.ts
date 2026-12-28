@@ -106,6 +106,9 @@ export const en = {
     next: "Next",
     pageOf: "Page {page} of {pages}",
     pages: "Pages",
+    sizeOption: "{size} / page",
+    goTo: "Go to",
+    page: "Page",
   },
   focus: {
     eyebrow: "Our blueprint",
@@ -464,7 +467,7 @@ export const en = {
       airtel_money: "Airtel Money",
     },
     methodHints: {
-      card: "Pay securely on Stripe in US dollars.",
+      card: "Pay securely by card in US dollars.",
       mtn_momo: "Approve the request with your MoMo PIN.",
       airtel_money: "Approve the request with your Airtel Money PIN.",
     },
@@ -478,7 +481,7 @@ export const en = {
     back: "Back",
     submit: "Give {amount}",
     submitting: "Processing…",
-    monthlyNote: "Monthly card gifts are charged automatically by Stripe each month. Contact us to stop them at any time.",
+    monthlyNote: "Monthly card gifts are charged automatically each month. Contact us to stop them at any time.",
     secureNote: "Your payment goes straight to the payment provider. We never see your card number or PIN.",
     errors: {
       amount: "Please enter an amount within the allowed range.",
@@ -498,7 +501,7 @@ export const en = {
       pendingPhoneTitle: "Approve the payment on your phone",
       pendingPhoneText: "We sent a payment request to {phone}. Enter your PIN to confirm. This page updates by itself.",
       pendingCardTitle: "Finishing your card payment",
-      pendingCardText: "We're confirming your payment with Stripe. This page updates by itself.",
+      pendingCardText: "We're confirming your card payment. This page updates by itself.",
       resumePayment: "Return to secure payment",
       succeededTitle: "Thank you!",
       paymentReceived: "Payment received",

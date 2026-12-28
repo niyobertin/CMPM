@@ -7,12 +7,12 @@ import { EmptyRow } from "@/components/admin/empty-list";
 import { TabBar } from "@/components/admin/tab-bar";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 import { Select } from "@/components/ui/select";
-import { usePagedItems } from "@/components/ui/use-paged-items";
 import type { StudentRow } from "@/lib/api-types";
+import { useChildrenPage } from "./use-children-page";
 import { usePersistedState } from "@/lib/use-persisted-state";
 import { childColumns, genderText, toggleableColumns } from "./child-columns";
 import { ChildRow } from "./child-row";
-import { applyView, defaultView, periods, sorts, type View } from "./children-view";
+import { defaultView, periods, sorts, type View } from "./children-view";
 
 const control = "h-8 text-[13px]";
 const options = (values: string[], all: string) => [{ value: "all", label: all }, ...values.map((v) => ({ value: v, label: v }))];
@@ -27,8 +27,9 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
   const [expanded, setExpanded] = useState(false);
   const set = (patch: Partial<View>) => setView({ ...view, ...patch });
 
-  const shown = useMemo(() => applyView(students, view), [students, view]);
-  const { visible, pager, top } = usePagedItems(shown, { resetKey: JSON.stringify(view) + students.length });
+  const { list, pager, loading } = useChildrenPage(view, students);
+  const visible = list?.items ?? [];
+  const top = useRef<HTMLDivElement>(null);
   const offset = (pager.page - 1) * pager.pageSize;
   const schools = useMemo(() => unique(students.map((s) => s.school)), [students]);
   const grades = useMemo(() => unique(students.map((s) => s.className)), [students]);
@@ -83,9 +84,9 @@ export function ChildrenTable({ students, canWrite, counts }: Props) {
               <th scope="col" className="sticky right-0 z-[4] w-32 min-w-32 bg-[#F8FAFC] px-2.5 text-right shadow-[-1px_0_0_#E5E7EB]">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody aria-busy={loading} className={loading ? "opacity-60 transition-opacity" : "transition-opacity"}>
             {visible.map((s, i) => <ChildRow key={s.id} student={s} n={offset + i + 1} hidden={hidden.hidden} canWrite={canWrite} />)}
-            {shown.length === 0 && <EmptyRow colSpan={shownColumns.length + 3} icon={GraduationCap} title="No children found" description="Import children from Excel or add one to start tracking sponsorship." filtered={students.length > 0} />}
+            {list?.total === 0 && <EmptyRow colSpan={shownColumns.length + 3} icon={GraduationCap} title="No children found" description="Import children from Excel or add one to start tracking sponsorship." filtered={students.length > 0} />}
           </tbody>
         </table>
       </div>

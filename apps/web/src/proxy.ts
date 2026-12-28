@@ -63,10 +63,12 @@ function isAdminPath(pathname: string): boolean {
   return pathname === "/admin" || pathname.startsWith("/admin/");
 }
 
+const signedOutAdminPaths = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"];
+
 /** Optimistic check only (cookie present). Every admin page and action verifies the session itself. */
 function guardAdmin(request: NextRequest) {
-  const isLogin = request.nextUrl.pathname === "/admin/login";
-  if (isLogin || request.cookies.has(SESSION_COOKIE_NAME)) return NextResponse.next();
+  const isPublic = signedOutAdminPaths.includes(request.nextUrl.pathname);
+  if (isPublic || request.cookies.has(SESSION_COOKIE_NAME)) return NextResponse.next();
   return NextResponse.redirect(new URL("/admin/login", request.url));
 }
 

@@ -1,3 +1,4 @@
+import { countByStatus, pageOfQuery, wantsPage, withinDays } from "../../lib/paged-query";
 import { Router } from "express";
 import { z } from "zod";
 import { audit } from "../../auth/audit";
@@ -25,6 +26,12 @@ function listQuery() {
 
 adminLetterRoutes.get("/letters", requirePermission("sponsorship:read"), async (request, response) => {
   const status = childMessageStatuses.find((s) => s === request.query.status);
+  if (wantsPage(request.query)) {
+    const found = withinDays(listQuery(), request.query);
+    const statusCounts = await countByStatus(found);
+    if (status) found.andWhere("l.status = :status", { status });
+    return void response.json({ ...(await pageOfQuery(found, request.query, true)), statusCounts });
+  }
   const query = listQuery().orderBy("l.created_at", "DESC").limit(200);
   if (status) query.where("l.status = :status", { status });
   response.json(await query.getRawMany());

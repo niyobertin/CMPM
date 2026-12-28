@@ -13,23 +13,26 @@ type UrlPaginationProps = {
   pageSize: number;
   total: number;
   labels?: PaginationLabels;
+  /** Address parameters to use, where a screen pages more than one list. */
+  pageKey?: string;
+  sizeKey?: string;
 };
 
 /** Writes the address: the page only when past 1, the size only when it is not the default. */
-function hrefWith(pathname: string, params: UrlPaginationProps["params"], page: number, pageSize: number): string {
+function hrefWith(pathname: string, params: UrlPaginationProps["params"], page: number, pageSize: number, pageKey = "page", sizeKey = "pageSize"): string {
   const query = new URLSearchParams();
-  const values = { ...params, page: page > 1 ? String(page) : undefined, pageSize: pageSize !== defaultPageSize ? String(pageSize) : undefined };
+  const values = { ...params, [pageKey]: page > 1 ? String(page) : undefined, [sizeKey]: pageSize !== defaultPageSize ? String(pageSize) : undefined };
   for (const [key, value] of Object.entries(values)) if (value) query.set(key, value);
   return query.size ? `${pathname}?${query}` : pathname;
 }
 
 /** Pagination for lists the server pages: ?page= and ?pageSize= in the address. */
-export function UrlPagination({ params, page, pageSize, total, labels }: UrlPaginationProps) {
+export function UrlPagination({ params, page, pageSize, total, labels, pageKey, sizeKey }: UrlPaginationProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const handlePageSize = (size: number) => {
-    const next = hrefWith(pathname, params, pageAfterResize({ page, pageSize }, size), size);
+    const next = hrefWith(pathname, params, pageAfterResize({ page, pageSize }, size), size, pageKey, sizeKey);
     startTransition(() => router.replace(next, { scroll: false }));
   };
   return (
@@ -38,7 +41,7 @@ export function UrlPagination({ params, page, pageSize, total, labels }: UrlPagi
       pageSize={pageSize}
       total={total}
       labels={labels}
-      hrefFor={(target) => hrefWith(pathname, params, target, pageSize)}
+      hrefFor={(target) => hrefWith(pathname, params, target, pageSize, pageKey, sizeKey)}
       onPageSize={handlePageSize}
       className={cn("transition-opacity", pending && "opacity-60")}
     />

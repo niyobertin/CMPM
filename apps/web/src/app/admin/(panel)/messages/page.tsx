@@ -1,14 +1,15 @@
+import { inPeriod, listQuery } from "@/lib/list-page";
+import { offsetOf } from "@/lib/list-pages";
 import type { Metadata } from "next";
 import { Archive, Inbox, MailOpen, MessageSquare, Trash2 } from "lucide-react";
 import { ListControls } from "@/components/admin/list-controls";
 import { StatCard, StatGrid } from "@/components/admin/stat-card";
-import { applyListView, readListView } from "@/lib/list-view";
-import { pageFromParams } from "@/lib/pagination";
+import { readListView } from "@/lib/list-view";
 import { UrlPagination } from "@/components/ui/url-pagination";
 import { EmptyList } from "@/components/admin/empty-list";
 import { en } from "@/i18n/dictionaries/en";
 import { requirePermission } from "@/auth/guard";
-import { listMessages, listReplies, type ContactMessage } from "@/cms/inbox-store";
+import { listMessagePage, listReplies, type ContactMessage } from "@/cms/inbox-store";
 import { messageStatuses, type MessageStatus } from "@cmp/shared/enums";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PageHeader } from "@/components/admin/page-header";
@@ -31,31 +32,31 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   await requirePermission("inbox:read");
   const params = await searchParams;
   const current = messageStatuses.find((s) => s === params.status);
-  const inPeriod = applyListView(await listMessages(), await readListView(params), (m) => m.createdAt);
-  const messages = current ? inPeriod.filter((m) => m.status === current) : inPeriod;
-  const count = (s: MessageStatus) => inPeriod.filter((m) => m.status === s).length;
-  const { shown, page, pageSize, offset } = pageFromParams(messages, params);
+  const list = await listMessagePage(listQuery(params, await readListView(params)));
+  const received = inPeriod(list);
+  const count = (s: MessageStatus) => list.statusCounts[s] ?? 0;
+  const offset = offsetOf(list);
 
   return (
     <>
       <PageHeader title="Contact messages" />
       <StatGrid>
-        <StatCard icon={MessageSquare} label="Messages" value={inPeriod.length} />
+        <StatCard icon={MessageSquare} label="Messages" value={received} />
         <StatCard icon={Inbox} label="New" value={count("new")} tone={count("new") ? "accent" : "ink"} />
         <StatCard icon={MailOpen} label="Read" value={count("read")} tone="sky" />
         <StatCard icon={Archive} label="Archived" value={count("archived")} tone="ink" />
       </StatGrid>
-      <ListControls params={params} statuses={messageStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} shown={messages.length} total={inPeriod.length} dateLabel="received" />
-      {messages.length === 0 ? (
+      <ListControls params={params} statuses={messageStatuses.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} shown={list.total} total={received} dateLabel="received" />
+      {list.total === 0 ? (
         <EmptyList icon={Inbox} title="No messages yet" description="Enquiries sent from the website's Contact page will land here." filtered={Boolean(current || params.period)} clearHref="/admin/messages" />
       ) : (
         <>
           <ul className="space-y-3">
-            {shown.map((message, i) => (
+            {list.items.map((message, i) => (
               <MessageCard key={message.id} message={message} n={offset + i + 1} />
             ))}
           </ul>
-          <UrlPagination params={params} page={page} pageSize={pageSize} total={messages.length} />
+          <UrlPagination params={params} page={list.page} pageSize={list.pageSize} total={list.total} />
         </>
       )}
     </>

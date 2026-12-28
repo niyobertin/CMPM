@@ -4,7 +4,7 @@ import { can } from "@cmp/shared/permissions";
 import { requireUser } from "@/auth/guard";
 import { getDashboard } from "@/cms/admin-store";
 import { buttonStyles } from "@/components/ui/button";
-import { StatCard } from "@/components/admin/stat-card";
+import { StatCard, StatGrid } from "@/components/admin/stat-card";
 import { ActivityPanel } from "./dashboard/activity-panel";
 import { ContentTable } from "./dashboard/content-table";
 import { DonationDashboard } from "./dashboard/donation-dashboard";
@@ -40,12 +40,12 @@ async function GeneralDashboard({ canWrite, canInbox, canAudit, denied }: { canW
     <div className="space-y-8">
       <TitleRow canWrite={canWrite} />
       {denied && <DeniedBanner />}
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <StatGrid className="mb-0">
         <StatCard icon={FileText} label="Published items" value={published} href="/admin/content/news" />
         <StatCard icon={Layers} label="Drafts" value={drafts} />
         {canInbox && <StatCard icon={Mail} label="New messages" value={summary.newMessages ?? 0} href="/admin/messages?status=new" />}
         {canInbox && <StatCard icon={Users} label="Newsletter subscribers" value={summary.subscribers ?? 0} href="/admin/subscribers" />}
-      </div>
+      </StatGrid>
       {summary.sponsorship && <div className="mb-6"><SponsorOverview metrics={summary.sponsorship} /></div>}
       <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
         <ContentTable totals={summary.content} />

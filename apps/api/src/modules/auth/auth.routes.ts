@@ -4,6 +4,7 @@ import { z } from "zod";
 import { audit } from "../../auth/audit";
 import { currentUser, requireAuth } from "../../auth/middleware";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "../../auth/password";
+import { requestPasswordReset, resetPassword } from "../../auth/password-reset";
 import { resendCode, startChallenge, verifyCode } from "../../auth/otp";
 import { createSession, deleteSession, deleteUserSessions } from "../../auth/sessions";
 import { dataSource } from "../../data-source";
@@ -54,7 +55,7 @@ authRoutes.post("/verify-otp", codeLimit, async (request, response) => {
   const session = await createSession(user.id);
   await users().update(user.id, { lastLoginAt: new Date() });
   await audit({ userId: user.id, action: "login", entity: "auth", summary: `${user.name} signed in` });
-  response.json({ ...session, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+  response.json({ ...session, user: { id: user.id, name: user.name, email: user.email, role: user.role, passwordTemporary: user.passwordTemporary } });
 });
 
 authRoutes.post("/resend-otp", codeLimit, async (request, response) => {
@@ -94,7 +95,8 @@ authRoutes.patch("/me", requireAuth, async (request, response) => {
   response.json({ ...user, ...profile });
 });
 
-const passwordSchema = z.object({ current: z.string(), next: z.string().min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters.`).max(200) });
+const newPassword = z.string().min(MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters.`).max(200);
+const passwordSchema = z.object({ current: z.string(), next: newPassword });
 
 /** Changes the password and signs out every other device. Returns a fresh token. */
 authRoutes.post("/password", requireAuth, async (request, response) => {
@@ -102,8 +104,27 @@ authRoutes.post("/password", requireAuth, async (request, response) => {
   const { current, next } = parse(passwordSchema, request.body);
   if (!(await checkCredentials(user.email, current))) throw badRequest("Your current password is incorrect.");
 
-  await users().update(user.id, { passwordHash: await hashPassword(next) });
+  await users().update(user.id, { passwordHash: await hashPassword(next), passwordTemporary: false });
   await deleteUserSessions(user.id);
   await audit({ userId: user.id, action: "update", entity: "user", entityId: user.id, summary: `${user.name} changed their password` });
   response.json(await createSession(user.id));
+});
+
+/** Keeps the password from the invitation, so it is not offered again. */
+authRoutes.post("/password/keep", requireAuth, async (request, response) => {
+  await users().update(currentUser(request).id, { passwordTemporary: false });
+  response.status(204).end();
+});
+
+/** Always answers the same, and before looking anything up, so it can't be used to find staff emails. */
+authRoutes.post("/forgot-password", rateLimit({ name: "staff-forgot", max: 5, windowMinutes: 10 }), (request, response) => {
+  const { email } = parse(z.object({ email: z.email("Enter a valid email.").trim().toLowerCase() }), request.body);
+  response.status(204).end();
+  requestPasswordReset(email).catch((error) => console.error("Password reset failed", error));
+});
+
+authRoutes.post("/reset-password", rateLimit({ name: "staff-reset", max: 10, windowMinutes: 10 }), async (request, response) => {
+  const { token, password } = parse(z.object({ token: z.string().min(20).max(200), password: newPassword }), request.body);
+  await resetPassword(token, password);
+  response.status(204).end();
 });

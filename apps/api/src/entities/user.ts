@@ -13,6 +13,10 @@ export class User {
   @Column({ name: "job_title", type: "text", nullable: true }) jobTitle: string | null;
   @Column({ type: "boolean", default: true }) active: boolean;
   @Column({ name: "last_login_at", type: "timestamptz", nullable: true }) lastLoginAt: Date | null;
+  /** Set when an administrator chose or generated the password: at sign-in they are offered a new one. */
+  @Column({ name: "password_temporary", type: "boolean", default: false }) passwordTemporary: boolean;
+  /** A removed account can't sign in and is not listed; it stays so the history keeps the person's name. */
+  @Column({ name: "removed_at", type: "timestamptz", nullable: true }) removedAt: Date | null;
   @CreatedAt() createdAt: Date;
 }
 
@@ -37,6 +41,17 @@ export class StaffOtp {
   @Column({ type: "integer", default: 0 }) attempts: number;
   @Column({ name: "expires_at", type: "timestamptz" }) expiresAt: Date;
   @Column({ name: "sent_at", type: "timestamptz" }) sentAt: Date;
+  @Column({ name: "used_at", type: "timestamptz", nullable: true }) usedAt: Date | null;
+  @CreatedAt() createdAt: Date;
+}
+
+/** An emailed "choose a new password" link. `id` is the SHA-256 of the token in the link. */
+@Entity("staff_password_resets")
+export class StaffPasswordReset {
+  @PrimaryColumn({ type: "text" }) id: string;
+  @Index() @Column({ name: "user_id", type: "uuid" }) userId: string;
+  @ManyToOne(() => User, { onDelete: "CASCADE" }) @JoinColumn({ name: "user_id" }) user: User;
+  @Column({ name: "expires_at", type: "timestamptz" }) expiresAt: Date;
   @Column({ name: "used_at", type: "timestamptz", nullable: true }) usedAt: Date | null;
   @CreatedAt() createdAt: Date;
 }
