@@ -13,7 +13,7 @@ const collage = [photos.bertinSponsor, photos.bertin, photos.bertinSmile, photos
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.bertin.title, t.pages.bertin.intro);
+  return pageMetadata({ path: "/bertin", ...t.seo.bertin });
 }
 
 /** A sponsor's testimony about Bertin (from comfortmypeople.org/bertin), told beside his photos. */

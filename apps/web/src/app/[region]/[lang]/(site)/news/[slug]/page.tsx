@@ -6,6 +6,8 @@ import type { NewsPost } from "@/content/types";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { articleData } from "@/lib/structured-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Section } from "@/components/ui/layout";
 import { LocalizedLink } from "@/components/ui/localized-link";
 import { Reveal } from "@/components/motion/reveal";
@@ -22,7 +24,9 @@ export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/news/[slug]">) {
   const post = await getNewsPost((await params).slug);
-  return post ? pageMetadata(post.title, post.excerpt, post.image.src) : {};
+  if (!post) return {};
+  const article = { publishedTime: post.createdAt || undefined, modifiedTime: post.updatedAt || undefined };
+  return pageMetadata({ path: `/news/${post.slug}`, title: post.title, description: post.excerpt, image: post.image.src, article });
 }
 
 export default async function NewsPostPage({ params }: PageProps<"/[region]/[lang]/news/[slug]">) {
@@ -32,6 +36,7 @@ export default async function NewsPostPage({ params }: PageProps<"/[region]/[lan
 
   return (
     <>
+      <JsonLd data={articleData({ path: `/${locale}/news/${slug}`, title: post.title, description: post.excerpt, image: post.image.src, published: post.createdAt, modified: post.updatedAt })} />
       <PageHero breadcrumbs={trail(t, post.title, { href: "/news", label: t.nav.news })} eyebrow={formatDate(post.createdAt, locale)} title={post.title} intro={post.excerpt} image={post.image} />
       <Section>
         <div className="grid gap-12 lg:grid-cols-3">

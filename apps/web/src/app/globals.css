@@ -247,3 +247,33 @@
 @layer components {
   .overflow-x-auto:has(> table) { position: relative; }
 }
+
+/* Public-site motion (see the cmp-motion skill): CSS only, so it costs nothing on slow phones. */
+@media (prefers-reduced-motion: no-preference) {
+  .site-page {
+    animation: page-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* Photos ease in as they are scrolled into view. They only shrink while animating, so nothing is cut off. */
+  @supports (animation-timeline: view()) {
+    .site-page section:not([data-hero]) img {
+      animation: photo-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes photo-in {
+  from {
+    opacity: 0.2;
+    transform: scale(0.94);
+  }
+}

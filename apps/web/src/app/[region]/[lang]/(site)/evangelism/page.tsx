@@ -16,7 +16,7 @@ const gallery = [photos.carryingFood, photos.foodGift, photos.sisterCarrying, ph
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.evangelism.title, t.pages.evangelism.intro);
+  return pageMetadata({ path: "/evangelism", ...t.seo.evangelism });
 }
 
 /** Evangelism outreaches (from comfortmypeople.org/evangelism): why we go, then photos from the villages. */

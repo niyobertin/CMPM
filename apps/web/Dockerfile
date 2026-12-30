@@ -9,6 +9,10 @@ COPY . .
 ARG API_URL
 ARG INTERNAL_API_KEY
 ARG SITE_URL
+# Search console ownership tags (docs/seo.md); SITE_NOINDEX=1 keeps a staging server out of search.
+ARG GOOGLE_SITE_VERIFICATION
+ARG BING_SITE_VERIFICATION
+ARG SITE_NOINDEX
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm install --frozen-lockfile --filter web... \
  && pnpm --filter web build

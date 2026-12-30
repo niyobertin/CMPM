@@ -6,6 +6,24 @@ export const rw: Dictionary = {
     description:
       "Twubaka imiryango ikomeye ifite ibyiringiro mu Rwanda, umuryango ku wundi, binyuze mu macumbi, amazi, urumuri n'uburezi.",
   },
+  /** Titles and descriptions search engines and share links show. Each page's must differ. */
+  seo: {
+    home: { title: "Comfort My People Global | Iterambere mu Rwanda", description: "Comfort My People Global ni umuryango w'ubutabazi ufasha abatishoboye mu Rwanda: amacumbi, amazi, urumuri, uburezi no kurihira abana amashuri." },
+    about: { title: "Ibyerekeye Comfort My People mu Rwanda", description: "Menya {org}, igice cya Comfort My People Global: intego, icyerekezo, abayobozi n'uko dukorera abaturage mu Rwanda." },
+    work: { title: "Imishinga y'iterambere mu Rwanda", description: "Imishinga y'amacumbi, amazi, urumuri rw'izuba n'uburezi Comfort My People ikorana n'imiryango mu Rwanda." },
+    impact: { title: "Umusaruro wacu mu Rwanda", description: "Imibare n'inkuru z'uko amacumbi, amazi, urumuri n'uburezi bihindura ubuzima bw'imiryango mu Rwanda." },
+    events: { title: "Ibikorwa n'amateraniro", description: "Ibikorwa bya Comfort My People mu Rwanda byabaye n'ibiteganyijwe, amatariki, aho bibera n'uko witabira." },
+    news: { title: "Amakuru yo mu Rwanda", description: "Amakuru n'inkuru ku burezi n'ubufasha Comfort My People iha abaturage mu Rwanda." },
+    gallery: { title: "Amafoto n'amashusho", description: "Amafoto n'amashusho y'ingendo, inzu, amashuri n'amateraniro bya Comfort My People mu Rwanda." },
+    testimonials: { title: "Ubuhamya bw'imiryango n'abaterankunga", description: "Imiryango n'abaterankunga bavuga mu magambo yabo icyo ubufasha bwa Comfort My People bwahinduye." },
+    evangelism: { title: "Ivugabutumwa mu midugudu", description: "Uko amakipe ya Comfort My People asura imidugudu mu Rwanda ageza ubutumwa bwiza, ibiribwa, imyambaro n'inkweto." },
+    bertin: { title: "Inkuru ya Bertin", description: "Uko gusura ikigo cy'imfubyi byatumye umuterankunga afasha Bertin, ubu uri mu muryango we, abinyujije muri Comfort My People." },
+    donate: { title: "Tera inkunga Comfort My People", description: "Tera inkunga Comfort My People ukoresheje ikarita cyangwa mobile money ufashe imiryango yo mu Rwanda." },
+    sponsor: { title: "Rihira umunyeshuri mu Rwanda", description: "Rihira umunyeshuri mu Rwanda binyuze muri Comfort My People: ishuri, ubwisungane mu kwivuza n'ibyo akenera buri munsi." },
+    contact: { title: "Twandikire Comfort My People", description: "Vugana na Comfort My People ku nkunga, kurihira umwana, ubufatanye cyangwa ubukorerabushake mu Rwanda." },
+    campaigns: { title: "Ubukangurambaga bwo gukusanya inkunga", description: "Ubukangurambaga bwa Comfort My People burimo, buteganyijwe n'ubwarangiye. Tanga cyangwa ubusangize abandi." },
+    category: { title: "Imishinga ya {category} mu Rwanda", description: "Imishinga ya {category} ya Comfort My People mu Rwanda: icyo ikora, aho iri n'uko wayishyigikira." },
+  },
   region: { label: "Igihugu", choose: "Hitamo igihugu cyawe", international: "Mpuzamahanga", searchCountry: "Shakisha igihugu", noCountry: "Nta gihugu cyabonetse" },
   nav: {
     breadcrumb: "Inzira y'urupapuro",
@@ -136,6 +154,7 @@ export const rw: Dictionary = {
     heroTitle: "Gushoboza igisekuru",
     heroText:
       "Tuzana ibyiringiro muri Yesu Kristo ku bana n'imiryango yo mu Rwanda binyuze mu mazi meza, uburezi, amazu atekanye n'ubwisungane mu kwivuza.",
+    heroMore: "Buri nkunga ifasha umwana kwiga n’umuryango gukomera.",
     heroPrimary: "Tanga inkunga",
     highlights: {
       sponsor: {
@@ -180,12 +199,55 @@ export const rw: Dictionary = {
     sponsorQuote: "Gufasha umwana binyigisha kwicisha bugufi.",
     sponsorQuoteBy: "Breann, umuterankunga",
     sponsorCta: "Fasha umwana",
+    heroSlides: {
+      couple: { title: "Menya Pasiteri Walt na Mama Britt Roberson", text: "Bafasha abana bacu kubona abaterankunga babitaho. Ese uzaba umwe muri bo?", cta: "Ishingire umwana" },
+      outreach: { title: "Ibyiringiro ubona. Ihumure wumva.", text: "Turi kumwe n’imiryango y’i Kidaho binyuze mu kwizera, urukundo n’ubufasha bufatika.", more: "Dufatanyije n’abayobozi bo mu gace, dufasha imiryango gusinzira neza.", cta: "Reba ibikorwa byacu" },
+      family: { title: "Umuryango umwe, wunze ubumwe mu kwizera", text: "Duteranira hamwe tugasenga, tugaterana inkunga kandi tugasangira urukundo rwa Yesu Kristo.", more: "Nawe ufite umwanya muri uyu muryango.", cta: "Tanga inkunga" },
+    },
+    slider: {
+      previous: "Ifoto ibanza",
+      next: "Ifoto ikurikira",
+      pause: "Hagarika amafoto",
+      play: "Komeza amafoto",
+      show: "Erekana ifoto",
+    },
+    robersons: {
+      eyebrow: "Menya Pasiteri Walt na Mama Britt",
+      title: "Gufasha abana bacu kubona abaterankunga",
+      intro: "Pasiteri Walt na Mama Britt Roberson ni bamwe mu bagize umuryango wa Comfort My People. Bamaranye natwe igihe mu Rwanda, basura imiryango, baramya Imana hamwe natwe kandi bashyigikira abayobozi bo mu gace.",
+      today: "Ubu baradufasha guhuza abana n’abaterankunga babitayeho. Buri muterankunga afasha umwana kujya ku ishuri, kubona ubwisungane mu kwivuza no kubona ibyo akeneye by’ibanze.",
+      contact: "Twandikire",
+      waltName: "Pasiteri Walt",
+      waltCaption: "Atanga ubutumwa bw’ibyiringiro no kwizera.",
+      brittName: "Mama Britt",
+      brittCaption: "Afasha abana kubona abaterankunga babitaho.",
+    },
+    outreach: {
+      eyebrow: "Ibikorwa biheruka",
+      title: "Gusinzira neza i Kidaho",
+      intro: "Gusinzira neza bifasha umwana kwiga n’umubyeyi gukora. Dufatanyije n’abayobozi bo mu gace, twagejeje matela nshya ku miryango y’i Kidaho.",
+      gift: "Ni impano yoroheje umuryango ukoresha buri joro. Inkunga yawe idufasha kugera ku ngo nyinshi.",
+      cta: "Shyigikira ibikorwa byacu",
+    },
+    join: {
+      title: "Ese uzifatanya na Pasiteri Walt na Mama Britt?",
+      text: "Umwana umwe. Umuterankunga umwe. Ubuzima bwuzuye ibyiringiro bishya.",
+      cta: "Ba umuterankunga",
+    },
     storiesTitle: "Inkuru z'ubuzima bwahindutse",
     storiesIntro: "Abaterankunga barasobanura uko umwana umwe, n'uruzinduko rumwe, byahinduye byose.",
     stories: {
       bertin: {
         title: "Inkuru ya Bertin",
         text: "Mu rugendo rwe rwa mbere mu Rwanda mu 2014, umuterankunga yahuye na Bertin w'imyaka ibiri mu kigo cy'imfubyi. Ubu ari mu muryango we, yiga, afite ibiryo, imyenda n'ubwisungane mu kwivuza, ku madolari 35 ku kwezi.",
+      },
+      twins: {
+        title: "Ubuzima bubiri buto, ibyiringiro bikomeye",
+        text: "Buri mwana akwiye gutangira ubuzima akikijwe n’urukundo. Uko bakura, abana bakenera ubuzima bwiza, aho kwigira n’abantu babizeye.",
+      },
+      britt: {
+        title: "Impamvu Mama Britt ashaka abaterankunga",
+        text: "Kuri Mama Britt, gutera inkunga ni ukwita ku bana nyabo, si imibare. Arahamagarira abandi gushyigikira umwana ku $40 ku kwezi.",
       },
       marie: {
         title: "Marie Ange na Kevin",
@@ -217,6 +279,75 @@ export const rw: Dictionary = {
       text: "Ku nkunga y'abaterankunga bacu, amatsinda ya {orgAbbr} asura imidugudu kugira ngo ageze ku bantu ubutumwa bwiza kandi yite ku byo bakeneye koko. Buri gikorwa kizanira imiryango ikennye ibiryo, imyenda n'inkweto.",
       text2: "Abana bafashwa akenshi baza kudufasha gutanga impano no kwakira abaturanyi babo.",
       galleryTitle: "Amafoto y'ibikorwa byacu",
+    },
+    sponsorStories: {
+      twins: {
+      "eyebrow": "Inkuru z’ubuzima bwahindutse",
+      "title": "Ubuzima bubiri buto, ibyiringiro bikomeye",
+      "intro": "Inkuru y’impinja ebyiri, amaboko yaziteruye, n’ibyo buri mwana akenera ngo akure.",
+      "sections": [
+        {
+          "heading": "Akanya ko kubaterura",
+          "paragraphs": [
+            "Ku ifoto imwe, Mama Britt yicaye ateruye uruhinja kuri buri kuboko. Ku yindi, ahagaze abareba amwenyura. Ni bato cyane. Ntibarashobora kuvuga ibyo bakeneye cyangwa abo bifuza kuzaba bo.",
+            "Ni yo mpamvu ababakikije bagomba kubagirira ibyiringiro."
+          ]
+        },
+        {
+          "heading": "Aho ubuzima butangirira",
+          "paragraphs": [
+            "Buri mwana akwiye gutangira ubuzima akikijwe n’urukundo. Urukundo ni uguterurwa, kugaburirwa no gususurutswa. Ni umuntu ubona ko umwana arwaye, kandi ukomeza kumuba hafi."
+          ]
+        },
+        {
+          "heading": "Ibisabwa ngo umwana akure",
+          "paragraphs": [
+            "Uko abana bakura, ni ko n’ibyo bakeneye byiyongera. Bakenera ubwisungane mu kwivuza, umwanya ku ishuri n’ibikoresho by’umunyeshuri, n’ibyangombwa bya buri munsi.",
+            "Ku miryango myinshi, kubonera rimwe ibyo byose biragoye cyane."
+          ]
+        },
+        {
+          "heading": "Uruhare rwawe",
+          "paragraphs": [
+            "Binyuze muri Comfort My People, umuterankunga atanga $40 ku kwezi kugira ngo umwana ajye ku ishuri, agire ubwisungane mu kwivuza kandi abone ibyo akeneye by’ibanze. Abaterankunga bahabwa amakuru n’amabaruwa, kandi bashobora gusura umwana bafasha.",
+            "Umuterankunga umwe ntiyahindura byose. Ashobora guhindura byinshi ku mwana umwe."
+          ]
+        }
+      ]
+    },
+      britt: {
+      "eyebrow": "Menya Mama Britt",
+      "title": "Impamvu Mama Britt ashaka abaterankunga",
+      "intro": "Kuri Mama Britt, gutera inkunga ni ukwita ku bana nyabo, si imibare.",
+      "sections": [
+        {
+          "heading": "Umwe mu bagize umuryango",
+          "paragraphs": [
+            "Mama Britt Roberson na Pasiteri Walt ni bamwe mu bagize umuryango wa Comfort My People. Bamaranye natwe igihe mu Rwanda, basura imiryango, baramya Imana hamwe natwe kandi bashyigikira abayobozi bo mu gace."
+          ]
+        },
+        {
+          "heading": "Abana, si imibare",
+          "paragraphs": [
+            "Raporo ishobora kubara abana bakeneye ubufasha. Ntishobora kwerekana isura, uburemere bw’uruhinja mu maboko, cyangwa uko akaganza gato kagufata.",
+            "Ni yo mpamvu Mama Britt avuga ku mwana umwe umwe. Buri wese ni umuntu ufite ubuzima imbere ye."
+          ]
+        },
+        {
+          "heading": "Icyo asaba",
+          "paragraphs": [
+            "Arahamagarira abandi gushyigikira umwana ku $40 ku kwezi. Iyo nkunga ifasha umwana kujya ku ishuri, kubona ubwisungane mu kwivuza n’ibyo akeneye by’ibanze."
+          ]
+        },
+        {
+          "heading": "Kuba hafi y’umwana",
+          "paragraphs": [
+            "Gutera inkunga si ukwishyura gusa. Uhabwa amakuru n’amabaruwa, umenya umwana ufasha, kandi uhawe ikaze kumusura.",
+            "Niba wibazaga niba hari icyo wahindura, aha ni ho watangirira."
+          ]
+        }
+      ]
+    },
     },
     bertin: {
       title: "Inkuru ya Bertin",

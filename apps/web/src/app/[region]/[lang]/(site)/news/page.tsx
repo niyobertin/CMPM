@@ -22,7 +22,7 @@ import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.news.title, t.pages.news.intro);
+  return pageMetadata({ path: "/news", ...t.seo.news });
 }
 
 export default async function NewsPage() {

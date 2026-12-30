@@ -4,6 +4,7 @@ import { Container } from "@/components/ui/layout";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import type { Trail } from "@/lib/trail";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { HeroBackdrop } from "./hero-backdrop";
 
 export type HeroAction = { href: string; label: string; variant?: ButtonVariant };
@@ -26,6 +27,7 @@ export function PageHero({ title, intro, image, actions = [], eyebrow, breadcrum
   return (
     <section data-hero className="relative isolate -mt-20 overflow-hidden bg-brand-950">
       <HeroBackdrop image={image} />
+      {breadcrumbs && <BreadcrumbJsonLd items={breadcrumbs.items} />}
       <Container className={compact ? "pt-32 pb-8 sm:pt-44 sm:pb-20" : "pt-40 pb-20 sm:pt-48 sm:pb-28"}>
         <Stagger onMount className="max-w-3xl text-white text-shadow-md">
           {breadcrumbs && (

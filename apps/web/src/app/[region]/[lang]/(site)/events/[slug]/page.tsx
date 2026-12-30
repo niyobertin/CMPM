@@ -24,7 +24,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/events/[slug]">) {
   const event = await getEvent((await params).slug);
-  return event ? pageMetadata(event.title, event.summary, event.image.src) : {};
+  return event ? pageMetadata({ path: `/events/${event.slug}`, title: event.title, description: event.summary, image: event.image.src }) : {};
 }
 
 export default async function EventPage({ params }: PageProps<"/[region]/[lang]/events/[slug]">) {

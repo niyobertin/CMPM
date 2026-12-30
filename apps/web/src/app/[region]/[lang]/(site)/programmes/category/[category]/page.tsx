@@ -19,7 +19,9 @@ export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/p
   const { category } = await params;
   const [t, categories] = await Promise.all([getDictionary(), getCategoryLinks()]);
   const current = categories.find((item) => item.slug === category);
-  return current ? pageMetadata(current.label, fill(t.pages.work.categoryIntro, { category: current.label })) : {};
+  if (!current) return {};
+  const values = { category: current.label };
+  return pageMetadata({ path: `/programmes/category/${category}`, title: fill(t.seo.category.title, values), description: fill(t.seo.category.description, values) });
 }
 
 /** The projects page filtered to one category; unknown or switched-off categories show "not found". */

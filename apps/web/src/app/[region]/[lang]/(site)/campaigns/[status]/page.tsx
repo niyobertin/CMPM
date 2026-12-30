@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/c
   if (!isGroup(status)) return {};
   const t = await getDictionary();
   const copy = t.pages.campaigns.filters[status];
-  return pageMetadata(copy.title, copy.intro);
+  return pageMetadata({ path: `/campaigns/${status}`, title: copy.title, description: copy.intro });
 }
 
 export default async function CampaignGroupPage({ params }: PageProps<"/[region]/[lang]/campaigns/[status]">) {

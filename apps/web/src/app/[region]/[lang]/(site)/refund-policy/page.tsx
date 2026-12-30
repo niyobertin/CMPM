@@ -6,7 +6,7 @@ import { LegalPage } from "@/components/sections/legal-page";
 const doc = legalDocuments.refunds;
 
 export async function generateMetadata() {
-  return pageMetadata(doc.title, doc.intro);
+  return pageMetadata({ path: "/refund-policy", title: doc.title, description: doc.intro });
 }
 
 export default async function Page() {

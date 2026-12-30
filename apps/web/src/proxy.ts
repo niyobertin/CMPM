@@ -27,7 +27,8 @@ function startsWithRegion(pathname: string): boolean {
 function redirectWithout(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = request.nextUrl.pathname.replace(/^\/[^/]+/, "") || "/";
-  return NextResponse.redirect(url);
+  // Permanent: these addresses are never public, so search engines should forget them.
+  return NextResponse.redirect(url, 308);
 }
 
 /** Rewrites to the visitor's regional copy of the page and remembers the detected country for a day. */

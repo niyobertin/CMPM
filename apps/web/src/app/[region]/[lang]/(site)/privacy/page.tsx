@@ -6,7 +6,7 @@ import { LegalPage } from "@/components/sections/legal-page";
 const doc = legalDocuments.privacy;
 
 export async function generateMetadata() {
-  return pageMetadata(doc.title, doc.intro);
+  return pageMetadata({ path: "/privacy", title: doc.title, description: doc.intro });
 }
 
 export default async function Page() {

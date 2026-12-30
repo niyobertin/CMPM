@@ -6,7 +6,7 @@ import { LegalPage } from "@/components/sections/legal-page";
 const doc = legalDocuments.terms;
 
 export async function generateMetadata() {
-  return pageMetadata(doc.title, doc.intro);
+  return pageMetadata({ path: "/terms", title: doc.title, description: doc.intro });
 }
 
 export default async function Page() {

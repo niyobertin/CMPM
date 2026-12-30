@@ -28,7 +28,7 @@ export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/programmes/[slug]">) {
   const programme = await getProgramme((await params).slug);
-  return programme ? pageMetadata(programme.title, programme.summary, programme.image.src) : {};
+  return programme ? pageMetadata({ path: `/programmes/${programme.slug}`, title: programme.title, description: programme.summary, image: programme.image.src }) : {};
 }
 
 export default async function ProgrammePage({ params }: PageProps<"/[region]/[lang]/programmes/[slug]">) {

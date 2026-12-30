@@ -17,7 +17,7 @@ import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.testimonials.title, t.pages.testimonials.intro);
+  return pageMetadata({ path: "/testimonials", ...t.seo.testimonials });
 }
 
 export default async function TestimonialsPage() {

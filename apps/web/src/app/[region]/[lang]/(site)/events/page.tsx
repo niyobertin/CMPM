@@ -16,7 +16,7 @@ import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.events.title, t.pages.events.intro);
+  return pageMetadata({ path: "/events", ...t.seo.events });
 }
 
 export default async function EventsPage() {

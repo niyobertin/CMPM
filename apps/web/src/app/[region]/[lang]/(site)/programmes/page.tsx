@@ -4,7 +4,7 @@ import { ProjectsView } from "@/components/sections/projects-view";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.work.title, t.pages.work.intro);
+  return pageMetadata({ path: "/programmes", ...t.seo.work });
 }
 
 export default function ProgrammesPage() {

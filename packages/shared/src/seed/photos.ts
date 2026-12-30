@@ -83,6 +83,15 @@ export const photos = {
   teamWithVillagers: { src: `${dir}/team-with-villagers.jpg`, alt: "The team talking with villagers in front of their homes" },
   visitorWithBaby: { src: `${dir}/visitor-with-baby.jpg`, alt: "A visitor holding a baby, with green hills behind" },
   communityDance: { src: `${dir}/community-dance.jpg`, alt: "Villagers dancing together in a circle" },
+  // Pastor Walt and Mama Britt, and the Kidaho outreach. Camera originals: always shown whole, never cropped.
+  robersonsWalking: { src: `${dir}/robersons-walking.jpg`, alt: "Pastor Walt and Mama Britt Roberson walking hand in hand" },
+  pastorWalt: { src: `${dir}/pastor-walt.jpg`, alt: "Pastor Walt speaking to a gathering" },
+  mamaBritt: { src: `${dir}/mama-britt.jpg`, alt: "Mama Britt seated and smiling" },
+  brittTwinsSeated: { src: `${dir}/britt-twins-seated.jpg`, alt: "Mama Britt seated, holding two babies" },
+  brittTwinsStanding: { src: `${dir}/britt-twins-standing.jpg`, alt: "Mama Britt standing with two babies in her arms" },
+  faithHall: { src: `${dir}/faith-hall.jpg`, alt: "Pastor Walt and Mama Britt seated with a full hall at a gathering" },
+  kidahoWaving: { src: `${dir}/kidaho-waving.jpg`, alt: "Families and visitors waving beside new mattresses in Kidaho" },
+  kidahoMattresses: { src: `${dir}/kidaho-mattresses.jpg`, alt: "Visitors and local leaders in front of new mattresses in Kidaho" },
   // People
   kampire: { src: `${dir}/small_home_testimonial.png`, alt: "Kampire Thaciana with her family" },
   maria: { src: `${dir}/small_maria_testimonial.png`, alt: "Maria Mukadepite with her children" },

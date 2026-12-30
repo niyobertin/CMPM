@@ -5,7 +5,7 @@ import { getTestimonial, getTestimonialSlugs, getTestimonials } from "@/content/
 import { photos } from "@/content/photos";
 import type { FocusArea, Photo } from "@/content/types";
 import { getDictionary } from "@/i18n/dictionaries";
-import { pageMetadata } from "@/lib/metadata";
+import { pageMetadata, summarize } from "@/lib/metadata";
 import { slugParams } from "@/lib/static-params";
 import { trail } from "@/lib/trail";
 import { CardGrid } from "@/components/ui/card-grid";
@@ -33,7 +33,11 @@ export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/[region]/[lang]/testimonials/[slug]">) {
   const testimonial = await getTestimonial((await params).slug);
-  return testimonial ? pageMetadata(testimonial.name, testimonial.quote, testimonial.image.src) : {};
+  if (!testimonial) return {};
+  // Someone who told two stories needs two titles: add the start of the quote.
+  const repeated = (await getTestimonials()).filter((item) => item.name === testimonial.name).length > 1;
+  const title = repeated ? `${testimonial.name}: ${summarize(testimonial.quote, 45)}` : testimonial.name;
+  return pageMetadata({ path: `/testimonials/${testimonial.slug}`, title, description: testimonial.quote, image: testimonial.image.src });
 }
 
 export default async function TestimonialPage({ params }: PageProps<"/[region]/[lang]/testimonials/[slug]">) {

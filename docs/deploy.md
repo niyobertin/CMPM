@@ -42,7 +42,7 @@ Without them the "Continue with Google" button explains that Google sign-in is n
 
 ## 3. Domain and TLS
 
-- Website: add `comfortmypeopleglobal.com` and `www` in Vercel → follow its DNS records (A/CNAME).
+- Website: add `comfortmypeople.org` (the main address, see [seo.md](seo.md)) and `www` in your hosting → follow its DNS records (A/CNAME).
 - API: add `api.comfortmypeopleglobal.com` in Render → CNAME to the Render host.
 - TLS certificates are issued automatically by both. Update `SITE_URL`, `API_PUBLIC_URL`,
   `CORS_ORIGINS` and the Paypack webhook URL to the final domains.
@@ -64,3 +64,5 @@ and both production builds. Deploy only when it is green.
 - **Web (Vercel):** nothing to set. The site reads Vercel's production domain automatically (`VERCEL_PROJECT_PRODUCTION_URL`). Set `SITE_URL` only to override it, for example when the custom domain goes live.
 - **API (Render):** set `SITE_URL` and `CORS_ORIGINS` to the same public website address (for example `https://comfortmypeople.vercel.app`). Card donors are sent back to `SITE_URL` after paying. If it is wrong, the API logs a `WARNING: SITE_URL ...` line at startup.
 
+## Search engines
+Ownership tags, staging `noindex`, the sitemap and the post-deploy check are in [seo.md](seo.md).

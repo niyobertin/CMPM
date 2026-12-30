@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { regions } from "@cmp/shared/region";
 import { siteConfig } from "@/config/site";
 import { getBrand } from "@/lib/region";
-import { intlLocales, siteLocales } from "@/i18n/config";
+import { siteLocales } from "@/i18n/config";
+import { defaultShareImage } from "@/lib/metadata";
+import { searchVerification } from "@/config/search-verification";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 import { DonateModalHost } from "@/components/donate/donate-modal-host";
 import { Suspense } from "react";
@@ -22,9 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(siteConfig.url),
     title: { default: t.meta.title, template: `%s · ${brand.shortName}` },
     description: t.meta.description,
-    openGraph: { siteName: brand.name, type: "website", locale: intlLocales[await getLocale()].replace("-", "_"), images: ["/images/ministry/img_2412.jpg"] },
+    openGraph: { siteName: brand.name, type: "website", images: [defaultShareImage] },
     twitter: { card: "summary_large_image" },
-    alternates: { languages: Object.fromEntries(siteLocales.map((l) => [l, `/${l}`])) },
+    verification: searchVerification(),
   };
 }
 

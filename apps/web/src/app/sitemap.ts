@@ -1,27 +1,18 @@
 import type { MetadataRoute } from "next";
+import { siteIsIndexable } from "@/config/indexing";
 import { siteConfig } from "@/config/site";
-import { getEventSlugs } from "@/content/events";
-import { getNewsSlugs } from "@/content/news";
-import { getProgrammeSlugs } from "@/content/programmes";
+import { getSitemapPages, type SitemapPage } from "@/content/sitemap";
 import { siteLocales } from "@/i18n/config";
+import { languageAlternates } from "@/lib/metadata";
 
-const staticPaths = ["", "/about", "/programmes", "/impact", "/events", "/news", "/gallery", "/testimonials", "/evangelism", "/bertin", "/donate", "/sponsor", "/contact", "/privacy", "/terms", "/refund-policy"];
+const absolute = (path: string) => `${siteConfig.url}${path}`;
 
-/** Every public page in all four languages, each listing its translations. */
-function entry(path: string): MetadataRoute.Sitemap[number] {
-  const url = (locale: string) => `${siteConfig.url}/${locale}${path}`;
-  return {
-    url: url("en"),
-    alternates: { languages: Object.fromEntries(siteLocales.map((locale) => [locale, url(locale)])) },
-  };
+/** One entry per language of a page, each listing all its translations (the same set as the page's own tags). */
+function entries({ path, lastModified }: SitemapPage): MetadataRoute.Sitemap {
+  const languages = Object.fromEntries(Object.entries(languageAlternates(path)).map(([language, url]) => [language, absolute(url)]));
+  return siteLocales.map((locale) => ({ url: absolute(`/${locale}${path}`), lastModified, alternates: { languages } }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [news, events, programmes] = await Promise.all([getNewsSlugs(), getEventSlugs(), getProgrammeSlugs()]);
-  return [
-    ...staticPaths,
-    ...news.map((slug) => `/news/${slug}`),
-    ...events.map((slug) => `/events/${slug}`),
-    ...programmes.map((slug) => `/programmes/${slug}`),
-  ].map(entry);
+  return siteIsIndexable ? (await getSitemapPages()).flatMap(entries) : [];
 }

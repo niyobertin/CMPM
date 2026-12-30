@@ -4,7 +4,7 @@ import { CampaignsView } from "@/components/sections/campaigns-view";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.campaigns.filters.all.title, t.pages.campaigns.filters.all.intro);
+  return pageMetadata({ path: "/campaigns", ...t.seo.campaigns });
 }
 
 export default function CampaignsPage() {

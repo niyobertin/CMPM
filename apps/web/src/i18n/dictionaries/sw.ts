@@ -6,6 +6,24 @@ export const sw: Dictionary = {
     description:
       "Kujenga jamii imara zenye matumaini nchini Rwanda, familia moja baada ya nyingine, kupitia makazi, maji, mwanga na elimu.",
   },
+  /** Titles and descriptions search engines and share links show. Each page's must differ. */
+  seo: {
+    home: { title: "Comfort My People Global | Maendeleo nchini Rwanda", description: "Comfort My People Global ni shirika la kibinadamu linalowezesha jamii zenye uhitaji nchini Rwanda: makazi, maji, mwanga, elimu na udhamini wa watoto." },
+    about: { title: "Kuhusu Comfort My People nchini Rwanda", description: "Fahamu {org}, sehemu ya Comfort My People Global: dhamira, maono, uongozi na huduma yetu nchini Rwanda." },
+    work: { title: "Miradi ya maendeleo nchini Rwanda", description: "Miradi ya makazi, maji, umeme wa jua na elimu ambayo Comfort My People inaendesha na familia nchini Rwanda." },
+    impact: { title: "Matokeo yetu nchini Rwanda", description: "Takwimu na simulizi za jinsi makazi, maji, mwanga na elimu vinavyobadilisha maisha ya familia nchini Rwanda." },
+    events: { title: "Matukio na mikutano", description: "Matukio yajayo na yaliyopita ya Comfort My People nchini Rwanda, na tarehe, mahali na namna ya kushiriki." },
+    news: { title: "Habari na blogu kutoka Rwanda", description: "Habari na simulizi kuhusu kazi ya elimu na msaada kwa jamii ya Comfort My People nchini Rwanda." },
+    gallery: { title: "Picha na video", description: "Picha na video za ziara, nyumba, shule na mikusanyiko ya Comfort My People nchini Rwanda." },
+    testimonials: { title: "Shuhuda za familia na wadhamini", description: "Familia na wadhamini wanaeleza kwa maneno yao jinsi msaada wa Comfort My People ulivyogusa maisha yao." },
+    evangelism: { title: "Uinjilisti vijijini", description: "Jinsi timu za Comfort My People zinavyotembelea vijiji vya Rwanda kushiriki habari njema na kupeleka chakula, nguo na viatu." },
+    bertin: { title: "Hadithi ya Bertin: udhamini wa mtoto", description: "Jinsi ziara katika kituo cha watoto yatima ilivyomfanya mdhamini kumsaidia Bertin, ambaye sasa yuko na familia yake." },
+    donate: { title: "Changia Comfort My People", description: "Changia Comfort My People kwa kadi au pesa za simu ili kusaidia makazi, maji, mwanga na elimu nchini Rwanda." },
+    sponsor: { title: "Mdhamini mwanafunzi nchini Rwanda", description: "Mdhamini mwanafunzi nchini Rwanda kupitia Comfort My People: shule, bima ya afya na mahitaji ya kila siku." },
+    contact: { title: "Wasiliana na Comfort My People", description: "Wasiliana na Comfort My People kuhusu kuchangia, kudhamini, kushirikiana au kujitolea nchini Rwanda." },
+    campaigns: { title: "Kampeni za michango kwa Rwanda", description: "Kampeni zinazoendelea, zijazo na zilizokamilika za Comfort My People. Changia au shiriki kusaidia familia." },
+    category: { title: "Miradi ya {category} nchini Rwanda", description: "Miradi ya {category} ya Comfort My People nchini Rwanda: inachofanya, ilipo na jinsi ya kuisaidia." },
+  },
   region: { label: "Nchi", choose: "Chagua nchi yako", international: "Kimataifa", searchCountry: "Tafuta nchi", noCountry: "Hakuna nchi iliyopatikana" },
   nav: {
     breadcrumb: "Njia ya ukurasa",
@@ -136,6 +154,7 @@ export const sw: Dictionary = {
     heroTitle: "Kuwezesha kizazi",
     heroText:
       "Tunaleta matumaini kupitia Yesu Kristo kwa watoto na familia za Rwanda kwa maji safi, elimu, nyumba salama na bima ya afya.",
+    heroMore: "Kila mchango humsaidia mtoto kujifunza na familia kusimama imara.",
     heroPrimary: "Changia sasa",
     highlights: {
       sponsor: {
@@ -180,12 +199,55 @@ export const sw: Dictionary = {
     sponsorQuote: "Kuwa mfadhili kunanifundisha unyenyekevu.",
     sponsorQuoteBy: "Breann, mfadhili",
     sponsorCta: "Mfadhili mtoto",
+    heroSlides: {
+      couple: { title: "Kutana na Mchungaji Walt na Mama Britt Roberson", text: "Wanawasaidia watoto wetu kupata wafadhili wanaojali. Je, utakuwa mmoja wao?", cta: "Mfadhili mtoto" },
+      outreach: { title: "Tumaini unaloliona. Faraja unayoihisi.", text: "Tunasimama na familia za Kidaho kwa imani, upendo na msaada wa vitendo.", more: "Pamoja na viongozi wa eneo hilo, tunazisaidia familia kupata usingizi bora.", cta: "Tazama kazi yetu" },
+      family: { title: "Familia moja, iliyoungana katika imani", text: "Tunakusanyika kuabudu, kutiana moyo na kushiriki upendo wa Yesu Kristo.", more: "Nawe pia una nafasi katika familia hii.", cta: "Changia sasa" },
+    },
+    slider: {
+      previous: "Picha iliyotangulia",
+      next: "Picha inayofuata",
+      pause: "Simamisha onyesho la picha",
+      play: "Cheza onyesho la picha",
+      show: "Onyesha picha",
+    },
+    robersons: {
+      eyebrow: "Kutana na Mchungaji Walt na Mama Britt",
+      title: "Kuwasaidia watoto wetu kupata wafadhili",
+      intro: "Mchungaji Walt na Mama Britt Roberson ni sehemu ya familia ya Comfort My People. Wamekaa nasi nchini Rwanda, wakikutana na familia, wakiabudu pamoja nasi na kusimama na viongozi wa eneo hilo.",
+      today: "Leo, wanatusaidia kuwaunganisha watoto na wafadhili wanaojali. Kila mfadhili humsaidia mtoto kwenda shule, kupata bima ya afya na kutimiziwa mahitaji yake ya msingi.",
+      contact: "Wasiliana nasi",
+      waltName: "Mchungaji Walt",
+      waltCaption: "Akishiriki ujumbe wa tumaini na imani.",
+      brittName: "Mama Britt",
+      brittCaption: "Anawasaidia watoto kupata wafadhili wanaojali.",
+    },
+    outreach: {
+      eyebrow: "Huduma ya hivi karibuni",
+      title: "Usingizi bora zaidi huko Kidaho",
+      intro: "Usingizi mzuri humsaidia mtoto kujifunza na mzazi kufanya kazi. Pamoja na viongozi wa eneo hilo, tulizipelekea familia za Kidaho magodoro mapya.",
+      gift: "Ni zawadi rahisi ambayo familia inaweza kuitumia kila usiku. Msaada wako hutusaidia kufikia nyumba nyingi zaidi.",
+      cta: "Unga mkono huduma yetu",
+    },
+    join: {
+      title: "Je, utajiunga na Mchungaji Walt na Mama Britt?",
+      text: "Mtoto mmoja. Mfadhili mmoja. Maisha yaliyojaa tumaini jipya.",
+      cta: "Kuwa mfadhili",
+    },
     storiesTitle: "Hadithi za maisha yaliyobadilika",
     storiesIntro: "Wafadhili wanasimulia jinsi mtoto mmoja, na ziara moja, vilivyobadilisha kila kitu.",
     stories: {
       bertin: {
         title: "Hadithi ya Bertin",
         text: "Katika safari yake ya kwanza Rwanda mwaka 2014, mfadhili alikutana na Bertin, mwenye miaka miwili, katika kituo cha watoto yatima. Leo yuko nyumbani na familia yake, anasoma, ana chakula, nguo na bima ya afya, kwa $35 kwa mwezi.",
+      },
+      twins: {
+        title: "Maisha mawili madogo, tumaini moja kubwa",
+        text: "Kila mtoto anastahili kuanza maisha akiwa amezungukwa na upendo. Wanapokua, watoto wanahitaji afya njema, mahali pa kujifunza na watu wanaowaamini.",
+      },
+      britt: {
+        title: "Kwa nini Mama Britt anatafuta wafadhili",
+        text: "Kwa Mama Britt, ufadhili unahusu watoto halisi, si idadi. Anawaalika wengine wasimame na mtoto kwa $40 kwa mwezi.",
       },
       marie: {
         title: "Marie Ange na Kevin",
@@ -217,6 +279,75 @@ export const sw: Dictionary = {
       text: "Kwa msaada wa wafadhili wetu, timu za {orgAbbr} hutembelea vijiji kushiriki habari njema na kushughulikia mahitaji halisi. Kila huduma huleta chakula, nguo na viatu kwa familia zenye uhitaji.",
       text2: "Watoto wanaofadhiliwa mara nyingi huungana nasi, wakisaidia kugawa zawadi na kuwakaribisha majirani zao.",
       galleryTitle: "Matukio kutoka huduma zetu",
+    },
+    sponsorStories: {
+      twins: {
+      "eyebrow": "Hadithi za maisha yaliyobadilika",
+      "title": "Maisha mawili madogo, tumaini moja kubwa",
+      "intro": "Hadithi ya watoto wachanga wawili, mikono iliyowabeba, na kile ambacho kila mtoto anahitaji ili akue.",
+      "sections": [
+        {
+          "heading": "Wakati wa kuwabeba",
+          "paragraphs": [
+            "Katika picha moja, Mama Britt ameketi akiwa na mtoto mchanga kila mkono. Katika nyingine, amesimama akiwatazama kwa tabasamu. Ni wadogo sana. Bado hawawezi kusema wanachohitaji, au wanachotamani kuwa.",
+            "Kwa hiyo watu wanaowazunguka wanapaswa kutumaini kwa niaba yao."
+          ]
+        },
+        {
+          "heading": "Mahali maisha yanapoanzia",
+          "paragraphs": [
+            "Kila mtoto anastahili kuanza maisha akiwa amezungukwa na upendo. Upendo ni kubebwa, kulishwa na kutunzwa. Ni mtu anayeona mtoto anapoumwa, na mtu anayebaki naye."
+          ]
+        },
+        {
+          "heading": "Kinachohitajika ili kukua",
+          "paragraphs": [
+            "Watoto wanapokua, mahitaji yao pia hukua. Wanahitaji bima ya afya ili watibiwe, nafasi shuleni pamoja na vifaa vya mwanafunzi, na mahitaji ya kila siku.",
+            "Kwa familia nyingi, kutimiza haya yote kwa pamoja ni vigumu sana."
+          ]
+        },
+        {
+          "heading": "Nafasi yako",
+          "paragraphs": [
+            "Kupitia Comfort My People, mfadhili hutoa $40 kwa mwezi ili kumsaidia mtoto kwenda shule, kuwa na bima ya afya na kupata mahitaji ya msingi. Wafadhili hupokea taarifa na barua, na wanaweza kumtembelea mtoto wanayemsaidia.",
+            "Mfadhili mmoja hawezi kubadilisha kila kitu. Anaweza kubadilisha mengi kwa mtoto mmoja."
+          ]
+        }
+      ]
+    },
+      britt: {
+      "eyebrow": "Kutana na Mama Britt",
+      "title": "Kwa nini Mama Britt anatafuta wafadhili",
+      "intro": "Kwa Mama Britt, ufadhili unahusu watoto halisi, si idadi.",
+      "sections": [
+        {
+          "heading": "Sehemu ya familia",
+          "paragraphs": [
+            "Mama Britt Roberson na Mchungaji Walt ni sehemu ya familia ya Comfort My People. Wamekaa nasi nchini Rwanda, wakikutana na familia, wakiabudu pamoja nasi na kusimama na viongozi wa eneo hilo."
+          ]
+        },
+        {
+          "heading": "Watoto, si idadi",
+          "paragraphs": [
+            "Ripoti inaweza kuhesabu watoto wanaohitaji msaada. Haiwezi kuonyesha sura, uzito wa mtoto mchanga mikononi mwako, au jinsi mkono mdogo unavyoshikilia.",
+            "Ndiyo maana Mama Britt huzungumzia mtoto mmoja mmoja. Kila mmoja ni mtu mwenye maisha mbele yake."
+          ]
+        },
+        {
+          "heading": "Anachoomba",
+          "paragraphs": [
+            "Anawaalika wengine wasimame na mtoto kwa $40 kwa mwezi. Mchango huo humsaidia mtoto kwenda shule, kupata bima ya afya na mahitaji ya msingi."
+          ]
+        },
+        {
+          "heading": "Kusimama na mtoto",
+          "paragraphs": [
+            "Ufadhili ni zaidi ya malipo. Unapokea taarifa na barua, unamfahamu mtoto unayemsaidia, na unakaribishwa kumtembelea.",
+            "Kama umekuwa ukijiuliza kama unaweza kuleta mabadiliko, hapa ni mahali pa kuanzia."
+          ]
+        }
+      ]
+    },
     },
     bertin: {
       title: "Hadithi ya Bertin",

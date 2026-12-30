@@ -5,6 +5,24 @@ export const en = {
     description:
       "Building strong, hope-filled communities in Rwanda, one family at a time, through shelter, water, light and learning.",
   },
+  /** Titles and descriptions search engines and share links show. Each page's must differ. */
+  seo: {
+    home: { title: "Comfort My People Global | Community development Rwanda", description: "Comfort My People Global is a humanitarian organization empowering vulnerable communities in Rwanda with shelter, water, light, education and child sponsorship." },
+    about: { title: "About Comfort My People in Rwanda", description: "Meet {org}, part of Comfort My People Global: our mission, vision and leadership, and how we serve vulnerable communities in Rwanda." },
+    work: { title: "Community development projects in Rwanda", description: "Shelter, water, solar light and education projects that Comfort My People runs with families and communities in Rwanda." },
+    impact: { title: "Our impact in Rwanda", description: "Figures and stories showing how shelter, water, light and learning change life for the families Comfort My People serves in Rwanda." },
+    events: { title: "Events and gatherings", description: "Upcoming and past Comfort My People events in Rwanda, with dates, places and ways to take part." },
+    news: { title: "News and blog from Rwanda", description: "News, blog posts and field stories about Comfort My People's education and community support work in Rwanda." },
+    gallery: { title: "Photo and video gallery", description: "Photos and videos from Comfort My People outreaches, homes, schools and community gatherings in Rwanda." },
+    testimonials: { title: "Testimonials from families and sponsors", description: "Families and sponsors tell in their own words what Comfort My People's support has meant in their lives." },
+    evangelism: { title: "Evangelism and village outreach", description: "How Comfort My People teams visit Rwandan villages to share the good news of Jesus and bring food, clothes and shoes." },
+    bertin: { title: "Bertin's story: child sponsorship in Rwanda", description: "How one visit to a Rwandan orphanage led a sponsor to support Bertin, now home with his family, through Comfort My People." },
+    donate: { title: "Donate to Comfort My People", description: "Donate to Comfort My People by card or mobile money and support shelter, water, light and education for families in Rwanda." },
+    sponsor: { title: "Sponsor a student in Rwanda", description: "Sponsor a student in Rwanda through Comfort My People: school, health insurance and everyday needs, with updates from the child." },
+    contact: { title: "Contact Comfort My People", description: "Contact Comfort My People about giving, sponsoring, partnering or volunteering with our work in Rwanda." },
+    campaigns: { title: "Fundraising campaigns for Rwanda", description: "Current, upcoming and completed Comfort My People appeals. Give to a campaign or share it to help families in Rwanda." },
+    category: { title: "{category} projects in Rwanda", description: "Comfort My People's {category} projects in Rwanda: what each one does, where it is and how to support it." },
+  },
   region: { label: "Country", choose: "Choose your country", international: "International", searchCountry: "Search country", noCountry: "No country found" },
   nav: {
     breadcrumb: "Breadcrumb",
@@ -135,6 +153,7 @@ export const en = {
     heroTitle: "Empowering a generation",
     heroText:
       "Bringing hope to developing nations through Jesus Christ, with clean water, education, homes and health insurance for every child and family.",
+    heroMore: "Every gift helps a child learn and a family stand stronger.",
     heroPrimary: "Donate now",
     highlights: {
       sponsor: {
@@ -179,12 +198,55 @@ export const en = {
     sponsorQuote: "Being a sponsor humbles me.",
     sponsorQuoteBy: "Breann, sponsor",
     sponsorCta: "Sponsor a child",
+    heroSlides: {
+      couple: { title: "Meet Pastor Walt and Mama Britt Roberson", text: "They are helping our children find caring sponsors. Will you be one of them?", cta: "Sponsor a child" },
+      outreach: { title: "Hope you can see. Comfort you can feel.", text: "Standing with families in Kidaho through faith, care and practical help.", more: "Together with local leaders, we are bringing families a better night’s sleep.", cta: "See our work" },
+      family: { title: "One family, united in faith", text: "We gather to worship, encourage one another and share the love of Jesus Christ.", more: "There is a place for you in this family too.", cta: "Donate now" },
+    },
+    slider: {
+      previous: "Previous slide",
+      next: "Next slide",
+      pause: "Pause slideshow",
+      play: "Play slideshow",
+      show: "Show slide",
+    },
+    robersons: {
+      eyebrow: "Meet Pastor Walt and Mama Britt",
+      title: "Helping our children find sponsors",
+      intro: "Pastor Walt and Mama Britt Roberson are part of the Comfort My People family. They have spent time with us in Rwanda, meeting families, sharing in worship and standing beside local leaders.",
+      today: "Today, they are helping us connect children with sponsors who care. Each sponsor helps a child go to school, get health insurance and have their basic needs met.",
+      contact: "Contact us",
+      waltName: "Pastor Walt",
+      waltCaption: "Sharing a message of hope and faith.",
+      brittName: "Mama Britt",
+      brittCaption: "Helping children find caring sponsors.",
+    },
+    outreach: {
+      eyebrow: "Recent outreach",
+      title: "A better night’s sleep in Kidaho",
+      intro: "A good night’s sleep helps a child learn and a parent work. Together with local leaders, we brought new mattresses to families in Kidaho.",
+      gift: "It is a simple gift that a family can use every night. Your support helps us reach more homes.",
+      cta: "Support our outreach",
+    },
+    join: {
+      title: "Will you join Pastor Walt and Mama Britt?",
+      text: "One child. One sponsor. One life filled with new hope.",
+      cta: "Become a sponsor",
+    },
     storiesTitle: "Stories of changed lives",
     storiesIntro: "Sponsors share how one child, and one visit, changed everything.",
     stories: {
       bertin: {
         title: "Bertin's story",
         text: "On her first trip to Rwanda in 2014, a sponsor met two-year-old Bertin in an orphanage. Today he is home with his family, in school, with food, clothes and health insurance, for $35 a month.",
+      },
+      twins: {
+        title: "Two little lives, one big hope",
+        text: "Every child deserves to begin life surrounded by love. As they grow, children need good health, a place to learn and people who believe in them.",
+      },
+      britt: {
+        title: "Why Mama Britt is looking for sponsors",
+        text: "For Mama Britt, sponsorship is about real children, not numbers. She is inviting others to stand beside a child for $40 a month.",
       },
       marie: {
         title: "Marie Ange and Kevin",
@@ -216,6 +278,75 @@ export const en = {
       text: "Through the support of our donors, {orgAbbr} teams visit villages to share the good news and to care for real needs. Each outreach brings food, clothes and shoes to families who have little.",
       text2: "Sponsored children often join us, helping to hand out gifts and welcome their neighbours.",
       galleryTitle: "Moments from our outreaches",
+    },
+    sponsorStories: {
+      twins: {
+      "eyebrow": "Stories of changed lives",
+      "title": "Two little lives, one big hope",
+      "intro": "A story about two babies, the arms that held them, and what every child needs to grow.",
+      "sections": [
+        {
+          "heading": "A moment to hold",
+          "paragraphs": [
+            "In one photograph, Mama Britt sits with a baby in each arm. In another, she stands and smiles down at them. They are very small. They cannot yet say what they need, or what they hope to become.",
+            "So the people around them have to hope on their behalf."
+          ]
+        },
+        {
+          "heading": "Where a life begins",
+          "paragraphs": [
+            "Every child deserves to begin life surrounded by love. Love is being held, fed and kept warm. It is someone noticing when a child is unwell, and someone who stays."
+          ]
+        },
+        {
+          "heading": "What growing up takes",
+          "paragraphs": [
+            "As children grow, their needs grow with them. They need health insurance, so that illness can be treated. They need a place at school, with the things a pupil has to bring. They need the basics of daily life.",
+            "For many families, meeting all of these at once is very hard."
+          ]
+        },
+        {
+          "heading": "Where you come in",
+          "paragraphs": [
+            "Through Comfort My People, a sponsor gives $40 a month to help a child go to school, have health insurance and have basic needs met. Sponsors receive updates and letters, and can visit the child they support.",
+            "One sponsor cannot change everything. One sponsor can change a great deal for one child."
+          ]
+        }
+      ]
+    },
+      britt: {
+      "eyebrow": "Meet Mama Britt",
+      "title": "Why Mama Britt is looking for sponsors",
+      "intro": "For Mama Britt, sponsorship is about real children, not numbers.",
+      "sections": [
+        {
+          "heading": "Part of the family",
+          "paragraphs": [
+            "Mama Britt Roberson and Pastor Walt are part of the Comfort My People family. They have spent time with us in Rwanda, meeting families, sharing in worship and standing beside local leaders."
+          ]
+        },
+        {
+          "heading": "Children, not numbers",
+          "paragraphs": [
+            "A report can count how many children need help. It cannot show a face, the weight of a baby in your arms, or the way a small hand holds on.",
+            "That is why Mama Britt speaks of children one at a time. Each one is a person with a life ahead."
+          ]
+        },
+        {
+          "heading": "What she is asking",
+          "paragraphs": [
+            "She is inviting others to stand beside a child for $40 a month. That gift helps a child go to school, get health insurance and have basic needs met."
+          ]
+        },
+        {
+          "heading": "Standing beside a child",
+          "paragraphs": [
+            "Sponsoring is more than a payment. You receive updates and letters, you come to know the child you support, and you are welcome to visit.",
+            "If you have been wondering whether you can make a difference, this is a place to begin."
+          ]
+        }
+      ]
+    },
     },
     bertin: {
       title: "Bertin's Story",

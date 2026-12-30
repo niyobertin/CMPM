@@ -12,7 +12,7 @@ import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.gallery.title, t.pages.gallery.intro);
+  return pageMetadata({ path: "/gallery", ...t.seo.gallery });
 }
 
 export default async function GalleryPage() {

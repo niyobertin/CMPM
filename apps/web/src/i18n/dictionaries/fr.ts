@@ -6,6 +6,24 @@ export const fr: Dictionary = {
     description:
       "Bâtir des communautés fortes et pleines d'espoir au Rwanda, une famille à la fois, grâce à l'abri, l'eau, la lumière et l'éducation.",
   },
+  /** Titles and descriptions search engines and share links show. Each page's must differ. */
+  seo: {
+    home: { title: "Comfort My People Global | Développement au Rwanda", description: "Comfort My People Global, organisation humanitaire, soutient les communautés vulnérables du Rwanda : logement, eau, lumière, éducation et parrainage d'enfants." },
+    about: { title: "À propos de Comfort My People au Rwanda", description: "Découvrez {org}, membre de Comfort My People Global : notre mission, notre vision, notre équipe et notre service au Rwanda." },
+    work: { title: "Projets de développement au Rwanda", description: "Les projets de logement, d'eau, de lumière solaire et d'éducation menés par Comfort My People avec les familles du Rwanda." },
+    impact: { title: "Notre impact au Rwanda", description: "Chiffres et récits : comment le logement, l'eau, la lumière et l'école changent la vie des familles servies au Rwanda." },
+    events: { title: "Événements et rencontres", description: "Les événements passés et à venir de Comfort My People au Rwanda, avec dates, lieux et moyens de participer." },
+    news: { title: "Actualités et blog du Rwanda", description: "Actualités et récits du terrain sur l'éducation et le soutien communautaire de Comfort My People au Rwanda." },
+    gallery: { title: "Galerie photos et vidéos", description: "Photos et vidéos des visites, maisons, écoles et rassemblements de Comfort My People au Rwanda." },
+    testimonials: { title: "Témoignages de familles et de parrains", description: "Des familles et des parrains racontent ce que le soutien de Comfort My People a changé dans leur vie." },
+    evangelism: { title: "Évangélisation dans les villages", description: "Les équipes de Comfort My People visitent les villages du Rwanda pour annoncer Jésus et apporter vivres, vêtements et chaussures." },
+    bertin: { title: "L'histoire de Bertin : parrainage au Rwanda", description: "Comment la visite d'un orphelinat au Rwanda a conduit à parrainer Bertin, aujourd'hui auprès de sa famille." },
+    donate: { title: "Faire un don à Comfort My People", description: "Donnez à Comfort My People par carte ou mobile money pour le logement, l'eau, la lumière et l'éducation au Rwanda." },
+    sponsor: { title: "Parrainer un élève au Rwanda", description: "Parrainez un élève au Rwanda avec Comfort My People : école, assurance santé et besoins quotidiens, avec des nouvelles de l'enfant." },
+    contact: { title: "Contacter Comfort My People", description: "Contactez Comfort My People pour donner, parrainer, devenir partenaire ou bénévole au Rwanda." },
+    campaigns: { title: "Campagnes de collecte pour le Rwanda", description: "Les appels en cours, à venir et terminés de Comfort My People. Donnez ou partagez pour aider des familles au Rwanda." },
+    category: { title: "Projets {category} au Rwanda", description: "Les projets {category} de Comfort My People au Rwanda : leur action, leur lieu et comment les soutenir." },
+  },
   region: { label: "Pays", choose: "Choisissez votre pays", international: "International", searchCountry: "Rechercher un pays", noCountry: "Aucun pays trouvé" },
   nav: {
     breadcrumb: "Fil d'Ariane",
@@ -136,6 +154,7 @@ export const fr: Dictionary = {
     heroTitle: "Donner des ailes à une génération",
     heroText:
       "Nous apportons l'espérance en Jésus-Christ aux enfants et aux familles du Rwanda grâce à l'eau potable, l'éducation, des maisons sûres et l'assurance maladie.",
+    heroMore: "Chaque don aide un enfant à apprendre et une famille à se relever.",
     heroPrimary: "Faire un don",
     highlights: {
       sponsor: {
@@ -180,12 +199,55 @@ export const fr: Dictionary = {
     sponsorQuote: "Être parrain m'apprend l'humilité.",
     sponsorQuoteBy: "Breann, marraine",
     sponsorCta: "Parrainer un enfant",
+    heroSlides: {
+      couple: { title: "Voici le pasteur Walt et Mama Britt Roberson", text: "Ils aident nos enfants à trouver des parrains attentionnés. Serez-vous l’un d’eux ?", cta: "Parrainer un enfant" },
+      outreach: { title: "Une espérance visible. Un réconfort que l’on ressent.", text: "Aux côtés des familles de Kidaho par la foi, l’attention et une aide concrète.", more: "Avec les responsables locaux, nous offrons aux familles de meilleures nuits.", cta: "Voir nos actions" },
+      family: { title: "Une seule famille, unie dans la foi", text: "Nous nous rassemblons pour adorer, nous encourager et partager l’amour de Jésus-Christ.", more: "Il y a aussi une place pour vous dans cette famille.", cta: "Faire un don" },
+    },
+    slider: {
+      previous: "Diapositive précédente",
+      next: "Diapositive suivante",
+      pause: "Mettre le diaporama en pause",
+      play: "Lancer le diaporama",
+      show: "Afficher la diapositive",
+    },
+    robersons: {
+      eyebrow: "Voici le pasteur Walt et Mama Britt",
+      title: "Aider nos enfants à trouver des parrains",
+      intro: "Le pasteur Walt et Mama Britt Roberson font partie de la famille Comfort My People. Ils ont passé du temps avec nous au Rwanda, à la rencontre des familles, dans la louange et aux côtés des responsables locaux.",
+      today: "Aujourd’hui, ils nous aident à mettre les enfants en lien avec des parrains attentionnés. Chaque parrain permet à un enfant d’aller à l’école, d’avoir une assurance santé et de couvrir ses besoins essentiels.",
+      contact: "Nous contacter",
+      waltName: "Pasteur Walt",
+      waltCaption: "Un message d’espérance et de foi.",
+      brittName: "Mama Britt",
+      brittCaption: "Elle aide les enfants à trouver des parrains.",
+    },
+    outreach: {
+      eyebrow: "Action récente",
+      title: "De meilleures nuits à Kidaho",
+      intro: "Une bonne nuit de sommeil aide un enfant à apprendre et un parent à travailler. Avec les responsables locaux, nous avons apporté des matelas neufs à des familles de Kidaho.",
+      gift: "C’est un cadeau simple qu’une famille utilise chaque nuit. Votre soutien nous aide à atteindre d’autres foyers.",
+      cta: "Soutenir nos actions",
+    },
+    join: {
+      title: "Voulez-vous rejoindre le pasteur Walt et Mama Britt ?",
+      text: "Un enfant. Un parrain. Une vie remplie d’une espérance nouvelle.",
+      cta: "Devenir parrain",
+    },
     storiesTitle: "Des vies transformées",
     storiesIntro: "Des parrains racontent comment un enfant, et une visite, ont tout changé.",
     stories: {
       bertin: {
         title: "L'histoire de Bertin",
         text: "Lors de son premier voyage au Rwanda en 2014, une marraine a rencontré Bertin, deux ans, dans un orphelinat. Aujourd'hui, il vit avec sa famille, va à l'école, a de quoi manger, des vêtements et une assurance maladie, pour 35 $ par mois.",
+      },
+      twins: {
+        title: "Deux petites vies, une grande espérance",
+        text: "Chaque enfant mérite de commencer sa vie entouré d’amour. En grandissant, les enfants ont besoin d’une bonne santé, d’un lieu pour apprendre et de personnes qui croient en eux.",
+      },
+      britt: {
+        title: "Pourquoi Mama Britt cherche des parrains",
+        text: "Pour Mama Britt, le parrainage concerne de vrais enfants, pas des chiffres. Elle invite d’autres personnes à soutenir un enfant pour 40 $ par mois.",
       },
       marie: {
         title: "Marie Ange et Kevin",
@@ -217,6 +279,75 @@ export const fr: Dictionary = {
       text: "Grâce au soutien de nos donateurs, les équipes de {orgAbbr} visitent les villages pour annoncer la bonne nouvelle et répondre aux besoins réels. Chaque action apporte nourriture, vêtements et chaussures aux familles démunies.",
       text2: "Les enfants parrainés se joignent souvent à nous pour distribuer les dons et accueillir leurs voisins.",
       galleryTitle: "Moments de nos actions",
+    },
+    sponsorStories: {
+      twins: {
+      "eyebrow": "Des vies transformées",
+      "title": "Deux petites vies, une grande espérance",
+      "intro": "L’histoire de deux bébés, des bras qui les ont portés et de ce dont chaque enfant a besoin pour grandir.",
+      "sections": [
+        {
+          "heading": "Un instant dans les bras",
+          "paragraphs": [
+            "Sur une photo, Mama Britt est assise avec un bébé dans chaque bras. Sur une autre, elle est debout et leur sourit. Ils sont tout petits. Ils ne peuvent pas encore dire ce qu’il leur faut, ni ce qu’ils espèrent devenir.",
+            "C’est donc à ceux qui les entourent d’espérer pour eux."
+          ]
+        },
+        {
+          "heading": "Là où commence une vie",
+          "paragraphs": [
+            "Chaque enfant mérite de commencer sa vie entouré d’amour. L’amour, c’est être porté, nourri et gardé au chaud. C’est quelqu’un qui remarque quand un enfant est malade, et quelqu’un qui reste."
+          ]
+        },
+        {
+          "heading": "Ce qu’il faut pour grandir",
+          "paragraphs": [
+            "Quand les enfants grandissent, leurs besoins grandissent aussi. Il leur faut une assurance santé pour être soignés, une place à l’école avec le matériel d’un élève, et de quoi vivre au quotidien.",
+            "Pour beaucoup de familles, réunir tout cela à la fois est très difficile."
+          ]
+        },
+        {
+          "heading": "Là où vous intervenez",
+          "paragraphs": [
+            "Avec Comfort My People, un parrain donne 40 $ par mois pour qu’un enfant aille à l’école, ait une assurance santé et voie ses besoins essentiels couverts. Les parrains reçoivent des nouvelles et des lettres, et peuvent rendre visite à l’enfant qu’ils soutiennent.",
+            "Un seul parrain ne peut pas tout changer. Il peut changer beaucoup pour un enfant."
+          ]
+        }
+      ]
+    },
+      britt: {
+      "eyebrow": "Voici Mama Britt",
+      "title": "Pourquoi Mama Britt cherche des parrains",
+      "intro": "Pour Mama Britt, le parrainage concerne de vrais enfants, pas des chiffres.",
+      "sections": [
+        {
+          "heading": "Un membre de la famille",
+          "paragraphs": [
+            "Mama Britt Roberson et le pasteur Walt font partie de la famille Comfort My People. Ils ont passé du temps avec nous au Rwanda, à la rencontre des familles, dans la louange et aux côtés des responsables locaux."
+          ]
+        },
+        {
+          "heading": "Des enfants, pas des chiffres",
+          "paragraphs": [
+            "Un rapport peut compter les enfants qui ont besoin d’aide. Il ne peut pas montrer un visage, le poids d’un bébé dans les bras, ni une petite main qui s’accroche.",
+            "C’est pourquoi Mama Britt parle des enfants un par un. Chacun est une personne avec la vie devant elle."
+          ]
+        },
+        {
+          "heading": "Ce qu’elle demande",
+          "paragraphs": [
+            "Elle invite d’autres personnes à soutenir un enfant pour 40 $ par mois. Ce don aide un enfant à aller à l’école, à avoir une assurance santé et à couvrir ses besoins essentiels."
+          ]
+        },
+        {
+          "heading": "Aux côtés d’un enfant",
+          "paragraphs": [
+            "Parrainer, c’est plus qu’un paiement. Vous recevez des nouvelles et des lettres, vous apprenez à connaître l’enfant que vous soutenez et vous pouvez lui rendre visite.",
+            "Si vous vous demandez si vous pouvez changer quelque chose, vous pouvez commencer ici."
+          ]
+        }
+      ]
+    },
     },
     bertin: {
       title: "L'histoire de Bertin",

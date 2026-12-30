@@ -17,7 +17,7 @@ import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.sponsor.title, t.pages.sponsor.intro);
+  return pageMetadata({ path: "/sponsor", ...t.seo.sponsor });
 }
 
 export default async function SponsorPage() {

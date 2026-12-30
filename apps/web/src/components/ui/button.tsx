@@ -23,7 +23,7 @@ type StyleOptions = { variant?: ButtonVariant; size?: ButtonSize; className?: st
 export function buttonStyles({ variant = "primary", size = "md", className }: StyleOptions = {}) {
   return cn(
     "inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap",
-    "transition duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60",
+    "transition duration-200 motion-safe:hover:-translate-y-0.5 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60",
     "focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none",
     variants[variant],
     sizes[size],

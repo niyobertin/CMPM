@@ -10,7 +10,7 @@ import { trail } from "@/lib/trail";
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.contact.title, t.pages.contact.intro);
+  return pageMetadata({ path: "/contact", ...t.seo.contact });
 }
 
 export default async function ContactPage() {

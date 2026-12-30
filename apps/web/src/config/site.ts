@@ -16,6 +16,9 @@ function siteUrl(): string {
 export const siteConfig = {
   name: "Comfort My People International",
   shortName: "CMP International",
+  /** The registered charity behind both regional names, as search engines should know it. */
+  legalName: "Comfort My People Global",
+  alternateNames: ["Comfort My People International", "Comfort My People Ministry"],
   url: siteUrl(),
   /** Comfort My People International logo (from comfortmypeople.org), white background made transparent. */
   logo: "/brand/cmpi-logo.png",

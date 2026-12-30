@@ -15,7 +15,7 @@ const purposeIcons = { general: Sparkles, student: GraduationCap, project: Heart
 
 export async function generateMetadata() {
   const t = await getDictionary();
-  return pageMetadata(t.pages.donate.title, t.pages.donate.intro);
+  return pageMetadata({ path: "/donate", ...t.seo.donate });
 }
 
 export default async function DonatePage() {
